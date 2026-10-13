@@ -1,0 +1,106 @@
+using System;
+using Recreo.Challenge;
+using Recreo.Core;
+using Recreo.Gameplay;
+using Recreo.RecyclingGuide;
+
+namespace Recreo.Achievements
+{
+    /// Unlock rules for every achievement (D12). Listens to gameplay events on the EventBus, so
+    /// gameplay code never refers to achievements. The handlers are public so tests can call them directly.
+    public class AchievementTracker : IDisposable
+    {
+        public const int StreakTarget = 5;
+        public const int TrickyTarget = 5;
+        public const int ChallengeChampionScore = 200;
+
+        readonly IAchievementStore store;
+        int streak;
+        int trickyFirstTry;
+        int levelsCompleted;
+        int threeStarLevels;
+
+        public AchievementTracker(IAchievementStore store) => this.store = store;
+
+        /// Raised once per achievement, the first time it unlocks on this device.
+        public event Action<string> Unlocked;
+
+        public void Attach()
+        {
+            EventBus<PlayStarted>.Subscribe(OnPlayStarted);
+            EventBus<ItemSorted>.Subscribe(OnItemSorted);
+            EventBus<LevelCompleted>.Subscribe(OnLevelCompleted);
+            EventBus<GuideCardUnlocked>.Subscribe(OnGuideCardUnlocked);
+            EventBus<ChallengeFinished>.Subscribe(OnChallengeFinished);
+        }
+
+        public void Dispose()
+        {
+            EventBus<PlayStarted>.Unsubscribe(OnPlayStarted);
+            EventBus<ItemSorted>.Unsubscribe(OnItemSorted);
+            EventBus<LevelCompleted>.Unsubscribe(OnLevelCompleted);
+            EventBus<GuideCardUnlocked>.Unsubscribe(OnGuideCardUnlocked);
+            EventBus<ChallengeFinished>.Unsubscribe(OnChallengeFinished);
+        }
+
+        /// A play starts at Level 1 or a Challenge run starts; "in one play" counts start again.
+        public void OnPlayStarted(PlayStarted evt)
+        {
+            streak = 0;
+            trickyFirstTry = 0;
+            levelsCompleted = 0;
+            threeStarLevels = 0;
+        }
+
+        public void OnItemSorted(ItemSorted evt)
+        {
+            if (evt.Correct) Unlock(AchievementIds.FirstSort);
+
+            if (evt.FirstTryCorrect)
+            {
+                streak++;
+                if (evt.IsTricky) trickyFirstTry++;
+            }
+            else
+            {
+                streak = 0; // a mistake, or a correct sort that needed retries, breaks the streak
+            }
+
+            if (streak >= StreakTarget) Unlock(AchievementIds.Streak5);
+            if (trickyFirstTry >= TrickyTarget) Unlock(AchievementIds.TrickyMaster);
+        }
+
+        public void OnLevelCompleted(LevelCompleted evt)
+        {
+            var result = evt.Result;
+            levelsCompleted++;
+            if (result.Stars == 3) threeStarLevels++;
+
+            if (result.AllFirstTry) Unlock(AchievementIds.PerfectLevel);
+            if (result.LimitSeconds > 0f && result.RemainingSeconds >= result.LimitSeconds / 2f)
+                Unlock(AchievementIds.SpeedSorter);
+
+            if (!evt.IsFinalLevel) return;
+
+            Unlock(AchievementIds.FinishAll);
+            if (!result.GuideShown) Unlock(AchievementIds.NoHints);
+            if (levelsCompleted == evt.TotalLevels && threeStarLevels == evt.TotalLevels)
+                Unlock(AchievementIds.ThreeStarsAll);
+        }
+
+        public void OnGuideCardUnlocked(GuideCardUnlocked evt)
+        {
+            if (evt.IsComplete) Unlock(AchievementIds.GuideComplete);
+        }
+
+        public void OnChallengeFinished(ChallengeFinished evt)
+        {
+            if (evt.Score >= ChallengeChampionScore) Unlock(AchievementIds.ChallengeChampion);
+        }
+
+        void Unlock(string id)
+        {
+            if (store.Unlock(id)) Unlocked?.Invoke(id);
+        }
+    }
+}

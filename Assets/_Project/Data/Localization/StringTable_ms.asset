@@ -1,0 +1,324 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b88400fca3072fb46a9bc4aa7cb75d5a, type: 3}
+  m_Name: StringTable_ms
+  m_EditorClassIdentifier: Recreo.Core::Recreo.Core.StringTable
+  languageCode: ms
+  entries:
+  - key: menu.play
+    value: Main
+  - key: menu.howToPlay
+    value: Cara Bermain
+  - key: menu.achievements
+    value: Pencapaian
+  - key: menu.settings
+    value: Tetapan
+  - key: menu.quit
+    value: Keluar
+  - key: common.back
+    value: Kembali
+  - key: common.menu
+    value: Menu
+  - key: howto.title
+    value: Cara Bermain
+  - key: howto.steps
+    value: '1. Lihat item sisa.
+
+      2. Seret item ke tong yang betul.
+
+      3.
+      Betul pada cubaan pertama = mata paling tinggi.
+
+      4. Selesai lebih cepat
+      untuk bonus masa!'
+  - key: howto.tryDragging
+    value: Cuba seret saya!
+  - key: hud.score
+    value: 'Skor: {0}'
+  - key: hud.level
+    value: Tahap {0}
+  - key: hud.timeUp
+    value: Masa tamat, teruskan!
+  - key: feedback.correct
+    value: Betul!
+  - key: feedback.incorrect
+    value: Salah
+  - key: feedback.tryAgain
+    value: Cuba lagi
+  - key: feedback.seeHint
+    value: Lihat petunjuk!
+  - key: hint.title
+    value: Petunjuk
+  - key: guide.goesIn
+    value: Item ini dimasukkan ke tong <b>{0}</b>.
+  - key: pause.title
+    value: Dijeda
+  - key: pause.resume
+    value: Sambung
+  - key: results.levelComplete
+    value: Tahap Selesai!
+  - key: results.allComplete
+    value: Semua Tahap Selesai!
+  - key: results.itemsScore
+    value: 'Mata item: {0}'
+  - key: results.timeBonus
+    value: 'Bonus masa: +{0}'
+  - key: results.total
+    value: 'Jumlah: {0}'
+  - key: results.didYouKnow
+    value: Tahukah anda?
+  - key: results.next
+    value: Tahap Seterusnya
+  - key: results.finish
+    value: Selesai
+  - key: achievements.title
+    value: Pencapaian
+  - key: achievements.count
+    value: '{0} daripada {1} dibuka'
+  - key: achievements.unlockedToast
+    value: Pencapaian dibuka!
+  - key: settings.title
+    value: Tetapan
+  - key: settings.language
+    value: Bahasa
+  - key: settings.reset
+    value: Set semula kemajuan
+  - key: settings.resetConfirm
+    value: Padam semua pencapaian, kad Panduan Kitar Semula dan skor terbaik Cabaran?
+      Tindakan ini tidak boleh dibatalkan.
+  - key: settings.resetYes
+    value: Ya, padam
+  - key: settings.cancel
+    value: Batal
+  - key: settings.resetDone
+    value: Kemajuan telah dipadam.
+  - key: rotate.message
+    value: Sila pusingkan peranti anda ke mod landskap.
+  - key: category.paper
+    value: Kertas
+  - key: category.paper.reason
+    value: Kertas dan kotak yang bersih dan kering boleh dikitar semula.
+  - key: category.plasticmetal
+    value: Plastik & Logam
+  - key: category.plasticmetal.reason
+    value: Botol plastik, bekas plastik dan tin yang sudah dibilas boleh dikitar
+      semula.
+  - key: category.glass
+    value: Kaca
+  - key: category.glass.reason
+    value: Botol dan balang kaca boleh dikitar semula. Cermin dan pinggan pecah tidak
+      boleh.
+  - key: category.general
+    value: Sisa Am
+  - key: category.general.reason
+    value: Sisa makanan dan barang kotor atau bercampur yang tidak boleh dikitar
+      semula dibuang di sini.
+  - key: achievement.first_sort.name
+    value: Langkah Pertama
+  - key: achievement.first_sort.desc
+    value: Isih mana-mana item dengan betul.
+  - key: achievement.perfect_level.name
+    value: Sempurna
+  - key: achievement.perfect_level.desc
+    value: Tamatkan satu tahap dengan semua item betul pada cubaan pertama.
+  - key: achievement.speed_sorter.name
+    value: Pantas
+  - key: achievement.speed_sorter.desc
+    value: Tamatkan satu tahap dengan sekurang-kurangnya separuh masa berbaki.
+  - key: achievement.streak_5.name
+    value: Lima Berturut-turut
+  - key: achievement.streak_5.desc
+    value: 5 isihan betul pada cubaan pertama berturut-turut.
+  - key: achievement.tricky_master.name
+    value: Mata Helang
+  - key: achievement.tricky_master.desc
+    value: Isih 5 item rumit dengan betul pada cubaan pertama dalam satu permainan.
+  - key: achievement.no_hints.name
+    value: Tanpa Bantuan
+  - key: achievement.no_hints.desc
+    value: Tamatkan Tahap 3 tanpa petunjuk muncul.
+  - key: achievement.three_stars_all.name
+    value: Juara Kitar Semula
+  - key: achievement.three_stars_all.desc
+    value: Dapatkan 3 bintang untuk ketiga-tiga tahap dalam satu permainan.
+  - key: achievement.finish_all.name
+    value: Tamat
+  - key: achievement.finish_all.desc
+    value: Tamatkan ketiga-tiga tahap.
+  - key: fact.level1
+    value: Malaysia mengitar semula 31.5% sisanya pada tahun 2021, kurang daripada
+      sasaran 40% untuk tahun 2025.
+  - key: fact.level2
+    value: Malaysia membuang kira-kira 39,000 tan sisa pepejal setiap hari.
+  - key: fact.level3
+    value: Sisa makanan ialah bahagian terbesar sisa isi rumah di Malaysia, iaitu
+      30.6%.
+  - key: item.newspaper
+    value: Surat khabar
+  - key: item.cardboard_box
+    value: Kotak kadbod
+  - key: item.office_paper
+    value: Kertas pejabat
+  - key: item.magazine
+    value: Majalah
+  - key: item.plastic_water_bottle
+    value: Botol air plastik
+  - key: item.drink_can
+    value: Tin minuman
+  - key: item.shampoo_bottle
+    value: Botol syampu
+  - key: item.shampoo_bottle.hint
+    value: Bilas dahulu.
+  - key: item.sardine_tin
+    value: Tin sardin
+  - key: item.sardine_tin.hint
+    value: Bilas dahulu.
+  - key: item.glass_bottle
+    value: Botol kaca
+  - key: item.jam_jar
+    value: Balang jem
+  - key: item.soy_sauce_bottle
+    value: Botol kicap
+  - key: item.coffee_jar
+    value: Balang kopi (kaca)
+  - key: item.egg_tray
+    value: Bekas telur kertas
+  - key: item.egg_tray.hint
+    value: Diperbuat daripada pulpa kertas.
+  - key: item.toilet_roll_tube
+    value: Tiub tisu tandas
+  - key: item.envelope
+    value: Sampul surat
+  - key: item.milk_carton
+    value: Kotak susu
+  - key: item.milk_carton.hint
+    value: Kebanyakannya kertas, dengan lapisan nipis di dalam.
+  - key: item.biscuit_tin
+    value: Tin biskut
+  - key: item.yoghurt_cup
+    value: Cawan yogurt
+  - key: item.yoghurt_cup.hint
+    value: Bilas dahulu.
+  - key: item.detergent_bottle
+    value: Botol pencuci
+  - key: item.aluminium_tray
+    value: Bekas aluminium (bersih)
+  - key: item.aluminium_tray.hint
+    value: Logam, asalkan ia bersih.
+  - key: item.banana_peel
+    value: Kulit pisang
+  - key: item.banana_peel.hint
+    value: Sisa makanan tidak boleh dikitar semula.
+  - key: item.leftover_rice
+    value: Sisa nasi
+  - key: item.used_tissue
+    value: Tisu terpakai
+  - key: item.used_tissue.hint
+    value: Kertas kotor tidak boleh dikitar semula.
+  - key: item.greasy_pizza_box
+    value: Kotak piza berminyak
+  - key: item.greasy_pizza_box.hint
+    value: Minyak dan sisa makanan menghalang kertas daripada dikitar semula.
+  - key: item.receipt
+    value: Resit
+  - key: item.receipt.hint
+    value: Kertas resit berkilat tidak boleh dikitar semula.
+  - key: item.paper_coffee_cup
+    value: Cawan kopi kertas
+  - key: item.paper_coffee_cup.hint
+    value: Ada lapisan plastik di dalamnya.
+  - key: item.broken_mirror
+    value: Cermin pecah
+  - key: item.broken_mirror.hint
+    value: Cermin bukan kaca botol.
+  - key: item.broken_ceramic_plate
+    value: Pinggan seramik pecah
+  - key: item.broken_ceramic_plate.hint
+    value: Seramik bukan kaca.
+  - key: item.styrofoam_box
+    value: Bekas makanan polistirena
+  - key: item.styrofoam_box.hint
+    value: Biasanya tidak diterima untuk kitar semula di Malaysia.
+  - key: item.chip_packet
+    value: Paket kerepek
+  - key: item.chip_packet.hint
+    value: Lapisan plastik dan kerajang bercampur.
+  - key: item.cereal_box
+    value: Kotak bijirin
+  - key: item.paper_bag
+    value: Beg kertas
+  - key: item.plastic_food_container
+    value: Bekas makanan plastik (dibilas)
+  - key: item.plastic_food_container.hint
+    value: Bekas yang dibilas boleh dikitar semula.
+  - key: item.aerosol_can
+    value: Tin aerosol kosong
+  - key: item.aerosol_can.hint
+    value: Hanya apabila ia benar-benar kosong.
+  - key: item.vinegar_bottle
+    value: Botol cuka
+  - key: item.glass_juice_bottle
+    value: Botol jus kaca
+  - key: menu.challenge
+    value: Cabaran
+  - key: menu.recyclingGuide
+    value: Panduan Kitar Semula
+  - key: menu.version
+    value: v{0}
+  - key: setting.campus
+    value: Kampus universiti
+  - key: setting.kitchen
+    value: Dapur rumah
+  - key: setting.gotongRoyong
+    value: Gotong-royong
+  - key: results.contamination
+    value: 'Kadar pencemaran: {0}% ({1} daripada {2} masukan ke tong yang salah)'
+  - key: results.contaminationNote
+    value: Satu barang dalam tong yang salah boleh mencemarkan bahan kitar semula
+      yang lain.
+  - key: challenge.rules
+    value: 'Isih seberapa banyak yang boleh. Betul pada cubaan pertama: +10 mata
+      dan +2 saat. 3 kesilapan menamatkan cabaran.'
+  - key: challenge.lives
+    value: 'Nyawa: {0}'
+  - key: challenge.livesLeft
+    value: 'Nyawa tinggal: {0}'
+  - key: challenge.over
+    value: Cabaran Tamat!
+  - key: challenge.newBest
+    value: Rekod Baharu!
+  - key: challenge.sorted
+    value: 'Betul pada cubaan pertama: {0}'
+  - key: challenge.best
+    value: 'Skor terbaik: {0}'
+  - key: challenge.score
+    value: 'Skor: {0}'
+  - key: challenge.playAgain
+    value: Main Lagi
+  - key: recyclingGuide.title
+    value: Panduan Kitar Semula
+  - key: recyclingGuide.count
+    value: '{0} daripada {1} kad dibuka'
+  - key: recyclingGuide.bin
+    value: 'Tong: {0}'
+  - key: recyclingGuide.locked
+    value: Isih item ini dengan betul pada cubaan pertama untuk membuka kad ini.
+  - key: recyclingGuide.pick
+    value: Pilih kad untuk melihat tong yang betul dan sebabnya.
+  - key: achievement.guide_complete.name
+    value: Panduan Lengkap
+  - key: achievement.guide_complete.desc
+    value: Buka semua kad dalam Panduan Kitar Semula.
+  - key: achievement.challenge_champion.name
+    value: Juara Cabaran
+  - key: achievement.challenge_champion.desc
+    value: Dapatkan 200 mata dalam satu cabaran.

@@ -1,0 +1,680 @@
+# Unity Architecture Guide: Loosely Coupled, MVC-Style
+
+A reusable set of conventions for small-to-medium Unity projects. The aim: every script has one job,
+depends on as few other scripts as possible, and can be changed without breaking unrelated features.
+
+> Examples use `Game` as the root namespace and `Assets/_Project/` as the root folder.
+> Replace both with your project's name when reusing this guide.
+
+---
+
+## 1. Goals
+
+- **Change one thing, touch one place.** Swapping art, tweaking points, or redesigning a screen should not
+  require editing gameplay logic.
+- **No hidden dependencies.** A script's dependencies are visible in its fields or constructor, never
+  discovered at runtime with `Find`.
+- **Testable logic.** Game rules live in plain C# classes that can be unit tested without entering Play Mode.
+- **Pragmatic, not academic.** Use the structure where it pays off. A 10-line script that spins an icon
+  does not need three classes (see [section 13](#13-when-to-bend-the-rules)).
+
+---
+
+## 2. The layers
+
+| Layer | What it is | May know about | Must never touch |
+|---|---|---|---|
+| **Data** | `ScriptableObject` assets: content and tuning (items, levels, config values) | Nothing | Runtime state, scenes |
+| **Model** | Plain C# classes holding runtime state and game rules. Raise C# events when state changes | Data | `MonoBehaviour`, `GameObject`, UI, scenes, Views, Controllers |
+| **View** | `MonoBehaviour`s that display things and report input | Its own child components | Models, Controllers, other Views, game rules |
+| **Controller** | Plain C# class that connects a Model to its Views and reacts to input | Model, Views, Services, Data | Other features' Models or Views |
+| **Service** | Long-lived, cross-cutting systems (audio, scene loading, saving) behind an interface | Core | Gameplay Models or Views |
+| **Installer** | One `MonoBehaviour` per scene, the *composition root*. Creates Models and wires Controllers to the scene's Views | Everything in its scene | Game rules (it only wires) |
+
+Views are **passive**: they never read a Model. Controllers push data into them. (Strictly speaking this
+is the MVP flavour of MVC, which suits Unity's UI well.)
+
+---
+
+## 3. Dependency direction
+
+```
+                 Installer (one per scene)
+                     │  creates & wires
+         ┌───────────┼──────────────┐
+         ▼           ▼              ▼
+       View ◄─── Controller ───► Model ───► Data (ScriptableObjects)
+         │  calls    ▲    calls     │
+         └─ events ──┘◄── events ───┘
+                     │
+                     ▼
+           Core: Services, EventBus     ← depends on nothing in the game
+```
+
+- Arrows point one way. When a Model or View needs to tell someone something, it **raises an event**.
+  It never calls "up".
+- **Core** (EventBus, service registry, scene loading, bootstrap) depends on nothing game-specific. That is
+  what lets you copy it into your next project unchanged.
+
+---
+
+## 4. How the pieces talk
+
+| From → To | Mechanism | Example |
+|---|---|---|
+| Controller → View | Direct method call | `scoreView.Show(120)` |
+| View → Controller | C# `event` on the View | `binView.ItemDropped += OnItemDropped` |
+| Controller → Model | Direct method call | `score.Add(10)` |
+| Model → Controller | C# `event` on the Model | `score.Changed += scoreView.Show` |
+| Feature → Feature | `EventBus<T>` with a struct event | `EventBus<ItemSorted>.Publish(...)` |
+| Anything → Service | Interface, passed in by the Installer | `audio.PlaySfx(clip)` |
+
+If you catch yourself writing `someOtherFeature.SomeView.DoThing()`, publish an event instead.
+
+---
+
+## 5. Folder structure
+
+```
+Assets/
+  _Project/                     ← everything you made; third-party assets stay outside
+    Art/
+      Placeholder/              ← temporary art; must be empty before release
+      Sprites/
+      UI/
+    Audio/
+      Music/
+      SFX/
+    Data/                       ← ScriptableObject ASSETS (.asset files)
+      Config/
+      Levels/
+      Items/
+    Prefabs/
+      UI/
+    Resources/
+      Systems.prefab            ← persistent services; the only thing in Resources
+    Scenes/
+    Scripts/
+      Core/                     ← reusable across projects   (Game.Core.asmdef)
+      Data/                     ← ScriptableObject CLASS definitions
+      Features/
+        MainMenu/
+        Gameplay/
+          Model/
+          View/
+          Controller/
+          GameplayInstaller.cs
+        Audio/
+      Game.asmdef
+    Tests/
+      EditMode/                 ← (Game.Tests.EditMode.asmdef)
+```
+
+Organise by **feature first, then by layer**. Everything about the main menu lives in one folder, and
+removing a feature means deleting one folder.
+
+---
+
+## 6. Assembly definitions (compile-time guard rails)
+
+| Assembly | Folder | References |
+|---|---|---|
+| `Game.Core` | `Scripts/Core` | none |
+| `Game` | `Scripts/` (everything except Core) | `Game.Core`, `UnityEngine.UI`, `Unity.TextMeshPro`, `Unity.InputSystem` (if used) |
+| `Game.Tests.EditMode` | `Tests/EditMode` | `Game`, `Game.Core` (create it via *Create → Testing → Tests Assembly Folder*, Editor platform only) |
+
+Why bother:
+
+- If Core ever references gameplay code, **it will not compile**. The dependency rule is enforced, not
+  just hoped for.
+- Changing a gameplay script no longer recompiles Core, so iteration is faster.
+
+> A script belongs to the nearest `.asmdef` above it in the folder tree, so `Scripts/Core` uses
+> `Game.Core` while everything else under `Scripts/` uses `Game`.
+
+---
+
+## 7. Templates
+
+### 7.1 Data: ScriptableObject
+
+```csharp
+using UnityEngine;
+
+namespace Game.Data
+{
+    [CreateAssetMenu(menuName = "Game/Config/Scoring")]
+    public class ScoringConfig : ScriptableObject
+    {
+        [SerializeField] int pointsPerCorrect = 10;
+        [SerializeField, Range(0f, 1f)] float threeStarAccuracy = 0.9f;
+        [SerializeField, Range(0f, 1f)] float twoStarAccuracy = 0.7f;
+        [SerializeField, Range(0f, 1f)] float oneStarAccuracy = 0.5f;
+
+        public int PointsPerCorrect => pointsPerCorrect;
+        public float ThreeStarAccuracy => threeStarAccuracy;
+        public float TwoStarAccuracy => twoStarAccuracy;
+        public float OneStarAccuracy => oneStarAccuracy;
+    }
+}
+```
+
+Data assets are **read-only at runtime**. Never write to a ScriptableObject during play: in the Editor
+the change leaks into the asset itself.
+
+### 7.2 Model: plain C#, raises events
+
+```csharp
+using System;
+
+namespace Game.Gameplay
+{
+    public class ScoreModel
+    {
+        public event Action<int> Changed;
+
+        public int Value { get; private set; }
+
+        public void Add(int points)
+        {
+            Value += points;
+            Changed?.Invoke(Value);
+        }
+
+        public void Reset()
+        {
+            Value = 0;
+            Changed?.Invoke(Value);
+        }
+    }
+}
+```
+
+Rules that do not need state are even simpler as pure static functions:
+
+```csharp
+namespace Game.Gameplay
+{
+    public static class StarRating
+    {
+        public static int Calculate(float accuracy, Data.ScoringConfig config)
+        {
+            if (accuracy >= config.ThreeStarAccuracy) return 3;
+            if (accuracy >= config.TwoStarAccuracy) return 2;
+            if (accuracy >= config.OneStarAccuracy) return 1;
+            return 0;
+        }
+    }
+}
+```
+
+### 7.3 View: displays things, reports input
+
+```csharp
+using TMPro;
+using UnityEngine;
+
+namespace Game.Gameplay
+{
+    public class ScoreView : MonoBehaviour
+    {
+        [SerializeField] TMP_Text label;
+
+        public void Show(int score) => label.text = $"Score: {score}";
+    }
+}
+```
+
+A View that reports input translates Unity callbacks into plain C# events. It does **not** decide what
+the input means:
+
+```csharp
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.MainMenu
+{
+    public class MainMenuView : MonoBehaviour
+    {
+        [SerializeField] Button playButton;
+        [SerializeField] Button quitButton;
+
+        public event Action PlayClicked;
+        public event Action QuitClicked;
+
+        void Awake()
+        {
+            playButton.onClick.AddListener(() => PlayClicked?.Invoke());
+            quitButton.onClick.AddListener(() => QuitClicked?.Invoke());
+        }
+    }
+}
+```
+
+### 7.4 Controller: connects Model ↔ View
+
+Model → View:
+
+```csharp
+using System;
+
+namespace Game.Gameplay
+{
+    public class ScoreController : IDisposable
+    {
+        readonly ScoreModel model;
+        readonly ScoreView view;
+
+        public ScoreController(ScoreModel model, ScoreView view)
+        {
+            this.model = model;
+            this.view = view;
+
+            model.Changed += view.Show;
+            view.Show(model.Value);
+        }
+
+        public void Dispose() => model.Changed -= view.Show;
+    }
+}
+```
+
+View input → action:
+
+```csharp
+using System;
+using Game.Core;
+using UnityEngine;
+
+namespace Game.MainMenu
+{
+    public class MainMenuController : IDisposable
+    {
+        readonly MainMenuView view;
+        readonly ISceneLoader scenes;
+
+        public MainMenuController(MainMenuView view, ISceneLoader scenes)
+        {
+            this.view = view;
+            this.scenes = scenes;
+
+            view.PlayClicked += OnPlayClicked;
+            view.QuitClicked += OnQuitClicked;
+        }
+
+        void OnPlayClicked() => scenes.Load(SceneNames.Gameplay);
+        void OnQuitClicked() => Application.Quit();
+
+        public void Dispose()
+        {
+            view.PlayClicked -= OnPlayClicked;
+            view.QuitClicked -= OnQuitClicked;
+        }
+    }
+}
+```
+
+Controllers are plain classes by default. Make one a `MonoBehaviour` only if it genuinely needs
+`Update` or coroutines.
+
+### 7.5 Installer: the scene's composition root
+
+```csharp
+using System;
+using System.Collections.Generic;
+using Game.Data;
+using UnityEngine;
+
+namespace Game.Gameplay
+{
+    public class GameplayInstaller : MonoBehaviour
+    {
+        [Header("Data")]
+        [SerializeField] ScoringConfig scoring;
+
+        [Header("Views")]
+        [SerializeField] ScoreView scoreView;
+
+        readonly List<IDisposable> disposables = new();
+
+        void Start()
+        {
+            var score = new ScoreModel();
+            disposables.Add(new ScoreController(score, scoreView));
+            // ...create the other models and controllers for this scene here
+        }
+
+        void OnDestroy()
+        {
+            foreach (var disposable in disposables) disposable.Dispose();
+            disposables.Clear();
+        }
+    }
+}
+```
+
+The Installer is the **only** script that knows how its scene fits together. Every reference is assigned
+in the Inspector, so a missing one shows up as an empty slot on one object instead of a
+`NullReferenceException` somewhere else.
+
+### 7.6 EventBus (Core): cross-feature events
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Core
+{
+    /// Publish/subscribe for events that cross feature boundaries.
+    /// Usage: EventBus<LevelCompleted>.Publish(new LevelCompleted(3));
+    public static class EventBus<T> where T : struct
+    {
+        static Action<T> handlers;
+
+        static EventBus() => EventBusRegistry.Register(() => handlers = null);
+
+        public static void Subscribe(Action<T> handler) => handlers += handler;
+        public static void Unsubscribe(Action<T> handler) => handlers -= handler;
+        public static void Publish(T evt) => handlers?.Invoke(evt);
+    }
+
+    static class EventBusRegistry
+    {
+        static readonly List<Action> clearers = new();
+
+        public static void Register(Action clear) => clearers.Add(clear);
+
+        // Drops stale subscribers when entering Play Mode with domain reload disabled.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearAll()
+        {
+            foreach (var clear in clearers) clear();
+        }
+    }
+}
+```
+
+Events are small, immutable structs named in the past tense:
+
+```csharp
+namespace Game.Gameplay
+{
+    public readonly struct ItemSorted
+    {
+        public readonly bool Correct;
+        public ItemSorted(bool correct) => Correct = correct;
+    }
+}
+```
+
+Every `Subscribe` has a matching `Unsubscribe`: `OnEnable`/`OnDisable` in MonoBehaviours, `Dispose` in
+plain classes.
+
+```csharp
+void OnEnable()  => EventBus<ItemSorted>.Subscribe(OnItemSorted);
+void OnDisable() => EventBus<ItemSorted>.Unsubscribe(OnItemSorted);
+```
+
+Use the bus **sparingly**, for "something happened that other features might care about". Inside a single
+feature, plain C# events are clearer.
+
+### 7.7 Services and bootstrap (Core)
+
+The service registry:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Core
+{
+    public static class Services
+    {
+        static readonly Dictionary<Type, object> registry = new();
+
+        public static void Register<T>(T service) where T : class => registry[typeof(T)] = service;
+
+        public static T Get<T>() where T : class =>
+            registry.TryGetValue(typeof(T), out var service)
+                ? (T)service
+                : throw new InvalidOperationException(
+                    $"{typeof(T).Name} is not registered. Is Resources/Systems.prefab set up?");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() => registry.Clear();
+    }
+}
+```
+
+The bootstrap spawns one persistent `Systems` prefab before any scene loads:
+
+```csharp
+using UnityEngine;
+
+namespace Game.Core
+{
+    public static class Bootstrap
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Init()
+        {
+            var prefab = Resources.Load<GameObject>("Systems");
+            if (prefab == null)
+            {
+                Debug.LogError("Resources/Systems.prefab not found; services are unavailable.");
+                return;
+            }
+
+            var systems = Object.Instantiate(prefab);
+            systems.name = "Systems";
+            Object.DontDestroyOnLoad(systems);
+        }
+    }
+}
+```
+
+A service is an interface plus a component on the `Systems` prefab, and it registers itself in `Awake`:
+
+```csharp
+using UnityEngine;
+
+namespace Game.Core
+{
+    public interface IAudioService
+    {
+        void PlaySfx(AudioClip clip);
+        void PlayMusic(AudioClip clip);
+    }
+
+    public class AudioService : MonoBehaviour, IAudioService
+    {
+        [SerializeField] AudioSource musicSource;
+        [SerializeField] AudioSource sfxSource;
+
+        void Awake() => Services.Register<IAudioService>(this);
+
+        public void PlaySfx(AudioClip clip)
+        {
+            if (clip != null) sfxSource.PlayOneShot(clip);
+        }
+
+        public void PlayMusic(AudioClip clip)
+        {
+            if (clip == null || musicSource.clip == clip) return;
+            musicSource.clip = clip;
+            musicSource.Play();
+        }
+    }
+}
+```
+
+Scene loading follows the same pattern, so controllers never call `SceneManager` directly:
+
+```csharp
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Game.Core
+{
+    public interface ISceneLoader
+    {
+        void Load(string sceneName);
+    }
+
+    public class SceneLoader : MonoBehaviour, ISceneLoader
+    {
+        void Awake() => Services.Register<ISceneLoader>(this);
+
+        public void Load(string sceneName) => SceneManager.LoadScene(sceneName);
+    }
+}
+```
+
+Why this setup: you can press **Play in any scene** and the services already exist. There is no
+"remember to start from the Boot scene" rule.
+
+Only **Installers** call `Services.Get<T>()`. They pass the service into controllers through the
+constructor, so Views and Models never see the registry.
+
+---
+
+## 8. Scenes, prefabs and placeholders
+
+- **One scene per major screen.** Overlays (feedback popups, pause, results) are panels inside a scene,
+  shown and hidden by their controller.
+- **Scene names live in one place**, never as string literals scattered around the code:
+  ```csharp
+  public static class SceneNames
+  {
+      public const string MainMenu = "MainMenu";
+      public const string Gameplay = "Gameplay";
+  }
+  ```
+- **Every reusable UI piece is a prefab** (buttons, bins, popups), so one change updates every copy.
+- **Placeholder art** lives in `Art/Placeholder/` and is referenced only from Data assets and prefabs,
+  never loaded by path in code. Replacing it with final art means swapping a sprite in the Inspector, with
+  **zero code changes**. Before release, delete the folder: any "Missing" references that appear show
+  exactly what still needs real art.
+
+---
+
+## 9. Rules checklist
+
+**Do**
+
+- Use `[SerializeField]` private fields, exposed through read-only properties when other code needs them.
+- Assign references in the Inspector, and wire objects together in the Installer.
+- Put any number someone might tweak (points, thresholds, speeds, item lists) in a Data asset.
+- Give each class one responsibility. If its name needs "And" or "Manager", consider splitting it.
+- Unsubscribe from every event you subscribe to.
+- Write game rules as plain C# so they can be unit tested.
+
+**Don't**
+
+- Use `GameObject.Find`, `FindFirstObjectByType`, `FindObjectsByType`, `SendMessage`, or tag/name
+  lookups to reach other objects.
+- Put `public static Instance` singletons on gameplay classes. The `Services` registry is the one exception.
+- Put game rules in Views (for example, scoring inside `OnDrop`).
+- Let a View reference another View or a Model.
+- Poll in `Update()` for things that could be events (for example, re-reading the score every frame).
+- Write to ScriptableObjects at runtime.
+- Wire game logic through Inspector `UnityEvent`s. They are invisible in code and break silently on rename.
+  (They are fine for purely cosmetic effects.)
+- Hard-code scene names, tags, or resource paths outside one constants class.
+
+---
+
+## 10. Naming conventions
+
+| Kind | Pattern | Example |
+|---|---|---|
+| Data (ScriptableObject) | `XxxData` / `XxxConfig` | `LevelData`, `ScoringConfig` |
+| Model | `XxxModel` | `ScoreModel`, `LevelModel` |
+| View | `XxxView` | `ScoreView`, `BinView` |
+| Controller | `XxxController` | `SortingController` |
+| Installer | `XxxInstaller` | `GameplayInstaller` |
+| Service | `IXxxService` + `XxxService` | `IAudioService`, `AudioService` |
+| Event struct | Past tense | `ItemSorted`, `LevelCompleted` |
+| Event handler | `OnXxx` | `OnItemSorted` |
+| Fields | `camelCase` | `scoreView` |
+| Properties, methods, types | `PascalCase` | `PointsPerCorrect` |
+
+---
+
+## 11. Testing
+
+Because Models and rules are plain C#, they can be tested in **Edit Mode**: no Play Mode, and each test
+runs in milliseconds.
+
+```csharp
+using Game.Gameplay;
+using NUnit.Framework;
+
+public class ScoreModelTests
+{
+    [Test]
+    public void Add_RaisesChangedWithNewTotal()
+    {
+        var model = new ScoreModel();
+        int reported = -1;
+        model.Changed += value => reported = value;
+
+        model.Add(10);
+        model.Add(10);
+
+        Assert.AreEqual(20, reported);
+    }
+}
+```
+
+Run the tests from **Window → General → Test Runner**. These tests double as evidence for a project's
+functional testing.
+
+---
+
+## 12. Worked example: one interaction, end to end
+
+In a drag-and-drop sorting game, the player drops an item into a bin:
+
+1. **`BinView`** (View) receives Unity's `OnDrop` callback and raises `ItemDropped(bin, item)`. It does
+   not know whether the drop was correct.
+2. **`SortingController`** (Controller) handles the event and calls `levelModel.Sort(item, bin.Category)`.
+3. **`LevelModel`** (Model) applies the rules: it adds points to `ScoreModel` if correct, counts the
+   attempt, advances to the next item, and raises `Completed` when none remain.
+4. **`SortingController`** tells `FeedbackView` to show the correct or incorrect popup, and publishes
+   `EventBus<ItemSorted>`.
+5. **`GameplaySfx`** (Audio feature) hears `ItemSorted`, picks the clip from an `AudioConfig` asset, and
+   calls `IAudioService.PlaySfx`. Gameplay code never references audio.
+6. **`ScoreView`** updates through `ScoreModel.Changed` → `ScoreController`.
+
+What a change touches:
+
+| Change | Edit | Untouched |
+|---|---|---|
+| New correct-sort sound | `AudioConfig` asset | All code |
+| Different points or star thresholds | `ScoringConfig` asset | All code |
+| Redesign how bins look | `BinView` prefab | Rules, controllers |
+| Change the sorting rules | `LevelModel` | Views, audio |
+| Remove audio entirely | Delete `Features/Audio` | Gameplay still compiles |
+
+---
+
+## 13. When to bend the rules
+
+- **Tiny, self-contained behaviours** (spinning icon, parallax background, button hover tween) can be one
+  `MonoBehaviour`. They don't need a Model or Controller.
+- **Don't create an interface** until there are two implementations or you need a fake in a test.
+  Services are the exception, because many places depend on them.
+- **If a controller would contain one line of wiring**, let the Installer do it directly.
+- **Cross-cutting display helpers may read one service.** A label component that shows fixed text in the
+  current language (for example `LocalizedText`) can call `Services.TryGet<ILocalizationService>()` in
+  `OnEnable` and refresh on `LanguageChanged`. It holds no game logic, and wiring every fixed label
+  through an Installer would add work without reducing coupling. Text that depends on game state
+  (scores, timers, results) still goes through a Controller.
+- **Per-frame work** (such as a countdown) stays in a plain-C# Controller with a `Tick(float)` method; the
+  scene's Installer forwards `Update` to it. The rule itself lives in a testable Model.
+
+The goal is fewer surprises, not more files.

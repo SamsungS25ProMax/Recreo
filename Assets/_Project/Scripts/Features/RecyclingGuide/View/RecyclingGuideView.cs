@@ -1,0 +1,90 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Recreo.RecyclingGuide
+{
+    /// What the detail panel shows for the selected card, already in the current language.
+    public struct GuideCardDetail
+    {
+        public string Name;
+        public Sprite Icon;
+        public bool Unlocked;
+        public string BinName;
+        public Color BinColor;
+        /// The bin's teaching sentence, or how to unlock the card when it is locked.
+        public string Explanation;
+        /// The item's own hint; empty when it has none.
+        public string Hint;
+    }
+
+    /// The Recycling Guide screen (M2): a count, a grid of item cards and a detail panel.
+    public class RecyclingGuideView : MonoBehaviour
+    {
+        [SerializeField] TMP_Text countLabel;
+        [SerializeField] RectTransform cardContainer;
+        [SerializeField] GuideCardView cardPrefab;
+        [SerializeField] Button backButton;
+
+        [Header("Detail panel")]
+        [SerializeField] TMP_Text pickLabel;
+        [SerializeField] GameObject detailContent;
+        [SerializeField] Image detailIcon;
+        [SerializeField] TMP_Text detailName;
+        [SerializeField] GameObject binPill;
+        [SerializeField] Image binPillBackground;
+        [SerializeField] TMP_Text binLabel;
+        [SerializeField] TMP_Text explanationLabel;
+        [SerializeField] TMP_Text hintLabel;
+        [SerializeField] Sprite lockedIcon;
+        [SerializeField] Color placeholderIconColor = new(0.7f, 0.74f, 0.78f);
+        [SerializeField] Color lockedIconColor = new(0.45f, 0.48f, 0.52f);
+
+        Sprite placeholderIcon;
+
+        public event Action BackClicked;
+
+        void Awake()
+        {
+            placeholderIcon = detailIcon.sprite;
+            backButton.onClick.AddListener(() => BackClicked?.Invoke());
+        }
+
+        public void ShowCount(string text) => countLabel.text = text;
+
+        public GuideCardView AddCard() => Instantiate(cardPrefab, cardContainer);
+
+        public void ShowNothingSelected(string message)
+        {
+            detailContent.SetActive(false);
+            pickLabel.text = message;
+            pickLabel.gameObject.SetActive(true);
+        }
+
+        public void ShowDetail(GuideCardDetail detail)
+        {
+            pickLabel.gameObject.SetActive(false);
+            detailContent.SetActive(true);
+
+            detailName.text = detail.Name;
+            explanationLabel.text = detail.Explanation;
+            hintLabel.text = detail.Hint;
+            hintLabel.gameObject.SetActive(!string.IsNullOrEmpty(detail.Hint));
+            binPill.SetActive(detail.Unlocked);
+
+            if (detail.Unlocked)
+            {
+                detailIcon.sprite = detail.Icon != null ? detail.Icon : placeholderIcon;
+                detailIcon.color = detail.Icon != null ? Color.white : placeholderIconColor;
+                binLabel.text = detail.BinName;
+                binPillBackground.color = detail.BinColor;
+            }
+            else
+            {
+                detailIcon.sprite = lockedIcon;
+                detailIcon.color = lockedIconColor;
+            }
+        }
+    }
+}

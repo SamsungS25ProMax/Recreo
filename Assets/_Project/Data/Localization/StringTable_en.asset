@@ -1,0 +1,319 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b88400fca3072fb46a9bc4aa7cb75d5a, type: 3}
+  m_Name: StringTable_en
+  m_EditorClassIdentifier: Recreo.Core::Recreo.Core.StringTable
+  languageCode: en
+  entries:
+  - key: menu.play
+    value: Play
+  - key: menu.howToPlay
+    value: How to Play
+  - key: menu.achievements
+    value: Achievements
+  - key: menu.settings
+    value: Settings
+  - key: menu.quit
+    value: Quit
+  - key: common.back
+    value: Back
+  - key: common.menu
+    value: Menu
+  - key: howto.title
+    value: How to Play
+  - key: howto.steps
+    value: '1. Look at the waste item.
+
+      2. Drag it into the right bin.
+
+      3.
+      Right on the first try scores the most.
+
+      4. Finish quickly for a time
+      bonus!'
+  - key: howto.tryDragging
+    value: Try dragging me!
+  - key: hud.score
+    value: 'Score: {0}'
+  - key: hud.level
+    value: Level {0}
+  - key: hud.timeUp
+    value: Time's up, keep going!
+  - key: feedback.correct
+    value: Correct!
+  - key: feedback.incorrect
+    value: Incorrect
+  - key: feedback.tryAgain
+    value: Try again
+  - key: feedback.seeHint
+    value: Here's a hint!
+  - key: hint.title
+    value: Hint
+  - key: guide.goesIn
+    value: This item goes in the <b>{0}</b> bin.
+  - key: pause.title
+    value: Paused
+  - key: pause.resume
+    value: Resume
+  - key: results.levelComplete
+    value: Level Complete!
+  - key: results.allComplete
+    value: All Levels Complete!
+  - key: results.itemsScore
+    value: 'Items score: {0}'
+  - key: results.timeBonus
+    value: 'Time bonus: +{0}'
+  - key: results.total
+    value: 'Total: {0}'
+  - key: results.didYouKnow
+    value: Did you know?
+  - key: results.next
+    value: Next Level
+  - key: results.finish
+    value: Finish
+  - key: achievements.title
+    value: Achievements
+  - key: achievements.count
+    value: '{0} of {1} unlocked'
+  - key: achievements.unlockedToast
+    value: Achievement unlocked!
+  - key: settings.title
+    value: Settings
+  - key: settings.language
+    value: Language
+  - key: settings.reset
+    value: Reset progress
+  - key: settings.resetConfirm
+    value: Delete all achievements, Recycling Guide cards and your best Challenge
+      score? This can't be undone.
+  - key: settings.resetYes
+    value: Yes, delete
+  - key: settings.cancel
+    value: Cancel
+  - key: settings.resetDone
+    value: Progress has been reset.
+  - key: rotate.message
+    value: Please turn your device to landscape.
+  - key: category.paper
+    value: Paper
+  - key: category.paper.reason
+    value: Clean, dry paper and cardboard can be recycled.
+  - key: category.plasticmetal
+    value: Plastic & Metal
+  - key: category.plasticmetal.reason
+    value: Rinsed plastic bottles, plastic containers and cans can be recycled.
+  - key: category.glass
+    value: Glass
+  - key: category.glass.reason
+    value: Glass bottles and jars can be recycled. Broken mirrors and plates cannot.
+  - key: category.general
+    value: General Waste
+  - key: category.general.reason
+    value: Food waste and dirty or mixed items that cannot be recycled go here.
+  - key: achievement.first_sort.name
+    value: First Sort
+  - key: achievement.first_sort.desc
+    value: Sort any item correctly.
+  - key: achievement.perfect_level.name
+    value: Perfect Level
+  - key: achievement.perfect_level.desc
+    value: Finish a level with every item right on the first try.
+  - key: achievement.speed_sorter.name
+    value: Speed Sorter
+  - key: achievement.speed_sorter.desc
+    value: Finish a level with at least half the time left.
+  - key: achievement.streak_5.name
+    value: Five in a Row
+  - key: achievement.streak_5.desc
+    value: 5 first-try correct sorts in a row.
+  - key: achievement.tricky_master.name
+    value: Sharp Eye
+  - key: achievement.tricky_master.desc
+    value: Sort 5 tricky items right on the first try in one play.
+  - key: achievement.no_hints.name
+    value: No Hints Needed
+  - key: achievement.no_hints.desc
+    value: Finish Level 3 without the guide appearing.
+  - key: achievement.three_stars_all.name
+    value: Recycling Champion
+  - key: achievement.three_stars_all.desc
+    value: Get 3 stars on all three levels in one play.
+  - key: achievement.finish_all.name
+    value: All Done
+  - key: achievement.finish_all.desc
+    value: Finish all three levels.
+  - key: fact.level1
+    value: Malaysia recycled 31.5% of its waste in 2021, short of its 40% target
+      for 2025.
+  - key: fact.level2
+    value: Malaysia throws away about 39,000 tonnes of solid waste every day.
+  - key: fact.level3
+    value: Food waste is the biggest part of Malaysian household waste, at 30.6%.
+  - key: item.newspaper
+    value: Newspaper
+  - key: item.cardboard_box
+    value: Cardboard box
+  - key: item.office_paper
+    value: Office paper
+  - key: item.magazine
+    value: Magazine
+  - key: item.plastic_water_bottle
+    value: Plastic water bottle
+  - key: item.drink_can
+    value: Drink can
+  - key: item.shampoo_bottle
+    value: Shampoo bottle
+  - key: item.shampoo_bottle.hint
+    value: Rinse it first.
+  - key: item.sardine_tin
+    value: Sardine tin
+  - key: item.sardine_tin.hint
+    value: Rinse it first.
+  - key: item.glass_bottle
+    value: Glass bottle
+  - key: item.jam_jar
+    value: Jam jar
+  - key: item.soy_sauce_bottle
+    value: Soy sauce bottle
+  - key: item.coffee_jar
+    value: Coffee jar (glass)
+  - key: item.egg_tray
+    value: Egg tray
+  - key: item.egg_tray.hint
+    value: Made from paper pulp.
+  - key: item.toilet_roll_tube
+    value: Toilet roll tube
+  - key: item.envelope
+    value: Envelope
+  - key: item.milk_carton
+    value: Milk carton
+  - key: item.milk_carton.hint
+    value: Mostly paper, with thin layers inside.
+  - key: item.biscuit_tin
+    value: Biscuit tin
+  - key: item.yoghurt_cup
+    value: Yoghurt cup
+  - key: item.yoghurt_cup.hint
+    value: Rinse it first.
+  - key: item.detergent_bottle
+    value: Detergent bottle
+  - key: item.aluminium_tray
+    value: Aluminium food tray (clean)
+  - key: item.aluminium_tray.hint
+    value: Metal, as long as it's clean.
+  - key: item.banana_peel
+    value: Banana peel
+  - key: item.banana_peel.hint
+    value: Food waste is not recyclable.
+  - key: item.leftover_rice
+    value: Leftover rice
+  - key: item.used_tissue
+    value: Used tissue
+  - key: item.used_tissue.hint
+    value: Dirty paper can't be recycled.
+  - key: item.greasy_pizza_box
+    value: Greasy pizza box
+  - key: item.greasy_pizza_box.hint
+    value: Oil and food stop paper from being recycled.
+  - key: item.receipt
+    value: Receipt
+  - key: item.receipt.hint
+    value: Shiny receipt paper is not recyclable.
+  - key: item.paper_coffee_cup
+    value: Paper coffee cup
+  - key: item.paper_coffee_cup.hint
+    value: It has a plastic lining inside.
+  - key: item.broken_mirror
+    value: Broken mirror
+  - key: item.broken_mirror.hint
+    value: A mirror isn't bottle glass.
+  - key: item.broken_ceramic_plate
+    value: Broken ceramic plate
+  - key: item.broken_ceramic_plate.hint
+    value: Ceramic isn't glass.
+  - key: item.styrofoam_box
+    value: Styrofoam food box
+  - key: item.styrofoam_box.hint
+    value: Usually not accepted for recycling in Malaysia.
+  - key: item.chip_packet
+    value: Chip packet
+  - key: item.chip_packet.hint
+    value: Mixed plastic and foil layers.
+  - key: item.cereal_box
+    value: Cereal box
+  - key: item.paper_bag
+    value: Paper bag
+  - key: item.plastic_food_container
+    value: Plastic food container (rinsed)
+  - key: item.plastic_food_container.hint
+    value: Rinsed containers can be recycled.
+  - key: item.aerosol_can
+    value: Empty aerosol can
+  - key: item.aerosol_can.hint
+    value: Only when it is completely empty.
+  - key: item.vinegar_bottle
+    value: Vinegar bottle
+  - key: item.glass_juice_bottle
+    value: Glass juice bottle
+  - key: menu.challenge
+    value: Challenge
+  - key: menu.recyclingGuide
+    value: Recycling Guide
+  - key: menu.version
+    value: v{0}
+  - key: setting.campus
+    value: University campus
+  - key: setting.kitchen
+    value: Home kitchen
+  - key: setting.gotongRoyong
+    value: Community clean-up
+  - key: results.contamination
+    value: 'Contamination rate: {0}% ({1} of {2} drops in the wrong bin)'
+  - key: results.contaminationNote
+    value: One item in the wrong bin can contaminate the other recyclables.
+  - key: challenge.rules
+    value: 'Sort as many as you can. Right on the first try: +10 points and +2 seconds.
+      3 mistakes end the run.'
+  - key: challenge.lives
+    value: 'Lives: {0}'
+  - key: challenge.livesLeft
+    value: 'Lives left: {0}'
+  - key: challenge.over
+    value: Challenge Over!
+  - key: challenge.newBest
+    value: New Best Score!
+  - key: challenge.sorted
+    value: 'Right on the first try: {0}'
+  - key: challenge.best
+    value: 'Best score: {0}'
+  - key: challenge.score
+    value: 'Score: {0}'
+  - key: challenge.playAgain
+    value: Play Again
+  - key: recyclingGuide.title
+    value: Recycling Guide
+  - key: recyclingGuide.count
+    value: '{0} of {1} cards unlocked'
+  - key: recyclingGuide.bin
+    value: 'Bin: {0}'
+  - key: recyclingGuide.locked
+    value: Sort this item right on the first try to unlock this card.
+  - key: recyclingGuide.pick
+    value: Pick a card to see its bin and why.
+  - key: achievement.guide_complete.name
+    value: Guide Complete
+  - key: achievement.guide_complete.desc
+    value: Unlock every card in the Recycling Guide.
+  - key: achievement.challenge_champion.name
+    value: Challenge Champion
+  - key: achievement.challenge_champion.desc
+    value: Score 200 points in one Challenge run.
