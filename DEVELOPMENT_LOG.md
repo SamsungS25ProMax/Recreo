@@ -243,6 +243,21 @@ Iteration 3 was planning only, so it has no version.
 - **Issues found:** Defect #5 (A10). No change to the game while it runs.
 - **Next:** As Iteration 4.
 
+#### Iteration 6: Game systems documentation (2026-10-17)
+- **Goal:** A beginner-friendly developer guide to how every mechanic in v1.2 actually works.
+- **Built:** `GAME_SYSTEMS.md`, covering:
+  - the start-up sequence, the layers, the EventBus messages (who sends, who listens), the saved data, every
+    scene's Inspector references (read from the scenes), and Unity / C# concepts explained;
+  - per mechanic: purpose, flow, scripts, design decisions, limits, failure cases, testing and debugging, and
+    what is verified or not tested yet.
+  CLAUDE.md now requires the file to be updated whenever a mechanic changes. One code comment
+  (`RotateDeviceOverlay`) no longer refers to an old planning note.
+- **Tested:** No game change. Facts checked against the project (overlay sorting order 100, the
+  "Clear All PlayerPrefs" menu, company name `DefaultCompany`, no tags / layers / Animator in use).
+- **Issues found:** None. The verification marks show several v1.2 behaviours still not tested in Play Mode
+  (listed in GAME_SYSTEMS.md and A10).
+- **Next:** As Iteration 4.
+
 <!-- Template for new entries:
 #### Iteration N: <title> (YYYY-MM-DD)
 - **Goal:**
