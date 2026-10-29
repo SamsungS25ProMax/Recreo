@@ -3,13 +3,15 @@ using Recreo.Achievements;
 using Recreo.Challenge;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Leaderboard;
+using Recreo.Progress;
 using Recreo.RecyclingGuide;
 using UnityEngine;
 
 namespace Recreo.Systems
 {
     /// Composition root of the persistent Systems prefab: saved progress (achievements, Recycling Guide cards,
-    /// Challenge best score), the rules that unlock them, and the achievement toast. Runs after the Core
+    /// Challenge best score, personal bests, the Challenge leaderboard and the player's nickname), the rules that unlock them, and the achievement toast. Runs after the Core
     /// services, which register themselves first (DefaultExecutionOrder -1000).
     public class SystemsInstaller : MonoBehaviour
     {
@@ -18,6 +20,10 @@ namespace Recreo.Systems
         [SerializeField] string achievementsPrefsKey = "achievements.unlocked";
         [SerializeField] string recyclingGuidePrefsKey = "recyclingGuide.unlocked";
         [SerializeField] string challengeBestPrefsKey = "challenge.best";
+        [SerializeField] string personalBestsPrefsKey = "personalBests";
+        [SerializeField] string leaderboardPrefsKey = "leaderboard.challenge";
+        [SerializeField] string nicknamePrefsKey = "player.nickname";
+        [SerializeField] string journeyFinishedPrefsKey = "journey.finished";
 
         AchievementTracker tracker;
         RecyclingGuideTracker guideTracker;
@@ -31,6 +37,9 @@ namespace Recreo.Systems
             var guideStore = new PlayerPrefsRecyclingGuideStore(recyclingGuidePrefsKey);
             Services.Register<IRecyclingGuideStore>(guideStore);
             Services.Register<IChallengeBestStore>(new PlayerPrefsChallengeBestStore(challengeBestPrefsKey));
+            Services.Register<IPersonalBestStore>(new PlayerPrefsPersonalBestStore(personalBestsPrefsKey));
+            Services.Register<ILeaderboardStore>(new PlayerPrefsLeaderboardStore(leaderboardPrefsKey));
+            Services.Register<IPlayerProfileStore>(new PlayerPrefsPlayerProfileStore(nicknamePrefsKey, journeyFinishedPrefsKey));
 
             tracker = new AchievementTracker(store);
             tracker.Unlocked += id => toasts?.Enqueue(id);

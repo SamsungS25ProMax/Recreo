@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Recreo.Achievements;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Leaderboard;
+using Recreo.Progress;
 using Recreo.RecyclingGuide;
 using UnityEditor;
 using UnityEngine;
@@ -52,6 +54,9 @@ namespace Recreo.Tests
         /// Uses the asset's defaults: 60 s start, +2 s and 10 points per first-try sort, 3 lives.
         public ChallengeConfig Challenge() => Track(ScriptableObject.CreateInstance<ChallengeConfig>());
 
+        /// Uses the asset's defaults: Rookie 0, Smart Sorter 3, Expert 6, Waste Warrior 9 stars; 9 stars at most.
+        public RankConfig Ranks() => Track(ScriptableObject.CreateInstance<RankConfig>());
+
         public void DestroyAll()
         {
             foreach (var obj in created) Object.DestroyImmediate(obj);
@@ -98,6 +103,23 @@ namespace Recreo.Tests
         public void ResetAll() => unlocked.Clear();
     }
 
+    /// Personal-best store that forgets everything when the test ends.
+    public sealed class InMemoryPersonalBestStore : IPersonalBestStore
+    {
+        readonly Dictionary<int, LevelBest> bests = new();
+
+        public int SaveCount { get; private set; }
+        public IReadOnlyDictionary<int, LevelBest> All => bests;
+
+        public void Save(int levelNumber, LevelBest best)
+        {
+            bests[levelNumber] = best;
+            SaveCount++;
+        }
+
+        public void ResetAll() => bests.Clear();
+    }
+
     /// Recycling Guide store that forgets everything when the test ends.
     public sealed class InMemoryRecyclingGuideStore : IRecyclingGuideStore
     {
@@ -106,5 +128,37 @@ namespace Recreo.Tests
         public bool IsUnlocked(string itemId) => unlocked.Contains(itemId);
         public bool Unlock(string itemId) => unlocked.Add(itemId);
         public void ResetAll() => unlocked.Clear();
+    }
+
+    /// Leaderboard store that forgets everything when the test ends.
+    public sealed class InMemoryLeaderboardStore : ILeaderboardStore
+    {
+        List<LeaderboardEntry> saved = new();
+
+        public int SaveCount { get; private set; }
+        public IReadOnlyList<LeaderboardEntry> Load() => saved.ConvertAll(entry => entry.Copy());
+
+        public void Save(IReadOnlyList<LeaderboardEntry> entries)
+        {
+            saved = new List<LeaderboardEntry>(entries);
+            SaveCount++;
+        }
+
+        public void Clear() => saved.Clear();
+    }
+
+    /// Player profile (nickname, Journey finished) that forgets everything when the test ends.
+    public sealed class InMemoryPlayerProfileStore : IPlayerProfileStore
+    {
+        public string Nickname { get; private set; } = string.Empty;
+        public bool JourneyFinished { get; private set; }
+        public void SetNickname(string nickname) => Nickname = NicknameRules.Clean(nickname);
+        public void MarkJourneyFinished() => JourneyFinished = true;
+
+        public void ResetAll()
+        {
+            Nickname = string.Empty;
+            JourneyFinished = false;
+        }
     }
 }

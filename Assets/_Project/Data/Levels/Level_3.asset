@@ -34,6 +34,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 543544289bd0e66419adb8adbd6e6da7, type: 2}
   - {fileID: 11400000, guid: 628f386fb5863e1448a574ec78bc248b, type: 2}
   timeLimitSeconds: 80
+  maxOnScreen: 4
+  itemLifetimeSeconds: 6
+  spawnDelaySeconds: 0.6
   settingKey: setting.gotongRoyong
   background: {fileID: 21300000, guid: 47b2cec13dd9d9c4190861dcf4d28ba9, type: 3}
   factKey: fact.level3

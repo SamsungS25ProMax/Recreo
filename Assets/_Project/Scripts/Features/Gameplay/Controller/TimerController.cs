@@ -35,6 +35,7 @@ namespace Recreo.Gameplay
             timer.TimeRanOut += OnTimeRanOut;
             hud.HideTimeUp();
             shownText = null;
+            shownWarning = false;
             Refresh();
         }
 
@@ -64,6 +65,9 @@ namespace Recreo.Gameplay
             var warning = timer.RemainingSeconds <= WarningSeconds;
             if (display == shownText && warning == shownWarning) return;
 
+            // The clock turning red is news (for its sound); in Challenge it can happen more than once.
+            if (warning && !shownWarning && timer.RemainingSeconds > 0f) EventBus<ClockLow>.Publish(new ClockLow());
+
             shownText = display;
             shownWarning = warning;
             hud.ShowTime(display, warning);
@@ -71,6 +75,7 @@ namespace Recreo.Gameplay
 
         void OnTimeRanOut()
         {
+            EventBus<TimeUp>.Publish(new TimeUp());
             if (showTimeUpMessage) hud.ShowTimeUp(text.Get(TextKeys.HudTimeUp));
         }
 

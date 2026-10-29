@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Recreo.Challenge;
 using Recreo.Core;
 using Recreo.Gameplay;
@@ -17,8 +18,9 @@ namespace Recreo.Achievements
         readonly IAchievementStore store;
         int streak;
         int trickyFirstTry;
-        int levelsCompleted;
-        int threeStarLevels;
+        // By level number, so playing a level again (D34) doesn't count it twice.
+        readonly HashSet<int> levelsCompleted = new();
+        readonly HashSet<int> threeStarLevels = new();
 
         public AchievementTracker(IAchievementStore store) => this.store = store;
 
@@ -29,6 +31,7 @@ namespace Recreo.Achievements
         {
             EventBus<PlayStarted>.Subscribe(OnPlayStarted);
             EventBus<ItemSorted>.Subscribe(OnItemSorted);
+            EventBus<ItemMissed>.Subscribe(OnItemMissed);
             EventBus<LevelCompleted>.Subscribe(OnLevelCompleted);
             EventBus<GuideCardUnlocked>.Subscribe(OnGuideCardUnlocked);
             EventBus<ChallengeFinished>.Subscribe(OnChallengeFinished);
@@ -38,6 +41,7 @@ namespace Recreo.Achievements
         {
             EventBus<PlayStarted>.Unsubscribe(OnPlayStarted);
             EventBus<ItemSorted>.Unsubscribe(OnItemSorted);
+            EventBus<ItemMissed>.Unsubscribe(OnItemMissed);
             EventBus<LevelCompleted>.Unsubscribe(OnLevelCompleted);
             EventBus<GuideCardUnlocked>.Unsubscribe(OnGuideCardUnlocked);
             EventBus<ChallengeFinished>.Unsubscribe(OnChallengeFinished);
@@ -48,8 +52,8 @@ namespace Recreo.Achievements
         {
             streak = 0;
             trickyFirstTry = 0;
-            levelsCompleted = 0;
-            threeStarLevels = 0;
+            levelsCompleted.Clear();
+            threeStarLevels.Clear();
         }
 
         public void OnItemSorted(ItemSorted evt)
@@ -70,11 +74,14 @@ namespace Recreo.Achievements
             if (trickyFirstTry >= TrickyTarget) Unlock(AchievementIds.TrickyMaster);
         }
 
+        /// An item that disappeared breaks the first-try streak, like a mistake (D27).
+        public void OnItemMissed(ItemMissed evt) => streak = 0;
+
         public void OnLevelCompleted(LevelCompleted evt)
         {
             var result = evt.Result;
-            levelsCompleted++;
-            if (result.Stars == 3) threeStarLevels++;
+            levelsCompleted.Add(result.LevelNumber);
+            if (result.Stars == 3) threeStarLevels.Add(result.LevelNumber);
 
             if (result.AllFirstTry) Unlock(AchievementIds.PerfectLevel);
             if (result.LimitSeconds > 0f && result.RemainingSeconds >= result.LimitSeconds / 2f)
@@ -84,7 +91,7 @@ namespace Recreo.Achievements
 
             Unlock(AchievementIds.FinishAll);
             if (!result.GuideShown) Unlock(AchievementIds.NoHints);
-            if (levelsCompleted == evt.TotalLevels && threeStarLevels == evt.TotalLevels)
+            if (levelsCompleted.Count == evt.TotalLevels && threeStarLevels.Count == evt.TotalLevels)
                 Unlock(AchievementIds.ThreeStarsAll);
         }
 

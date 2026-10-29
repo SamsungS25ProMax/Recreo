@@ -1,6 +1,7 @@
 using System;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Progress;
 
 namespace Recreo.Achievements
 {
@@ -10,7 +11,7 @@ namespace Recreo.Achievements
         readonly ISceneLoader scenes;
 
         public AchievementsController(AchievementsView view, AchievementCatalog catalog, IAchievementStore store,
-            ILocalizationService text, ISceneLoader scenes)
+            PersonalBests bests, RankConfig ranks, ILocalizationService text, ISceneLoader scenes)
         {
             this.view = view;
             this.scenes = scenes;
@@ -24,6 +25,11 @@ namespace Recreo.Achievements
                     text.Get(TextKeys.AchievementDescription(id)), isUnlocked);
             }
             view.ShowCount(text.Format(TextKeys.AchievementsCount, unlocked, catalog.Ids.Count));
+
+            // e.g. "Smart Sorter · 4 of 9 stars" (D38)
+            var stars = bests.TotalStars;
+            view.ShowRank(text.Format(TextKeys.AchievementsRank, text.Get(RankTitle.Key(stars, ranks)), stars,
+                ranks.MaxStars));
 
             view.BackClicked += OnBackClicked;
         }

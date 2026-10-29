@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_aerosol_can
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: aerosol_can
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b5817cd67f027d64c9e0c7b7668ed186, type: 3}
   category: 1
   isTricky: 0

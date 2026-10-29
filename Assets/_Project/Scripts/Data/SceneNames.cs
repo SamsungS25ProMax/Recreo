@@ -10,5 +10,6 @@ namespace Recreo
         public const string RecyclingGuide = "RecyclingGuide";
         public const string Achievements = "Achievements";
         public const string Settings = "Settings";
+        public const string Leaderboard = "Leaderboard";
     }
 }

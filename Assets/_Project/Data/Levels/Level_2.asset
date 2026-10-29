@@ -28,7 +28,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8beb8160626a16041a74bf5289b5888e, type: 2}
   - {fileID: 11400000, guid: c78e6b2a14998fc4f94d86504311cd6b, type: 2}
   timeLimitSeconds: 60
+  maxOnScreen: 3
+  itemLifetimeSeconds: 8
+  spawnDelaySeconds: 0.7
   settingKey: setting.kitchen
   background: {fileID: 21300000, guid: 149fe0414a2db32469dfe89729902026, type: 3}
   factKey: fact.level2
-  factSource: Zainal (2024)
+  factSource: MIDA (2021)

@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using Recreo.Data;
+
+namespace Recreo.Gameplay
+{
+    /// The items currently on screen (D27). Spawns a new one when there is room (with a short gap between
+    /// spawns), counts down each item's lifetime, and reports an item that runs out. Plain C#, ticked every
+    /// frame, so every rule can be unit tested. It knows nothing about points: the level or Challenge model
+    /// decides what a sort or a miss means.
+    public class ItemField
+    {
+        readonly Func<WasteItemData> takeNext;
+        readonly List<FieldItem> active = new();
+        float spawnCooldown;
+        int nextId;
+
+        /// takeNext returns the next item to show, or null when there are no more.
+        public ItemField(Func<WasteItemData> takeNext, int maxOnScreen, float lifetimeSeconds, float spawnDelaySeconds)
+        {
+            this.takeNext = takeNext;
+            MaxOnScreen = maxOnScreen;
+            LifetimeSeconds = lifetimeSeconds;
+            SpawnDelaySeconds = spawnDelaySeconds;
+        }
+
+        public event Action<FieldItem> Spawned;
+        /// Raised when an item's time runs out. It has already left the field.
+        public event Action<FieldItem> Expired;
+
+        /// These can change during play (Challenge mode gets harder); new items use the new values.
+        public int MaxOnScreen { get; set; }
+        public float LifetimeSeconds { get; set; }
+        public float SpawnDelaySeconds { get; set; }
+
+        public IReadOnlyList<FieldItem> Active => active;
+        /// True once takeNext has run out of items.
+        public bool SourceEmpty { get; private set; }
+        public bool IsEmpty => SourceEmpty && active.Count == 0;
+        public bool IsStopped { get; private set; }
+
+        public void Tick(float deltaSeconds)
+        {
+            if (IsStopped || deltaSeconds <= 0f) return;
+
+            for (var i = active.Count - 1; i >= 0; i--)
+            {
+                var item = active[i];
+                if (item.Held) continue;
+
+                item.TimeLeft = Math.Max(0f, item.TimeLeft - deltaSeconds);
+                if (item.TimeLeft > 0f) continue;
+
+                active.RemoveAt(i);
+                spawnCooldown = Math.Max(spawnCooldown, SpawnDelaySeconds);
+                Expired?.Invoke(item);
+                if (IsStopped) return; // a listener may stop the field (e.g. Challenge out of lives)
+            }
+
+            spawnCooldown = Math.Max(0f, spawnCooldown - deltaSeconds);
+            if (SourceEmpty || active.Count >= MaxOnScreen || spawnCooldown > 0f) return;
+
+            var data = takeNext();
+            if (data == null)
+            {
+                SourceEmpty = true;
+                return;
+            }
+
+            var spawned = new FieldItem(nextId++, data, LifetimeSeconds);
+            active.Add(spawned);
+            spawnCooldown = SpawnDelaySeconds;
+            Spawned?.Invoke(spawned);
+        }
+
+        /// The item was sorted correctly and leaves the field.
+        public void Remove(FieldItem item)
+        {
+            if (active.Remove(item)) spawnCooldown = Math.Max(spawnCooldown, SpawnDelaySeconds);
+        }
+
+        public void SetHeld(FieldItem item, bool held) => item.Held = held;
+
+        /// No more ticking, spawning or expiring (end of a level or a run).
+        public void Stop() => IsStopped = true;
+    }
+}

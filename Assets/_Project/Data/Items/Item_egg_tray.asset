@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_egg_tray
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: egg_tray
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d47cb33ea85c6274b8f36bfe4967f165, type: 3}
   category: 0
   isTricky: 1

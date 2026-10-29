@@ -1429,6 +1429,8 @@ GameObject:
   m_Component:
   - component: {fileID: 984876443}
   - component: {fileID: 984876444}
+  - component: {fileID: 984876446}
+  - component: {fileID: 984876445}
   m_Layer: 0
   m_Name: Cards
   m_TagString: Untagged
@@ -1479,6 +1481,33 @@ MonoBehaviour:
   m_Spacing: {x: 10, y: 10}
   m_Constraint: 1
   m_ConstraintCount: 6
+--- !u!114 &984876445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 984876442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec35ca1d21366e43a5adcf5d785571c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Recreo::Recreo.Common.ListStagger
+  delayBetween: 0.03
+  itemSeconds: 0.25
+  slideFrom: {x: 0, y: -24}
+--- !u!225 &984876446
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 984876442}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1004365530
 GameObject:
   m_ObjectHideFlags: 0
@@ -2078,6 +2107,8 @@ MonoBehaviour:
   backButton: {fileID: 16522363}
   pickLabel: {fileID: 883472076}
   detailContent: {fileID: 1691621031}
+  detailGroup: {fileID: 1691621033}
+  detailFadeSeconds: 0.2
   detailIcon: {fileID: 336729384}
   detailName: {fileID: 1244823961}
   binPill: {fileID: 888098134}
@@ -2097,6 +2128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1691621032}
+  - component: {fileID: 1691621033}
   m_Layer: 0
   m_Name: Content
   m_TagString: Untagged
@@ -2128,6 +2160,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &1691621033
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1691621031}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

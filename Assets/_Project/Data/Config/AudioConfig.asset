@@ -12,9 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82da61b1c5d69184b8dd25aa3c71525e, type: 3}
   m_Name: AudioConfig
   m_EditorClassIdentifier: Recreo::Recreo.Data.AudioConfig
-  menuMusic: {fileID: 0}
-  gameplayMusic: {fileID: 0}
-  correct: {fileID: 0}
-  error: {fileID: 0}
-  click: {fileID: 0}
-  levelComplete: {fileID: 0}
+  menuMusic: {fileID: 8300000, guid: d893fad513a0a17408e243769d1e353d, type: 3}
+  gameplayMusic: {fileID: 8300000, guid: 3a4c6a7b6b059e6418cb1ab03410ccd7, type: 3}
+  challengeMusic: {fileID: 8300000, guid: 8f87aac00f5635b43824642b9495b126, type: 3}
+  click: {fileID: 8300000, guid: 5ed8b83126ab76444bcd50b0fbc80cfd, type: 3}
+  hover: {fileID: 0}
+  itemAppear: {fileID: 0}
+  pickUp: {fileID: 8300000, guid: fc5e86ef6f3a3c948bdafaa0b23ec512, type: 3}
+  correct: {fileID: 8300000, guid: 4d972a5884d25c744908f4ba1269679b, type: 3}
+  error: {fileID: 8300000, guid: 46d60d885d0bdf44e9c0ddcd5f46daa1, type: 3}
+  guide: {fileID: 8300000, guid: 12c01a98e0ed1b344a75c052e266b8a0, type: 3}
+  itemWarning: {fileID: 0}
+  missed: {fileID: 8300000, guid: 60d1f0fca93538647b7df4edc8e7f329, type: 3}
+  streak: {fileID: 8300000, guid: 17aed6faa56613f4fa7881f7d706ccde, type: 3}
+  comboStart: {fileID: 8300000, guid: 400fae8f46f02f44cadb4362d37ba35d, type: 3}
+  goldenAppear: {fileID: 8300000, guid: 3683bf83892e2c44082218fa95faf466, type: 3}
+  countdown: {fileID: 8300000, guid: 12d54e9a2abe1ce44bd7f0080bb0db5f, type: 3}
+  countdownGo: {fileID: 8300000, guid: dfbf0b80cb570ce40946e659d870e517, type: 3}
+  clockLow: {fileID: 8300000, guid: 07189d87932ad3548a4a9c4dd640e4b5, type: 3}
+  timeUp: {fileID: 8300000, guid: 6d25ee0b25ed7a640a230527b594bfd9, type: 3}
+  levelComplete: {fileID: 8300000, guid: f93cc4e428d897d4fab7a0072776760b, type: 3}
+  challengeOver: {fileID: 8300000, guid: 876d7cbfd7b60284e90b299b2f6b2f97, type: 3}
+  newRecord: {fileID: 8300000, guid: d372840e219a9844dbedce6018aacb7a, type: 3}
+  achievementUnlocked: {fileID: 8300000, guid: 142cb5ea19bbaf24c956e6a7ba1df93a, type: 3}
+  guideCardUnlocked: {fileID: 8300000, guid: 9d4a8f9f693e4eb4e9380f87926e2742, type: 3}
+  starPop: {fileID: 8300000, guid: 9d6f8385f4f889d4fb806c3f54df7626, type: 3}
+  personalBest: {fileID: 8300000, guid: ebd7708aa0c97584db8fca91378028ba, type: 3}
+  rankUp: {fileID: 8300000, guid: 557f36687ee3c5244baf8bd254482a3b, type: 3}

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_plastic_water_bottle
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: plastic_water_bottle
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a025419ae2944814a9be3c6480c99d81, type: 3}
   category: 1
   isTricky: 0

@@ -15,9 +15,12 @@ namespace Recreo.Gameplay
         public readonly float LimitSeconds;
         public readonly int WrongDrops;
         public readonly int TotalDrops;
+        /// Items that disappeared before they were sorted (D27).
+        public readonly int Missed;
 
         public LevelResult(int levelNumber, int itemsScore, int timeBonus, int stars, bool allFirstTry,
-            bool guideShown, float remainingSeconds, float limitSeconds, int wrongDrops = 0, int totalDrops = 0)
+            bool guideShown, float remainingSeconds, float limitSeconds, int wrongDrops = 0, int totalDrops = 0,
+            int missed = 0)
         {
             LevelNumber = levelNumber;
             ItemsScore = itemsScore;
@@ -29,6 +32,7 @@ namespace Recreo.Gameplay
             LimitSeconds = limitSeconds;
             WrongDrops = wrongDrops;
             TotalDrops = totalDrops;
+            Missed = missed;
         }
 
         public int Total => ItemsScore + TimeBonus;
@@ -38,6 +42,6 @@ namespace Recreo.Gameplay
         public static LevelResult Create(LevelModel level, int itemsScore, LevelTimer timer, ScoringConfig scoring) =>
             new(level.LevelNumber, itemsScore, timer.TimeBonus(scoring.TimeBonusPerSecond),
                 StarRating.Calculate(level.FirstTryAccuracy, scoring), level.AllFirstTry, level.GuideShown,
-                timer.RemainingSeconds, timer.LimitSeconds, level.WrongDropCount, level.DropCount);
+                timer.RemainingSeconds, timer.LimitSeconds, level.WrongDropCount, level.DropCount, level.MissedCount);
     }
 }

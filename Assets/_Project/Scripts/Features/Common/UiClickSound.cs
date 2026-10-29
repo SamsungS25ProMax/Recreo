@@ -6,10 +6,15 @@ namespace Recreo.Common
 {
     public readonly struct UiClicked { }
 
-    /// Announces a button click so the Audio feature can play the click cue.
-    [RequireComponent(typeof(Button))]
+    /// Announces a click on a button, or a tick on a checkbox (Toggle), so the Audio feature can play the click cue.
     public class UiClickSound : MonoBehaviour
     {
-        void Awake() => GetComponent<Button>().onClick.AddListener(() => EventBus<UiClicked>.Publish(new UiClicked()));
+        void Awake()
+        {
+            if (TryGetComponent(out Button button)) button.onClick.AddListener(Publish);
+            else if (TryGetComponent(out Toggle toggle)) toggle.onValueChanged.AddListener(_ => Publish());
+        }
+
+        static void Publish() => EventBus<UiClicked>.Publish(new UiClicked());
     }
 }

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_receipt
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: receipt
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3948a13028906cc41983f5c8dd7ec8a7, type: 3}
   category: 3
   isTricky: 1

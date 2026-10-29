@@ -299,6 +299,7 @@ GameObject:
   - component: {fileID: 5997925565472052707}
   - component: {fileID: 7547998262350781450}
   - component: {fileID: 931042651797011240}
+  - component: {fileID: 8128251867409901618}
   m_Layer: 0
   m_Name: UI_GuideCard
   m_TagString: Untagged
@@ -409,6 +410,21 @@ MonoBehaviour:
   lockedStrip: {r: 0.7, g: 0.72, b: 0.75, a: 1}
   unlockedIconColor: {r: 0.7, g: 0.74, b: 0.78, a: 1}
   lockedIconColor: {r: 0.45, g: 0.48, b: 0.52, a: 1}
+--- !u!114 &8128251867409901618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7423810431128759493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16fa6ebc962bee045b3b61d9aad786ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Recreo::Recreo.Common.HoverFeedback
+  hoverScale: 1.05
+  seconds: 0.1
+  tooltip: {fileID: 0}
 --- !u!1 &7736817522390461179
 GameObject:
   m_ObjectHideFlags: 0

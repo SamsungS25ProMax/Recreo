@@ -31,15 +31,16 @@ MonoBehaviour:
   - key: howto.title
     value: How to Play
   - key: howto.steps
-    value: '1. Look at the waste item.
+    value: '1. Waste items pop up around the screen and vanish if left too long.
 
-      2. Drag it into the right bin.
+      2.
+      Drag each one into the right bin.
 
-      3.
-      Right on the first try scores the most.
+      3. Point at or tap an item to see
+      its name.
 
-      4. Finish quickly for a time
-      bonus!'
+      4. Right on the first try scores the most. Finish fast for
+      a time bonus!'
   - key: howto.tryDragging
     value: Try dragging me!
   - key: hud.score
@@ -80,6 +81,8 @@ MonoBehaviour:
     value: Next Level
   - key: results.finish
     value: Finish
+  - key: results.retry
+    value: Retry Level
   - key: achievements.title
     value: Achievements
   - key: achievements.count
@@ -93,8 +96,8 @@ MonoBehaviour:
   - key: settings.reset
     value: Reset progress
   - key: settings.resetConfirm
-    value: Delete all achievements, Recycling Guide cards and your best Challenge
-      score? This can't be undone.
+    value: Delete all achievements, Recycling Guide cards, personal bests, your best
+      Challenge score and your nickname? The leaderboard is kept. This can't be undone.
   - key: settings.resetYes
     value: Yes, delete
   - key: settings.cancel
@@ -155,7 +158,8 @@ MonoBehaviour:
     value: Malaysia recycled 31.5% of its waste in 2021, short of its 40% target
       for 2025.
   - key: fact.level2
-    value: Malaysia throws away about 39,000 tonnes of solid waste every day.
+    value: Malaysia produces an estimated 38,427 tonnes of solid waste a day, about
+      1.17 kg per person.
   - key: fact.level3
     value: Food waste is the biggest part of Malaysian household waste, at 30.6%.
   - key: item.newspaper
@@ -282,7 +286,7 @@ MonoBehaviour:
     value: One item in the wrong bin can contaminate the other recyclables.
   - key: challenge.rules
     value: 'Sort as many as you can. Right on the first try: +10 points and +2 seconds.
-      3 mistakes end the run.'
+      A mistake or a missed item costs a life.'
   - key: challenge.lives
     value: 'Lives: {0}'
   - key: challenge.livesLeft
@@ -317,3 +321,95 @@ MonoBehaviour:
     value: Challenge Champion
   - key: achievement.challenge_champion.desc
     value: Score 200 points in one Challenge run.
+  - key: menu.chooseMode
+    value: Choose a Mode
+  - key: menu.journey
+    value: Journey
+  - key: menu.journeyDesc
+    value: 'Three levels: campus, home kitchen and gotong-royong.'
+  - key: menu.challengeDesc
+    value: Sort as many as you can before time or lives run out.
+  - key: feedback.missed
+    value: Missed!
+  - key: guide.missedNote
+    value: 'Belongs in: {0}'
+  - key: streak.label
+    value: x{0} in a row!
+  - key: countdown.go
+    value: Go!
+  - key: results.missed
+    value: 'Missed: {0}'
+  - key: results.best
+    value: 'Best: {0}'
+  - key: results.newBest
+    value: New best!
+  - key: results.rankUp
+    value: 'Rank up!
+
+      {0}'
+  - key: achievements.rank
+    value: "{0} \xB7 {1} of {2} stars"
+  - key: rank.rookie
+    value: Recycling Rookie
+  - key: rank.smartSorter
+    value: Smart Sorter
+  - key: rank.expert
+    value: Recycling Expert
+  - key: rank.warrior
+    value: Waste Warrior
+  - key: pause.restart
+    value: Restart
+  - key: settings.audio
+    value: Sound
+  - key: settings.music
+    value: Music
+  - key: settings.sfx
+    value: Sound effects
+  - key: settings.volumePercent
+    value: '{0}%'
+  - key: bin.contamination
+    value: '{0}%'
+  - key: challenge.golden
+    value: 'Golden items: {0} of {1}'
+  - key: challenge.combo
+    value: Combo!
+  - key: menu.leaderboard
+    value: Leaderboard
+  - key: leaderboard.title
+    value: Leaderboard
+  - key: leaderboard.subtitle
+    value: "Challenge \xB7 scores on this device"
+  - key: leaderboard.empty
+    value: No scores yet. Finish all three Journey levels, choose a nickname, then
+      play Challenge.
+  - key: leaderboard.changeNickname
+    value: Change nickname
+  - key: leaderboard.placed
+    value: '#{0} on the leaderboard!'
+  - key: leaderboard.needJourney
+    value: Finish all three Journey levels to join the leaderboard.
+  - key: leaderboard.needNickname
+    value: Choose a nickname on the Leaderboard screen to join.
+  - key: nickname.title
+    value: Journey complete!
+  - key: nickname.changeTitle
+    value: Change your nickname
+  - key: nickname.message
+    value: Choose a nickname for the Challenge leaderboard on this device.
+  - key: nickname.rules
+    value: "3\u201312 letters, numbers or spaces. Use a nickname, not your real name."
+  - key: nickname.placeholder
+    value: Your nickname
+  - key: nickname.save
+    value: Save
+  - key: nickname.skip
+    value: Skip
+  - key: settings.clearLeaderboard
+    value: Clear leaderboard
+  - key: settings.clearLeaderboardConfirm
+    value: Delete every score on this device's Challenge leaderboard? This can't
+      be undone.
+  - key: settings.clearLeaderboardDone
+    value: The leaderboard has been cleared.
+  - key: settings.reduceMotion
+    value: Reduce animations

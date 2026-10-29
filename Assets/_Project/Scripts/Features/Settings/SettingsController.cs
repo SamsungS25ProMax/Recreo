@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Leaderboard;
 
 namespace Recreo.Settings
 {
@@ -11,23 +12,36 @@ namespace Recreo.Settings
         readonly SettingsView view;
         readonly ILocalizationService text;
         readonly IReadOnlyList<IResettableProgress> progress;
+        readonly ILeaderboardStore leaderboard;
+        readonly IMotionSettings motion;
         readonly ISceneLoader scenes;
+        // Which button opened the confirmation: Reset progress or Clear leaderboard.
+        bool confirmingClear;
 
-        /// progress: everything Reset progress clears (achievements, Recycling Guide cards, Challenge best score).
+        /// progress: everything Reset progress clears (achievements, Recycling Guide cards, Challenge best score,
+        /// personal bests, the nickname and the Journey-finished mark). The language, the volumes and the leaderboard
+        /// are kept; Clear leaderboard empties the leaderboard only (D41). motion: the Reduce animations setting (D37),
+        /// also kept by Reset.
         public SettingsController(SettingsView view, ILocalizationService text,
-            IReadOnlyList<IResettableProgress> progress, ISceneLoader scenes)
+            IReadOnlyList<IResettableProgress> progress, ILeaderboardStore leaderboard, IMotionSettings motion,
+            ISceneLoader scenes)
         {
             this.view = view;
             this.text = text;
             this.progress = progress;
+            this.leaderboard = leaderboard;
+            this.motion = motion;
             this.scenes = scenes;
 
             view.ShowLanguage(text.Language);
-            view.ShowConfirm(false);
+            ShowReduceMotion();
+            view.HideConfirm();
             view.ShowStatus(null);
 
             view.LanguageChosen += OnLanguageChosen;
+            view.ReduceMotionChanged += OnReduceMotionChanged;
             view.ResetClicked += OnResetClicked;
+            view.ClearLeaderboardClicked += OnClearLeaderboardClicked;
             view.ConfirmClicked += OnConfirmClicked;
             view.CancelClicked += OnCancelClicked;
             view.BackClicked += OnBackClicked;
@@ -41,14 +55,34 @@ namespace Recreo.Settings
             view.ShowStatus(null);
         }
 
-        void OnResetClicked() => view.ShowConfirm(true);
-        void OnCancelClicked() => view.ShowConfirm(false);
+        void OnReduceMotionChanged(bool on) => motion.SetReduceMotion(on);
+
+        void ShowReduceMotion() => view.ShowReduceMotion(motion.ReduceMotion);
+
+        void OnResetClicked() => OpenConfirm(false);
+        void OnClearLeaderboardClicked() => OpenConfirm(true);
+        void OnCancelClicked() => view.HideConfirm();
+
+        void OpenConfirm(bool clear)
+        {
+            confirmingClear = clear;
+            view.ShowStatus(null);
+            view.ShowConfirm(text.Get(clear ? TextKeys.SettingsClearLeaderboardConfirm : TextKeys.SettingsResetConfirm));
+        }
 
         void OnConfirmClicked()
         {
-            foreach (var saved in progress) saved.ResetAll();
-            view.ShowConfirm(false);
-            view.ShowStatus(text.Get(TextKeys.SettingsResetDone));
+            if (confirmingClear)
+            {
+                leaderboard.Clear();
+            }
+            else
+            {
+                foreach (var saved in progress) saved.ResetAll();
+            }
+
+            view.HideConfirm();
+            view.ShowStatus(text.Get(confirmingClear ? TextKeys.SettingsClearLeaderboardDone : TextKeys.SettingsResetDone));
         }
 
         void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
@@ -56,7 +90,9 @@ namespace Recreo.Settings
         public void Dispose()
         {
             view.LanguageChosen -= OnLanguageChosen;
+            view.ReduceMotionChanged -= OnReduceMotionChanged;
             view.ResetClicked -= OnResetClicked;
+            view.ClearLeaderboardClicked -= OnClearLeaderboardClicked;
             view.ConfirmClicked -= OnConfirmClicked;
             view.CancelClicked -= OnCancelClicked;
             view.BackClicked -= OnBackClicked;

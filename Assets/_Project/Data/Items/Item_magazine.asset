@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_magazine
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: magazine
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8d31f6814fa773d4190dd00034e92fdb, type: 3}
   category: 0
   isTricky: 0

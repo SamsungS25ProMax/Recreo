@@ -37,6 +37,21 @@ namespace Recreo.Tests
             for (var i = 0; i < times; i++) tracker.OnItemSorted(evt);
         }
 
+        // A missed item breaks the streak (D27)
+
+        [Test]
+        public void Streak_IsBrokenByAMissedItem()
+        {
+            Sort(4, FirstTry());
+            tracker.OnItemMissed(new ItemMissed("jam_jar", false));
+            Sort(4, FirstTry());
+
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.Streak5));
+
+            tracker.OnItemSorted(FirstTry());
+            Assert.IsTrue(store.IsUnlocked(AchievementIds.Streak5));
+        }
+
         // guide_complete (M2)
 
         [Test]
@@ -198,6 +213,40 @@ namespace Recreo.Tests
         {
             tracker.OnLevelCompleted(Level(1, stars: 3));
             tracker.OnLevelCompleted(Level(2, stars: 2));
+            tracker.OnLevelCompleted(Level(3, stars: 3));
+
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.ThreeStarsAll));
+        }
+
+        // Retry (D34): a level played again counts once, by its number.
+
+        [Test]
+        public void ThreeStarsAll_CountsALevelOnce_WhenItIsPlayedAgain()
+        {
+            tracker.OnLevelCompleted(Level(1, stars: 3));
+            tracker.OnLevelCompleted(Level(1, stars: 3));
+            tracker.OnLevelCompleted(Level(2, stars: 3));
+            tracker.OnLevelCompleted(Level(3, stars: 3));
+
+            Assert.IsTrue(store.IsUnlocked(AchievementIds.ThreeStarsAll));
+        }
+
+        [Test]
+        public void ThreeStarsAll_CountsARetryThatReachesThreeStars()
+        {
+            tracker.OnLevelCompleted(Level(1, stars: 2, allFirstTry: false));
+            tracker.OnLevelCompleted(Level(1, stars: 3));
+            tracker.OnLevelCompleted(Level(2, stars: 3));
+            tracker.OnLevelCompleted(Level(3, stars: 3));
+
+            Assert.IsTrue(store.IsUnlocked(AchievementIds.ThreeStarsAll));
+        }
+
+        [Test]
+        public void ThreeStarsAll_NotWhenALevelWasNeverFinished()
+        {
+            tracker.OnLevelCompleted(Level(1, stars: 3));
+            tracker.OnLevelCompleted(Level(1, stars: 3));
             tracker.OnLevelCompleted(Level(3, stars: 3));
 
             Assert.IsFalse(store.IsUnlocked(AchievementIds.ThreeStarsAll));

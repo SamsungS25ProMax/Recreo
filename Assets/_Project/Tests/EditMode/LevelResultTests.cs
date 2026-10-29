@@ -28,7 +28,8 @@ namespace Recreo.Tests
             var level = new LevelModel(
                 data.Level(1, TwoBins, Enumerable.Range(0, items).Select(i => data.Item($"i{i}", TwoBins[i % 2])).ToArray()),
                 data.Scoring(), score, new Random(3));
-            while (!level.IsComplete) level.Sort(level.CurrentItem.Category);
+            for (var next = level.TakeNext(); next != null; next = level.TakeNext())
+                level.Sort(new FieldItem(level.SpawnedCount, next, 10f), next.Category);
             return level;
         }
 
@@ -57,6 +58,27 @@ namespace Recreo.Tests
 
             Assert.AreEqual(0, result.TimeBonus);
             Assert.AreEqual(80, result.Total);
+        }
+
+        [Test]
+        public void MissedItems_AreCounted_AndCostStars()
+        {
+            var level = new LevelModel(
+                data.Level(1, TwoBins, Enumerable.Range(0, 4).Select(i => data.Item($"m{i}", TwoBins[i % 2])).ToArray()),
+                data.Scoring(), score, new Random(3));
+            for (var i = 0; i < 3; i++)
+            {
+                var item = new FieldItem(i, level.TakeNext(), 10f);
+                level.Sort(item, item.Data.Category);
+            }
+            level.Miss(new FieldItem(3, level.TakeNext(), 10f));
+
+            var result = LevelResult.Create(level, score.Value, new LevelTimer(60f), data.Scoring());
+
+            Assert.AreEqual(1, result.Missed);
+            Assert.AreEqual(30, result.ItemsScore);
+            Assert.AreEqual(2, result.Stars, "3 of 4 right first time = 75 % = 2 stars.");
+            Assert.IsFalse(result.AllFirstTry);
         }
 
         [Test]

@@ -143,6 +143,26 @@ namespace Recreo.Tests
             Assert.IsNotNull(level.Background, $"Level {number} has no setting picture.");
         }
 
+        // Items on screen (D27): harder levels have more items at once and shorter lifetimes.
+        [TestCase(1, 2, 10f)]
+        [TestCase(2, 3, 8f)]
+        [TestCase(3, 4, 6f)]
+        public void Levels_SpawnSettingsGetHarder(int number, int maxOnScreen, float lifetime)
+        {
+            var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
+
+            Assert.AreEqual(maxOnScreen, level.MaxOnScreen, "items on screen");
+            Assert.AreEqual(lifetime, level.ItemLifetimeSeconds, "item lifetime");
+            Assert.Greater(level.ItemLifetimeSeconds, 2f, "An item must live longer than its 2-second warning.");
+        }
+
+        [Test]
+        public void EveryItem_HasAPicture()
+        {
+            var missing = LoadAll<WasteItemData>(ItemsFolder).Where(i => i.Icon == null).Select(i => i.Id).ToList();
+            CollectionAssert.IsEmpty(missing, "Items without a picture.");
+        }
+
         [Test]
         public void EveryItem_IsInExactlyOneLevel()
         {
@@ -169,6 +189,21 @@ namespace Recreo.Tests
             Assert.IsNotNull(config, "ChallengeConfig.asset is missing.");
             Assert.IsNotEmpty(config.FactKeys);
             foreach (var key in config.FactKeys) AssertKeyInBothTables(key);
+        }
+
+        [Test]
+        public void RankConfig_StartsAtZero_GoesUp_AndEveryTitleHasText()
+        {
+            var ranks = AssetDatabase.LoadAssetAtPath<RankConfig>($"{ConfigFolder}/RankConfig.asset");
+            Assert.IsNotNull(ranks, "RankConfig.asset is missing.");
+            Assert.IsNotEmpty(ranks.Tiers);
+            Assert.AreEqual(0, ranks.Tiers[0].minStars, "The first title must start at 0 stars.");
+            for (var i = 1; i < ranks.Tiers.Count; i++)
+                Assert.Greater(ranks.Tiers[i].minStars, ranks.Tiers[i - 1].minStars, "Titles must go up in stars.");
+            foreach (var tier in ranks.Tiers) AssertKeyInBothTables(tier.titleKey);
+
+            var levels = LoadAll<LevelData>(LevelsFolder);
+            Assert.AreEqual(3 * levels.Count, ranks.MaxStars, "MaxStars must be 3 per Journey level.");
         }
 
         [Test]

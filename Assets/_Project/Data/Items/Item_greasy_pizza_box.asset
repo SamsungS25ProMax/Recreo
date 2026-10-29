@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_greasy_pizza_box
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: greasy_pizza_box
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 85ea110d63732324998e608e502bbe62, type: 3}
   category: 3
   isTricky: 1

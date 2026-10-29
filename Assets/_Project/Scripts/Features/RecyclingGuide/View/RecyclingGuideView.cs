@@ -1,4 +1,6 @@
 using System;
+using Recreo.Common;
+using Recreo.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +32,9 @@ namespace Recreo.RecyclingGuide
         [Header("Detail panel")]
         [SerializeField] TMP_Text pickLabel;
         [SerializeField] GameObject detailContent;
+        [Tooltip("Optional: fades the detail in when a card is picked (D37). On Detail/Content.")]
+        [SerializeField] CanvasGroup detailGroup;
+        [SerializeField, Min(0f)] float detailFadeSeconds = 0.2f;
         [SerializeField] Image detailIcon;
         [SerializeField] TMP_Text detailName;
         [SerializeField] GameObject binPill;
@@ -42,6 +47,7 @@ namespace Recreo.RecyclingGuide
         [SerializeField] Color lockedIconColor = new(0.45f, 0.48f, 0.52f);
 
         Sprite placeholderIcon;
+        Coroutine detailFade;
 
         public event Action BackClicked;
 
@@ -85,6 +91,12 @@ namespace Recreo.RecyclingGuide
                 detailIcon.sprite = lockedIcon;
                 detailIcon.color = lockedIconColor;
             }
+
+            // The new card's details fade in over the old ones.
+            if (detailGroup == null || !isActiveAndEnabled) return;
+            if (detailFade != null) StopCoroutine(detailFade);
+            detailGroup.alpha = 0f;
+            detailFade = StartCoroutine(UiTween.Fade(detailGroup, 1f, detailFadeSeconds, true, Ease.OutQuad));
         }
     }
 }

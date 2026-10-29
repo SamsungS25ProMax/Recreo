@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_cardboard_box
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: cardboard_box
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 378298ebcad3eb44c9afbdf06361aa68, type: 3}
   category: 0
   isTricky: 0

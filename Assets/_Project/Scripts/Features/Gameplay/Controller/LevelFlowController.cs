@@ -3,10 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Leaderboard;
+using Recreo.Progress;
 
 namespace Recreo.Gameplay
 {
-    /// Level progression: sets up each level (bins, setting, HUD, timer), shows results, and moves on or back to the menu.
+    /// Level progression: sets up each level (bins, setting, HUD, timer), plays the 3-2-1, runs the level,
+    /// shows the results (with the level's personal best and any rank-up, D38), and moves on, plays the level again,
+    /// or goes back to the menu. Restart (from the pause menu) starts the current level again at once. Finishing the
+    /// final level marks Journey as finished on this device, and Finish asks for a nickname before the menu (D41).
     public class LevelFlowController : IDisposable
     {
         readonly IReadOnlyList<LevelData> levels;
@@ -16,16 +21,24 @@ namespace Recreo.Gameplay
         readonly TimerController timers;
         readonly HudView hud;
         readonly SceneryView scenery;
+        readonly CountdownView countdown;
         readonly IReadOnlyList<BinView> bins;
         readonly ResultsView results;
         readonly ILocalizationService text;
         readonly ISceneLoader scenes;
+        readonly PersonalBests bests;
+        readonly RankConfig ranks;
+        readonly IPlayerProfileStore profile;
+        readonly NicknamePrompt nickname;
         readonly Random random;
         int levelIndex;
+        bool playing;
 
         public LevelFlowController(IReadOnlyList<LevelData> levels, ScoringConfig scoring, ScoreModel score,
             SortingController sorting, TimerController timers, HudView hud, SceneryView scenery,
-            IReadOnlyList<BinView> bins, CategoryCatalog catalog, ResultsView results, ILocalizationService text, ISceneLoader scenes, Random random)
+            CountdownView countdown, IReadOnlyList<BinView> bins, CategoryCatalog catalog, ResultsView results,
+            ILocalizationService text, ISceneLoader scenes, PersonalBests bests, RankConfig ranks,
+            IPlayerProfileStore profile, NicknamePrompt nickname, Random random)
         {
             this.levels = levels;
             this.scoring = scoring;
@@ -34,18 +47,28 @@ namespace Recreo.Gameplay
             this.timers = timers;
             this.hud = hud;
             this.scenery = scenery;
+            this.countdown = countdown;
             this.bins = bins;
             this.results = results;
             this.text = text;
             this.scenes = scenes;
+            this.bests = bests;
+            this.ranks = ranks;
+            this.profile = profile;
+            this.nickname = nickname;
             this.random = random;
 
             Bins.Setup(bins, catalog, text);
 
-            sorting.AllItemsSorted += timers.Stop;
+            sorting.AllItemsDone += timers.Stop;
             sorting.LevelFinished += OnLevelFinished;
+            countdown.Stepped += OnCountdownStepped;
             results.NextClicked += OnNextClicked;
+            results.RetryClicked += OnRetryClicked;
             results.MenuClicked += OnMenuClicked;
+            results.StarShown += OnStarShown;
+            results.NewBestShown += OnNewBestShown;
+            results.RankUpShown += OnRankUpShown;
         }
 
         bool IsFinalLevel => levelIndex >= levels.Count - 1;
@@ -56,24 +79,61 @@ namespace Recreo.Gameplay
             StartLevel(0);
         }
 
+        /// Every frame: the clock and the items move only while a level is being played (not during the 3-2-1).
+        public void Tick(float deltaSeconds)
+        {
+            if (!playing) return;
+
+            timers.Tick(deltaSeconds);
+            sorting.Tick(deltaSeconds);
+        }
+
+        /// Starts the current level again from the beginning (pause menu → Restart). Like Retry Level, it is not a
+        /// new play, so "in one play" achievements carry on.
+        public void Restart()
+        {
+            sorting.Abort();
+            StartLevel(levelIndex);
+        }
+
         void StartLevel(int index)
         {
             levelIndex = index;
+            playing = false;
             var data = levels[index];
 
             results.Hide();
-            foreach (var bin in bins) bin.SetVisible(data.Categories.Contains(bin.Category));
+            foreach (var bin in bins)
+            {
+                bin.SetVisible(data.Categories.Contains(bin.Category));
+                bin.HideMeter(); // each level and retry starts clean (D39)
+            }
             hud.ShowLevel(text.Format(TextKeys.HudLevel, data.LevelNumber));
             hud.ShowSetting(string.IsNullOrEmpty(data.SettingKey) ? null : text.Get(data.SettingKey));
             scenery.Show(data.Background);
+            score.Reset();
             timers.Begin(new LevelTimer(data.TimeLimitSeconds));
-            sorting.Begin(new LevelModel(data, scoring, score, random));
+
+            countdown.Play(new[] { "3", "2", "1", text.Get(TextKeys.CountdownGo) }, () =>
+            {
+                sorting.Begin(new LevelModel(data, scoring, score, random));
+                playing = true;
+            });
         }
+
+        void OnCountdownStepped(int index, bool isGo) => EventBus<CountdownTicked>.Publish(new CountdownTicked(isGo));
 
         void OnLevelFinished(LevelModel level)
         {
+            playing = false;
             var result = LevelResult.Create(level, score.Value, timers.Current, scoring);
             EventBus<LevelCompleted>.Publish(new LevelCompleted(result, levels.Count, IsFinalLevel));
+
+            // Personal best and rank title (D38): every result counts, retries too.
+            var best = bests.Submit(result.LevelNumber, result.Total, result.Stars);
+            var rankUp = RankTitle.Index(best.StarsAfter, ranks) > RankTitle.Index(best.StarsBefore, ranks);
+            // Finishing the last level lets this device's player join the Challenge leaderboard (D41).
+            if (IsFinalLevel) profile.MarkJourneyFinished();
 
             results.Show(new ResultsDisplay
             {
@@ -81,29 +141,54 @@ namespace Recreo.Gameplay
                 ItemsScore = text.Format(TextKeys.ResultsItemsScore, result.ItemsScore),
                 TimeBonus = text.Format(TextKeys.ResultsTimeBonus, result.TimeBonus),
                 Total = text.Format(TextKeys.ResultsTotal, result.Total),
+                TotalValue = result.Total,
+                TotalFormat = text.Get(TextKeys.ResultsTotal),
+                Best = text.Format(TextKeys.ResultsBest, best.BestTotal),
+                IsNewBest = best.IsNewBest,
+                RankUp = rankUp ? text.Format(TextKeys.ResultsRankUp, text.Get(RankTitle.Key(best.StarsAfter, ranks))) : null,
+                Missed = text.Format(TextKeys.ResultsMissed, result.Missed),
                 Contamination = text.Format(TextKeys.ResultsContamination, result.ContaminationPercent,
                     result.WrongDrops, result.TotalDrops),
                 Stars = result.Stars,
                 Fact = text.Get(level.Data.FactKey),
                 NextLabel = text.Get(IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
-                ShowMenuButton = !IsFinalLevel
+                ShowMenuButton = !IsFinalLevel,
+                ShowRetryButton = true
             });
         }
 
         void OnNextClicked()
         {
-            if (IsFinalLevel) scenes.Load(SceneNames.MainMenu);
+            // After every finished Journey: choose or confirm a nickname, then the menu (D41).
+            if (IsFinalLevel) nickname.Open(TextKeys.NicknameTitle, _ => scenes.Load(SceneNames.MainMenu));
             else StartLevel(levelIndex + 1);
         }
 
+        // Play the same level again (D34). Not a new play: "in one play" achievement counts carry on.
+        void OnRetryClicked() => StartLevel(levelIndex);
+
         void OnMenuClicked() => scenes.Load(SceneNames.MainMenu);
+
+        // The results card reveals its stars and badges one by one (D37); each lit star and badge has a sound.
+        void OnStarShown(bool lit)
+        {
+            if (lit) EventBus<ResultStarShown>.Publish(new ResultStarShown());
+        }
+
+        void OnNewBestShown() => EventBus<PersonalBestShown>.Publish(new PersonalBestShown());
+        void OnRankUpShown() => EventBus<RankUpShown>.Publish(new RankUpShown());
 
         public void Dispose()
         {
-            sorting.AllItemsSorted -= timers.Stop;
+            sorting.AllItemsDone -= timers.Stop;
             sorting.LevelFinished -= OnLevelFinished;
+            countdown.Stepped -= OnCountdownStepped;
             results.NextClicked -= OnNextClicked;
+            results.RetryClicked -= OnRetryClicked;
             results.MenuClicked -= OnMenuClicked;
+            results.StarShown -= OnStarShown;
+            results.NewBestShown -= OnNewBestShown;
+            results.RankUpShown -= OnRankUpShown;
         }
     }
 }

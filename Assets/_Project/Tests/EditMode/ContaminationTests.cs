@@ -27,8 +27,18 @@ namespace Recreo.Tests
             data.Level(1, TwoBins, Enumerable.Range(0, items).Select(i => data.Item($"i{i}", TwoBins[i % 2])).ToArray()),
             data.Scoring(), score, new Random(2));
 
-        static WasteCategory Wrong(LevelModel level) =>
-            level.CurrentItem.Category == WasteCategory.Paper ? WasteCategory.PlasticMetal : WasteCategory.Paper;
+        static WasteCategory Wrong(FieldItem item) =>
+            item.Data.Category == WasteCategory.Paper ? WasteCategory.PlasticMetal : WasteCategory.Paper;
+
+        /// One wrong drop on the first item, then every item sorted correctly.
+        static void PlayWithOneMistake(LevelModel level)
+        {
+            var first = new FieldItem(0, level.TakeNext(), 10f);
+            level.Sort(first, Wrong(first));
+            level.Sort(first, first.Data.Category);
+            for (var next = level.TakeNext(); next != null; next = level.TakeNext())
+                level.Sort(new FieldItem(level.SpawnedCount, next, 10f), next.Category);
+        }
 
         [TestCase(0, 0, 0)]
         [TestCase(0, 8, 0)]
@@ -56,8 +66,7 @@ namespace Recreo.Tests
         {
             var level = NewLevel(4);
 
-            level.Sort(Wrong(level));
-            while (!level.IsComplete) level.Sort(level.CurrentItem.Category);
+            PlayWithOneMistake(level);
 
             Assert.AreEqual(1, level.WrongDropCount);
             Assert.AreEqual(5, level.DropCount);
@@ -68,8 +77,7 @@ namespace Recreo.Tests
         public void LevelResult_CarriesTheContaminationRate()
         {
             var level = NewLevel(8);
-            level.Sort(Wrong(level));
-            while (!level.IsComplete) level.Sort(level.CurrentItem.Category);
+            PlayWithOneMistake(level);
 
             var result = LevelResult.Create(level, score.Value, new LevelTimer(60f), data.Scoring());
 

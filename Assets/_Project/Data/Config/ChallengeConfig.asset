@@ -16,6 +16,19 @@ MonoBehaviour:
   secondsPerFirstTry: 2
   pointsPerFirstTry: 10
   lives: 3
+  startMaxOnScreen: 2
+  maxOnScreenCap: 5
+  startLifetimeSeconds: 9
+  minLifetimeSeconds: 4
+  lifetimeStepSeconds: 0.5
+  itemsPerStep: 5
+  spawnDelaySeconds: 0.7
+  comboAfterFirstTries: 5
+  comboPoints: 15
+  goldenAfterSorts: 5
+  goldenOneIn: 12
+  goldenPointsMultiplier: 2
+  goldenSeconds: 3
   factKeys:
   - fact.level1
   - fact.level2

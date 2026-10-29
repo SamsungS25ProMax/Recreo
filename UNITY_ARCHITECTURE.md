@@ -543,7 +543,7 @@ constructor, so Views and Models never see the registry.
 
 ## 8. Scenes, prefabs and placeholders
 
-- **One scene per major screen.** Overlays (feedback popups, pause, results) are panels inside a scene,
+- **One scene per major screen.** Overlays (pause, results) are panels inside a scene,
   shown and hidden by their controller.
 - **Scene names live in one place**, never as string literals scattered around the code:
   ```csharp
@@ -637,18 +637,20 @@ functional testing.
 
 ## 12. Worked example: one interaction, end to end
 
-In a drag-and-drop sorting game, the player drops an item into a bin:
+In Recreo, the player drops an item card into a bin:
 
-1. **`BinView`** (View) receives Unity's `OnDrop` callback and raises `ItemDropped(bin, item)`. It does
+1. **`BinView`** (View) receives Unity's `OnDrop` callback and raises `ItemDropped(bin, card)`. It does
    not know whether the drop was correct.
-2. **`SortingController`** (Controller) handles the event and calls `levelModel.Sort(item, bin.Category)`.
-3. **`LevelModel`** (Model) applies the rules: it adds points to `ScoreModel` if correct, counts the
-   attempt, advances to the next item, and raises `Completed` when none remain.
-4. **`SortingController`** tells `FeedbackView` to show the correct or incorrect popup, and publishes
-   `EventBus<ItemSorted>`.
-5. **`GameplaySfx`** (Audio feature) hears `ItemSorted`, picks the clip from an `AudioConfig` asset, and
-   calls `IAudioService.PlaySfx`. Gameplay code never references audio.
-6. **`ScoreView`** updates through `ScoreModel.Changed` → `ScoreController`.
+2. **`ItemFieldPresenter`** (Controller) looks up which item that card shows and raises `Dropped(item, bin)`.
+3. **`SortingController`** (Controller) handles it and calls `levelModel.Sort(item, bin.Category)`.
+4. **`LevelModel`** (Model) applies the rules: points for this item's attempt go to `ScoreModel` if correct;
+   a wrong drop is counted, and the guide is due after enough mistakes. It returns a `SortResult`.
+5. **`SortingController`** publishes `EventBus<ItemSorted>` and asks the presenter to show the result:
+   the card shrinks into the bin and the bin shows "+10", or the card goes back and the bin shows "Salah".
+6. **`GameAudio`** (Audio feature) hears `ItemSorted`, picks the clip from the `AudioConfig` asset, and
+   calls `IAudioService.PlaySfx`. Gameplay code never references audio. `AchievementTracker` and
+   `RecyclingGuideTracker` hear the same message.
+7. **`HudView`** shows the new score through `ScoreModel.Changed` → `ScoreController`.
 
 What a change touches:
 
@@ -673,7 +675,10 @@ What a change touches:
   current language (for example `LocalizedText`) can call `Services.TryGet<ILocalizationService>()` in
   `OnEnable` and refresh on `LanguageChanged`. It holds no game logic, and wiring every fixed label
   through an Installer would add work without reducing coupling. Text that depends on game state
-  (scores, timers, results) still goes through a Controller.
+  (scores, timers, results) still goes through a Controller. The animation helper `UiTween` is the second
+  example: it reads the player's Reduce animations setting (`IMotionSettings`, through
+  `MotionPreference.Reduced`) so every tween can jump to its end without each view being handed the
+  setting. Like `LocalizedText`, it only changes how things look, never what the game does.
 - **Per-frame work** (such as a countdown) stays in a plain-C# Controller with a `Tick(float)` method; the
   scene's Installer forwards `Update` to it. The rule itself lives in a testable Model.
 

@@ -1,123 +1,140 @@
 using System;
-using System.Collections.Generic;
 using Recreo.Core;
 using Recreo.Data;
 
 namespace Recreo.Gameplay
 {
-    /// The core loop: drop → rule check → feedback → retry or next item.
+    /// A level's sorting rules on top of the items on screen (D27): a drop → LevelModel.Sort → points, or a
+    /// retry (with the guide after repeated mistakes); an item that runs out of time → a miss. Raises
+    /// AllItemsDone the moment every item has been sorted or missed (to stop the clock), and LevelFinished a
+    /// moment later, once the last animation has played.
     public class SortingController : IDisposable
     {
-        readonly DraggableItemView item;
-        readonly IReadOnlyList<BinView> bins;
-        readonly FeedbackView feedback;
-        readonly HintView hint;
+        const float FinishDelaySeconds = 1.3f;
+
+        readonly ItemFieldPresenter presenter;
+        readonly StreakView streakView;
         readonly ILocalizationService text;
+        readonly StreakCounter streak = new();
 
         LevelModel level;
-        bool advanceAfterFeedback;
+        ItemField field;
+        float finishDelay = -1f;
 
-        /// Raised the moment the last item is sorted correctly (before its feedback popup closes).
-        public event Action AllItemsSorted;
-        /// Raised after the last feedback popup closes; the results screen opens next.
+        public event Action AllItemsDone;
         public event Action<LevelModel> LevelFinished;
 
-        public SortingController(DraggableItemView item, IReadOnlyList<BinView> bins, FeedbackView feedback,
-            HintView hint, ILocalizationService text)
+        public SortingController(ItemFieldPresenter presenter, StreakView streakView, ILocalizationService text)
         {
-            this.item = item;
-            this.bins = bins;
-            this.feedback = feedback;
-            this.hint = hint;
+            this.presenter = presenter;
+            this.streakView = streakView;
             this.text = text;
 
-            foreach (var bin in bins) bin.ItemDropped += OnItemDropped;
-            feedback.Hidden += OnFeedbackHidden;
+            presenter.Dropped += OnDropped;
+            presenter.Missed += OnMissed;
         }
 
         public void Begin(LevelModel newLevel)
         {
             level = newLevel;
-            feedback.HideImmediate();
-            ClearGuide();
-
-            if (level.IsComplete)
-            {
-                AllItemsSorted?.Invoke();
-                LevelFinished?.Invoke(level);
-            }
-            else
-            {
-                PresentCurrentItem();
-            }
+            field = new ItemField(level.TakeNext, level.Data.MaxOnScreen, level.Data.ItemLifetimeSeconds,
+                level.Data.SpawnDelaySeconds);
+            presenter.ClearGuide();
+            presenter.Bind(field);
+            streak.Reset();
+            streakView.Hide();
+            finishDelay = -1f;
         }
 
-        void OnItemDropped(BinView bin)
+        /// Stops the level at once and removes its items, without results (Restart from the pause menu).
+        public void Abort()
+        {
+            field?.Stop();
+            presenter.Unbind();
+            presenter.ClearAll();
+            streak.Reset();
+            streakView.Hide();
+            finishDelay = -1f;
+            level = null;
+            field = null;
+        }
+
+        /// Every frame while the level is being played.
+        public void Tick(float deltaSeconds)
+        {
+            field?.Tick(deltaSeconds);
+            presenter.Tick();
+            if (finishDelay < 0f) return;
+
+            finishDelay -= deltaSeconds;
+            if (finishDelay > 0f) return;
+
+            finishDelay = -1f;
+            LevelFinished?.Invoke(level);
+        }
+
+        void OnDropped(FieldItem item, BinView bin)
         {
             if (level == null || level.IsComplete)
             {
-                item.ReturnHome();
+                presenter.ReturnHome(item);
                 return;
             }
 
-            var result = level.Sort(bin.Category);
+            var result = level.Sort(item, bin.Category);
             EventBus<ItemSorted>.Publish(new ItemSorted(result.Correct, result.Attempt, result.ShowGuide,
-                result.Item.IsTricky, result.Item.Id));
-            item.SetInteractable(false);
-            advanceAfterFeedback = result.Correct;
+                item.Data.IsTricky, item.Data.Id));
+            // The bin's own meter moves in the same frame as its bounce or shake (D39).
+            bin.ShowContamination(level.PerBin.Rate(bin.Category),
+                text.Format(TextKeys.BinContamination, level.PerBin.Percent(bin.Category)));
 
             if (result.Correct)
             {
-                item.AcceptInto(bin.DropPoint);
-                ClearGuide();
-                feedback.ShowCorrect(text.Get(TextKeys.FeedbackCorrect), $"+{result.Points}");
-                if (level.IsComplete) AllItemsSorted?.Invoke();
+                field.Remove(item);
+                presenter.Accept(item, bin, $"+{result.Points}");
+                ShowStreak(streak.Hit(result.Attempt == 1));
+                CheckDone();
                 return;
             }
 
-            item.ReturnHome();
-            var incorrect = text.Get(TextKeys.FeedbackIncorrect);
-            if (result.ShowGuide)
-            {
-                hint.Show(GuideMessage.Build(result.Item, text));
-                foreach (var b in bins) b.SetHighlighted(b.Category == result.CorrectCategory);
-                feedback.ShowIncorrect(incorrect, text.Get(TextKeys.FeedbackSeeHint));
-            }
-            else
-            {
-                feedback.ShowIncorrect(incorrect, text.Get(TextKeys.FeedbackTryAgain));
-            }
+            streak.Reset();
+            presenter.Reject(item, bin, text.Get(TextKeys.FeedbackIncorrect),
+                result.ShowGuide ? GuideMessage.Build(item.Data, text) : null);
         }
 
-        void OnFeedbackHidden()
+        void OnMissed(FieldItem item)
         {
-            if (!advanceAfterFeedback)
-            {
-                item.SetInteractable(true); // retry the same item
-                return;
-            }
+            if (level == null || level.IsComplete) return;
 
-            if (level.IsComplete) LevelFinished?.Invoke(level);
-            else PresentCurrentItem();
+            level.Miss(item);
+            streak.Reset();
+            EventBus<ItemMissed>.Publish(new ItemMissed(item.Data.Id, item.Data.IsTricky));
+            var bin = text.Get(TextKeys.CategoryName(item.Data.Category));
+            presenter.ShowMissed(item, text.Format(TextKeys.GuideMissedNote, bin), text.Get(TextKeys.FeedbackMissed));
+            CheckDone();
         }
 
-        void PresentCurrentItem()
+        void CheckDone()
         {
-            var current = level.CurrentItem;
-            item.Show(text.Get(TextKeys.ItemName(current)), current.Icon);
-            item.SetInteractable(true);
+            if (!level.IsComplete) return;
+
+            field.Stop();
+            AllItemsDone?.Invoke();
+            finishDelay = FinishDelaySeconds;
         }
 
-        void ClearGuide()
+        void ShowStreak(int count)
         {
-            hint.Hide();
-            foreach (var bin in bins) bin.SetHighlighted(false);
+            if (count < 2) return;
+
+            streakView.Show(text.Format(TextKeys.StreakLabel, count));
+            EventBus<StreakReached>.Publish(new StreakReached(count));
         }
 
         public void Dispose()
         {
-            foreach (var bin in bins) bin.ItemDropped -= OnItemDropped;
-            feedback.Hidden -= OnFeedbackHidden;
+            presenter.Dropped -= OnDropped;
+            presenter.Missed -= OnMissed;
         }
     }
 }

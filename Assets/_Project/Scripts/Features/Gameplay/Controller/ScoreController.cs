@@ -20,7 +20,7 @@ namespace Recreo.Gameplay
             Show(model.Value);
         }
 
-        void Show(int score) => view.ShowScore(text.Format(TextKeys.HudScore, score));
+        void Show(int score) => view.ShowScore(score, text.Get(TextKeys.HudScore));
 
         public void Dispose() => model.Changed -= Show;
     }

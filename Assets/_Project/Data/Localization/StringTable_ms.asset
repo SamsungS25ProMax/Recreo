@@ -31,15 +31,16 @@ MonoBehaviour:
   - key: howto.title
     value: Cara Bermain
   - key: howto.steps
-    value: '1. Lihat item sisa.
+    value: '1. Item sisa muncul di merata tempat dan hilang jika dibiarkan.
 
-      2. Seret item ke tong yang betul.
+      2.
+      Seret setiap item ke tong yang betul.
 
-      3.
-      Betul pada cubaan pertama = mata paling tinggi.
+      3. Halakan tetikus atau ketik
+      item untuk melihat namanya.
 
-      4. Selesai lebih cepat
-      untuk bonus masa!'
+      4. Betul pada cubaan pertama = mata paling
+      tinggi. Selesai cepat untuk bonus masa!'
   - key: howto.tryDragging
     value: Cuba seret saya!
   - key: hud.score
@@ -80,6 +81,8 @@ MonoBehaviour:
     value: Tahap Seterusnya
   - key: results.finish
     value: Selesai
+  - key: results.retry
+    value: Ulang Tahap
   - key: achievements.title
     value: Pencapaian
   - key: achievements.count
@@ -93,8 +96,9 @@ MonoBehaviour:
   - key: settings.reset
     value: Set semula kemajuan
   - key: settings.resetConfirm
-    value: Padam semua pencapaian, kad Panduan Kitar Semula dan skor terbaik Cabaran?
-      Tindakan ini tidak boleh dibatalkan.
+    value: Padam semua pencapaian, kad Panduan Kitar Semula, rekod peribadi, skor
+      terbaik Cabaran dan nama samaran anda? Papan pendahulu dikekalkan. Tindakan
+      ini tidak boleh dibatalkan.
   - key: settings.resetYes
     value: Ya, padam
   - key: settings.cancel
@@ -158,7 +162,8 @@ MonoBehaviour:
     value: Malaysia mengitar semula 31.5% sisanya pada tahun 2021, kurang daripada
       sasaran 40% untuk tahun 2025.
   - key: fact.level2
-    value: Malaysia membuang kira-kira 39,000 tan sisa pepejal setiap hari.
+    value: Malaysia menghasilkan anggaran 38,427 tan sisa pepejal sehari, iaitu kira-kira
+      1.17 kg bagi setiap orang.
   - key: fact.level3
     value: Sisa makanan ialah bahagian terbesar sisa isi rumah di Malaysia, iaitu
       30.6%.
@@ -287,7 +292,7 @@ MonoBehaviour:
       yang lain.
   - key: challenge.rules
     value: 'Isih seberapa banyak yang boleh. Betul pada cubaan pertama: +10 mata
-      dan +2 saat. 3 kesilapan menamatkan cabaran.'
+      dan +2 saat. Salah atau terlepas: hilang satu nyawa.'
   - key: challenge.lives
     value: 'Nyawa: {0}'
   - key: challenge.livesLeft
@@ -322,3 +327,96 @@ MonoBehaviour:
     value: Juara Cabaran
   - key: achievement.challenge_champion.desc
     value: Dapatkan 200 mata dalam satu cabaran.
+  - key: menu.chooseMode
+    value: Pilih Mod
+  - key: menu.journey
+    value: Kembara
+  - key: menu.journeyDesc
+    value: 'Tiga tahap: kampus, dapur rumah dan gotong-royong.'
+  - key: menu.challengeDesc
+    value: Isih seberapa banyak yang boleh sebelum masa atau nyawa habis.
+  - key: feedback.missed
+    value: Terlepas!
+  - key: guide.missedNote
+    value: 'Sepatutnya: {0}'
+  - key: streak.label
+    value: x{0} berturut-turut!
+  - key: countdown.go
+    value: Mula!
+  - key: results.missed
+    value: 'Terlepas: {0}'
+  - key: results.best
+    value: 'Terbaik: {0}'
+  - key: results.newBest
+    value: Rekod baharu!
+  - key: results.rankUp
+    value: 'Naik pangkat!
+
+      {0}'
+  - key: achievements.rank
+    value: "{0} \xB7 {1} daripada {2} bintang"
+  - key: rank.rookie
+    value: Perantis Kitar Semula
+  - key: rank.smartSorter
+    value: Pengasing Bijak
+  - key: rank.expert
+    value: Pakar Kitar Semula
+  - key: rank.warrior
+    value: Wira Sisa
+  - key: pause.restart
+    value: Mula Semula
+  - key: settings.audio
+    value: Bunyi
+  - key: settings.music
+    value: Muzik
+  - key: settings.sfx
+    value: Kesan bunyi
+  - key: settings.volumePercent
+    value: '{0}%'
+  - key: bin.contamination
+    value: '{0}%'
+  - key: challenge.golden
+    value: 'Item emas: {0} daripada {1}'
+  - key: challenge.combo
+    value: Kombo!
+  - key: menu.leaderboard
+    value: Papan Pendahulu
+  - key: leaderboard.title
+    value: Papan Pendahulu
+  - key: leaderboard.subtitle
+    value: "Cabaran \xB7 skor pada peranti ini"
+  - key: leaderboard.empty
+    value: Belum ada skor. Tamatkan ketiga-tiga tahap Kembara, pilih nama samaran,
+      kemudian main Cabaran.
+  - key: leaderboard.changeNickname
+    value: Tukar nama samaran
+  - key: leaderboard.placed
+    value: Tempat ke-{0} di papan pendahulu!
+  - key: leaderboard.needJourney
+    value: Tamatkan ketiga-tiga tahap Kembara untuk menyertai papan pendahulu.
+  - key: leaderboard.needNickname
+    value: Pilih nama samaran di skrin Papan Pendahulu untuk menyertainya.
+  - key: nickname.title
+    value: Kembara selesai!
+  - key: nickname.changeTitle
+    value: Tukar nama samaran anda
+  - key: nickname.message
+    value: Pilih nama samaran untuk papan pendahulu Cabaran pada peranti ini.
+  - key: nickname.rules
+    value: "3\u201312 huruf, nombor atau ruang. Gunakan nama samaran, bukan nama
+      sebenar."
+  - key: nickname.placeholder
+    value: Nama samaran anda
+  - key: nickname.save
+    value: Simpan
+  - key: nickname.skip
+    value: Langkau
+  - key: settings.clearLeaderboard
+    value: Kosongkan papan pendahulu
+  - key: settings.clearLeaderboardConfirm
+    value: Padam semua skor dalam papan pendahulu Cabaran pada peranti ini? Tindakan
+      ini tidak boleh dibatalkan.
+  - key: settings.clearLeaderboardDone
+    value: Papan pendahulu telah dikosongkan.
+  - key: settings.reduceMotion
+    value: Kurangkan animasi

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_glass_bottle
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: glass_bottle
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3da494aebda26ec44806b357c1c51696, type: 3}
   category: 2
   isTricky: 0

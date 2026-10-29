@@ -1,6 +1,10 @@
 using System;
+using System.Collections;
+using Recreo.Common;
+using Recreo.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Recreo.Gameplay
@@ -12,25 +16,52 @@ namespace Recreo.Gameplay
         public string ItemsScore;
         public string TimeBonus;
         public string Total;
+        /// The total as a number and its text with one {0} (e.g. "Jumlah: {0}"), so the card can count it up (D37).
+        /// An empty TotalFormat shows Total as it is.
+        public int TotalValue;
+        public string TotalFormat;
+        /// The level's best total (D38). Empty hides the line (Challenge mode).
+        public string Best;
+        /// The total beat the level's best: shows the "New best!" badge (D38).
+        public bool IsNewBest;
+        /// "Rank up! [title]" when this result raised the rank (D38). Empty hides the badge.
+        public string RankUp;
         /// Contamination rate line (M1).
         public string Contamination;
+        /// Items that disappeared before they were sorted (D27).
+        public string Missed;
         public int Stars;
         /// Challenge mode has no stars.
         public bool HideStars;
         public string Fact;
         public string NextLabel;
         public bool ShowMenuButton;
+        /// Levels only: play the same level again (D34).
+        public bool ShowRetryButton;
+        /// Challenge only: "Golden items: N of M" (D40). Empty hides the line.
+        public string Golden;
+        /// Challenge only: the leaderboard place, or how to join it (D41). Empty hides the line.
+        public string Leaderboard;
     }
 
-    /// Level Complete screen (storyboard Scene 6): score breakdown, contamination rate, stars and a recycling
-    /// fact (D11, D14, M1). Challenge mode reuses it for the end of a run.
-    public class ResultsView : MonoBehaviour
+    /// Level Complete screen (storyboard Scene 6): score breakdown, the level's best, contamination rate, stars and a
+    /// recycling fact (D11, D14, D38, M1), with Menu, Retry (D34) and Next. Challenge mode reuses it for the end of
+    /// a run. The card pops in (D37), then reveals itself in order (real time): the total counts up, the stars pop in
+    /// one by one, then the "New best!" and "Rank up!" badges, then the buttons fade in. A tap anywhere on the panel
+    /// skips to the end; with Reduce animations everything shows at once.
+    public class ResultsView : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] TMP_Text titleLabel;
         [SerializeField] TMP_Text itemsScoreLabel;
         [SerializeField] TMP_Text timeBonusLabel;
         [SerializeField] TMP_Text totalLabel;
+        [SerializeField] TMP_Text bestLabel;
         [SerializeField] TMP_Text contaminationLabel;
+        [SerializeField] TMP_Text missedLabel;
+        [Tooltip("Challenge only: the golden-items line, in the space the stars use in a level (D40).")]
+        [SerializeField] TMP_Text goldenLabel;
+        [Tooltip("Challenge only: the leaderboard line, under the golden line (D41).")]
+        [SerializeField] TMP_Text leaderboardLabel;
         [SerializeField] GameObject starsGroup;
         [SerializeField] Image[] stars;
         [SerializeField] Color starOnColor = new(1f, 0.76f, 0.15f);
@@ -39,32 +70,160 @@ namespace Recreo.Gameplay
         [SerializeField] Button nextButton;
         [SerializeField] TMP_Text nextButtonLabel;
         [SerializeField] Button menuButton;
+        [SerializeField] Button retryButton;
+
+        [Header("Badges beside the stars (D38)")]
+        [SerializeField] RectTransform newBestBadge;
+        [SerializeField] RectTransform rankUpBadge;
+        [SerializeField] TMP_Text rankUpLabel;
+
+        [Header("Reveal (D37)")]
+        [Tooltip("The row of buttons; it fades in last.")]
+        [SerializeField] CanvasGroup buttonsGroup;
+        [SerializeField, Min(0f)] float startDelaySeconds = 0.2f;
+        [SerializeField, Min(0f)] float countSeconds = 0.6f;
+        [SerializeField, Min(0f)] float stepSeconds = 0.15f;
+        [SerializeField, Min(0f)] float popSeconds = 0.3f;
+        [SerializeField, Min(0f)] float buttonsFadeSeconds = 0.2f;
+
+        ResultsDisplay shown;
+        Coroutine reveal;
+        bool revealing;
 
         public event Action NextClicked;
         public event Action MenuClicked;
+        public event Action RetryClicked;
+        /// A star appeared during the reveal; true if it is lit (for its sound).
+        public event Action<bool> StarShown;
+        public event Action NewBestShown;
+        public event Action RankUpShown;
 
         void Awake()
         {
             nextButton.onClick.AddListener(() => NextClicked?.Invoke());
             menuButton.onClick.AddListener(() => MenuClicked?.Invoke());
+            retryButton.onClick.AddListener(() => RetryClicked?.Invoke());
         }
 
         public void Show(ResultsDisplay display)
         {
+            shown = display;
             titleLabel.text = display.Title;
             itemsScoreLabel.text = display.ItemsScore;
             timeBonusLabel.text = display.TimeBonus;
-            totalLabel.text = display.Total;
+            bestLabel.text = display.Best;
+            bestLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Best));
             contaminationLabel.text = display.Contamination;
+            missedLabel.text = display.Missed;
+            goldenLabel.text = display.Golden;
+            goldenLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Golden));
+            leaderboardLabel.text = display.Leaderboard;
+            leaderboardLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Leaderboard));
             starsGroup.SetActive(!display.HideStars);
             for (var i = 0; i < stars.Length; i++) stars[i].color = i < display.Stars ? starOnColor : starOffColor;
             factLabel.text = display.Fact;
 
             nextButtonLabel.text = display.NextLabel;
             menuButton.gameObject.SetActive(display.ShowMenuButton);
-            gameObject.SetActive(true);
+            retryButton.gameObject.SetActive(display.ShowRetryButton);
+
+            rankUpLabel.text = display.RankUp;
+            newBestBadge.gameObject.SetActive(display.IsNewBest);
+            rankUpBadge.gameObject.SetActive(!string.IsNullOrEmpty(display.RankUp));
+
+            PopupPanel.SetOpen(gameObject, true);
+            StopReveal();
+            if (UiTween.Reduced || !isActiveAndEnabled)
+            {
+                ShowEndState();
+                return;
+            }
+            reveal = StartCoroutine(Reveal());
         }
 
-        public void Hide() => gameObject.SetActive(false);
+        public void Hide()
+        {
+            StopReveal();
+            PopupPanel.SetOpen(gameObject, false);
+        }
+
+        /// A tap on the panel (not on a button) during the reveal jumps to the end.
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (!revealing) return;
+
+            StopReveal();
+            ShowEndState();
+        }
+
+        IEnumerator Reveal()
+        {
+            revealing = true;
+            var counts = !string.IsNullOrEmpty(shown.TotalFormat);
+            totalLabel.text = counts ? string.Format(shown.TotalFormat, 0) : shown.Total;
+            foreach (var star in stars) star.transform.localScale = Vector3.zero;
+            newBestBadge.localScale = Vector3.zero;
+            rankUpBadge.localScale = Vector3.zero;
+            SetButtonsVisible(false);
+
+            yield return new WaitForSecondsRealtime(startDelaySeconds);
+            if (counts) yield return UiTween.CountUp(totalLabel, shown.TotalFormat, 0, shown.TotalValue, countSeconds, true);
+
+            if (!shown.HideStars)
+            {
+                for (var i = 0; i < stars.Length; i++)
+                {
+                    StartCoroutine(Pop(stars[i].transform));
+                    StarShown?.Invoke(i < shown.Stars);
+                    yield return new WaitForSecondsRealtime(stepSeconds);
+                }
+            }
+            if (shown.IsNewBest)
+            {
+                StartCoroutine(Pop(newBestBadge));
+                NewBestShown?.Invoke();
+                yield return new WaitForSecondsRealtime(stepSeconds);
+            }
+            if (!string.IsNullOrEmpty(shown.RankUp))
+            {
+                StartCoroutine(Pop(rankUpBadge));
+                RankUpShown?.Invoke();
+                yield return new WaitForSecondsRealtime(stepSeconds);
+            }
+
+            buttonsGroup.blocksRaycasts = true;
+            buttonsGroup.interactable = true;
+            yield return UiTween.Fade(buttonsGroup, 1f, buttonsFadeSeconds, true);
+            revealing = false;
+            reveal = null;
+        }
+
+        // Real time, like the card itself: grows past full size, then settles.
+        IEnumerator Pop(Transform target) =>
+            UiTween.Run(popSeconds, true, Ease.OutBack, k => target.localScale = Vector3.one * k);
+
+        void StopReveal()
+        {
+            if (reveal != null) StopCoroutine(reveal);
+            reveal = null;
+            revealing = false;
+            StopAllCoroutines(); // the star and badge pops started by the reveal
+        }
+
+        void ShowEndState()
+        {
+            totalLabel.text = shown.Total;
+            foreach (var star in stars) star.transform.localScale = Vector3.one;
+            newBestBadge.localScale = Vector3.one;
+            rankUpBadge.localScale = Vector3.one;
+            SetButtonsVisible(true);
+        }
+
+        void SetButtonsVisible(bool visible)
+        {
+            buttonsGroup.alpha = visible ? 1f : 0f;
+            buttonsGroup.blocksRaycasts = visible;
+            buttonsGroup.interactable = visible;
+        }
     }
 }
