@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Recreo.Data
 {
@@ -32,7 +33,7 @@ namespace Recreo.Data
         [SerializeField] AudioClip error;
         [Tooltip("The guide appears (played with the wrong-bin sound).")]
         [SerializeField] AudioClip guide;
-        [Tooltip("An item starts blinking because it is about to disappear. Leave empty for silence.")]
+        [Tooltip("An item has its last 2 seconds before it disappears (once per item). Leave empty for silence.")]
         [SerializeField] AudioClip itemWarning;
         [Tooltip("An item disappears before it was sorted.")]
         [SerializeField] AudioClip missed;
@@ -42,6 +43,25 @@ namespace Recreo.Data
         [SerializeField] AudioClip comboStart;
         [Tooltip("Challenge: a golden item appears (D40). Leave empty for silence.")]
         [SerializeField] AudioClip goldenAppear;
+        [Tooltip("A skill check token appears on the field (D56).")]
+        [SerializeField] AudioClip skillToken;
+        [Tooltip("A skill check round is hit (D56). (Was the Perfect drop's slot.)")]
+        [FormerlySerializedAs("perfectDrop")]
+        [SerializeField] AudioClip skillHit;
+        [Tooltip("A skill check round is missed (D56).")]
+        [SerializeField] AudioClip skillMiss;
+        [Tooltip("A skill check ends with at least one hit, but not all (D56).")]
+        [SerializeField] AudioClip skillDone;
+        [Tooltip("A skill check ends with every round hit (D56).")]
+        [SerializeField] AudioClip skillPerfect;
+        [Tooltip("A mystery item appears (D52). Leave empty for silence.")]
+        [SerializeField] AudioClip mysteryAppear;
+        [Tooltip("A streak charges the Freeze power-up (D53).")]
+        [SerializeField] AudioClip freezeCharged;
+        [Tooltip("The player uses Freeze (D53).")]
+        [SerializeField] AudioClip freezeUsed;
+        [Tooltip("The player catches a missed item for a second chance (D54).")]
+        [SerializeField] AudioClip itemRescued;
 
         [Header("Clock and rounds")]
         [Tooltip("\"3\", \"2\" and \"1\" of the countdown.")]
@@ -88,6 +108,15 @@ namespace Recreo.Data
         public AudioClip Streak => streak;
         public AudioClip ComboStart => comboStart;
         public AudioClip GoldenAppear => goldenAppear;
+        public AudioClip SkillToken => skillToken;
+        public AudioClip SkillHit => skillHit;
+        public AudioClip SkillMiss => skillMiss;
+        public AudioClip SkillDone => skillDone;
+        public AudioClip SkillPerfect => skillPerfect;
+        public AudioClip MysteryAppear => mysteryAppear;
+        public AudioClip FreezeCharged => freezeCharged;
+        public AudioClip FreezeUsed => freezeUsed;
+        public AudioClip ItemRescued => itemRescued;
 
         public AudioClip Countdown => countdown;
         public AudioClip CountdownGo => countdownGo;

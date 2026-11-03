@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_cereal_box
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: cereal_box
-  icon: {fileID: 21300000, guid: 7c142b83fe936274c8094c008d5e44a2, type: 3}
+  icon: {fileID: 8220965973343221248, guid: 64f46669b1a4da147889d792f3798425, type: 3}
+  model: {fileID: 919132149155446097, guid: 831a347c61754134497be88c8d0f3344, type: 3}
   category: 0
   isTricky: 0

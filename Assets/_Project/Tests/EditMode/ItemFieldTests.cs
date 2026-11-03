@@ -150,5 +150,59 @@ namespace Recreo.Tests
             Assert.AreEqual(1, field.Active.Count);
             Assert.IsEmpty(expired);
         }
+
+        // Freeze (D53): no countdown moves, but new items still appear.
+        [Test]
+        public void Frozen_HoldsEveryCountdown_ButItemsStillAppear()
+        {
+            var field = NewField(5, maxOnScreen: 2, lifetime: 2f, delay: 1f);
+            field.Tick(0.01f);
+            var first = field.Active[0];
+
+            field.Frozen = true;
+            field.Tick(1.5f);
+            field.Tick(5f);
+
+            Assert.AreEqual(2f, first.TimeLeft, 1e-4f, "it appeared at the end of the first tick, so it had lost no time");
+            Assert.AreEqual(2, field.Active.Count);
+            Assert.IsEmpty(expired);
+
+            field.Frozen = false;
+            field.Tick(2.1f);
+            Assert.AreEqual(2, expired.Count);
+        }
+
+        // Rescue (D54): a missed item comes back with a new lifetime, without counting as a new item.
+        [Test]
+        public void Return_BringsAMissedItemBack_WithANewLifetime()
+        {
+            var field = NewField(1, lifetime: 2f);
+            field.Tick(0.01f);
+            field.Tick(2f);
+            var item = expired[0];
+
+            field.Return(item, 3f);
+
+            Assert.Contains(item, field.Active.ToList());
+            Assert.IsTrue(item.Rescued);
+            Assert.AreEqual(3f, item.TimeLeft);
+            Assert.AreEqual(3f, item.LifetimeSeconds);
+            Assert.AreEqual(1, spawned.Count);
+        }
+
+        [Test]
+        public void Return_DoesNothing_OnceTheFieldIsStopped()
+        {
+            var field = NewField(1, lifetime: 2f);
+            field.Tick(0.01f);
+            field.Tick(2f);
+            var item = expired[0];
+
+            field.Stop();
+            field.Return(item, 3f);
+
+            Assert.IsEmpty(field.Active);
+            Assert.IsFalse(item.Rescued);
+        }
     }
 }

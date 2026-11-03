@@ -23,6 +23,15 @@ namespace Recreo.Data
         [Tooltip("Gap between two items appearing.")]
         [SerializeField, Min(0f)] float spawnDelaySeconds = 0.8f;
 
+        [Header("Skill check (D56)")]
+        [Tooltip("How many skill check tokens appear in this level (0 = none). Only one is on screen at a time, and a level can't have more than its items minus one.")]
+        [SerializeField, Range(0, 5)] int skillTokens = 1;
+        [Tooltip("Tokens appear between these points of the level, as a share of its items sorted or missed (0.3 = after 30 %). With several tokens, each gets its own part of this window.")]
+        [SerializeField, Range(0f, 1f)] float skillTokenFrom = 0.3f;
+        [SerializeField, Range(0f, 1f)] float skillTokenTo = 0.7f;
+        [Tooltip("Seconds a token stays before it disappears if nobody taps it (game time).")]
+        [SerializeField, Range(1f, 15f)] float skillTokenSeconds = 5f;
+
         [Header("Real-life setting (M4)")]
         [Tooltip("String table key of the setting's name, shown under the level number.")]
         [SerializeField] string settingKey;
@@ -42,6 +51,10 @@ namespace Recreo.Data
         public int MaxOnScreen => maxOnScreen;
         public float ItemLifetimeSeconds => itemLifetimeSeconds;
         public float SpawnDelaySeconds => spawnDelaySeconds;
+        public int SkillTokens => skillTokens;
+        public float SkillTokenFrom => skillTokenFrom;
+        public float SkillTokenTo => skillTokenTo;
+        public float SkillTokenSeconds => skillTokenSeconds;
         public string SettingKey => settingKey;
         public Sprite Background => background;
         public string FactKey => factKey;

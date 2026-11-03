@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_sardine_tin
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: sardine_tin
-  icon: {fileID: 21300000, guid: 2898a4015271e824f867c1b22c1af04f, type: 3}
+  icon: {fileID: 475243994630675042, guid: 1f5cb1353748fc046a754fbef14ee4d3, type: 3}
+  model: {fileID: 919132149155446097, guid: ce3acf0e5710f3742b1ec05c6e8a28f3, type: 3}
   category: 1
   isTricky: 0

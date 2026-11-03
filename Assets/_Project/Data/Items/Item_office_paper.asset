@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_office_paper
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: office_paper
-  icon: {fileID: 21300000, guid: 13decd2a5db70964997d6c583fde2a8b, type: 3}
+  icon: {fileID: 6224974656390619550, guid: 4634ced70557a8641b0f10396ed4047b, type: 3}
+  model: {fileID: 919132149155446097, guid: b64314a62cf875346aee683bb1cb0e35, type: 3}
   category: 0
   isTricky: 0

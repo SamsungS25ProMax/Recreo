@@ -117,7 +117,7 @@ MonoBehaviour:
   - key: category.glass
     value: Glass
   - key: category.glass.reason
-    value: Glass bottles and jars can be recycled. Broken mirrors and plates cannot.
+    value: Empty glass bottles and jars can be recycled.
   - key: category.general
     value: General Waste
   - key: category.general.reason
@@ -198,10 +198,6 @@ MonoBehaviour:
     value: Toilet roll tube
   - key: item.envelope
     value: Envelope
-  - key: item.milk_carton
-    value: Milk carton
-  - key: item.milk_carton.hint
-    value: Mostly paper, with thin layers inside.
   - key: item.biscuit_tin
     value: Biscuit tin
   - key: item.yoghurt_cup
@@ -228,30 +224,14 @@ MonoBehaviour:
     value: Greasy pizza box
   - key: item.greasy_pizza_box.hint
     value: Oil and food stop paper from being recycled.
-  - key: item.receipt
-    value: Receipt
-  - key: item.receipt.hint
-    value: Shiny receipt paper is not recyclable.
   - key: item.paper_coffee_cup
     value: Paper coffee cup
   - key: item.paper_coffee_cup.hint
     value: It has a plastic lining inside.
-  - key: item.broken_mirror
-    value: Broken mirror
-  - key: item.broken_mirror.hint
-    value: A mirror isn't bottle glass.
-  - key: item.broken_ceramic_plate
-    value: Broken ceramic plate
-  - key: item.broken_ceramic_plate.hint
-    value: Ceramic isn't glass.
   - key: item.styrofoam_box
     value: Styrofoam food box
   - key: item.styrofoam_box.hint
     value: Usually not accepted for recycling in Malaysia.
-  - key: item.chip_packet
-    value: Chip packet
-  - key: item.chip_packet.hint
-    value: Mixed plastic and foil layers.
   - key: item.cereal_box
     value: Cereal box
   - key: item.paper_bag
@@ -260,10 +240,6 @@ MonoBehaviour:
     value: Plastic food container (rinsed)
   - key: item.plastic_food_container.hint
     value: Rinsed containers can be recycled.
-  - key: item.aerosol_can
-    value: Empty aerosol can
-  - key: item.aerosol_can.hint
-    value: Only when it is completely empty.
   - key: item.vinegar_bottle
     value: Vinegar bottle
   - key: item.glass_juice_bottle
@@ -280,10 +256,6 @@ MonoBehaviour:
     value: Home kitchen
   - key: setting.gotongRoyong
     value: Community clean-up
-  - key: results.contamination
-    value: 'Contamination rate: {0}% ({1} of {2} drops in the wrong bin)'
-  - key: results.contaminationNote
-    value: One item in the wrong bin can contaminate the other recyclables.
   - key: challenge.rules
     value: 'Sort as many as you can. Right on the first try: +10 points and +2 seconds.
       A mistake or a missed item costs a life.'
@@ -367,8 +339,6 @@ MonoBehaviour:
     value: Sound effects
   - key: settings.volumePercent
     value: '{0}%'
-  - key: bin.contamination
-    value: '{0}%'
   - key: challenge.golden
     value: 'Golden items: {0} of {1}'
   - key: challenge.combo
@@ -380,20 +350,16 @@ MonoBehaviour:
   - key: leaderboard.subtitle
     value: "Challenge \xB7 scores on this device"
   - key: leaderboard.empty
-    value: No scores yet. Finish all three Journey levels, choose a nickname, then
-      play Challenge.
-  - key: leaderboard.changeNickname
-    value: Change nickname
+    value: No scores yet. Finish all three Journey levels, then play Challenge. You'll
+      choose a nickname when your run ends.
   - key: leaderboard.placed
     value: '#{0} on the leaderboard!'
   - key: leaderboard.needJourney
     value: Finish all three Journey levels to join the leaderboard.
   - key: leaderboard.needNickname
-    value: Choose a nickname on the Leaderboard screen to join.
+    value: Choose a nickname to join the leaderboard.
   - key: nickname.title
     value: Journey complete!
-  - key: nickname.changeTitle
-    value: Change your nickname
   - key: nickname.message
     value: Choose a nickname for the Challenge leaderboard on this device.
   - key: nickname.rules
@@ -413,3 +379,53 @@ MonoBehaviour:
     value: The leaderboard has been cleared.
   - key: settings.reduceMotion
     value: Reduce animations
+  - key: item.plastic_milk_bottle
+    value: Plastic milk bottle
+  - key: item.plastic_milk_bottle.hint
+    value: It's a plastic bottle, not a paper carton. Rinse it first.
+  - key: item.fruit_tray
+    value: Clear plastic fruit tray
+  - key: item.fruit_tray.hint
+    value: Clear plastic food trays can be recycled.
+  - key: item.used_paper_towel
+    value: Used paper towel
+  - key: item.used_paper_towel.hint
+    value: Dirty, wet paper can't be recycled.
+  - key: item.dirty_food_container
+    value: Dirty food container
+  - key: item.dirty_food_container.hint
+    value: Food left inside stops it from being recycled.
+  - key: item.disposable_diaper
+    value: Disposable diaper
+  - key: item.disposable_diaper.hint
+    value: Used diapers are general waste.
+  - key: item.plastic_cutlery
+    value: Disposable plastic spoon and fork
+  - key: item.plastic_cutlery.hint
+    value: Disposable cutlery is usually not recycled.
+  - key: pause.end
+    value: End Game
+  - key: results.levelEnded
+    value: Level Ended
+  - key: nickname.joinTitle
+    value: Join the leaderboard
+  - key: feedback.mystery
+    value: '{0} Mystery!'
+  - key: guide.missedNoteRescue
+    value: 'Belongs in: {0}
+
+      Tap to rescue!'
+  - key: feedback.multiplied
+    value: "{0} \xD7{1}"
+  - key: skill.title
+    value: Skill check!
+  - key: skill.hint
+    value: Press Space or tap when the needle is in the green
+  - key: skill.result
+    value: "{0}/{1} \xB7 \xD7{2} for the next {3} sorts"
+  - key: skill.resultTime
+    value: "{0}/{1} \xB7 \xD7{2} for the next {3} sorts, +{4} s"
+  - key: skill.none
+    value: "{0}/{1} \xB7 No bonus this time"
+  - key: hud.multiplier
+    value: "\xD7{0} \xB7 {1} left"

@@ -16,8 +16,9 @@ namespace Recreo.Gameplay
 
     /// A labelled bin. Reports which item was dropped on it; does not judge the drop. Shows small feedback
     /// above itself instead of a full-screen popup, so play never stops (D30): "+10" with a bounce, "Salah"
-    /// with a shake, or "Terlepas" for a missed item flying in. Since v1.4 a small meter on the can shows this bin's
-    /// own contamination rate during play (D39); it stays hidden until the first drop into the bin.
+    /// with a shake, or "Terlepas" for a missed item flying in. Since v1.5 (D48) it shows the developer's 3D bin
+    /// from the scene's ModelStage, under the game's own name tag, and its lid opens while an item is dragged over it
+    /// and closes when the item is dragged away or has gone in. Without a stage it shows the flat coloured sprite.
     public class BinView : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] WasteCategory category;
@@ -37,24 +38,22 @@ namespace Recreo.Gameplay
         [Tooltip("How much bigger the points text is for combo and golden points (D40).")]
         [SerializeField, Min(1f)] float bonusTextScale = 1.35f;
 
-        [Header("Contamination meter (D39)")]
-        [Tooltip("The meter's root (hidden until the first drop). Leave empty for no meter.")]
-        [SerializeField] CanvasGroup meter;
-        [Tooltip("The coloured bar inside the meter's track; its width shows the rate.")]
-        [SerializeField] RectTransform meterFill;
-        [SerializeField] Image meterFillImage;
-        [SerializeField] TMP_Text meterLabel;
-        [SerializeField] Color meterCleanColor = new(0.25f, 0.64f, 0.30f);
-        [SerializeField] Color meterDirtyColor = new(0.86f, 0.26f, 0.21f);
-        [SerializeField, Min(0f)] float meterSeconds = 0.2f;
+        [Header("3D bin (D48)")]
+        [Tooltip("The scene's model stage. Empty = the flat coloured bin.")]
+        [SerializeField] ModelStage stage;
+        [Tooltip("Shows the 3D bin's render texture, inside the body. Its size, and the lid's angle and timing, come from the stage's PlayFieldConfig.")]
+        [SerializeField] RawImage model;
 
         Coroutine pulse;
         Coroutine floating;
         Coroutine bodyMotion;
-        Coroutine meterMotion;
+        Coroutine lidMotion;
         Vector2 floatStart;
-        float meterRate;
-        float meterTrackWidth;
+        ModelSlot slot;
+        Transform lidHinge;
+        Quaternion lidClosed;
+        float lidOpenAmount;
+        bool receiving;
 
         public event Action<BinView, DraggableItemView> ItemDropped;
 
@@ -63,21 +62,60 @@ namespace Recreo.Gameplay
 
         void Awake()
         {
-            if (meter != null)
-            {
-                meterTrackWidth = ((RectTransform)meterFill.parent).rect.width;
-                HideMeter();
-            }
-
+            if (model != null) model.gameObject.SetActive(false);
             if (floatLabel == null) return;
             floatStart = floatLabel.rectTransform.anchoredPosition;
             floatLabel.alpha = 0f;
         }
 
-        public void Setup(string displayName, Color color)
+        /// binModel: the 3D bin for this category (CategoryCatalog); picture: its still picture. Without a stage or a
+        /// model the body shows the picture, or without one the flat sprite in the bin's colour.
+        public void Setup(string displayName, Color color, GameObject binModel = null, Sprite picture = null)
         {
             label.text = displayName;
-            body.color = color;
+            var in3D = stage != null && binModel != null && model != null;
+            if (in3D && slot == null)
+            {
+                slot = stage.RentBin(binModel);
+                model.texture = slot.Texture;
+                model.rectTransform.sizeDelta = stage.Config.BinSize;
+                lidHinge = slot.FindPart("LidHinge");
+                if (lidHinge != null) lidClosed = lidHinge.localRotation;
+            }
+            if (model != null) model.gameObject.SetActive(in3D);
+            // The body stays as the drop target (an invisible image still catches the drop); the 3D bin is drawn on it.
+            if (in3D) body.color = new Color(1f, 1f, 1f, 0f);
+            else if (picture != null)
+            {
+                body.sprite = picture;
+                body.preserveAspect = true;
+                body.color = Color.white;
+            }
+            else body.color = color;
+        }
+
+        /// Opens or closes the lid (game time; at once with Reduce animations). Does nothing for a flat bin.
+        public void SetLidOpen(bool open)
+        {
+            if (lidHinge == null) return;
+
+            if (lidMotion != null) StopCoroutine(lidMotion);
+            lidMotion = null;
+            var target = open ? 1f : 0f;
+            if (!isActiveAndEnabled)
+            {
+                ApplyLid(target);
+                return;
+            }
+            var from = lidOpenAmount;
+            lidMotion = StartCoroutine(UiTween.Run(stage.Config.LidSeconds, false, Ease.OutCubic,
+                k => ApplyLid(Mathf.Lerp(from, target, k))));
+        }
+
+        /// Closes the lid unless an item is going in right now (called when a drag ends anywhere).
+        public void CloseLidIfIdle()
+        {
+            if (!receiving) SetLidOpen(false);
         }
 
         public void SetVisible(bool visible) => gameObject.SetActive(visible);
@@ -118,62 +156,47 @@ namespace Recreo.Gameplay
             else if (kind == BinFeedback.Wrong) bodyMotion = StartCoroutine(UiTween.Shake(DropPoint, 14f, 0.3f));
         }
 
-        /// Shows this bin's contamination rate (0–1) and its text (e.g. "33%"). The bar slides to the new value over
-        /// meterSeconds of game time, so it moves together with the bounce or shake and freezes on pause.
-        public void ShowContamination(float rate, string text)
-        {
-            if (meter == null) return;
-
-            meterLabel.text = text;
-            var from = meter.alpha > 0f ? meterRate : 0f;
-            meterRate = Mathf.Clamp01(rate);
-            meter.alpha = 1f;
-
-            if (meterMotion != null) StopCoroutine(meterMotion);
-            meterMotion = null;
-            if (!isActiveAndEnabled)
-            {
-                SetMeterFill(meterRate);
-                return;
-            }
-            var to = meterRate;
-            meterMotion = StartCoroutine(UiTween.Run(meterSeconds, false, Ease.OutCubic,
-                k => SetMeterFill(Mathf.Lerp(from, to, k))));
-        }
-
-        /// Hides the meter and empties it (start of a level, a retry or a Challenge run).
-        public void HideMeter()
-        {
-            if (meter == null) return;
-
-            if (meterMotion != null) StopCoroutine(meterMotion);
-            meterMotion = null;
-            meterRate = 0f;
-            meter.alpha = 0f;
-            SetMeterFill(0f);
-        }
-
-        void SetMeterFill(float rate)
-        {
-            meterFill.sizeDelta = new Vector2(meterTrackWidth * rate, meterFill.sizeDelta.y);
-            meterFillImage.color = Color.Lerp(meterCleanColor, meterDirtyColor, rate);
-        }
-
         public void OnDrop(PointerEventData eventData)
         {
             transform.localScale = Vector3.one;
             var item = eventData.pointerDrag != null ? eventData.pointerDrag.GetComponent<DraggableItemView>() : null;
             if (item == null) return;
 
+            // The lid stays open while the item goes in, then closes.
+            if (lidHinge != null && isActiveAndEnabled) StartCoroutine(HoldLidOpen());
             ItemDropped?.Invoke(this, item);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (eventData.dragging && eventData.pointerDrag != null) transform.localScale = Vector3.one * hoverScale;
+            if (!eventData.dragging || eventData.pointerDrag == null) return;
+
+            transform.localScale = Vector3.one * hoverScale;
+            SetLidOpen(true);
         }
 
-        public void OnPointerExit(PointerEventData eventData) => transform.localScale = Vector3.one;
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            transform.localScale = Vector3.one;
+            if (!receiving) SetLidOpen(false);
+        }
+
+        void ApplyLid(float amount)
+        {
+            lidOpenAmount = amount;
+            if (lidHinge == null) return;
+            var config = stage.Config;
+            lidHinge.localRotation = lidClosed * Quaternion.AngleAxis(config.LidOpenDegrees * amount, config.LidAxis);
+        }
+
+        IEnumerator HoldLidOpen()
+        {
+            receiving = true;
+            SetLidOpen(true);
+            for (var t = 0f; t < stage.Config.LidHoldSeconds; t += Time.deltaTime) yield return null;
+            receiving = false;
+            SetLidOpen(false);
+        }
 
         IEnumerator Float()
         {

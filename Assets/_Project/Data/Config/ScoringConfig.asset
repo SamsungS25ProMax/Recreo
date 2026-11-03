@@ -17,3 +17,15 @@ MonoBehaviour:
   twoStarAccuracy: 0.7
   oneStarAccuracy: 0.5
   timeBonusPerSecond: 1
+  skillMultipliers:
+  - 1
+  - 1.2
+  - 1.4
+  - 1.6
+  - 1.8
+  - 2
+  skillMultiplierSorts: 5
+  mysteryFromLevel: 2
+  mysteryOneIn: 8
+  mysteryBonusPoints: 5
+  rescuePointsFactor: 0.5

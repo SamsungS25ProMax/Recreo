@@ -28,8 +28,9 @@ namespace Recreo.Tests
         static ItemSorted Wrong(bool guide = false) => new(false, 1, guide, false);
 
         static LevelCompleted Level(int number, int stars = 3, bool allFirstTry = true, bool guideShown = false,
-            float remaining = 10f, float limit = 60f, int totalLevels = 3) =>
-            new(new LevelResult(number, 80, (int)remaining, stars, allFirstTry, guideShown, remaining, limit),
+            float remaining = 10f, float limit = 60f, int totalLevels = 3, bool endedEarly = false) =>
+            new(new LevelResult(number, 80, (int)remaining, stars, allFirstTry, guideShown, remaining, limit,
+                    endedEarly: endedEarly),
                 totalLevels, number == totalLevels);
 
         void Sort(int times, ItemSorted evt)
@@ -60,7 +61,7 @@ namespace Recreo.Tests
             tracker.OnGuideCardUnlocked(new GuideCardUnlocked("jam_jar", 35, 36));
             Assert.IsFalse(store.IsUnlocked(AchievementIds.GuideComplete));
 
-            tracker.OnGuideCardUnlocked(new GuideCardUnlocked("receipt", 36, 36));
+            tracker.OnGuideCardUnlocked(new GuideCardUnlocked("used_paper_towel", 36, 36));
             Assert.IsTrue(store.IsUnlocked(AchievementIds.GuideComplete));
         }
 
@@ -296,6 +297,31 @@ namespace Recreo.Tests
 
             Assert.AreEqual(0, store.UnlockedCount);
             Assert.IsFalse(store.IsUnlocked(AchievementIds.FirstSort));
+        }
+
+        // A level ended from the pause menu (D49) isn't a finish: no finish achievement, even with good numbers.
+        [Test]
+        public void AnEndedLevel_UnlocksNoFinishAchievement()
+        {
+            tracker.OnLevelCompleted(Level(1, endedEarly: true));
+            tracker.OnLevelCompleted(Level(2, endedEarly: true));
+            tracker.OnLevelCompleted(Level(3, guideShown: false, endedEarly: true, remaining: 50f, limit: 60f));
+
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.PerfectLevel));
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.SpeedSorter));
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.NoHints));
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.FinishAll));
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.ThreeStarsAll));
+        }
+
+        [Test]
+        public void AnEndedLevel_DoesNotCountTowardsThreeStarsOnEveryLevel()
+        {
+            tracker.OnLevelCompleted(Level(1, stars: 3, endedEarly: true));
+            tracker.OnLevelCompleted(Level(2, stars: 3));
+            tracker.OnLevelCompleted(Level(3, stars: 3));
+
+            Assert.IsFalse(store.IsUnlocked(AchievementIds.ThreeStarsAll));
         }
     }
 }

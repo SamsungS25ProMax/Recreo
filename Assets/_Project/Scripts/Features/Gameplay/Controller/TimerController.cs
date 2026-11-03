@@ -8,20 +8,21 @@ namespace Recreo.Gameplay
     /// Ticked every frame by the GameplayInstaller; paused through the PauseController.
     public class TimerController : IDisposable
     {
-        const float WarningSeconds = 10f;
-
         readonly HudView hud;
         readonly ILocalizationService text;
         readonly bool showTimeUpMessage;
+        readonly PlayFieldConfig look;
         LevelTimer timer;
         string shownText;
         bool shownWarning;
 
-        /// showTimeUpMessage: levels carry on after time runs out and say so; Challenge mode ends the run instead.
-        public TimerController(HudView hud, ILocalizationService text, bool showTimeUpMessage = true)
+        /// look: when the clock turns red (PlayFieldConfig). showTimeUpMessage: levels carry on after time runs out and
+        /// say so; Challenge mode ends the run instead.
+        public TimerController(HudView hud, ILocalizationService text, PlayFieldConfig look, bool showTimeUpMessage = true)
         {
             this.hud = hud;
             this.text = text;
+            this.look = look;
             this.showTimeUpMessage = showTimeUpMessage;
         }
 
@@ -62,7 +63,7 @@ namespace Recreo.Gameplay
         void Refresh()
         {
             var display = LevelTimer.Format(timer.RemainingSeconds);
-            var warning = timer.RemainingSeconds <= WarningSeconds;
+            var warning = timer.RemainingSeconds <= look.ClockWarningSeconds;
             if (display == shownText && warning == shownWarning) return;
 
             // The clock turning red is news (for its sound); in Challenge it can happen more than once.

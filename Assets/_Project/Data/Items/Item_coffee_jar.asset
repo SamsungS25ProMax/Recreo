@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_coffee_jar
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: coffee_jar
-  icon: {fileID: 21300000, guid: 14509e1458cbfcc44a359380895826ed, type: 3}
+  icon: {fileID: -8821687152071218939, guid: 2b75c922abaa5914b8e5b84bf526d297, type: 3}
+  model: {fileID: 919132149155446097, guid: 8c2d4c83257aa2a4fa6c0fba29a40dd0, type: 3}
   category: 2
   isTricky: 0

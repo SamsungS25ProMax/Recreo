@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_banana_peel
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: banana_peel
-  icon: {fileID: 21300000, guid: 97657deae15bd744fb9bda3093036732, type: 3}
+  icon: {fileID: 936675692426382537, guid: 1ab0bf9407e17f94c801ae354be2ce4e, type: 3}
+  model: {fileID: 919132149155446097, guid: 293ffa16724496640a8aef32bfb7a62a, type: 3}
   category: 3
   isTricky: 0

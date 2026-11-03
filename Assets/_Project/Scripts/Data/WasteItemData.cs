@@ -9,14 +9,18 @@ namespace Recreo.Data
     {
         [Tooltip("Lower-case id used for text keys, e.g. 'egg_tray'.")]
         [SerializeField] string id;
-        [Tooltip("Leave empty to use the placeholder icon.")]
+        [Tooltip("The item's picture (a Blender render), used where the item is shown flat: the Recycling Guide and " +
+                 "How to Play, and in play if it has no model.")]
         [SerializeField] Sprite icon;
+        [Tooltip("The item's 3D model (FBX), shown spinning in play through the item stage (D48).")]
+        [SerializeField] GameObject model;
         [SerializeField] WasteCategory category;
         [Tooltip("Easy to mis-sort. Counts towards the Sharp Eye achievement.")]
         [SerializeField] bool isTricky;
 
         public string Id => id;
         public Sprite Icon => icon;
+        public GameObject Model => model;
         public WasteCategory Category => category;
         public bool IsTricky => isTricky;
     }

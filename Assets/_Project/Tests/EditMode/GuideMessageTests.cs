@@ -19,7 +19,7 @@ namespace Recreo.Tests
                 { TextKeys.GuideGoesIn, "Item ini dimasukkan ke tong <b>{0}</b>." },
                 { "category.glass", "Kaca" },
                 { "category.glass.reason", "Botol dan balang kaca boleh dikitar semula." },
-                { "item.broken_mirror.hint", "Cermin bukan kaca botol." }
+                { "item.coffee_jar.hint", "Kosongkan dan bilas dahulu." }
             });
         }
 
@@ -40,11 +40,11 @@ namespace Recreo.Tests
         [Test]
         public void Build_AppendsTheItemHintWhenPresent()
         {
-            var item = data.Item("broken_mirror", WasteCategory.Glass);
+            var item = data.Item("coffee_jar", WasteCategory.Glass);
 
             var message = GuideMessage.Build(item, text);
 
-            StringAssert.EndsWith("Cermin bukan kaca botol.", message);
+            StringAssert.EndsWith("Kosongkan dan bilas dahulu.", message);
         }
 
         [Test]

@@ -15,9 +15,17 @@ MonoBehaviour:
   entries:
   - category: 0
     binColor: {r: 0.13, g: 0.45, b: 0.8, a: 1}
+    binModel: {fileID: 919132149155446097, guid: cb2cd1c7440266349a205602248ff419, type: 3}
+    binPicture: {fileID: 21300000, guid: 7d0223022fe5de040a29a94b1ca5598c, type: 3}
   - category: 1
     binColor: {r: 0.95, g: 0.55, b: 0.13, a: 1}
+    binModel: {fileID: 919132149155446097, guid: 123c46fd5012adc458beca1d018d6ef3, type: 3}
+    binPicture: {fileID: 21300000, guid: c33c074ca508c504bb671ff801ef5142, type: 3}
   - category: 2
     binColor: {r: 0.55, g: 0.36, b: 0.2, a: 1}
+    binModel: {fileID: 919132149155446097, guid: 157c07d79d0b63f4798a7552743f4b22, type: 3}
+    binPicture: {fileID: 21300000, guid: 44fb406de6a530840bc235c57ddaeb29, type: 3}
   - category: 3
     binColor: {r: 0.33, g: 0.36, b: 0.4, a: 1}
+    binModel: {fileID: 919132149155446097, guid: 97089e6203d9f234bb4b0474330e1ebb, type: 3}
+    binPicture: {fileID: 21300000, guid: c17bab1c27fae7e4f8c216178db4f0d9, type: 3}

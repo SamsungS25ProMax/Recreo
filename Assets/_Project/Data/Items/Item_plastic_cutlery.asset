@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5967497f2c46be94bbfc81abedef78f0, type: 3}
+  m_Name: Item_plastic_cutlery
+  m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
+  id: plastic_cutlery
+  icon: {fileID: 4082648259236991567, guid: e5c54dd8160b819488e587b09f710a50, type: 3}
+  model: {fileID: 919132149155446097, guid: 8db6b656c0a6f14448a8866b03b1c331, type: 3}
+  category: 3
+  isTricky: 1

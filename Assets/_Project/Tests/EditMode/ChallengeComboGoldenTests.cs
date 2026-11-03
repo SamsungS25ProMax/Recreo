@@ -131,6 +131,31 @@ namespace Recreo.Tests
         }
 
         [Test]
+        public void AGoldenItem_LastsSixtyPercentOfANormalItem()
+        {
+            var run = NewRun(roll: 0.05);
+            for (var i = 0; i < 5; i++) SortFirstTry(run);
+
+            var normal = run.LifetimeSeconds;
+            var item = Next(run);
+            Assert.IsTrue(run.TryMakeGolden(item));
+
+            Assert.AreEqual(normal * 0.6f, item.LifetimeSeconds, 0.0001f);
+            Assert.AreEqual(normal * 0.6f, item.TimeLeft, 0.0001f);
+        }
+
+        [Test]
+        public void ANormalItem_KeepsItsFullLifetime()
+        {
+            var run = NewRun(roll: 0.99);
+            for (var i = 0; i < 5; i++) SortFirstTry(run);
+
+            var item = Next(run);
+            Assert.IsFalse(run.TryMakeGolden(item));
+            Assert.AreEqual(run.LifetimeSeconds, item.LifetimeSeconds, 0.0001f);
+        }
+
+        [Test]
         public void NeverTwoGoldenItems_OnScreenAtOnce()
         {
             var run = NewRun(roll: 0);
@@ -214,6 +239,18 @@ namespace Recreo.Tests
             Assert.IsFalse(late.Golden);
             Assert.AreEqual(0, run.GoldenSortedFirstTry);
             Assert.AreEqual(1, run.GoldenAppeared);
+        }
+
+        [Test]
+        public void AGoldenItem_IsNeverAMysteryItem()
+        {
+            var run = NewRun(roll: 0);
+            for (var i = 0; i < 5; i++) SortFirstTry(run);
+            var item = Next(run);
+            Assert.IsTrue(run.TryMakeGolden(item));
+
+            Assert.IsFalse(run.TryMakeMystery(item, 0.0));
+            Assert.IsFalse(item.IsMystery);
         }
     }
 }

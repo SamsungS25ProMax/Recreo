@@ -16,7 +16,7 @@ depends on as few other scripts as possible, and can be changed without breaking
   discovered at runtime with `Find`.
 - **Testable logic.** Game rules live in plain C# classes that can be unit tested without entering Play Mode.
 - **Pragmatic, not academic.** Use the structure where it pays off. A 10-line script that spins an icon
-  does not need three classes (see [section 13](#13-when-to-bend-the-rules)).
+  does not need three classes (see [section 14](#14-when-to-bend-the-rules)).
 
 ---
 
@@ -86,9 +86,10 @@ Assets/
       Music/
       SFX/
     Data/                       ← ScriptableObject ASSETS (.asset files)
-      Config/
+      Config/                   ← rules and tuning (e.g. ScoringConfig, PlayFieldConfig: see section 9)
       Levels/
       Items/
+    Editor/                     ← Editor-only tools, e.g. the Sandbox window   (Game.Editor.asmdef)
     Prefabs/
       UI/
     Resources/
@@ -122,6 +123,7 @@ removing a feature means deleting one folder.
 | `Game.Core` | `Scripts/Core` | none |
 | `Game` | `Scripts/` (everything except Core) | `Game.Core`, `UnityEngine.UI`, `Unity.TextMeshPro`, `Unity.InputSystem` (if used) |
 | `Game.Tests.EditMode` | `Tests/EditMode` | `Game`, `Game.Core` (create it via *Create → Testing → Tests Assembly Folder*, Editor platform only) |
+| `Game.Editor` | `Editor/` | `Game`, `Game.Core`; **Include Platforms: Editor only**, so its tools never go into a build |
 
 Why bother:
 
@@ -159,8 +161,9 @@ namespace Game.Data
 }
 ```
 
-Data assets are **read-only at runtime**. Never write to a ScriptableObject during play: in the Editor
-the change leaks into the asset itself.
+Data assets are **read-only at runtime**. Never write to a ScriptableObject from code during play: in the
+Editor the change leaks into the asset itself. (The developer changing one by hand in the Inspector during Play
+Mode is different, and useful: see section 9.)
 
 ### 7.2 Model: plain C#, raises events
 
@@ -561,13 +564,76 @@ constructor, so Views and Models never see the registry.
 
 ---
 
-## 9. Rules checklist
+## 9. Tuning values: everything adjustable by hand (the sandbox)
+
+Any number that changes how the game **looks, feels or plays** must be adjustable in the Inspector, without
+touching code, so the developer can fix anything that "doesn't look right". In Recreo they are all reachable from
+one Editor window, **Recreo → Sandbox (tuning)**.
+
+**Where a value lives**
+
+| Kind of value | Where | Example |
+|---|---|---|
+| A game rule (points, lives, time limits, how long items last) | The feature's Data asset (one per level or per mode) | `LevelData.itemLifetimeSeconds`, `ChallengeConfig`, `ScoringConfig` |
+| Look and feel shared by several scenes (sizes, spacing, colours, 3D framing, effect timings) | One Config asset for the area | `PlayFieldConfig` (item size, timer outline, 3D items and bins, lids, clock warning) |
+| How one prefab animates (hover scale, glide time) | `[SerializeField]` fields on the prefab's View | `DraggableItemView.dragScale` on `UI_ItemCard` |
+| Layout of one screen | The scene or prefab's RectTransforms | the results card's positions |
+
+**Not allowed for a tunable value:** a `const` or a literal in code; the same field copied onto an object in
+several scenes (the copies drift apart); a value that is only right after a code change. True constants stay in
+code: maths (2π), file and key names, and limits that define a rule and are covered by its tests.
+
+**How to make a value tunable**
+
+1. Put it in the Config asset as a `[SerializeField]` field with a **`[Tooltip]`** (what it does, its unit, what
+   happens at the extremes) and, for numbers, a **`[Range]`** that keeps it in a working range. Group fields with
+   `[Header]`.
+2. Give it a **default in the field initializer equal to the shipped value** (`float itemSize = 190f;`). Then
+   *Reset to defaults* (in the Sandbox, or the Inspector's ⋮ menu) brings back exactly what shipped.
+3. **Read it where it is used, not once in `Awake`.** A Controller reads `config.ItemSize` each time it creates an
+   item; a per-frame effect reads `config.SpinDegreesPerSecond` in `Update`. A change made during Play Mode then
+   shows at once or on the next item.
+4. **Pass it in, don't look it up.** The Installer holds the Config in a `[SerializeField]` slot (checked by its
+   reference check) and passes it to Controllers. Views receive the values they need from a Controller
+   (`view.SetSize(size, overhang)`). The exception: a View that needs many values every frame (a renderer, a
+   spinner) may hold the Config in its own slot, like `ModelStage`.
+5. **Add a check** for values that would break the game (sizes ≤ 0, stops out of order, a missing layer) to the
+   content tests, and let rule tests use a Config made with `ScriptableObject.CreateInstance<T>()`, so they test the
+   shipped defaults.
+6. **Show it in the Sandbox window.** A new Config asset gets a tab (or joins an existing one) in
+   `Editor/SandboxWindow.cs`: find the asset, then draw its normal Inspector with `Editor.CreateEditor(asset)`. The
+   window adds no rules of its own.
+
+**Why a ScriptableObject and not a field on a scene object:** changes made to a scene object during Play Mode are
+**thrown away** when Play stops; changes to an asset are **kept**. So the developer can play, adjust until it looks
+right, stop, and the value stays. (It also means a test change must be undone by hand, or with *Reset to
+defaults*.)
+
+```csharp
+[CreateAssetMenu(menuName = "Game/Config/Play Field")]
+public class PlayFieldConfig : ScriptableObject
+{
+    [Header("Items on screen")]
+    [Tooltip("Width and height of an item on screen, in pixels of the 1920 × 1080 layout.")]
+    [SerializeField, Range(100f, 400f)] float itemSize = 190f;
+
+    public float ItemSize => itemSize;
+}
+
+// In the Controller, read when used:
+view.SetSize(look.ItemSize, look.ModelOverhang);
+```
+
+---
+
+## 10. Rules checklist
 
 **Do**
 
 - Use `[SerializeField]` private fields, exposed through read-only properties when other code needs them.
 - Assign references in the Inspector, and wire objects together in the Installer.
-- Put any number someone might tweak (points, thresholds, speeds, item lists) in a Data asset.
+- Put any number someone might tweak (points, thresholds, speeds, sizes, colours, timings, item lists) in a Data
+  asset, with a tooltip, a range and the shipped value as its default, and show it in the Sandbox window (section 9).
 - Give each class one responsibility. If its name needs "And" or "Manager", consider splitting it.
 - Unsubscribe from every event you subscribe to.
 - Write game rules as plain C# so they can be unit tested.
@@ -584,10 +650,12 @@ constructor, so Views and Models never see the registry.
 - Wire game logic through Inspector `UnityEvent`s. They are invisible in code and break silently on rename.
   (They are fine for purely cosmetic effects.)
 - Hard-code scene names, tags, or resource paths outside one constants class.
+- Use a `const` or literal for a value someone may want to tune, or copy a tuning field onto objects in several
+  scenes (section 9).
 
 ---
 
-## 10. Naming conventions
+## 11. Naming conventions
 
 | Kind | Pattern | Example |
 |---|---|---|
@@ -604,7 +672,7 @@ constructor, so Views and Models never see the registry.
 
 ---
 
-## 11. Testing
+## 12. Testing
 
 Because Models and rules are plain C#, they can be tested in **Edit Mode**: no Play Mode, and each test
 runs in milliseconds.
@@ -635,7 +703,7 @@ functional testing.
 
 ---
 
-## 12. Worked example: one interaction, end to end
+## 13. Worked example: one interaction, end to end
 
 In Recreo, the player drops an item card into a bin:
 
@@ -658,13 +726,15 @@ What a change touches:
 |---|---|---|
 | New correct-sort sound | `AudioConfig` asset | All code |
 | Different points or star thresholds | `ScoringConfig` asset | All code |
+| Bigger items, slower spin, other outline colours | `PlayFieldConfig` asset (Recreo → Sandbox) | All code |
+| Items last longer in Level 2 | `Level_2` asset (Item Lifetime Seconds) | All code |
 | Redesign how bins look | `BinView` prefab | Rules, controllers |
 | Change the sorting rules | `LevelModel` | Views, audio |
 | Remove audio entirely | Delete `Features/Audio` | Gameplay still compiles |
 
 ---
 
-## 13. When to bend the rules
+## 14. When to bend the rules
 
 - **Tiny, self-contained behaviours** (spinning icon, parallax background, button hover tween) can be one
   `MonoBehaviour`. They don't need a Model or Controller.
@@ -679,6 +749,11 @@ What a change touches:
   example: it reads the player's Reduce animations setting (`IMotionSettings`, through
   `MotionPreference.Reduced`) so every tween can jump to its end without each view being handed the
   setting. Like `LocalizedText`, it only changes how things look, never what the game does.
+- **A renderer-like View may hold its tuning Config itself** (section 9, step 4): `ModelStage` reads sizes,
+  angles and the spin speed from `PlayFieldConfig` every frame, so it has its own slot for it instead of being
+  handed dozens of values.
+- **Editor tools** (the Sandbox window) live in their own Editor-only assembly and only draw existing Inspectors;
+  they never hold game rules.
 - **Per-frame work** (such as a countdown) stays in a plain-C# Controller with a `Tick(float)` method; the
   scene's Installer forwards `Update` to it. The rule itself lives in a testable Model.
 

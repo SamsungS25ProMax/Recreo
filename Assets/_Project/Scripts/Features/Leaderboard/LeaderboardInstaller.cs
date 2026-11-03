@@ -9,19 +9,15 @@ namespace Recreo.Leaderboard
     public class LeaderboardInstaller : MonoBehaviour
     {
         [SerializeField] LeaderboardView view;
-        [SerializeField] NicknamePanelView nicknamePanel;
 
         readonly List<IDisposable> disposables = new();
 
         void Start()
         {
-            if (!References.AllAssigned(this, (nameof(view), view), (nameof(nicknamePanel), nicknamePanel))) return;
+            if (!References.AllAssigned(this, (nameof(view), view))) return;
 
-            var profile = Services.Get<IPlayerProfileStore>();
-            var prompt = new NicknamePrompt(nicknamePanel, profile, Services.Get<ILocalizationService>());
-            disposables.Add(prompt);
-            disposables.Add(new LeaderboardController(view, Services.Get<ILeaderboardStore>(), profile, prompt,
-                Services.Get<ISceneLoader>()));
+            disposables.Add(new LeaderboardController(view, Services.Get<ILeaderboardStore>(),
+                Services.Get<IPlayerProfileStore>(), Services.Get<ISceneLoader>()));
         }
 
         void OnDestroy()

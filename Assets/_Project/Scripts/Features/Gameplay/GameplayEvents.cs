@@ -54,8 +54,43 @@ namespace Recreo.Gameplay
     /// Published on the EventBus when the player starts dragging an item (for its sound).
     public readonly struct ItemPickedUp { }
 
-    /// Published on the EventBus when an item starts blinking because it is about to disappear (D27).
+    /// Published on the EventBus when an item reaches its last seconds before it disappears (D27; once per item).
     public readonly struct ItemWarned { }
+
+    /// Published when a skill check token appears on the field (D56), for its sound.
+    public readonly struct SkillTokenAppeared { }
+
+    /// Published when a skill check round ends (D56), for its sound.
+    public readonly struct SkillCheckRoundEnded
+    {
+        public readonly bool Hit;
+        public SkillCheckRoundEnded(bool hit) => Hit = hit;
+    }
+
+    /// Published when a skill check is over (D56), for its sound.
+    public readonly struct SkillCheckFinished
+    {
+        public readonly int Hits;
+        public readonly int Rounds;
+
+        public SkillCheckFinished(int hits, int rounds)
+        {
+            Hits = hits;
+            Rounds = rounds;
+        }
+
+        public bool AllHit => Hits >= Rounds;
+    }
+
+    /// Published when a mystery item appears (D52), for its sound.
+    public readonly struct MysteryItemAppeared { }
+
+    /// Published when a streak charges the Freeze power-up (D53), and when the player uses it, for their sounds.
+    public readonly struct FreezeCharged { }
+    public readonly struct FreezeUsed { }
+
+    /// Published when the player catches a missed item and gives it a second chance (D54), for its sound.
+    public readonly struct ItemRescued { }
 
     /// Published on the EventBus when the streak message appears (D32).
     public readonly struct StreakReached

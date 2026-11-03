@@ -12,7 +12,6 @@ namespace Recreo.Leaderboard
         [SerializeField] RectTransform rowContainer;
         [SerializeField] LeaderboardRowView rowPrefab;
         [SerializeField] TMP_Text emptyLabel;
-        [SerializeField] Button changeNicknameButton;
         [SerializeField] Button backButton;
 
         [Header("Rank circles")]
@@ -22,12 +21,10 @@ namespace Recreo.Leaderboard
         [SerializeField] Color otherColor = new(0.89f, 0.91f, 0.93f);
 
         public event Action BackClicked;
-        public event Action ChangeNicknameClicked;
 
         void Awake()
         {
             backButton.onClick.AddListener(() => BackClicked?.Invoke());
-            changeNicknameButton.onClick.AddListener(() => ChangeNicknameClicked?.Invoke());
         }
 
         public void ClearRows()
@@ -45,6 +42,5 @@ namespace Recreo.Leaderboard
 
         public void ShowEmpty(bool empty) => emptyLabel.gameObject.SetActive(empty);
 
-        public void SetChangeNicknameVisible(bool visible) => changeNicknameButton.gameObject.SetActive(visible);
     }
 }

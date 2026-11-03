@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_vinegar_bottle
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: vinegar_bottle
-  icon: {fileID: 21300000, guid: ed4ed3647328cbb4f8f03bf2ba833471, type: 3}
+  icon: {fileID: 6019555345436870088, guid: 6a8b91b1fa5c27c4fb581e5e2505c6f0, type: 3}
+  model: {fileID: 919132149155446097, guid: 9b5a2a0f3c2e73c45a54bef629ab16fb, type: 3}
   category: 2
   isTricky: 0

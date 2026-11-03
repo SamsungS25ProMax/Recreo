@@ -80,6 +80,8 @@ namespace Recreo.Achievements
         public void OnLevelCompleted(LevelCompleted evt)
         {
             var result = evt.Result;
+            // A level ended from the pause menu wasn't finished (D49): it counts for none of these.
+            if (result.EndedEarly) return;
             levelsCompleted.Add(result.LevelNumber);
             if (result.Stars == 3) threeStarLevels.Add(result.LevelNumber);
 

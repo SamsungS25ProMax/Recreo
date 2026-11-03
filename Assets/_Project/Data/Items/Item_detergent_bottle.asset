@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_detergent_bottle
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: detergent_bottle
-  icon: {fileID: 21300000, guid: 1274f0c89826b4744831b7f8e47ce8d9, type: 3}
+  icon: {fileID: 923092352801610981, guid: 8cff117fa6f4b084aa7c75aa9e095e40, type: 3}
+  model: {fileID: 919132149155446097, guid: 0ade102410167d84abf047b0fb6e4d15, type: 3}
   category: 1
   isTricky: 0

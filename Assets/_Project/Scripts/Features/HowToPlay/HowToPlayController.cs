@@ -18,8 +18,9 @@ namespace Recreo.HowToPlay
 
             foreach (var card in cards)
             {
+                var entry = catalog.Get(card.Category);
                 card.Setup(text.Get(TextKeys.CategoryName(card.Category)),
-                    text.Get(TextKeys.CategoryReason(card.Category)), catalog.Get(card.Category).BinColor);
+                    text.Get(TextKeys.CategoryReason(card.Category)), entry.BinColor, entry.BinPicture);
             }
 
             view.BackClicked += OnBackClicked;

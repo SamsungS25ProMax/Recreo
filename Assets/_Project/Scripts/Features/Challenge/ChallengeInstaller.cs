@@ -16,6 +16,8 @@ namespace Recreo.Challenge
         [SerializeField] WasteItemCatalog items;
         [SerializeField] ChallengeConfig config;
         [SerializeField] CategoryCatalog categories;
+        [Tooltip("The play field's look and feel: item size, spacing, timer outline, clock and results timing (Recreo → Sandbox).")]
+        [SerializeField] PlayFieldConfig playField;
 
         [Header("Views")]
         [SerializeField] HudView hud;
@@ -28,17 +30,27 @@ namespace Recreo.Challenge
         [SerializeField] PauseView pause;
         [Tooltip("The volume sliders on the pause menu's settings card.")]
         [SerializeField] AudioSettingsView pauseAudioSettings;
+        [Tooltip("Asks for a nickname on the end card when Journey is finished but none is saved yet (D50).")]
+        [SerializeField] NicknamePanelView nicknamePanel;
+        [Header("Skill check (D56)")]
+        [Tooltip("The token on the field (under the item layer, switched off).")]
+        [SerializeField] SkillTokenView skillToken;
+        [Tooltip("The skill check overlay (switched off).")]
+        [SerializeField] SkillCheckPanelView skillPanel;
 
         readonly List<IDisposable> disposables = new();
         ChallengeController challenge;
+        SkillCheckController skill;
 
         void Start()
         {
             var assigned = References.AllAssigned(this,
                 (nameof(items), items), (nameof(config), config), (nameof(categories), categories),
+                (nameof(playField), playField),
                 (nameof(hud), hud), (nameof(itemLayer), itemLayer), (nameof(hint), hint), (nameof(streak), streak),
                 (nameof(countdown), countdown), (nameof(results), results), (nameof(pause), pause),
-                (nameof(pauseAudioSettings), pauseAudioSettings));
+                (nameof(pauseAudioSettings), pauseAudioSettings), (nameof(nicknamePanel), nicknamePanel),
+                (nameof(skillToken), skillToken), (nameof(skillPanel), skillPanel));
             assigned &= References.AllAssigned(this, nameof(bins), bins);
             if (!assigned) return;
 
@@ -46,18 +58,26 @@ namespace Recreo.Challenge
             var text = Services.Get<ILocalizationService>();
             var random = new System.Random();
             var score = new ScoreModel();
-            var timers = new TimerController(hud, text, showTimeUpMessage: false);
-            var presenter = new ItemFieldPresenter(itemLayer, bins, hint, text, random);
+            var timers = new TimerController(hud, text, playField, showTimeUpMessage: false);
+            var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hint, text, random);
+            var profile = Services.Get<IPlayerProfileStore>();
+            var nickname = new NicknamePrompt(nicknamePanel, profile, text);
+            var freeze = new FreezeController(playField, hud, presenter);
+            skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random);
             challenge = new ChallengeController(items.Items, config, score, presenter, bins, categories, hud, timers,
                 streak, countdown, results, Services.Get<IChallengeBestStore>(), Services.Get<ILeaderboardStore>(),
-                Services.Get<IPlayerProfileStore>(), text, scenes, random);
-            var pauseController = new PauseController(hud, pause, scenes);
+                profile, nickname, freeze, skill, text, scenes, random);
+            var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
             pauseController.RestartRequested += challenge.Begin; // a fresh run, like Play Again
+            pauseController.EndRequested += challenge.EndNow; // like the clock running out (D49)
 
             disposables.Add(new ScoreController(score, hud, text));
             disposables.Add(timers);
             disposables.Add(presenter);
+            disposables.Add(nickname);
+            disposables.Add(freeze);
+            disposables.Add(skill);
             disposables.Add(challenge);
             disposables.Add(pauseController);
             disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
@@ -66,7 +86,11 @@ namespace Recreo.Challenge
         }
 
         // The only per-frame work in the scene: the run's clock and the items on screen.
-        void Update() => challenge?.Tick(Time.deltaTime);
+        void Update()
+        {
+            challenge?.Tick(Time.deltaTime);
+            skill?.TickUnscaled(Time.unscaledDeltaTime);
+        }
 
         void OnDestroy()
         {

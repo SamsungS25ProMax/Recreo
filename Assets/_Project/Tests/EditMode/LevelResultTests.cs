@@ -93,5 +93,26 @@ namespace Recreo.Tests
             Assert.AreEqual(3, result.Stars, "A perfect level keeps 3 stars even after time runs out.");
             Assert.IsTrue(result.AllFirstTry);
         }
+
+        // An ended level (D49) gets no time bonus and is marked as ended.
+        [Test]
+        public void EndedLevel_HasNoTimeBonus_AndIsMarkedEnded()
+        {
+            var level = new LevelModel(
+                data.Level(1, TwoBins, Enumerable.Range(0, 4).Select(i => data.Item($"e{i}", TwoBins[i % 2])).ToArray()),
+                data.Scoring(), score, new Random(3));
+            var item = new FieldItem(0, level.TakeNext(), 10f);
+            level.Sort(item, item.Data.Category);
+            level.EndEarly();
+            var timer = new LevelTimer(60f);
+            timer.Tick(5f);
+
+            var result = LevelResult.Create(level, score.Value, timer, data.Scoring());
+
+            Assert.IsTrue(result.EndedEarly);
+            Assert.AreEqual(0, result.TimeBonus);
+            Assert.AreEqual(10, result.Total);
+            Assert.AreEqual(3, result.Missed);
+        }
     }
 }

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_drink_can
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: drink_can
-  icon: {fileID: 21300000, guid: 849b9b989ed431e4e968368c6db9956a, type: 3}
+  icon: {fileID: -7765012970032706297, guid: 17a76b902fe2d034c8477fd725df2ea5, type: 3}
+  model: {fileID: 919132149155446097, guid: 18c479f101e0dea48b582daf0cbb53d6, type: 3}
   category: 1
   isTricky: 0

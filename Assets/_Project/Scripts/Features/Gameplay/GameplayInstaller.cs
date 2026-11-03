@@ -17,6 +17,8 @@ namespace Recreo.Gameplay
         [SerializeField] ScoringConfig scoring;
         [SerializeField] CategoryCatalog categories;
         [SerializeField] RankConfig ranks;
+        [Tooltip("The play field's look and feel: item size, spacing, timer outline, clock and results timing (Recreo → Sandbox).")]
+        [SerializeField] PlayFieldConfig playField;
 
         [Header("Views")]
         [SerializeField] HudView hud;
@@ -32,18 +34,26 @@ namespace Recreo.Gameplay
         [SerializeField] AudioSettingsView pauseAudioSettings;
         [Tooltip("Opens on Finish after Level 3 (D41).")]
         [SerializeField] NicknamePanelView nicknamePanel;
+        [Header("Skill check (D56)")]
+        [Tooltip("The token on the field (under the item layer, switched off).")]
+        [SerializeField] SkillTokenView skillToken;
+        [Tooltip("The skill check overlay (switched off).")]
+        [SerializeField] SkillCheckPanelView skillPanel;
 
         readonly List<IDisposable> disposables = new();
         LevelFlowController flow;
+        SkillCheckController skill;
 
         void Start()
         {
             var assigned = References.AllAssigned(this,
-                (nameof(scoring), scoring), (nameof(categories), categories), (nameof(ranks), ranks), (nameof(hud), hud),
+                (nameof(scoring), scoring), (nameof(categories), categories), (nameof(ranks), ranks),
+                (nameof(playField), playField), (nameof(hud), hud),
                 (nameof(scenery), scenery), (nameof(itemLayer), itemLayer), (nameof(hint), hint),
                 (nameof(streak), streak), (nameof(countdown), countdown), (nameof(results), results),
                 (nameof(pause), pause), (nameof(pauseAudioSettings), pauseAudioSettings),
-                (nameof(nicknamePanel), nicknamePanel));
+                (nameof(nicknamePanel), nicknamePanel), (nameof(skillToken), skillToken),
+                (nameof(skillPanel), skillPanel));
             assigned &= References.AllAssigned(this, nameof(levels), levels);
             assigned &= References.AllAssigned(this, nameof(bins), bins);
             if (!assigned) return;
@@ -52,21 +62,26 @@ namespace Recreo.Gameplay
             var text = Services.Get<ILocalizationService>();
             var random = new System.Random();
             var score = new ScoreModel();
-            var timers = new TimerController(hud, text);
-            var presenter = new ItemFieldPresenter(itemLayer, bins, hint, text, random);
-            var sorting = new SortingController(presenter, streak, text);
+            var timers = new TimerController(hud, text, playField);
+            var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hint, text, random);
+            var freeze = new FreezeController(playField, hud, presenter);
+            skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random);
+            var sorting = new SortingController(presenter, streak, text, freeze, skill, random);
             var profile = Services.Get<IPlayerProfileStore>();
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,
                 categories, results, text, scenes, new PersonalBests(Services.Get<IPersonalBestStore>()), ranks, profile,
                 nickname, random);
-            var pauseController = new PauseController(hud, pause, scenes);
+            var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
             pauseController.RestartRequested += flow.Restart;
+            pauseController.EndRequested += flow.EndLevel;
 
             disposables.Add(new ScoreController(score, hud, text));
             disposables.Add(timers);
             disposables.Add(presenter);
+            disposables.Add(freeze);
+            disposables.Add(skill);
             disposables.Add(sorting);
             disposables.Add(nickname);
             disposables.Add(flow);
@@ -76,8 +91,13 @@ namespace Recreo.Gameplay
             flow.Begin();
         }
 
-        // The only per-frame work in the scene: the clock and the items on screen.
-        void Update() => flow?.Tick(Time.deltaTime);
+        // The only per-frame work in the scene: the clock and the items on screen (game time), and the skill check,
+        // which runs on real time while it has paused the game (D56).
+        void Update()
+        {
+            flow?.Tick(Time.deltaTime);
+            skill?.TickUnscaled(Time.unscaledDeltaTime);
+        }
 
         void OnDestroy()
         {

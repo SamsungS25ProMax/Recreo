@@ -4,9 +4,15 @@ How every part of Recreo works, written for a developer who is still learning Un
 the game **as it is actually built**, not as it is planned. Planned work lives in `DEVELOPMENT_LOG.md`
 and the report checklist in `REPORT_CHANGES.md`.
 
-- **Version described:** v1.4 (committed to Git as "Recreo v1.4" on 29 Oct 2026, together with the v1.3 work). v1.2 is
-  Git commit `17e1edc`; the change log at the end of this file lists everything since.
+- **Version described:** v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
+  and four play-field extras: a Skill check quick-time event, Mystery items, Freeze with its meter, Rescue; the Skill
+  check replaced the first Perfect drop on the same day, D56). v1.5 (29 Oct: the 3D items and bins, the
+  timer outline, the six new items, no contamination rate) and v1.6 were committed on 3 Nov 2026 as "Recreo v1.6".
+  v1.4 is Git commit `aa737ee` ("Recreo v1.4", with the v1.3 work); v1.2 is `17e1edc`. The change log at the end of this file lists
+  everything since.
 - **Engine:** Unity 6.3 (6000.3.25f1), 2D URP, uGUI with TextMeshPro, new Input System.
+- **Builds:** Windows v1.6 in `Builds/Windows_v1.6/` (zip `Builds/Recreo_v1.6_Windows.zip`, 31 Oct 2026, for the
+  developer's lecturer); how to build: section 10.6.
 - **Where the code lives:** `Assets/_Project/Scripts/`. Tests: `Assets/_Project/Tests/EditMode/`.
 
 **Verification marks used in this file**
@@ -14,7 +20,7 @@ and the report checklist in `REPORT_CHANGES.md`.
 | Mark | Meaning |
 |---|---|
 | ✅ | Seen working in Unity Play Mode (date given) |
-| 🧪 | Covered by automatic unit tests (226 Edit Mode tests, all passing on 25 Oct 2026) |
+| 🧪 | Covered by automatic unit tests (294 Edit Mode tests, all passing on 31 Oct 2026) |
 | ⚠️ | **Not tested yet.** The code exists, but nobody has watched it work |
 
 **Keeping this file accurate.** Every time a mechanic is added or changed:
@@ -59,13 +65,18 @@ English text. Items pop up at random places, a few at a time, and disappear if t
 
 ```
 Assets/_Project/
-  Art/Placeholder/            generated placeholder sprites; Backgrounds/ has 3 CC0 photos;
-                              Items/ has 36 free-licence item photos (section 5.11)
+  Art/Items/                  the 36 item pictures: Blender renders of the item models (section 5.11)
+  Art/Bins/                   still pictures of the 4 3D bins, rendered in Unity (menu, How to Play; section 5.9)
+  Art/Models/                 the 3D models: Items/ (36 FBX, Textures/; generated with Claude through a Blender
+                              add-on and checked by the developer, D46), Bins/ (4 FBX, the developer's), Materials/
+                              (the extracted URP Lit materials) (section 5.9)
+  Art/Shaders/                ItemOutline.shader and M_ItemOutline.mat, the items' timer outline (section 5.9)
+  Art/Placeholder/            generated placeholder sprites and icons; Backgrounds/ has 3 CC0 photos
   Audio/SFX/                  16 CC0 sound effects by Kenney (section 3.5)
   Audio/Music/                3 CC0 music loops by MintoDog (section 3.5)
   Data/                       ScriptableObject assets (items, levels, config, string tables)
-  Recreo3DAsset/              the developer's Blender models (36 items and a bin) with renders and textures;
-                              **not used by the game yet**: they will replace the placeholder photos and bin sprites
+  Recreo3DAsset/              the developer's Blender working folder (.blend files, renders, FBX exports); the game
+                              uses copies in Art/Models and Art/Items, not these files
   Prefabs/UI/                 reusable UI pieces (button, bin, item card, panels, cards, rows)
   Resources/Systems.prefab    the persistent "Systems" object (services, saved progress, overlay)
   Scenes/                     8 scenes (see 1.6)
@@ -76,6 +87,8 @@ Assets/_Project/
     Features/                 one folder per feature: Gameplay, Challenge, RecyclingGuide,
                               Achievements, Progress (personal bests and ranks), Leaderboard (nickname
                               and leaderboard), Settings, MainMenu, HowToPlay, Audio, Systems, Common
+  Editor/                     Editor-only tools (assembly Recreo.Editor, never in a build): the Sandbox window
+                              (Recreo → Sandbox (tuning), section 4.1)
   Tests/EditMode/             unit tests (assembly Recreo.Tests.EditMode)
 ```
 
@@ -194,7 +207,7 @@ PlayerPrefs or (in tests) in memory.
 and `EventBus<LevelCompleted>` are two separate message boards made from the same code.
 
 **`static` class.** A class with no instances, used for helpers and shared registries (`Services`,
-`EventBus`, `UiTween`, `Contamination`).
+`EventBus`, `UiTween`, `LifetimeColour`).
 
 **Coroutine (`IEnumerator`, `yield return`).** A method that runs a little each frame. `UiTween` uses
 coroutines for all animations ("move a bit, wait one frame, repeat"). Important: a coroutine stops if its
@@ -286,8 +299,8 @@ nothing. `AchievementTracker` keeps finished level numbers in one, so a retried 
 a drop on a card can be traced back to its item and vice versa.
 
 **Pivot.** The point of a RectTransform that its position is measured from, and that it grows or shrinks around
-(0,0 = bottom-left, 0.5,0.5 = centre, 0,0.5 = middle of the left edge). The bin meter's `Fill` has its pivot on the
-left edge, so making it wider grows it to the right, like a progress bar.
+(0,0 = bottom-left, 0.5,0.5 = centre, 0,0.5 = middle of the left edge). The menu's decorative bins have their pivot
+at the middle of their bottom edge (0.5,0), so making them bigger keeps them standing on the ground.
 
 **Coordinate spaces (`Rect`, `InverseTransformPoint`).** Every RectTransform measures positions from its own
 pivot. To compare the hint banner's area with the item layer's, `ItemLayerView` converts the banner's corners
@@ -324,6 +337,99 @@ NeedNickname, Placed, NotPlaced }`. A `switch` expression picks a value for each
 
 **Comparing text without caring about capitals.** `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` treats
 "Ali" and "ALI" as the same name; the leaderboard uses it so one person can't get two rows by changing case.
+
+The next ideas came with the 3D items and bins (v1.5, section 5.9).
+
+**Render texture and `RawImage`.** A camera normally draws to the screen. Give it a `RenderTexture` (its
+`targetTexture`) and it draws into that picture instead, every frame. A `RawImage` is the UI component that shows any
+texture (an `Image` only shows Sprites). So "a small camera looking at a 3D bin, drawing into a texture, shown by a
+RawImage" puts a live 3D model inside a 2D UI. If the camera clears to a colour with alpha 0, the picture is see-through
+around the model.
+
+**Render pipeline renderers (URP).** `Assets/Settings/UniversalRP.asset` lists the *renderers* the cameras may use.
+Index 0 is the 2D Renderer (sprites and 2D lights; it can't light 3D meshes); index 1, `Renderer3D.asset`, is a
+Universal (Forward) renderer that lights 3D models with ordinary lights. A camera picks one in its
+`UniversalAdditionalCameraData` (`SetRenderer(1)`); the main camera keeps the default.
+
+**Layers and culling masks.** Every GameObject is on one of 32 layers. A camera's *culling mask* says which layers it
+draws, and a light's says which layers it lights. The 3D models live on their own layer, `Models3D` (8): the stage
+cameras and lights see only that layer, and the main camera leaves it out, so nothing gets drawn twice.
+
+**Shader and material.** A shader is a small program the graphics card runs for every pixel; a material is a shader
+plus its settings (colours, numbers, textures). Changing a material changes every object that uses it, so each item
+card makes its **own copy** (`new Material(outlineMaterial)`) before setting its timer value, and destroys it when the
+card goes. `Shader.PropertyToID("_Fill")` turns a property name into a number once, which is faster to set every frame.
+
+**Premultiplied alpha.** In a picture rendered over a transparent black background, the edge pixels' colours are
+already multiplied by their alpha (a half-covered red pixel is stored as dark red at 50 %). Such a picture must be
+blended with `One OneMinusSrcAlpha`, not the usual `SrcAlpha OneMinusSrcAlpha`, or its edges look dark. The outline
+shader does this; the bin pictures were un-multiplied before being saved as PNG.
+
+**FBX import, materials and transparency.** An FBX file from Blender carries meshes, a hierarchy of named parts
+(such as `PAPER_LidHinge`) and material descriptions. Unity turns it into a model prefab; its materials were
+*extracted* into `Art/Models/Materials/` so they can be edited. Glass and clear plastic need their material's
+**Surface Type** set to Transparent (URP Lit) and a base colour with alpha below 1; Blender's own see-through settings
+don't come across. Blender's "front" faces away from Unity's camera, which is why the stage turns items and bins
+180° (`itemRestYaw`, `binYaw`).
+
+**Rotations (`Quaternion`).** Unity stores rotations as quaternions. `Quaternion.Euler(0, 200, 0)` turns 200° around
+the vertical axis; `Quaternion.AngleAxis(-110, Vector3.right)` turns −110° around X; multiplying two rotations applies
+one after the other. The lid is opened with `closedRotation * AngleAxis(-110 × amount, X)`, so 0 is closed and 1 is
+fully open, around the hinge's own axis.
+
+**Object pooling (`Stack<T>`).** Making a camera and a render texture for every item that appears, and destroying them
+when it goes, would be wasteful. `ModelStage` keeps the finished item slots in a `Stack` (a pile: `Push` puts one on
+top, `Pop` takes the top one) and reuses them.
+
+**Inspector attributes (`[Header]`, `[Tooltip]`, `[Range]`).** Small labels in front of a field that only change how
+the Inspector shows it: `[Header("Timer outline")]` puts a bold title above a group, `[Tooltip("...")]` is the text
+you see when the mouse rests on the field, and `[Range(100, 400)]` turns a number into a slider that can't leave that
+range. Every value in `PlayFieldConfig` has all three, so you can tell what it does without opening the code.
+
+**Changing assets during Play Mode.** Unity throws away changes made to **scene objects** while playing (they come
+back when Play stops), but changes to an **asset** (a ScriptableObject, a material, a prefab) are **kept**, because
+the asset is a file in the project, not part of the scene. That is why the tuning values live in assets: you can play,
+adjust until it looks right, stop, and the new value stays. The flip side: a value changed "just to try" stays too, so
+set it back (or press *Reset to defaults* in the Sandbox).
+
+**Renaming a saved field (`[FormerlySerializedAs]`).** A scene stores each Inspector reference under the field's
+name. Rename the field in code and Unity no longer finds the old value, so the slot comes up empty. Writing
+`[FormerlySerializedAs("menuButton")] [SerializeField] Button endButton;` tells Unity to read the old name once. The
+pause card's Menu button became End Game this way (D49) without re-assigning anything.
+
+**A canvas inside a canvas (`overrideSorting`).** A UI element is drawn in hierarchy order, so a dragged item (the
+last child of the play area) covers everything under it. Giving an object its own `Canvas` component with
+**Override Sorting** ticked and a higher **Order in Layer** (20 here) draws it on top no matter where it sits in the
+hierarchy. The first version of the skill check (the Perfect drop ring on each bin, D51) used this so the held item
+never hid it; the ring was removed when the check became a pop-up (D56), and nothing uses this now.
+
+**Filled images (`Image.Type.Filled`).** An Image set to *Filled*, *Radial 360* shows only part of its sprite, like a
+pie: `fillAmount` 0.125 shows one eighth. With *Fill Origin* Top and *Clockwise*, the slice starts at 12 o'clock. The
+skill check's green zone is a ring sprite filled to its width (70° ≈ 0.19) and then rotated to where it starts; the
+Freeze meter and the skill check token's timer are the same kind of ring, filled to how far along they are.
+
+**Pausing with `Time.timeScale` and running on real time.** `Time.timeScale = 0` stops game time: `Time.deltaTime`
+becomes 0, so everything that moves on it (items, the clock, tweens on game time) freezes. `Time.unscaledDeltaTime`
+keeps the real time between frames. The pause menu and the skill check (D56) both set `timeScale` to 0; the skill
+check's needle is moved with `unscaledDeltaTime` (the installer's `Update` passes it in), so it runs while everything
+else is frozen. Only one of them can be open at a time: the pause button is switched off while the check runs.
+
+**Reading a key with the Input System.** The project uses the new Input System (Edit → Project Settings → Player →
+Active Input Handling). `Keyboard.current` is the keyboard (null on a phone without one), and
+`Keyboard.current.fKey.wasPressedThisFrame` is true only on the frame F goes down. The code that reads it must be in an
+assembly that references `Unity.InputSystem` (`Recreo.asmdef` does since v1.6). In the Editor, keys only reach the game
+while the **Game view has focus** (click it first).
+
+**Passing randomness in (`Func<float>`, a roll).** A rule that depends on luck is hard to test. So the rule takes the
+random number from outside: `SkillCheck` gets a `Func<float>` (a small function that returns a number from 0 to 1) in
+its constructor, and `TryMakeMystery(item, roll)` gets the number as an argument. The game passes a real random
+number; a test passes 0 ("always lucky") or 0.99 ("never").
+
+**Editor windows and Editor-only code.** Code in an assembly whose platform is **Editor** only (here
+`Assets/_Project/Editor/`, `Recreo.Editor.asmdef`) runs inside the Unity Editor and is left out of every build. An
+`EditorWindow` is a panel like the Inspector or the Console; `[MenuItem("Recreo/Sandbox (tuning)")]` adds it to the
+menu bar. `Editor.CreateEditor(asset)` makes the same Inspector Unity would show for that asset, and
+`editor.OnInspectorGUI()` draws it inside the window, with undo and saving working as usual.
 
 ---
 
@@ -381,20 +487,29 @@ has its own list of listeners. All lists are emptied when Play starts.
 |---|---|---|---|
 | `PlayStarted` | `LevelFlowController.Begin`, `ChallengeController.Begin` | `AchievementTracker` (resets "in one play" counters) | — |
 | `ItemSorted` | `SortingController` and `ChallengeController`, after **every** drop into a bin | `AchievementTracker`, `RecyclingGuideTracker`, `GameAudio` | correct?, attempt (1 = first try), guide shown?, tricky?, item id |
-| `ItemMissed` | `SortingController.OnMissed`, `ChallengeController.OnMissed`, when an item runs out | `AchievementTracker` (breaks the streak), `GameAudio` | item id, tricky? |
+| `ItemMissed` | `SortingController` and `ChallengeController` (`CountMiss`), when a missed item **lands** in its bin without being rescued, or at once when a rescued item runs out again (D54) | `AchievementTracker` (breaks the streak), `GameAudio` | item id, tricky? |
 | `CountdownTicked` | `LevelFlowController`, `ChallengeController`, for each step of "3, 2, 1, Mula!" | `GameAudio` | is it "Mula!"? |
 | `LevelCompleted` | `LevelFlowController`, when a level's results open | `AchievementTracker`, `GameAudio` | `LevelResult`, total levels, final level? |
 | `GuideCardUnlocked` | `RecyclingGuideTracker` | `AchievementTracker` (Guide Complete), `GameAudio` | item id, unlocked count, total |
 | `ChallengeFinished` | `ChallengeController.Finish` | `AchievementTracker` (Challenge Champion), `GameAudio` | score, new best? |
 | `UiClicked` | `UiClickSound` on every button and the Reduce animations checkbox | `GameAudio` | — |
 | `UiHovered` | `HoverFeedback`, when the pointer moves onto a button | `GameAudio` | — |
-| `ItemAppeared`, `ItemPickedUp`, `ItemWarned` | `ItemFieldPresenter`: a card is created; a drag starts; a card starts blinking (once per item) | `GameAudio` | — |
+| `ItemAppeared`, `ItemPickedUp`, `ItemWarned` | `ItemFieldPresenter`: a card is created; a drag starts; an item reaches its last 2 s (once per item; there is no blink since v1.5, the timer outline shows it) | `GameAudio` | — |
 | `StreakReached` | `SortingController`, `ChallengeController`, when the streak message shows | `GameAudio` | the streak count |
 | `ClockLow`, `TimeUp` | `TimerController`: the clock turns red; it reaches 0:00 | `GameAudio` | — |
 | `AchievementShown` | `AchievementToastController`, when a toast appears | `GameAudio` | achievement id |
 | `ComboStarted` | `ChallengeController`, the moment the combo turns on (D40) | `GameAudio` | — |
 | `GoldenItemAppeared` | `ChallengeController`, when a new item turns golden (D40) | `GameAudio` | — |
 | `ResultStarShown`, `PersonalBestShown`, `RankUpShown` | `LevelFlowController`, from the results card's `StarShown` (lit stars only), `NewBestShown`, `RankUpShown` during its reveal (D37) | `GameAudio` | — |
+| `SkillTokenAppeared` | `SkillCheckController.Offer`, when a skill check token appears (D56) | `GameAudio` | — |
+| `SkillCheckRoundEnded` | `SkillCheckController`, after each round (D56) | `GameAudio` | hit? |
+| `SkillCheckFinished` | `SkillCheckController`, when all the rounds are played (D56) | `GameAudio` | hits, rounds |
+| `MysteryItemAppeared` | `SortingController`, `ChallengeController`, when a new item becomes a mystery item (D52) | `GameAudio` | — |
+| `FreezeCharged`, `FreezeUsed` | `FreezeController`: a Freeze was earned; one was used (D53) | `GameAudio` | — |
+| `ItemRescued` | `SortingController`, `ChallengeController`, when a missed item is tapped back (D54) | `GameAudio` | — |
+
+End Game (D49) adds no message either: the pause controller raises a C# event that the installer connects to the
+level flow or the Challenge controller (section 5.19), and the ended level's `LevelCompleted` carries `EndedEarly`.
 
 The nickname and leaderboard (D41) add no messages: the Journey flow and the Challenge controller use the two stores
 directly, the same way they use the personal bests and the best score (section 6.10).
@@ -452,11 +567,20 @@ ran for a moment, which would now show under the fade.
 | | correct | right bin | `ItemSorted` | `confirmation_001` |
 | | error | wrong bin | `ItemSorted` | `error_008` |
 | | guide | the guide appears (with the error sound) | `ItemSorted` (guide shown) | `question_001` |
-| | itemWarning | an item starts blinking (once per item) | `ItemWarned` (`ItemFieldPresenter`) | (empty) |
+| | itemWarning | an item has 2 s left (once per item) | `ItemWarned` (`ItemFieldPresenter`) | (empty) |
 | | missed | an item disappears | `ItemMissed` | `lowDown` |
 | | streak | the streak message appears | `StreakReached` (`SortingController`, `ChallengeController`) | `maximize_006` |
 | | comboStart | Challenge: the combo turns on (D40) | `ComboStarted` (`ChallengeController`) | `phaserUp3` |
 | | goldenAppear | Challenge: a golden item appears (D40) | `GoldenItemAppeared` (`ChallengeController`) | `maximize_004` |
+| | skillToken | a skill check token appears (D56) | `SkillTokenAppeared` | `maximize_008` |
+| | skillHit | a skill check round is hit (D56; was the Perfect drop's slot, kept with `FormerlySerializedAs`) | `SkillCheckRoundEnded` (hit) | `confirmation_003` |
+| | skillMiss | a skill check round is missed | `SkillCheckRoundEnded` (miss) | `error_004` |
+| | skillDone | a skill check ends with 1 to 4 hits (0 hits: no extra sound) | `SkillCheckFinished` | `jingles_PIZZI05` |
+| | skillPerfect | a skill check ends with every round hit | `SkillCheckFinished` (all hit) | `jingles_STEEL05` |
+| | mysteryAppear | a mystery item appears (D52) | `MysteryItemAppeared` | `question_002` |
+| | freezeCharged | a Freeze is earned (D53) | `FreezeCharged` (`FreezeController`) | `powerUp2` |
+| | freezeUsed | a Freeze starts (D53) | `FreezeUsed` (`FreezeController`) | `glass_005` |
+| | itemRescued | a missed item is tapped back (D54) | `ItemRescued` | `pepSound1` |
 | Clock and rounds | countdown | "3", "2", "1" | `CountdownTicked` | `bong_001` |
 | | countdownGo | "Mula!" | `CountdownTicked` (last step) | `highUp` |
 | | clockLow | the clock turns red (10 s left) | `ClockLow` (`TimerController`) | `switch_002` |
@@ -471,7 +595,7 @@ ran for a moment, which would now show under the fade.
 | | rankUp | the results card shows "Naik pangkat!" (D38) | `RankUpShown` (`LevelFlowController`) | `powerUp7` |
 
 The empty slots are empty **on purpose**: a sound on every hover, every new item
-or every blink could get noisy (Level 3 has 4 items at once). Drop a clip in to switch any of them on.
+or every item about to vanish could get noisy (Level 3 has 4 items at once). Drop a clip in to switch any of them on.
 
 The star, new-best and rank-up sounds only play during the animated reveal. If the player taps to skip it, or Reduce
 animations is on, the card shows its end state without them (the level-complete jingle still plays), so three stars
@@ -545,7 +669,7 @@ Audacity → Effect → Normalize), or pick another clip.
   author, licence) wherever the game is shared.
 
 Whatever you use, write the file name, source link, author and licence in `DEVELOPMENT_LOG.md` §A8, as for the
-photos.
+background photos.
 
 **Want a different track for each screen** (for example calm music in the Recycling Guide only)? That needs one
 more slot per screen in `AudioConfig` and one line in `GameAudio.OnSceneLoaded`; ask for it as a change.
@@ -561,6 +685,8 @@ more slot per screen in `AudioConfig` and one line in `GameAudio.OnSceneLoaded`;
 | The music tracks fit the game (heard by a person) | ⚠️ |
 | The results reveal publishes its sound messages (3 stars, new best, rank up, in order) | ✅ 25 Oct 2026 (counted in Play Mode) |
 | The five sounds added on 25 Oct fit their moments (heard by a person) | ⚠️ |
+| The v1.6 sounds (the five skill check sounds, mystery, Freeze earned and used, rescue) fit their moments (heard by a person); chosen by name and length only | ⚠️ |
+| The skill check's round, finish and token messages fire in play (hit, miss, 3/5, 5/5) | ✅ 31 Oct 2026 (counted in Play Mode) |
 
 ### 3.6 References (Inspector safety check)
 
@@ -666,12 +792,13 @@ on. When it is on:
   still; the scene change is a cut (section 3.4);
 - `HoverFeedback` keeps buttons at their size (the tooltip still shows), `MenuIdleMotion` stays still, `ListStagger`
   does nothing, and the results card opens at its end state with no reveal sounds;
+- since v1.5 (D48) the 3D items don't spin (they stay at their resting angle) and the bin lids snap open and shut;
 - **information still shows**: the points over a bin still appear (they rise only when animations are on), the lives
-  still turn red for the same time, the clock still turns red, the item's warning blink is unchanged;
-- **gameplay timings don't change**: item lifetimes, the blink, the 1.3 s before the results.
+  still turn red for the same time, the clock still turns red, the items' timer outlines still drain and change colour;
+- **gameplay timings don't change**: item lifetimes, the pause before the results (Results Delay Seconds, 1.3 s).
 
 Why `UiTween` reads a service: views shouldn't each be handed the setting, and `UiTween` only changes how things look.
-`UNITY_ARCHITECTURE.md` §13 lists it next to `LocalizedText` as the allowed exception.
+`UNITY_ARCHITECTURE.md` §14 lists it next to `LocalizedText` as the allowed exception.
 
 | Check | Status |
 |---|---|
@@ -691,14 +818,15 @@ All in `Assets/_Project/Data/`. Change these in the Inspector; no code changes n
 
 | Asset | Class | Holds |
 |---|---|---|
-| `Items/Item_<id>.asset` (36) | `WasteItemData` | `id` (used for text keys), `icon` (the photo, section 5.11; empty = placeholder), `category`, `isTricky` |
+| `Items/Item_<id>.asset` (36) | `WasteItemData` | `id` (used for text keys), `icon` (the Blender render, section 5.11; empty = placeholder), `model` (the 3D model, section 5.9), `category`, `isTricky` |
 | `Levels/Level_1..3.asset` | `LevelData` | level number, bins in play, items, time limit, **items at once, item lifetime, gap between items**, setting key, background picture, fact key and source |
 | `Config/WasteItemCatalog.asset` | `WasteItemCatalog` | all 36 items in level order (Recycling Guide order; Challenge pool) |
 | `Config/ScoringConfig.asset` | `ScoringConfig` | points by attempt `{10, 5, 2}` (the last repeats), stars at 90 / 70 / 50 % first-try accuracy, time bonus 1 per second |
-| `Config/ChallengeConfig.asset` | `ChallengeConfig` | 60 s start, +2 s and +10 points per first-try sort, 3 lives; difficulty: 2 → 5 items at once, 9 → 4 s lifetime, a step every 5 sorts (−0.5 s), 0.7 s gap; facts `fact.level1..3`; since v1.4 the combo (after 5 first-try sorts in a row, +15) and golden items (after 5 sorts, 1 in 12, × 2 points, +3 s) (section 6.9) |
-| `Config/CategoryCatalog.asset` | `CategoryCatalog` | the colour of each bin |
+| `Config/ChallengeConfig.asset` | `ChallengeConfig` | 60 s start, +2 s and +10 points per first-try sort, 3 lives; difficulty: 2 → 5 items at once, 9 → 4 s lifetime, a step every 5 sorts (−0.5 s), 0.7 s gap; facts `fact.level1..3`; since v1.4 the combo (after 5 first-try sorts in a row, +15) and golden items (after 5 sorts, 1 in 12, × 2 points, +3 s; since v1.5 they last 60 % of a normal item's time, `goldenLifetimeFactor`) (section 6.9) |
+| `Config/CategoryCatalog.asset` | `CategoryCatalog` | each bin's colour, and since v1.5 its 3D model (`binModel`) and still picture (`binPicture`) (section 5.9) |
 | `Config/AchievementCatalog.asset` | `AchievementCatalog` | the 10 achievement ids in display order |
 | `Config/AudioConfig.asset` | `AudioConfig` | every sound: 3 music slots and 19 sound-effect slots (section 3.5) |
+| `Config/PlayFieldConfig.asset` | `PlayFieldConfig` | the play field's look and feel, since 30 Oct 2026: item size and spacing, the item-warning time, the timer outline (width, dark edge, colour stops and colours), the 3D items (picture size, camera angle, padding, spin, resting angle) and bins (size on screen, picture width, camera angle, padding, turn, lid angle and timing), the 3D rendering settings, the clock's red time and the pause before the results (section 4.1) |
 | `Config/RankConfig.asset` | `RankConfig` | the rank titles (D38): Rookie from 0 stars, Smart Sorter from 3, Expert from 6, Waste Warrior at 9; most stars 9 (section 5.18) |
 | `Localization/StringTable_ms/en.asset` | `StringTable` | all visible text |
 
@@ -713,9 +841,56 @@ All in `Assets/_Project/Data/`. Change these in the Inspector; no code changes n
 The full item list per level is in `DEVELOPMENT_LOG.md` §A7.
 
 **Rules the tests enforce** (`ContentTests`): the right counts of items, bins and seconds per level, the items
-at once and lifetimes above (a lifetime must be longer than the 2-second warning), every item has a picture,
-every item in exactly one level, every item's bin present in its level, the catalog in level order, and every
+at once and lifetimes above (a lifetime must be longer than the 2-second warning), every item has a picture and a
+3D model, every bin has a 3D model and a picture, every item in exactly one level, every item's bin present in its level, the catalog in level order, and every
 key present in both languages. If you change a level on purpose, update `ContentTests` too.
+`PlayFieldConfig` must exist with working values: sizes above 0, picture sizes of at least 64, item padding of at least
+1, the outline's colour shares in order, the lid's hold time at least its opening time, and its layer present.
+
+### 4.1 The sandbox: tuning by hand (Recreo → Sandbox)
+
+**Every number that changes how the game looks or plays can be changed in the Inspector, without code** (the
+developer's request, 30 Oct 2026; the rule for new code is in `UNITY_ARCHITECTURE.md` §9). To see them all in one
+place, open **Recreo → Sandbox (tuning)** in Unity's menu bar. The window has five tabs; each draws the normal
+Inspector of the assets below, so editing there is the same as selecting the asset and editing it in the Inspector.
+
+| Tab | Asset(s) | What you can change |
+|---|---|---|
+| Items & 3D | `Data/Config/PlayFieldConfig.asset` | Item size, how far the 3D picture reaches past it (room for the outline), spacing between items, the warning time; the 3D items' picture size, camera angle, padding (lower = bigger model), spin speed and resting angle; the timer outline's width, dark edge, colour stops and colours; the bins' size on screen, picture width, camera angle, padding, turn, lid angle, lid speed and hold time; renderer, layer, anti-aliasing, ambient light; when the clock turns red; the pause before the results; since v1.6 the skill check (rounds, the first and last round's sweep time and zone width, where a zone may start, the pause between rounds, how long the result stays, the token's size and pulse), the mystery silhouette (colour, reveal time), Freeze (sorts in a row to earn one, how many can be saved, how long, the icy colour) and Rescue (how long a missed item can be tapped, how long it then stays) |
+| Levels | `Data/Levels/Level_1..3.asset` | Bins, items, time limit, items at once, **how long each item lasts before it disappears (Item Lifetime Seconds)**, the gap between items, setting, fact; since v1.6 **how many skill check tokens appear in the level (Skill Tokens, 0–5)**, the part of the level they appear in (Skill Token From / To) and how long each stays (Skill Token Seconds) |
+| Challenge | `Data/Config/ChallengeConfig.asset` | Start time, lives, points, extra time, how long items last at the start and at the hardest, the difficulty steps, the combo, golden items and their shorter life; since v1.6 the skill check tokens (after how many sorts, the chance, the cooldown, the most per run, how long each stays) and reward (the multiplier for each number of hits, for how many sorts, seconds per hit), mystery items (after how many sorts, the chance, the extra second) and a rescued item's share of the points |
+| Scoring | `Data/Config/ScoringConfig.asset` | Points by attempt, time bonus, star thresholds; since v1.6 the levels' skill check reward (the multiplier for each number of hits, for how many sorts), mystery items (from which level, the chance, the bonus) and a rescued item's share of the points |
+| Feel | `Prefabs/UI/UI_ItemCard.prefab` (`DraggableItemView`), `Prefabs/UI/UI_Bin.prefab` (`BinView`) | Hover and drag growth, glide back, shrink into the bin, a missed item's pause and flight, the name bubble, the golden sparkle; the bin's hover size and its points text |
+
+**How it behaves**
+- Changes are saved in the assets right away (the **Save** button writes them to disk now), can be undone with
+  Ctrl+Z, and **stay after Play Mode stops** (section 2). Hover over a field for its tooltip.
+- During Play Mode: the spin, the outline colours, the lids and the clock change at once; the item size, spacing
+  and outline width apply to the next item; texture sizes and the bins' framing apply when the scene starts again.
+  A level's settings (lifetime, items at once) apply when that level starts.
+- **Reset to defaults** (Items & 3D tab only) puts `PlayFieldConfig` back to the values the game shipped with, after
+  asking. The other assets have no such button, because a level's "defaults" would empty its item list.
+- The **Levels** and **Challenge** values are the report's numbers (Chapter 3, Table 3.2): `ContentTests` checks them,
+  so changing one on purpose means updating `ContentTests` and recording it in `DEVELOPMENT_LOG.md` (§A6).
+- Not in the sandbox: each screen's layout (positions and sizes of buttons, labels and cards are in the scenes and
+  prefabs), the sounds (`AudioConfig.asset`, section 3.5), the texts (the string tables, section 3.7), and a few
+  rules defined by the report and covered by tests (the achievement targets 5 / 5 / 200, the nickname's 3–12
+  characters, the 10 leaderboard rows).
+
+**Where the values are used** (so you know what a field affects): `ItemFieldPresenter` reads the item size, overhang,
+spacing, warning time and outline style when it creates an item, the outline colours every frame (through
+`LifetimeColour.For(fraction, config)`), and passes the pause before the results to `SortingController` and
+`ChallengeController`; `TimerController` reads the clock's red time; `ModelStage` reads the 3D values (and holds the
+config itself, in its own Inspector slot); `BinView` reads the bin size and the lid values from the stage's config.
+`GameplayInstaller` and `ChallengeInstaller` have a **Play Field** slot, checked at start like their other slots.
+
+| Check | Status |
+|---|---|
+| The asset's values work (sizes, order of the colour stops, the layer) | 🧪 (`ContentTests`) |
+| The outline colours come from the config; its defaults are the developer's stops | 🧪 (`LifetimeColourTests`) |
+| Item Size changed to 260 during a Challenge run: the next item appeared at 260 px (its 3D picture 310 px); Spin set to 0: the items stopped turning; both set back afterwards (checked equal to the defaults) | ✅ 30 Oct 2026 |
+| The Sandbox window: the five tabs draw their Inspectors (screenshots of Items & 3D, Levels and Feel) | ✅ 30 Oct 2026 |
+| Reset to defaults, and Save, clicked by a person | ⚠️ |
 
 ---
 
@@ -728,10 +903,11 @@ disappear (decisions D27–D32).
 
 The core loop of the game. After a "3, 2, 1, Mula!" countdown, waste items pop up at random places on the
 screen, a few at a time. The player drags each one into a bin before it disappears. A wrong bin sends the item
-back to where it was, to try again while it lasts. An item left too long blinks red, then flies into its
-correct bin and is **missed**. A level ends when every item has been sorted or missed. Three levels in a row,
-each harder than the last (more items at once, shorter lifetimes), with a clock, a time bonus, stars, a
-contamination rate and a fact.
+back to where it was, to try again while it lasts. Since v1.5 the items and bins are 3D models: each item turns
+slowly, and a white outline around it drains like a clock and turns yellow, orange and red as its time runs out. An
+item left too long flies into its correct bin and is **missed**. A level ends when every item has been sorted or
+missed. Three levels in a row, each harder than the last (more items at once, shorter lifetimes), with a clock, a
+time bonus, stars and a fact.
 
 ### 5.2 Scripts
 
@@ -743,29 +919,41 @@ contamination rate and a fact.
 | `ItemFieldPresenter` | Controller | Shows an `ItemField` on screen, for the levels **and** Challenge mode: creates a card for each item, remembers which card is which item, reports drops and misses, plays the results (into the bin, back home, or the miss animation). It holds no rules |
 | `TimerController` | Controller | Ticks the `LevelTimer` and updates the HUD clock |
 | `ScoreController` | Controller | Keeps the HUD score in step with `ScoreModel` |
-| `PauseController` | Controller | Pause / Resume / Menu |
-| `LevelModel` | Model | One level's rules and state: the shuffled order items appear in, points per attempt, the guide rule, missed items, accuracy, contamination |
+| `PauseController` | Controller | Pause / Resume / Restart / Settings / End Game (raises `RestartRequested`, `EndRequested`) |
+| `FreezeController` | Controller | The Freeze power-up (D53, section 5.22): counts first-try sorts, shows the HUD button and its meter (D57), holds the field while it runs |
+| `SkillCheckController` | Controller | The skill check (D56, section 5.20): shows the token, pauses the game when it is tapped, runs the rounds on real time, reports the hits |
+| `LevelModel` | Model | One level's rules and state: the shuffled order items appear in, points per attempt, the guide rule, missed items, accuracy |
 | `ItemField` | Model | The items on screen: spawns one when there is room, counts down each item's life, reports the ones that run out |
 | `FieldItem` | Model | One item on screen: which item, time left, wrong drops so far, whether it is being dragged |
 | `SpawnPositions` | Model (static) | Picks a random free spot for a new item |
 | `StreakCounter` | Model | First-try sorts in a row, for the streak message |
+| `SkillCheck` | Model | One skill check round: the needle and the green zone (section 5.20) |
+| `SkillCheckSeries` (+ `SkillCheckSettings`) | Model | The skill check's 5 rounds, each harder, and the hits (D56) |
+| `SkillTokenSchedule` | Model | When a token is due: a level's count over its window; Challenge's chance, cooldown and limit (D56) |
+| `SkillMultiplier` | Model | The reward: a points multiplier for the next few sorts that earn points (D56) |
+| `FreezeCharge` | Model | The Freeze rules: earning, saving and using a charge, the seconds left, the meter's progress (D53, D57) |
 | `LevelTimer` | Model | The countdown clock and time bonus |
 | `ScoreModel` | Model | The level's items score; raises `Changed` |
 | `SortResult` | Model | The outcome of one drop |
 | `LevelResult` | Model | Everything the results screen and achievements need, including missed items |
-| `StarRating`, `Contamination`, `GuideMessage` | Model (static) | Stars from accuracy; wrong ÷ all drops; the guide sentence |
-| `DraggableItemView` | View | One item card: drag, hover / tap name bubble, warning blink, the animations |
-| `ItemLayerView` | View | The area items appear in; creates the cards; says where they may go |
-| `BinView` | View | A bin: reports drops, shows "+10" / "Salah" / "Terlepas!" above itself with a bounce or shake |
-| `Bins` | View helper | Gives every bin its name and colour |
-| `HudView` | View | Score, level, setting name, clock, time-up message, pause button |
+| `StarRating`, `GuideMessage` | Model (static) | Stars from accuracy; the guide sentence |
+| `LifetimeColour` | Model (static) | The timer outline's colour for the share of time an item has left (section 5.9) |
+| `DraggableItemView` | View | One item: its spinning 3D model (or picture), the timer outline, drag, hover / tap name bubble, the animations |
+| `ItemLayerView` | View | The area items appear in; creates the cards (and hands them the model stage); says where they may go |
+| `BinView` | View | A bin: its 3D model and lid, reports drops, shows "+10" / "Salah" / "Terlepas!" above itself with a bounce or shake |
+| `SkillTokenView` | View | The skill check token on the field: a gold coin with a draining ring (D56) |
+| `SkillCheckPanelView` | View | The skill check overlay: ring, round pips, hint, result; reports Space, clicks and taps (D56) |
+| `SkillRingView` | View | The ring in the overlay: green zone and needle |
+| `ModelStage` (+ `ModelSlot`) | View | The off-screen 3D studio: one small camera and render texture per item and bin (section 5.9) |
+| `Bins` | View helper | Gives every bin its name, colour and 3D model |
+| `HudView` | View | Score, level, setting name, clock, time-up message, pause button; since v1.6 the Freeze button with its meter, countdown and the F key, and the skill check multiplier line |
 | `HintView` | View | The guide banner |
 | `StreakView` | View | "x3 berturut-turut!" for a moment |
 | `CountdownView` | View | The big "3, 2, 1, Mula!" |
 | `ResultsView` (+ `ResultsDisplay`) | View | The results card |
 | `PauseView` | View | The pause card |
 | `SceneryView` | View | The level's background photo |
-| `GameplayEvents.cs` | Events | `PlayStarted`, `ItemSorted`, `ItemMissed`, `CountdownTicked`, `LevelCompleted` |
+| `GameplayEvents.cs` | Events | `PlayStarted`, `ItemSorted`, `ItemMissed`, `CountdownTicked`, `LevelCompleted`, and the sound messages (section 3.3), including v1.6's `SkillTokenAppeared`, `SkillCheckRoundEnded`, `SkillCheckFinished`, `MysteryItemAppeared`, `FreezeCharged`, `FreezeUsed`, `ItemRescued` |
 
 `FeedbackView` and `UI_FeedbackPopup.prefab` (the old full-screen "Betul!" / "Salah" popup) still exist but are
 **no longer used** by any scene (D30). They can be archived.
@@ -790,11 +978,14 @@ Every frame: GameplayInstaller.Update → LevelFlowController.Tick(Time.deltaTim
         ├─ ItemField.Tick: count down every item not being dragged
         │    ├─ an item reaches 0 → removed → Expired → presenter → SortingController.OnMissed
         │    └─ room on screen and the gap has passed → LevelModel.TakeNext() → Spawned
-        │         → presenter makes a card at a random free spot, with the item's photo and name
-        └─ ItemFieldPresenter.Tick: items with 2 s or less left blink red
+        │         → presenter makes a card at a random free spot, with the item's 3D model and name
+        └─ ItemFieldPresenter.Tick: every card's timer outline = time left ÷ lifetime (section 5.9);
+             an item reaching its last 2 s → EventBus: ItemWarned (once)
 
+Player drags a card over a bin → BinView.OnPointerEnter → the lid opens; dragged away → OnPointerExit → it closes
 Player drops a card on a bin
-  BinView.OnDrop → ItemDropped(bin, card) → presenter finds the FieldItem → SortingController.OnDropped
+  BinView.OnDrop → the lid stays open 0.35 s, then closes; ItemDropped(bin, card) → presenter finds the FieldItem
+                   → SortingController.OnDropped
     ├─ LevelModel.Sort(item, bin.Category) → SortResult
     ├─ EventBus: ItemSorted (achievements, Recycling Guide and audio react)
     ├─ correct: item leaves the field, card shrinks into the bin, bin bounces with "+10", streak +1
@@ -804,7 +995,7 @@ Player drops a card on a bin
 
 An item runs out → SortingController.OnMissed
   ├─ LevelModel.Miss, streak reset, EventBus: ItemMissed (sound, achievements)
-  └─ the card stops blinking, shows "Sepatutnya: Kertas" in its bubble for 0.6 s, flies into the right bin
+  └─ the outline is gone; the card shows "Sepatutnya: Kertas" in its bubble for 0.6 s, flies into the right bin
      (0.5 s), and that bin shows "Terlepas!"
 
 Every item sorted or missed → field stopped, clock stopped (AllItemsDone)
@@ -838,9 +1029,11 @@ assembly (the models) can change them.
 
 **Where an item appears.** `ItemLayerView` (object `PlayArea/ItemLayer`) is a rectangle stretched over the play
 area: 60 px from the left and right, 240 px from the bottom (above the bins) and 210 px from the top (below the
-HUD). `SpawnArea` is that rectangle shrunk by half a card (95 px), so a whole card always fits. `Blocked` lists
+HUD). `SpawnArea(size)` is that rectangle shrunk by half an item (95 px at the default Item Size of 190), so a whole
+item always fits. `Blocked` lists
 the `keepClear` rectangles (the hint banner) in the layer's coordinates, grown by half a card. `SpawnPositions.Pick`
-tries up to 40 random points: it skips blocked ones and returns the first point at least 230 px from every card
+tries up to 40 random points: it skips blocked ones and returns the first point at least Min Spawn Distance (230 px,
+`PlayFieldConfig`) from every card
 already on screen. If none is far enough (a crowded screen), it returns the free point farthest from the others.
 
 **Level settings** (`LevelData`, also checked by `ContentTests`):
@@ -854,30 +1047,49 @@ already on screen. If none is far enough (a crowded screen), it returns the free
 ### 5.5 The item card (`DraggableItemView`, `UI_ItemCard.prefab`)
 
 ```
-UI_ItemCard (190 × 190; invisible Image that catches the pointer; CanvasGroup; DraggableItemView)
-  Body   (CanvasGroup: blinks)  → Frame (rounded square, dark blue / red), Face (white), Icon (the photo, 164 × 164)
+UI_ItemCard (190 × 190 in the prefab, resized to Item Size by SetSize; invisible Image that catches the pointer;
+             CanvasGroup; DraggableItemView)
+  Glow   (340 × 340, PH_Glow, off; the golden item's glow, D40)
+  Body   (stretched; grows on hover)
+    → Model (RawImage, 240 × 240: 25 px past the card on each side, so the outline fits; material M_ItemOutline)
+    → Icon  (Image, 164 × 164, preserve aspect; the flat picture, used only without a model stage)
+  Sparkle → Star1..4 (the golden item's burst, D40)
   Bubble (CanvasGroup, alpha 0; HorizontalLayoutGroup + ContentSizeFitter: grows to fit its text)
     → Name (white, bold, 24 pt, one line)
 ```
 
-- `SetHome(position)` / `Show(name, photo)`: places the card, sets the name and photo (or the placeholder icon if the
-  item has none), and pops it in.
+Since v1.5 (D48) there is **no card**: no white face, no frame, no blink. The item is its own 3D model with an outline
+that hugs its shape and works as its clock (section 5.9).
+
+- `UseStage(stage)`: `ItemLayerView.Create` hands every new card the scene's `ModelStage`.
+- `SetHome(position)` / `Show(name, model, picture)`: places the card and sets the name. With a stage and a model it
+  rents a slot (`stage.RentItem(model)`), shows the slot's texture in `Model` with its own copy of the outline material,
+  and sets the outline full (`SetTimeLeft(1)`). Otherwise (How to Play has no stage) it shows the flat `picture` in
+  `Icon`. Then it pops in.
+- **Size (since 30 Oct).** `SetSize(size, overhang)` (from the presenter, from `PlayFieldConfig`): the card becomes
+  size × size, the `Model` reaches overhang pixels past it on each side, and the glow, sparkle and flat picture are
+  scaled by size ÷ 190 (the prefab's size, read in `Awake`).
+- **Timer outline.** `SetOutlineStyle(width, edgeStrength, edgeWidth)` sets the outline's thickness and dark edge on
+  the card's material copy when it appears. `SetTimeLeft(fraction, colour)` (from the presenter, every frame) sets
+  `_Fill` and `_OutlineColor`; the presenter works out the colour with `LifetimeColour.For(fraction, config)`. It
+  skips the work when the fraction hasn't changed (a held item's time stops).
+- **Spin.** `Update` sets `slot.Spinning = !dragging`, so the model stops turning while it is carried.
 - **Name bubble (D31).** `Update` fades the bubble in (0.15 s) while the pointer is over the card, while it is
   dragged, or for 1.5 s after a tap (`OnPointerClick`; phones have no hover). The card body also grows to 108 % on
   hover. Both use **unscaled** time. The bubble sizes itself to the text, so long names and notes stay at 24 pt.
-- **Warning (D27).** `SetWarning(true)` (from the presenter, for the last 2 s): the frame turns red and the body's
-  alpha pulses between 0.4 and 1 (`Mathf.Cos(Time.time * 12)`). It uses game time, so it freezes while paused.
 - **Drag.** `OnBeginDrag`: turns off its own `blocksRaycasts` (so the bin under the pointer receives the drop),
   grows to 110 %, moves to the front (`SetAsLastSibling`) and raises `DragStarted` (the presenter marks the item
   as held). `OnDrag` moves by `eventData.delta / canvas.scaleFactor`. `OnEndDrag` turns raycasts back on, glides
   home if nobody handled the drop, and raises `DragEnded`.
-- **Golden (Challenge, D40).** `SetGolden(true)` (from `ItemFieldPresenter.MarkGolden`): the frame turns gold, the
-  `Glow` behind the card appears and its alpha pulses (0.55–1, game time), and the four `Sparkle` stars burst out once
-  (grow, drift outwards and fade over 0.5 s). In the last 2 s the red warning frame still wins.
+- **Golden (Challenge, D40).** `SetGolden(true)` (from `ItemFieldPresenter.MarkGolden`): the `Glow` behind the item
+  appears and its alpha pulses (0.55–1, game time), and the four `Sparkle` stars burst out once (grow, drift outwards
+  and fade over 0.5 s). Since v1.5 there is no gold frame (there is no frame); its outline drains like any other, but
+  faster, because a golden item lasts 60 % of the time (section 6.9).
 - **Results.** `ReturnHome()` (glide back, 0.2 s), `AcceptInto(bin)` (shrink into the bin, 0.25 s),
-  `VanishInto(bin, note)` (missed: hold 0.6 s showing the note, then fly into the bin over 0.5 s while the bubble
-  fades), `FadeOut()` (shrink away where it is; end of a Challenge run). Each hides the card at the end and calls
-  back; the presenter then destroys it.
+  `VanishInto(bin, note)` (missed: the outline goes, hold 0.6 s showing the note, then fly into the bin over 0.5 s
+  while the bubble fades), `FadeOut()` (shrink away where it is; end of a Challenge run). Each hides the card at the
+  end and calls back; the presenter then destroys it. `OnDestroy` gives the slot back to the stage and destroys the
+  material copy.
 
 > **Why the drop is "handled" before the drag ends:** Unity calls the bin's `OnDrop` *before* the card's
 > `OnEndDrag`. So by the time `OnEndDrag` runs, the controller has already called `ReturnHome` or `AcceptInto`,
@@ -888,11 +1100,13 @@ UI_ItemCard (190 × 190; invisible Image that catches the pointer; CanvasGroup; 
 There is no full-screen popup any more, so play never stops. `ShowFeedback(text, kind)`:
 - floats the bin's `Float` label up 90 px over 0.9 s and fades it: green for `Correct` ("+10", "+5", "+2"), red for
   `Wrong` ("Salah", or in Challenge "Nyawa tinggal: 2"), grey for `Missed` ("Terlepas!");
-- bounces the can (115 % → 100 %) for a correct drop, or shakes it for a wrong one;
-- since v1.4 the controller also updates the bin's **contamination meter** in the same frame (section 5.9, D39).
+- bounces the can (115 % → 100 %) for a correct drop, or shakes it for a wrong one.
+
+The v1.4 contamination meter is gone (D47, `GAME_UPDATE_2026-10-24.md`). Since v1.5 the can is the developer's 3D bin
+and its **lid** opens while an item is dragged over it (section 5.9).
 
 `OnDrop` raises `ItemDropped(this, card)`; it never judges. While something is dragged over it, the bin grows to
-108 %. `SetHighlighted(true)` pulses the yellow `Highlight` behind it (the guide).
+108 % and its lid opens. `SetHighlighted(true)` pulses the yellow `Highlight` behind it (the guide).
 
 The **guide banner** (`PlayArea/HintBanner`) now sits on the right (centre 620, 200; 560 × 260) and is listed in
 the item layer's `keepClear`, so items never appear under it.
@@ -907,7 +1121,7 @@ the item layer's `keepClear`, so items never appear under it.
   `item.WrongAttempts >= max(1, binCount − 1)`. Level 1 on the 1st mistake, Level 2 on the 2nd, Level 3 on the 3rd.
   It is cleared when that item is sorted or missed.
 - **Missed** (D27): an item that runs out gives 0 points, counts in `MissedCount`, and was never right first time,
-  so it lowers the stars like a mistake. It is **not** a drop, so it doesn't change the contamination rate.
+  so it lowers the stars like a mistake.
 - **The level is complete** when `SortedCount + MissedCount` reaches the number of items.
 - **Stars** from first-try accuracy (items right first time ÷ all items): ≥ 90 % = 3, ≥ 70 % = 2, ≥ 50 % = 1.
   Time never affects stars.
@@ -926,49 +1140,185 @@ the item layer's `keepClear`, so items never appear under it.
   shows "Masa tamat, teruskan!": the level carries on (items keep coming), with no bonus (D28).
 - **Stop.** The clock freezes the moment every item has been sorted or missed.
 - **Time bonus** = full seconds left × 1 point (0 after time-up).
-- The clock shows `m:ss`, rounded up, and turns red in the last 10 seconds; since v1.4 it also pulses once a
+- The clock shows `m:ss`, rounded up, and turns red in the last 10 seconds (Clock Warning Seconds, `PlayFieldConfig`); since v1.4 it also pulses once a
   second while red (`HudView.ShowTime`, D37). The score on the HUD counts up to each new value (0.3 s).
 
-### 5.9 Contamination rate (M1)
+### 5.9 3D items and bins: model stage, timer outline, lid (D46, D48)
 
-- `WrongDropCount` counts drops into a wrong bin; `DropCount` = correct sorts + wrong drops. Missed items and drops
-  that miss every bin are **not** counted.
-- `Contamination.Rate(wrong, total)` = wrong ÷ total (0 if nothing was dropped); `Percent` rounds it, halves up.
-- The results card shows "Kadar pencemaran: 14% (1 daripada 7 masukan ke tong yang salah)" and a short note.
+Since v1.5 the 36 waste items and the four bins are the developer's own **Blender models** (D46), shown live in 3D
+(D48, the developer's request, 29 Oct 2026): each item turns slowly while it is on screen, a white outline around it
+drains like a clock, and a bin's lid opens while an item is dragged over it. The rest of the game is still 2D.
 
-**Contamination meter on each bin (v1.4, D39; ARCS: Relevance).** The results card's rate is for the whole level;
-the meters make it visible **during play, bin by bin**, so the player sees which bin they are spoiling.
+**Why it is built this way.** All of Recreo is uGUI on *Screen Space – Overlay* canvases, drawn by the URP **2D
+Renderer**. That renderer can't light 3D meshes, and an overlay canvas is always drawn on top of any camera. So the
+models are not put on the canvas: each one is filmed by its own small camera, far away from the UI, into a **render
+texture**, and the UI shows that texture in a `RawImage` (section 2). The item and bin cards stay ordinary UI, so
+dragging, dropping, hover, the guide and every animation work exactly as before.
 
-- **Value** = wrong drops into this bin ÷ all drops into this bin. A wrong drop counts against the bin it went
-  into (the bin it would contaminate), not the item's own bin. A correct drop lowers the rate. Missed items are not
-  drops.
-- **Model:** `BinContamination` (`Gameplay/Model/BinContamination.cs`): `Record(bin, wrong)`, `Drops`, `WrongDrops`,
-  `HasDrops`, `Rate` and `Percent`, reusing `Contamination.Rate` / `Percent`. `LevelModel.PerBin` and
-  `ChallengeModel.PerBin` each own one and record inside `Sort`; a new level, retry, restart or Challenge run creates
-  a new model, so the counts start at 0.
-- **Flow:** `SortingController.OnDropped` (and `ChallengeController.OnDropped`) → `model.Sort` → `bin.ShowContamination(
-  PerBin.Rate(bin), "33%")`, in the same frame as the bounce or shake. `LevelFlowController.StartLevel` and
-  `ChallengeController.Begin` call `HideMeter()` on every bin.
-- **View:** `BinView.ShowContamination(rate, text)`: the meter appears (it is hidden until the first drop into that bin),
-  the `Fill` bar slides to the new width over 0.2 s of **game time** (`Ease.OutCubic`, so it freezes on pause) and its
-  colour goes from green (0 %) to red (100 %); the label shows the percentage (`bin.contamination`, "{0}%").
-  `HideMeter()` hides and empties it.
-- **Where it sits:** a small white pill (200 × 40) on the can **just above the name tag**, under the lid. The update
-  suggested under the name tag, but the bins' lower quarter is off-screen (D26): under the tag only about 36 px of can
-  is visible, too close to the screen edge on a phone. Above the tag it stays readable (about 115–155 px above the
-  bottom edge at 1080 px).
-- **Design decisions:** shown per bin and only after its first drop, so a clean bin doesn't nag; the results card's
-  overall rate is unchanged.
-- **Limitation:** the label is 26 pt on a 1080-px-high layout, so on a small phone it is small (the alpha test on the
-  Galaxy S25 will tell). When the final bin art arrives (the developer's 3D bins), the meter may need moving.
+**Parts**
+
+| Part | Where | What it does |
+|---|---|---|
+| `Renderer3D.asset` | `Assets/Settings/`, renderer **index 1** of `UniversalRP.asset` | A URP Universal (Forward) renderer, no post-processing, so the stage cameras can light 3D models. The 2D renderer (index 0) stays the default for the main camera |
+| Layer `Models3D` | layer 8 (Project Settings → Tags and Layers) | Everything in the stage is on it; the stage cameras draw and the stage lights light only this layer; the main camera's culling mask leaves it out |
+| `ModelStage` | GameObject `ModelStage` in `Gameplay` and `Challenge`, at (5000, 0, 0), children `KeyLight` and `FillLight` (directional, no shadows, culling mask `Models3D`) | Rents a **slot** per item and per bin; spins the items; sets a flat ambient light in `Awake` |
+| `ModelSlot` | made by the stage at run time: `ItemSlot` / `BinSlot` → `Pivot` (holds the model) + `Camera` | `Texture` (what the UI shows), `Spinning`, `FindPart(name)` |
+| Models | `Art/Models/Items/Item_<id>.fbx` (36), `Art/Models/Bins/Bin_<CATEGORY>.fbx` (4); materials in `Art/Models/Materials/` (URP Lit), textures in `Art/Models/Items/Textures/` | Assigned in `WasteItemData.model` and `CategoryCatalog` → `binModel` |
+| `Recreo/UI/ItemOutline` | `Art/Shaders/ItemOutline.shader`, material `M_ItemOutline.mat` | The timer outline, drawn by the item's `RawImage` |
+| `LifetimeColour` | `Gameplay/Model/LifetimeColour.cs` (static) | The outline's colour for the share of time left |
+| Bin pictures | `Art/Bins/Bin_Paper.png`, `_PlasticMetal`, `_Glass`, `_General` (512 × 512) | Stills of the 3D bins (lid shut, no English title) for the main menu's decorative bins and the How to Play cards; `CategoryCatalog` → `binPicture` |
+
+**A slot.** `CreateSlot` makes a `Pivot` and a `Camera`: orthographic (no perspective, so the model's size doesn't
+depend on its distance), clearing to transparent black, culling mask `Models3D`, renderer index 1, no HDR, no
+shadows, drawing into a `RenderTexture` (items 256 × 256, bins 320 × 400, 32-bit colour with alpha, 4× anti-aliasing).
+Slots are placed 10 units apart along X, so each camera sees only its own model.
+
+**Items: flow**
+
+```
+ItemLayerView.Create() → view.UseStage(stage)
+ItemFieldPresenter places a card → view.Show(name, item.Data.Model, item.Data.Icon)
+  → stage.RentItem(model)
+       a free slot from the pool (Stack), or a new one
+       Instantiate the FBX under the Pivot; every part on layer Models3D; centred on the pivot (renderer bounds)
+       Pivot turned to itemRestYaw (200°: the FBX's front faces away in Unity, so 180° + 20°)
+       FrameItem: camera from itemViewDirection (a little above and to the right, like the renders); orthographic size
+         from the item's height and its footprint radius (the widest it can get while spinning) × itemPadding 1.15
+       Spinning = true
+  → RawImage.texture = slot.Texture; RawImage.material = a copy of M_ItemOutline
+  presenter: view.SetSize(Item Size, Model Overhang); view.SetOutlineStyle(width, dark edge); SetTimeLeft(1, white)
+Every frame
+  ModelStage.Update: every spinning slot turns spinDegreesPerSecond (60°) × Time.deltaTime around the vertical axis
+                     (game time: pausing stops it); with Reduce animations every item is held at itemRestYaw instead
+  DraggableItemView.Update: slot.Spinning = !dragging (a carried item stands still)
+  ItemFieldPresenter.Tick: f = item.TimeLeft / item.LifetimeSeconds; view.SetTimeLeft(f, LifetimeColour.For(f, config))
+The card is destroyed (sorted, missed, end of run) → OnDestroy → stage.Return(slot): model destroyed, camera off,
+  slot pushed back for the next item; the material copy destroyed
+```
+
+**The timer outline** (the developer's idea, after Roblox's ProximityPrompt ring). The shader runs for every pixel of
+the item's `RawImage` (240 × 240, a little larger than the card, so the outline has room):
+- **Outline.** If this pixel is empty (alpha 0 in the render) but one of the pixels around it, up to `_OutlineWidth`
+  (5) texels away, belongs to the item, it is painted `_OutlineColor`. It looks in 16 directions at the full width and
+  8 at half. So the outline follows the item's own shape, whatever angle the spin shows.
+- **Drain.** The pixel's angle around the centre is turned into a number from 0 to 1, clockwise from 12 o'clock
+  (`frac(atan2(x, y) / 2π + 1)`). The outline is drawn only where that number is at least `1 − _Fill`. At `_Fill` 1 the
+  ring is whole; as `_Fill` goes down it empties **clockwise from the top**; at 0 it is gone.
+- **Dark edge.** A soft dark band `_EdgeWidth` (2) texels outside the outline at `_EdgeAlpha` (0.45), so a white
+  outline still shows on the light backgrounds (the campus photo, Challenge's cream). Set **Dark Edge Strength** to 0
+  in `PlayFieldConfig` to turn it off. (The width and edge on `M_ItemOutline` itself are only its starting values;
+  each item's copy gets the config's.)
+- It keeps the standard UI shader parts (stencil, `RectMask2D` clipping, vertex colour), so a CanvasGroup fade and the
+  missed-item flight still work. It blends premultiplied (section 2).
+
+**Colour** (`LifetimeColour.For(fraction, config)`, the developer's choice; the shares and colours are fields in
+`PlayFieldConfig`): white while more than about half the time is left (55 %),
+then quickly yellow at 50 %, orange at 30 %, red at 15 %, red to the end. Between those points it blends.
+
+| Time left | Colour |
+|---|---|
+| 100–55 % | white |
+| 55 → 50 % | white → yellow (1, 0.86, 0.18) |
+| 50 → 30 % | yellow → orange (1, 0.55, 0.1) |
+| 30 → 15 % | orange → red (0.9, 0.18, 0.14) |
+| under 15 % | red |
+
+The outline follows the item's own clock, so it freezes while the item is held (its life pauses) and while the game
+is paused, and it still drains with Reduce animations (it is information, not decoration). A golden item's whole life
+is 60 % of a normal one, so its outline drains about 1.7 × faster (section 6.9). `ItemWarned` still fires at 2 s left,
+for the warning sound slot.
+
+**Bins: model and lid**
+
+```
+Bins.Setup → bin.Setup(name, colour, entry.BinModel)
+  → stage.RentBin(model): a new slot (not pooled), the FBX turned binYaw (180°) so its label faces the camera,
+    the model's English title (*_Title_Mesh / *_Title) switched off, FrameBin: framed with the lid shut **and**
+    fully open, so the open lid stays in the picture
+  → lidHinge = slot.FindPart("LidHinge")   (matches "PAPER_LidHinge" and so on: an exact name or one ending in
+                                            "_LidHinge"); lidClosed = its rotation
+  → Model (RawImage).texture = slot.Texture; the Body image becomes invisible (alpha 0) but stays the drop target
+BinView.OnPointerEnter while dragging → hover scale + SetLidOpen(true)
+BinView.OnPointerExit → SetLidOpen(false), unless an item is going in
+BinView.OnDrop → HoldLidOpen: open for lidHoldSeconds (0.35 s), then close; ItemDropped as before
+ItemFieldPresenter.OnDragEnded → every bin.CloseLidIfIdle()   (a drag that ended anywhere else)
+SetLidOpen: a 0.2 s tween (UiTween.Run, game time, OutCubic) of lidHinge.localRotation =
+            lidClosed × AngleAxis(lidOpenDegrees × amount, lidAxis)   (−110° around the hinge's X axis);
+            with Reduce animations it jumps
+```
+
+The bin's `Model` RawImage (Bin Size in `PlayFieldConfig`, 400 × 500, anchored to the bottom centre of the 300 × 300 `Body`, raycast off) draws the
+can about 180 px wide and 330 px tall, standing on the body's bottom edge. With the bins anchored low (D26), the
+bottom quarter is still off-screen, and the game's own name tag (`NameTag`, Malay or English) sits on the can's label
+panel. The points text (`Float`) moved from 175 to 210 px above the bin's centre, above the taller can. Without a
+stage or a model, `Setup` shows the bin's still picture on the `Body` instead (or, with no picture either, the old flat
+sprite in the bin's colour).
+
+**In the Editor (not playing)** there are no 3D bins yet: the stage makes them when Play starts. So each scene bin's
+`Body` uses its still picture (white, preserve aspect), and `Body/Model` is switched **off** in `UI_Bin` until
+`Setup` turns it on, because a `RawImage` with no texture draws a plain white box (four of them joined into one big
+white rectangle over the bins until this was fixed on 29 Oct). In Play Mode the body turns invisible and the 3D bin
+draws over it. The real models are under `ModelStage` at x = 5000: in Play Mode, select `ModelStage` in the Hierarchy
+and press F in the Scene view to see them.
+
+**Bin pictures.** The four PNGs were rendered once in Unity (29 Oct) from the same models with the same camera angle,
+lid shut and title hidden, then un-premultiplied and imported as Sprites. The main menu's `BinsDecor/Bin1..4` show them
+(240 × 240, white, preserve aspect, pivot at the bottom so they still stand on the ground); `CategoryCardView.Setup`
+shows them on the How to Play cards (`HowToPlayController` passes `entry.BinPicture`; without one it tints the old
+placeholder). They don't update by themselves: if a bin model changes, render them again.
+
+**Settings.** Since 30 Oct 2026 every number above (picture sizes, camera angles, padding, spin, resting angle, bin
+size, turn, lid angle and timing, renderer index, layer, anti-aliasing, ambient light, outline width, dark edge, colour
+stops and colours) is a field of `PlayFieldConfig`, shared by both scenes (section 4.1). Scene references: `ModelStage`
+→ config (the asset), keyLight, fillLight; `BinView` → stage, model (`Body/Model`); `ItemLayerView` → stage;
+`DraggableItemView` → model (`Body/Model`), icon, outlineMaterial = `M_ItemOutline`.
+
+**Design decisions and limits**
+- **Render textures, not a 3D scene,** so the whole UI (layout, drag and drop, the canvases, the animations) stays as
+  it was. The cost is one camera per item and bin.
+- **Performance:** up to 5 item cameras (Challenge) and 4 bin cameras, each drawing a small texture. In the Editor
+  with Challenge running: about 5.3 ms CPU and 1.3 ms GPU per frame (29 Oct). **Not yet measured in the web build or
+  on a phone** (step 7). If it is slow there: lower the texture sizes or the anti-aliasing in `PlayFieldConfig`, or draw the
+  bins only while a lid moves.
+- **Glass and clear plastic** are URP Lit materials set to Transparent with a lower alpha (water bottle, the glass
+  items, the rinsed and dirty containers, the fruit tray, the vinegar), set by hand because Blender's see-through
+  settings don't export. They may need tuning by eye.
+- **Flat items look thin edge-on** while they spin (envelope, newspaper, egg tray): the turntable shows every side,
+  as the developer asked.
+- **The outline is drawn around the render texture's pixels**, so it can't go past the `Model` RawImage's edge; the
+  framing leaves 15 % room (`itemPadding`).
+- **Failure case:** if the bin's hinge isn't found (a renamed part in a new FBX), the lid simply doesn't move. If the
+  `Models3D` layer is missing, the stage warns in the Console and uses layer 0, and the main camera would draw the
+  models too.
+
+**How to test**
+1. Play a level: every item turns slowly (about one turn in 6 s) and has a white outline. Pause: the turning and the
+   outline stop. Hold an item: it stops turning and its outline holds.
+2. Leave an item: the outline empties clockwise from 12 o'clock and turns yellow, orange, red; at 0 the item flies
+   into its bin with no outline.
+3. Drag an item over a bin: the lid opens; drag it away: the lid closes; drop it in: the lid stays open a moment.
+4. Settings → Kurangkan animasi on: items stand still at their resting angle, lids snap.
+5. Challenge: a golden item has the glow behind it and its outline drains faster.
 
 | Check | Status |
 |---|---|
-| Per-bin counts, rates, the bin a wrong drop counts against, misses ignored, a new level starts clean (levels and Challenge) | 🧪 |
-| Level 1: a paper item dropped into Plastic & Metal, then into Paper → Plastic & Metal shows 100 % (full red bar), Paper 0 % (empty green bar); the other bins stay hidden | ✅ 24 Oct 2026 |
-| Challenge: the same with a banana peel (Paper 100 %, General Waste 0 %); the bar reaches full width 0.2 s later | ✅ 24 Oct 2026 |
-| Pause → Restart hides every meter (Challenge and Level 1) | ✅ 24 Oct 2026 |
-| Readable on a real phone in landscape | ⚠️ (step 7, Galaxy S25) |
+| The outline's colour at each stop and in between, white above half, red at the end, values clamped | 🧪 (`LifetimeColourTests`) |
+| Every item has a model; every bin has a model and a picture | 🧪 (`ContentTests`) |
+| A golden item lasts 60 % of a normal item; a normal item keeps its time | 🧪 (`ChallengeComboGoldenTests`) |
+| Items render with their textures, facing front, the clear bottle see-through; bins face front with their label panel | ✅ 29 Oct 2026 (Level 1, screenshots) |
+| The outline hugs the item, drains clockwise and changes colour (white, yellow, red arcs seen) | ✅ 29 Oct 2026 (Levels 1 and 3, Challenge; screenshots) |
+| Spin: 60°/s running (125° → 155° in 0.5 s), still while paused, still while held (220° → 220°, outline held at 0.439), resumes on release | ✅ 29 Oct 2026 (values read in Challenge) |
+| Lid: open on drag-over (1.00), closed when dragged away (0.00), open while an item goes in (1.00), closed after (0.00); opens backwards on its hinge | ✅ 29 Oct 2026 (Challenge, values read; Level 1 screenshot) |
+| Reduce animations: items held at 200°, the lid jumps open and shut | ✅ 29 Oct 2026 (values read) |
+| A missed item flies to its bin with no outline and the "Belongs in" bubble | ✅ 29 Oct 2026 (Challenge, screenshot) |
+| The golden glow behind a 3D item | ✅ 29 Oct 2026 (Challenge, `SetGolden` called by the test) |
+| Bins at 16:9 and 19.5:9 (2340 × 1080), name tags on the label panels, Malay and English | ✅ 29 Oct 2026 (screenshots) |
+| Menu decorative bins and How to Play cards show the bin pictures | ✅ 29 Oct 2026 (screenshots) |
+| The invisible bin body still catches a real pointer over the can; the empty space above it (where the lid opens) catches nothing | ✅ 29 Oct 2026 (EventSystem raycast at both points, Challenge) |
+| The Editor shows the bin pictures (no white box) outside Play Mode | ✅ 29 Oct 2026 (Scene view screenshot, Challenge) |
+| A real mouse drag over a bin (the tests sent pointer events from code) | ⚠️ |
+| Frame time in the web build and on a phone | ⚠️ (step 7) |
+| The look of every one of the 36 models while spinning, by eye | ⚠️ |
 
 ### 5.10 Real-life settings (M4)
 
@@ -977,31 +1327,35 @@ the meters make it visible **during play, bin by bin**, so the player sees which
 - **`SceneryView`** (`GameplayCanvas/Scenery`, with a `RectMask2D`): `Picture` has an `AspectRatioFitter` in
   **Envelope Parent** mode (fills the screen without stretching; the mask crops the overflow); `Tint` is a 45 %
   white layer so the bins and cards stay readable. With no sprite, both are hidden.
-- The photos are CC0 placeholders (sources in `DEVELOPMENT_LOG.md` §A8).
+- The background photos are CC0 placeholders (sources in `DEVELOPMENT_LOG.md` §A8).
 
 ### 5.11 Item pictures
 
-Each `WasteItemData.icon` is a photo in `Art/Placeholder/Items/Item_<id>.jpg` (36 files): free-licence photos from
-Wikimedia Commons (public domain, CC0, CC BY or CC BY-SA), cropped square, at most 512 px, imported as Sprites
-(no mipmaps, max size 512). They are **placeholders** until the AI art (D19, D33); sources, authors and licences
-are in `DEVELOPMENT_LOG.md` §A8. CC BY and CC BY-SA photos need a credit wherever the game is shared. To change a
-picture, import a new Sprite and drag it into the item's `icon` field. `ContentTests.EveryItem_HasAPicture`
-fails if any item has none.
+Since v1.5 (D46) each `WasteItemData.icon` is the developer's **Blender render** of the item, `Art/Items/Item_<id>.png`
+(36 files, 512 × 512 with a transparent background), imported as Sprites (no mipmaps, max size 512, alpha is
+transparency). In play the item is its live 3D model (section 5.9); the picture is used where a flat image fits: the
+Recycling Guide grid and detail, and the How to Play example item (the newspaper). It is also the fallback if an item
+has no model. To change one, import a new Sprite and drag it into the item's `icon` field.
+`ContentTests.EveryItem_HasAPicture` fails if any item has none.
+
+The 36 Wikimedia Commons placeholder photos (D33) were used from 17 to 29 Oct 2026; they are archived outside the
+project (`Archive/2026-10-24_item_photos/`), so the game no longer needs their credits.
 
 ### 5.12 Results and the next level
 
 `LevelResult.Create` collects: items score, time bonus, total, stars, all-first-try, guide shown, time left and
-limit, wrong drops, all drops and **missed items**. `ResultsView.Show(ResultsDisplay)` fills the card, including
+limit, and **missed items**. (The wrong and total drop counts went with the contamination rate in v1.5, D47.) `ResultsView.Show(ResultsDisplay)` fills the card, including
 the line "Terlepas: 2" and, since v1.4, the level's best ("Terbaik: 166") with the "Rekod baharu!" and
 "Naik pangkat!" badges (section 5.18). After Level 3, Next says "Selesai" (Finish) and the Menu button is hidden.
 Since v1.4 the Level 3 result also marks Journey as finished on the device, and Selesai opens the nickname pop-up
 before the main menu (section 6.10).
 
-**Card layout (top to bottom):** title; items score, time bonus, **total**, best, missed, contamination and its note;
-the stars, with the "Rekod baharu!" badge on their left and the "Naik pangkat!" badge on their right; the fact; the
-buttons **Menu, Ulang Tahap, Tahap Seterusnya** (v1.4, the developer's request: the forward button sits on the
-right, where players expect it; D43). The card is 1100 × 1000 with no spare room: a longer line needs another
-moved.
+**Card layout (top to bottom):** title; items score, time bonus, **total**, best, missed; the stars, with the
+"Rekod baharu!" badge on their left and the "Naik pangkat!" badge on their right; the fact; the buttons **Menu, Ulang
+Tahap, Tahap Seterusnya** (v1.4, the developer's request: the forward button sits on the right, where players expect
+it; D43). The contamination line and its note were removed in v1.5 (D47) and the gap closed: the card is now
+1100 × 940, with the stars and badges at −455, the fact panel at −645 (Challenge: the golden line at −425, the
+leaderboard line at −475).
 
 **The recycling fact (D14, D36).** Each level's `LevelData` has a `factKey` (`fact.level1`, `fact.level2`,
 `fact.level3`) and a `factSource` (the citation, kept for the report and never shown in the game).
@@ -1050,7 +1404,8 @@ wide so all three (1020 px) fit inside it: a layout group only centres its child
 
 The HUD pause button → `PauseController`: `Time.timeScale = 0`, the pause card pops in (real time, section 3.8),
 `PausedChanged(true)` pauses the timer. Since v1.4 (D42, the developer's request) the card has four buttons:
-**Sambung** (Resume), **Mula Semula** (Restart), **Tetapan** (Settings) and **Menu**.
+**Sambung** (Resume), **Mula Semula** (Restart), **Tetapan** (Settings) and, since v1.6, **Tamatkan Permainan** (End
+Game, D49), which replaced **Menu**. End Game is described in section 5.19.
 
 - **Restart:** `PauseController.OnRestartClicked` resumes (time back to 1, `PausedChanged(false)`) and raises
   `RestartRequested`. The installer connects it to `LevelFlowController.Restart` (levels) or `ChallengeController.Begin`
@@ -1062,43 +1417,52 @@ The HUD pause button → `PauseController`: `Time.timeScale = 0`, the pause card
 - **Settings:** swaps the main card for the **settings card** (`SettingsCard`: title, the volume sliders from
   `UI_AudioSettings`, **Kembali**). The game stays paused. Language and Reset progress are only on the Settings screen,
   because switching language mid-level wouldn't refresh the text that code built (section 3.7).
- Because the items, the countdown, the blink and every tween use game time, everything on the field
-freezes. The hover bubble and button hover use real time, so they still respond. Resume sets `timeScale` back to
-1; Menu loads the main menu and leaves the game frozen under the scene fade (section 3.4). `Dispose()` always
+ Because the items, the countdown, the timer outlines, the 3D spin, the bin lids and every tween use game time,
+everything on the field freezes. The hover bubble and button hover use real time, so they still respond. Resume sets `timeScale` back to
+1. End Game resumes first and then ends the level or run, so its results animate normally. `Dispose()` always
 restores `timeScale = 1` when the scene closes.
 
 ### 5.14 Required GameObjects and Inspector references (Gameplay scene)
 
 | GameObject | Component | Inspector references |
 |---|---|---|
-| `GameplayInstaller` | `GameplayInstaller` | levels = Level_1, 2, 3; scoring = `ScoringConfig`; categories = `CategoryCatalog`; ranks = `RankConfig`; hud; scenery; itemLayer = `PlayArea/ItemLayer`; bins = 4 `BinView`s; hint = `PlayArea/HintBanner`; streak = `HUD/StreakLabel`; countdown = `GameplayCanvas/Countdown`; results; pause; pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; nicknamePanel = `GameplayCanvas/NicknamePanel` (D41) |
-| `GameplayCanvas/HUD` | `HudView` | scoreLabel, levelLabel, settingLabel, timerLabel, timeUpLabel, pauseButton; scoreCountSeconds 0.3, lifeLostColor red, lifeLostSeconds 0.35, timerPulseScale 1.18 |
+| `GameplayInstaller` | `GameplayInstaller` | levels = Level_1, 2, 3; scoring = `ScoringConfig`; categories = `CategoryCatalog`; ranks = `RankConfig`; playField = `PlayFieldConfig` (since 30 Oct); hud; scenery; itemLayer = `PlayArea/ItemLayer`; bins = 4 `BinView`s; hint = `PlayArea/HintBanner`; streak = `HUD/StreakLabel`; countdown = `GameplayCanvas/Countdown`; results; pause; pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; nicknamePanel = `GameplayCanvas/NicknamePanel` (D41); since v1.6 skillToken = `PlayArea/ItemLayer/SkillToken`, skillPanel = `GameplayCanvas/SkillCheckPanel` (D56) |
+| `GameplayCanvas/HUD` | `HudView` | scoreLabel, levelLabel, settingLabel, timerLabel, timeUpLabel, pauseButton; scoreCountSeconds 0.3, lifeLostColor red, lifeLostSeconds 0.35, timerPulseScale 1.18; since v1.6 freezeButton = `HUD/FreezeButton`, freezeIcon = `HUD/FreezeButton/Icon`, freezeLabel = `HUD/FreezeButton/Countdown`, freezeMeter = `HUD/FreezeButton/Meter` (D57; freezeChargingIcon, freezeReadyIcon, freezeReadyPulse 1.08), multiplierLabel = `HUD/MultiplierLabel` (D56) (sections 5.20, 5.22) |
+| `GameplayCanvas/HUD/MultiplierLabel` (off; shown by code) | `TextMeshProUGUI` | top-left anchored at (580, −80), 360 × 56, 40 pt bold orange, left-aligned, on the score row ("×1.6 · 5 lagi") |
+| `GameplayCanvas/HUD/FreezeButton` (off; shown by code) | `Image`, `Button`, `UiClickSound`, `HoverFeedback` (a copy of `PauseButton`) | 110 × 110 at (−95, −205), under the pause button; ice blue (0.55, 0.85, 1); `MeterTrack` (150 × 150 `PH_Ring`, pale) and `Meter` (150 × 150 `PH_Ring`, blue, Filled, Radial 360, top, clockwise) behind the icon; `Icon` = `PH_Snowflake` in dark blue; `Countdown` = a TMP label filling the button, 60 pt bold, off until a Freeze runs |
 | `GameplayCanvas/HUD/StreakLabel` | `StreakView` + `CanvasGroup` | label (orange, at 320, −150); showSeconds 1.1, fadeSeconds 0.3 |
 | `GameplayCanvas/Scenery` | `SceneryView` (+ `RectMask2D`) | picture, fitter, tint |
 | `PlayArea/Bins` | `HorizontalLayoutGroup` | anchored to the bottom edge at y = 68, 1500 × 320, so the bottom quarter of every can is off-screen (D26) |
-| `PlayArea/Bins/Bin_Paper`, `_PlasticMetal`, `_Glass`, `_General` | `BinView` (from `UI_Bin.prefab`, 320 × 320) | category; body; label; highlight; hoverScale 1.08; floatLabel = `Float` (at 0, 175); colours; meter = `Meter` (CanvasGroup, at 0, 64, 200 × 40, alpha 0), meterFill = `Meter/Track/Fill` (pivot on the left; the track is 116 × 14), meterFillImage, meterLabel = `Meter/Label` (26 pt); meterCleanColor green, meterDirtyColor red; meterSeconds 0.2 |
+| `PlayArea/Bins/Bin_Paper`, `_PlasticMetal`, `_Glass`, `_General` | `BinView` (from `UI_Bin.prefab`, 320 × 320) | category; body (300 × 300, the drop target); label; highlight; hoverScale 1.08; floatLabel = `Float` (at 0, 210); colours; since v1.5 stage = `ModelStage`, model = `Body/Model` (RawImage 400 × 500, bottom centre, off until `Setup`), the bin size and lid timing come from `PlayFieldConfig` through the stage (section 5.9); each bin's `Body` shows its still picture in the Editor. The v1.4 `Meter` was removed (D47) |
 | `PlayArea/HintBanner` | `HintView` (from `UI_HintBanner.prefab`) | messageLabel; at (620, 200), 560 × 260 |
-| `PlayArea/ItemLayer` | `RectTransform` (stretched; left 60, right 60, bottom 240, top 210) + `ItemLayerView` | area = itself; itemPrefab = `UI_ItemCard`; keepClear = `HintBanner`; itemSize 190. Must be the **last** child of `PlayArea`, so cards are drawn above the bins and the banner |
+| `PlayArea/ItemLayer` | `RectTransform` (stretched; left 60, right 60, bottom 240, top 210) + `ItemLayerView` | area = itself; itemPrefab = `UI_ItemCard`; keepClear = `HintBanner`; stage = `ModelStage` (v1.5). The item size is no longer here: it is Item Size in `PlayFieldConfig`. Must be the **last** child of `PlayArea`, so cards are drawn above the bins and the banner |
 | `GameplayCanvas/Countdown` | `CountdownView` + `CanvasGroup` | label (220 pt, teal); stepSeconds 0.7. Placed just before `ResultsPanel` |
-| `GameplayCanvas/ResultsPanel` | `ResultsView`, `CanvasGroup`, `PopupPanel` card = `Card` (from `UI_ResultsPanel.prefab`) | title, itemsScore, timeBonus, total, bestLabel (`Card/BestLabel`), missedLabel, contamination, starsGroup, 3 stars, fact, next button and label, menu button, retryButton (`Card/Buttons/RetryButton`, label `LocalizedText` key `results.retry`); newBestBadge (`Card/NewBestBadge`, gold, label key `results.newBest`), rankUpBadge (`Card/RankUpBadge`, teal, 290 × 100) and rankUpLabel; buttonsGroup = `Card/Buttons` (`CanvasGroup`); startDelaySeconds 0.2, countSeconds 0.6, stepSeconds 0.15, popSeconds 0.3, buttonsFadeSeconds 0.2 |
-| `GameplayCanvas/PausePanel` | `PauseView`, `CanvasGroup`, `PopupPanel` (from `UI_PausePanel.prefab`) | resume, restart, settings, menu (all on `Card`, 720 × 800); mainCard = `Card`; settingsCard = `SettingsCard` (1000 × 600, off by default); settingsBackButton = `SettingsCard/BackButton`; swapSeconds 0.2; PopupPanel card = `Card` |
+| `GameplayCanvas/ResultsPanel` | `ResultsView`, `CanvasGroup`, `PopupPanel` card = `Card` (from `UI_ResultsPanel.prefab`, 1100 × 940) | title, itemsScore, timeBonus, total, bestLabel (`Card/BestLabel`), missedLabel, starsGroup, 3 stars, fact, next button and label, menu button, retryButton (`Card/Buttons/RetryButton`, label `LocalizedText` key `results.retry`); newBestBadge (`Card/NewBestBadge`, gold, label key `results.newBest`), rankUpBadge (`Card/RankUpBadge`, teal, 290 × 100) and rankUpLabel; buttonsGroup = `Card/Buttons` (`CanvasGroup`); startDelaySeconds 0.2, countSeconds 0.6, stepSeconds 0.15, popSeconds 0.3, buttonsFadeSeconds 0.2 |
+| `GameplayCanvas/PausePanel` | `PauseView`, `CanvasGroup`, `PopupPanel` (from `UI_PausePanel.prefab`) | resume, restart, settings, endButton = `Card/EndButton` (label key `pause.end`; was `menuButton` / `MenuButton` until v1.6) (all on `Card`, 720 × 800); mainCard = `Card`; settingsCard = `SettingsCard` (1000 × 600, off by default); settingsBackButton = `SettingsCard/BackButton`; swapSeconds 0.2; PopupPanel card = `Card` |
 | `PausePanel/SettingsCard/AudioSettings` | `AudioSettingsView` (from `UI_AudioSettings.prefab`) | musicSlider, musicValueLabel, sfxSlider, sfxValueLabel (section 9) |
+| `ModelStage` (scene root, at 5000, 0, 0; layer `Models3D`) | `ModelStage`, children `KeyLight`, `FillLight` (directional lights) | config = `PlayFieldConfig`, keyLight, fillLight. The main camera's culling mask leaves out `Models3D` |
 | `GameplayCanvas/NicknamePanel` (off by default) | `NicknamePanelView`, `CanvasGroup`, `PopupPanel` (from `UI_NicknamePanel.prefab`) | placed right after `ResultsPanel` so it draws above it; section 6.10 |
+| `PlayArea/ItemLayer/SkillToken` (off) | `SkillTokenView`, `Button`, `UiClickSound` (from `UI_SkillToken.prefab`, 110 × 110, centre anchors like an item) | button = itself (target `Body/Coin`); timeRing = `TimeRing` (`PH_Ring`, gold, Filled, Radial 360, top, clockwise, 18 px outside); body = `Body` (`Coin` = `PH_Circle` gold, `Star` = `PH_Star` white) |
+| `GameplayCanvas/SkillCheckPanel` (off; the last child, so it draws above everything) | `SkillCheckPanelView`, `CanvasGroup`, `PopupPanel` card = `Card` (from `UI_SkillCheckPanel.prefab`) | `Scrim` (black 55 %, catches the taps); `Card` 760 × 820: `Title` (`LocalizedText` `skill.title`), ring = `Card/Ring` (`SkillRingView`, 360 px: `Track` pale, `Zone` green Filled, `Needle` 12 × 168 navy, `Hub`), pips = `Card/Pips/Pip1..5` (`PH_Circle` 44 px), hint = `Card/Hint` (`skill.hint`), resultLabel = `Card/Result` (40 pt bold orange, off) |
 
-`UI_ItemCard.prefab` (`DraggableItemView`): body, bodyGroup, frame, icon, bubble, nameLabel; dragScale 1.1, hoverScale
-1.08, returnSeconds 0.2, acceptSeconds 0.25, missedHoldSeconds 0.6, vanishSeconds 0.5, bubbleFadeSeconds 0.15,
-tapBubbleSeconds 1.5, frame colours dark blue and red; since v1.4 glow = `Glow` (the first child, 340 × 340, sprite
-`PH_Glow`, orange-gold, off by default), sparkles = `Sparkle/Star1..4` (44 × 44 `PH_Star`, at ±92), goldenFrameColor,
-sparkleSeconds 0.5.
+`UI_ItemCard.prefab` (`DraggableItemView`): body, model = `Body/Model` (RawImage, material `M_ItemOutline`), icon =
+`Body/Icon`, outlineMaterial = `M_ItemOutline`, bubble, nameLabel; dragScale 1.1, hoverScale 1.08, returnSeconds 0.2,
+acceptSeconds 0.25, missedHoldSeconds 0.6, vanishSeconds 0.5, bubbleFadeSeconds 0.15, tapBubbleSeconds 1.5; glow =
+`Glow` (the first child, 340 × 340, sprite `PH_Glow`, orange-gold, off by default), sparkles = `Sparkle/Star1..4`
+(44 × 44 `PH_Star`, at ±92), sparkleSeconds 0.5. The v1.4 `Frame` and `Face` were removed in v1.5 (D48). The outline
+material also paints the mystery silhouette (v1.6, section 5.21).
 
-The bins' `category` must match their name; `Bins.Setup` gives them their text and colour at run time.
+`UI_Bin.prefab` had a `SkillRing` over its lid for the first skill check (D51, 31 Oct); it was deleted when the check
+became the pop-up (D56). Its ring was copied into `UI_SkillCheckPanel`.
+
+The bins' `category` must match their name; `Bins.Setup` gives them their text, colour and 3D model at run time.
 
 ### 5.15 Design decisions, assumptions and limits
 
 - **Items appear and disappear** (D27) so adults feel time pressure on every item, not only on the level clock.
   Harder levels raise it with more items at once and shorter lifetimes.
-- **A missed item is gone for good** and counts like a mistake (no first-try credit), but not as contamination,
-  because nothing went into a wrong bin. It flies into its right bin with a note, so even a miss teaches.
+- **A missed item is gone for good** and counts like a mistake (no first-try credit). It flies into its right bin
+  with a note, so even a miss teaches.
 - **Retry the same item** (D1) still holds while the item lasts.
 - **A held item never vanishes:** the countdown pauses while it is dragged.
 - **Feedback at the bin instead of a popup** (D30): with several items on screen, a popup would block play.
@@ -1107,12 +1471,13 @@ The bins' `category` must match their name; `Bins.Setup` gives them their text a
 - **Limitation:** no level select; every play starts at Level 1. The score is per level.
 - **Limitation:** on a very crowded screen (Level 3, 4 cards) a new card may appear closer than 230 px to another;
   `SpawnPositions` then picks the emptiest spot it found.
-- **Limitation:** the item photos come from different sources, so their style varies until the AI art (D19).
+- **Limitation:** the 3D items and bins cost one small camera each (section 5.9); not yet measured on a phone.
 - **Failure case:** if `ItemLayer` is not the last child of `PlayArea`, cards are drawn under the bins or the
   banner. If its rectangle is too small for a card, `SpawnArea` becomes inverted and every card appears at its
   centre.
 - **Failure case:** if a bin's `category` is wrong in the Inspector, items are judged against the wrong bin.
-- **The name tag on the bins is temporary** (D26); when it goes, `BinView.label` must become optional.
+- **The name tag on the bins stays** (the developer's choice, 29 Oct): the 3D bins' English title is hidden and the
+  tag shows the bin's name in the player's language, on the can's label panel.
 
 ### 5.16 How to test and debug
 
@@ -1122,10 +1487,10 @@ The bins' `category` must match their name; `Bins.Setup` gives them their text a
 3. Point at a card: it grows a little and its name fades in above it. On a phone: tap it.
 4. Drop one in the right bin → "+10" rises over the bin, the bin bounces. Two in a row → "x2 berturut-turut!".
 5. Drop one in the wrong bin → "Salah", the bin shakes, the card returns to its spot. Level 1: the guide too.
-6. Leave a card alone: after 8 s (Level 1) it blinks red; at 10 s it shows "Sepatutnya: …", flies into its bin, and
-   the bin shows "Terlepas!".
+6. Leave an item alone: its outline empties clockwise and turns yellow from about 5 s (Level 1), then orange and
+   red; at 10 s it shows "Sepatutnya: …", flies into its bin, and the bin shows "Terlepas!".
 7. Pause while items are on screen: nothing moves or vanishes; Resume carries on.
-8. When every item is done: results with bonus, "Terlepas: N", contamination, stars and a fact.
+8. When every item is done: results with bonus, "Terlepas: N", stars and a fact.
 9. Ulang Tahap → the same level again from 0, with the countdown.
 
 **Debugging:**
@@ -1140,14 +1505,18 @@ The bins' `category` must match their name; `Bins.Setup` gives them their text a
 | The name bubble text is tiny | the bubble needs its `HorizontalLayoutGroup` and `ContentSizeFitter`, and the label auto-size off |
 | The level never ends | an item is neither sorted nor missed: is the field stopped early? Check the Console |
 | The clock doesn't move in the Editor | Play Mode pauses while Unity is in the background (see section 16) |
+| An item shows as a flat picture, or a bin as a flat colour | the scene's `ModelStage` isn't assigned on `ItemLayerView` or the `BinView`s, or the item / category has no model (section 5.9) |
 
 ### 5.17 Verification
 
 | Check | Status |
 |---|---|
-| Rules: spawning, gaps, lifetimes, held items, misses, points, retry, guide, accuracy, timer, bonus, contamination, results | 🧪 |
-| Countdown, items at random spots, hover name bubble, correct drop (+10, bounce), wrong drop ("Salah", shake, guide, glow), red blink, missed item note and flight, "Terlepas!", results with "Terlepas: 5", Level 2 with 3 items | ✅ 17 Oct 2026 |
-| The 36 photos on the cards | ✅ 17 Oct 2026 (all 36 laid out in Play Mode) |
+| Rules: spawning, gaps, lifetimes, held items, misses, points, retry, guide, accuracy, timer, bonus, results | 🧪 |
+| Countdown, items at random spots, hover name bubble, correct drop (+10, bounce), wrong drop ("Salah", shake, guide, glow), red blink (replaced by the timer outline in v1.5), missed item note and flight, "Terlepas!", results with "Terlepas: 5", Level 2 with 3 items | ✅ 17 Oct 2026 |
+| The 3D items, timer outline, spin and bin lids | see section 5.9 |
+| The 36 Blender renders in the Recycling Guide grid | ✅ 29 Oct 2026 (screenshot) |
+| The results card with no contamination line and no gap (Challenge end card) | ✅ 29 Oct 2026 (16:9 and 19.5:9) |
+| Level 3 with the new items (four 3D bins, 4 items at once) | ✅ 29 Oct 2026 (screenshot); Level 2 ⚠️ not played since the item swap |
 | Streak message ("x2", "x4", "x6") | ✅ 17 Oct 2026 (Challenge) |
 | Correct-drop sound fires (AudioSource playing) | ✅ 17 Oct 2026; **whether each sound fits** ⚠️ (not listened to) |
 | Pause with items on screen (nothing moves, the card can't be dragged, Resume carries on) | ✅ 17 Oct 2026 (Challenge) |
@@ -1221,6 +1590,272 @@ section 13) shows e.g. `1:97:3;2:166:3`.
 | Achievements rank line: "Smart Sorter · 3 of 9 stars" | ✅ 22 Oct 2026 |
 | Level 3 and "Wira Sisa" (9 stars) | ⚠️ |
 
+### 5.19 End Game from the pause menu (D49)
+
+**Purpose.** v1.6 replaced the pause card's **Menu** with **Tamatkan Permainan / End Game** (the developer's request,
+31 Oct). It used to leave for the main menu; the developer had seen the level results (or the Challenge end card)
+appear after pressing it, which couldn't be reproduced from code (A10 defect 20). Now ending is deliberate and always
+shows the normal end card, so the player still chooses Menu, Retry or Next there.
+
+**Rules (the developer's choices).**
+- **Journey: results, not a finish.** Every item not yet sorted (on screen or still to come) counts as missed, there
+  is no time bonus, and the card's title says **"Tahap Ditamatkan" / "Level Ended"** with the usual Menu / Retry /
+  Next. An ended level is **not a finish**: no personal best saved and no rank-up (the card shows the existing best),
+  no finish achievements (perfect, speed, no hints, three stars, all done), no Journey mark, and after Level 3 Finish
+  goes straight to the menu (no nickname pop-up).
+- **Challenge: like time running out.** The run ends at once with the usual end card; the best score, the leaderboard
+  and Challenge Champion count it.
+- It works during the 3-2-1 too: the countdown stops and every item counts as missed.
+
+**Flow.**
+```
+PauseView.EndClicked → PauseController.OnEndClicked: resume (timeScale 1) → EndRequested
+  Journey:   GameplayInstaller wired EndRequested → LevelFlowController.EndLevel()
+               countdown.Stop(); level = sorting.EndEarly()   (Abort + LevelModel.EndEarly)
+               (no level yet, in the 3-2-1: a new LevelModel, EndEarly)
+               timers.Stop(); OnLevelFinished(level) → LevelResult(EndedEarly) → results "Level Ended"
+  Challenge: ChallengeInstaller wired EndRequested → ChallengeController.EndNow() → EndRun() → end card
+```
+
+**Scripts.** `LevelModel.EndEarly()` (MissedCount = items − sorted, `EndedEarly` = true; does nothing once complete);
+`LevelResult.EndedEarly` (time bonus 0); `SortingController.EndEarly()`; `LevelFlowController.EndLevel()` (skips
+`PersonalBests.Submit`, the rank-up and `MarkJourneyFinished` when ended; `OnNextClicked` sends an ended final level to
+the menu); `AchievementTracker.OnLevelCompleted` returns early for an ended level; `ChallengeController.EndNow()`;
+`PauseView` (`endButton`, event `EndClicked`; `[FormerlySerializedAs("menuButton")]` keeps the old reference);
+`PauseController` no longer loads scenes (no `ISceneLoader`). Text keys `pause.end`, `results.levelEnded`.
+
+**Inspector.** `UI_PausePanel/Card/EndButton` (renamed from `MenuButton`), label `LocalizedText` key `pause.end`
+(one line; "Tamatkan Permainan" fits at 39 pt).
+
+**Limits.** An ended level's missed items and score still appear on the card and in `LevelCompleted`, so an
+achievement that counts sorts made *before* ending (Mata Helang, the streak) can still unlock: only the finish
+achievements are skipped. There is no confirmation step: the player has already paused.
+
+**How to test.** Level 1 → pause → End Game → "Level Ended", bonus 0, missed = items left, best unchanged. Level 3 in
+the 3-2-1 → End Game → missed 18 → Finish → menu, no nickname pop-up. Challenge → End Game → the end card.
+
+| Check | Status |
+|---|---|
+| Ending early misses the rest; an ended result has no bonus; an ended level unlocks no finish achievement | 🧪 |
+| Level 1 ended: "Level Ended", total 10, bonus 0, missed 5, best 98 unchanged | ✅ 31 Oct 2026 |
+| Level 3 ended in the countdown: missed 18; Finish → menu, no nickname pop-up, no Journey mark | ✅ 31 Oct 2026 |
+| Challenge ended: the end card; the nickname prompt (section 6.10) | ✅ 31 Oct 2026 |
+| "Tamatkan Permainan" on one line (Malay) | ✅ 31 Oct 2026 (39.2 pt) |
+| The old Menu bug (results after Menu) reproduced | Not reproduced from code (defect 20) |
+
+### 5.20 Skill check quick-time event (D56; replaced the Perfect drop, D51)
+
+**Purpose.** A short, focused timing challenge after Dead by Daylight's skill checks (ARCS **Attention**: perceptual and
+inquiry arousal; **Satisfaction**: extrinsic rewards). The first version (D51, the same morning) put a small ring on the
+hovered bin's lid while an item was dragged; the developer found players had no time for it and the ring was hidden
+by the dragged item, so it was replaced (31 Oct) by a quick-time event that pauses the game.
+
+**What the player sees.**
+1. A gold **token** (a coin with a star, pulsing, a ring around it draining) appears at a free spot on the field, with a
+   sound. It stays 5 s (game time) unless tapped.
+2. **Tap or click it:** the game pauses (everything freezes, the pause button is switched off) and an overlay pops in:
+   "Ujian Kemahiran!" / "Skill check!", a big ring with a green zone, five round pips and the hint "Tekan Space atau
+   ketik bila jarum dalam zon hijau" / "Press Space or tap when the needle is in the green".
+3. **Five rounds.** In each, the needle makes one turn from 12 o'clock. **Space, a click or a tap anywhere on the
+   overlay** while the needle is in the green is a **hit** (green pip, a "ding"); pressing outside the green, or not
+   pressing before the needle has passed it, is a **miss** (red pip, a buzz). All five rounds are always played; each is
+   faster with a smaller zone (1.6 s / 70° easing to 0.8 s / 30°), with 0.4 s between rounds.
+4. **Result** for 1.4 s, e.g. "3/5 · ×1.6 untuk 5 isihan seterusnya" (Challenge adds ", +3 s"), with a jingle (a
+   bigger one for 5/5). Then the overlay closes and the game carries on.
+5. **The reward:** a points multiplier for the **next 5 sorts that earn points**: 1 hit ×1.2, 2 ×1.4, 3 ×1.6, 4 ×1.8,
+   5 ×2 (0 hits: nothing). It multiplies a sort's final points (mystery, combo and golden bonuses included), rounded.
+   In Challenge each hit also adds **+1 s** to the clock. The HUD shows "×1.6 · 5 lagi" beside the score, counting
+   down; a multiplied sort reads "+16 ×1.6" over the bin. A new reward replaces the old one.
+
+**When tokens appear (all in the Sandbox).**
+- **Journey:** each level's **Skill Tokens** (default 1, 0–5) are spread over the part of the level set by **Skill Token
+  From / To** (default 30 %–70 % of its items sorted or missed): the window is cut into equal parts and each token gets
+  a random moment in its part. One token on screen at a time; a level can't have more than its items minus one.
+- **Challenge:** after **8** sorts, each correct sort has a **1-in-4** chance, at least **20 s** (game time) apart, at
+  most **Skill Max Per Run** per run (0 = no limit).
+
+**Flow.**
+```
+SortingController (after a sort or a miss) / ChallengeController (after a correct sort)
+    → SkillTokenSchedule.IsDue(...) && SkillCheckController.Offer(seconds) → MarkOffered
+SkillCheckController.Offer → token.Show(presenter.FreeSpot()) → SkillTokenAppeared
+    Tick(game dt): the token's life; at 0 it hides
+SkillTokenView clicked → SkillCheckController: Time.timeScale = 0, hud.SetPauseEnabled(false), panel.Open,
+    new SkillCheckSeries(settings from PlayFieldConfig).Begin()
+Installer Update → SkillCheckController.TickUnscaled(real dt, at most 0.05 s a frame) → series.Tick → panel.SetNeedle
+SkillCheckPanelView.Pressed (Space, pointer down) → series.Press → RoundEnded → pip + SkillCheckRoundEnded
+series.Completed(hits) → SkillCheckFinished → Completed(hits, rounds)
+    → the mode: level.ApplySkillReward(hits) / model.ApplySkillReward(hits) + timer.AddSeconds → ShowResult, HUD
+after 1.4 s (real time) → panel.Close, Time.timeScale = 1, pause button on
+```
+
+**Scripts.**
+- `SkillCheckSeries` (Model; `SkillCheckSettings` holds the numbers): `Begin`, `Tick(real seconds)`, `Press` (ignored
+  between rounds), `Difficulty(round)`, events `RoundStarted`, `RoundEnded(round, hit)`, `Completed(hits)`. Each round
+  uses `SkillCheck` (the needle and zone; `IsInZone`). The zone always ends before 12 o'clock, so a needle that has
+  passed it is a miss.
+- `SkillTokenSchedule` (Model): `ForLevel(items, count, from, to, roll)`, `ForChallenge(afterSorts, oneIn, cooldown,
+  maxPerRun)`, `IsDue`, `Tick`, `MarkOffered`.
+- `SkillMultiplier` (Model): `For(table, hits)`, `Set`, `Apply(points, out used)`; `LevelModel.ApplySkillReward`,
+  `ChallengeModel.ApplySkillReward` (returns the seconds); `SortResult.Multiplier`.
+- `SkillCheckController` (Controller, made by both installers): `Offer`, `Tick`, `TickUnscaled`, `ShowResult`,
+  `ShowMultiplier`, `Reset` (end of a level or run: hides the token, closes the overlay and restores time), event
+  `Completed`.
+- Views: `SkillTokenView`, `SkillCheckPanelView`, `SkillRingView`; `HudView.ShowMultiplier`, `SetPauseEnabled`.
+- Settings: each `LevelData` (skillTokens 1, skillTokenFrom 0.3, skillTokenTo 0.7, skillTokenSeconds 5);
+  `ScoringConfig` (skillMultipliers 1, 1.2, 1.4, 1.6, 1.8, 2; skillMultiplierSorts 5); `ChallengeConfig` (skillAfterSorts
+  8, skillOneIn 4, skillCooldownSeconds 20, skillMaxPerRun 0, skillTokenSeconds 5, the same table and sorts,
+  skillSecondsPerHit 1); `PlayFieldConfig` (skillRounds 5, first/last sweep 1.6 / 0.8 s, first/last zone 70 / 30°,
+  zone between 90° and 270°, gap 0.4 s, result 1.4 s, token size 110, pulse 1.12 every 0.8 s).
+- Text keys `skill.title`, `skill.hint`, `skill.result`, `skill.resultTime`, `skill.none`, `hud.multiplier`,
+  `feedback.multiplied`. Sounds: section 3.5.
+
+**Design decisions and limits.**
+- The game is really paused (like the pause menu), so the check costs no time: the clock, the items, Freeze and a
+  rescue in flight all wait.
+- A slow frame moves the needle at most 0.05 s, so a hitch can't skip a whole zone (found in testing: the first frame
+  after the tap could make round 1 an unfair miss). Below 20 frames a second the needle simply slows down.
+- Reduce animations doesn't stop the needle (it is the mechanic); the token's pulse stops.
+- Space needs a keyboard; on a phone the tap is the way. In the Editor, Space only reaches the game while the Game view
+  has focus.
+- The token can be ignored; nothing is lost.
+
+**How to test.** Play Level 1: a token appears after 2 to 4 of its 6 items have been sorted or missed (30 %–70 %). Tap it; the clock stops;
+press in and out of the green; the result shows the multiplier; the next sorts read "+14 ×1.4". To see more tokens,
+set Level 1's Skill Tokens to 3 in the Sandbox (then back to 1).
+
+| Check | Status |
+|---|---|
+| The rounds (harder each round, hits and misses, no press = miss, presses ignored between rounds, all rounds played, the zone before 12 o'clock); the schedule (0, 1, 3 tokens; the window; items − 1; Challenge sorts, chance, cooldown, limit); the multiplier (table, 5 sorts, rounding, 0-point sorts, replaced); Challenge seconds | 🧪 (`SkillCheckSeriesTests`, `SkillTokenScheduleTests`, `SkillMultiplierTests`, `SkillCheckTests`, `LevelModelTests`, `ChallengeModelTests`, `ContentTests`) |
+| Level 1: the token on the field (screenshot); tapped → timeScale 0, overlay open, pause button off, clock frozen at 0:44; rounds 1.6 s / 70° → 0.8 s / 30° read back; result "3/5" (hit, miss, hit, miss, hit) → ×1.6 for 5; another run "2/5 · ×1.4 for the next 5 sorts" on screen; closed → time back to 1, pause on; the next sort "+14 ×1.4", score 0 → 14, HUD "×1.4 · 4 left" | ✅ 31 Oct 2026 (presses sent from code, screenshots) |
+| Challenge (Malay): 5/5 → "5/5 · ×2 untuk 5 isihan seterusnya, +5 s", clock 59.69 → 64.69 s, HUD "×2 · 5 lagi" | ✅ 31 Oct 2026 |
+| The Sandbox: Level 1 Skill Tokens set to 3 → tokens after 2, 3 and 4 of its 6 items; set back to 1 (read back) | ✅ 31 Oct 2026 |
+| Space and a real tap; the sounds by ear | ⚠️ |
+
+### 5.21 Mystery item (D52)
+
+**Purpose.** Now and then a new item appears as a **dark silhouette** (ARCS **Attention**: curiosity). Point at it,
+tap it or pick it up and its colours fade in (0.25 s) with its name. Sorted right **on the first try**: +5 points in a
+level ("+15 Misteri!"), +1 second in Challenge. After a mistake it scores as usual.
+
+**When.** In Journey from Level 2 (Level 1 is the warm-up); in Challenge after 5 sorts. Each new item has a 1-in-8
+chance, never two mystery items at once, and never a golden item.
+
+**Flow.** `ItemField.Spawned` → `SortingController.OnItemSpawned` (Challenge: after the golden roll) →
+`level.TryMakeMystery(item, random.NextDouble())` → `presenter.MarkMystery(item)` → `DraggableItemView.SetMystery`
+(silhouette 1, name "???") and `MysteryItemAppeared`. `OnPointerEnter`, `OnPointerClick`, `OnBeginDrag` → `Reveal()`;
+a miss or an accept reveals it at once.
+
+**How the silhouette is drawn.** `ItemOutline.shader` has `_Silhouette` (0–1) and `_SilhouetteColor`: the item's own
+pixels are blended towards the colour, `tex.rgb = lerp(tex.rgb, _SilhouetteColor.rgb * tex.a, _Silhouette)`; the
+outline isn't touched, so the timer still shows. Without a 3D model (How to Play) the picture is tinted instead.
+
+**Scripts and settings.** `FieldItem.IsMystery`; `LevelModel.TryMakeMystery` / `ChallengeModel.TryMakeMystery`
+(remember the one on screen, cleared when it is sorted or missed); `SortResult.MysteryBonus`; `ScoringConfig`
+mysteryFromLevel 2, mysteryOneIn 8, mysteryBonusPoints 5; `ChallengeConfig` mysteryAfterSorts 5, mysteryOneIn 8,
+mysteryBonusSeconds 1; `PlayFieldConfig` silhouetteColor, mysteryRevealSeconds. Key `feedback.mystery`. Sound
+`mysteryAppear`.
+
+**Limits.** The name bubble only shows on hover, which also reveals the item, so "???" is rarely seen. A mystery item
+dropped without a hover (a very fast drag) shows its colours as it goes in.
+
+| Check | Status |
+|---|---|
+| Not in Level 1; the chance; one at a time; +5 first try, nothing after a mistake; Challenge after 5 sorts, +1 s; never golden; a rescued mystery item gets no bonus | 🧪 |
+| Level 2: the detergent bottle drawn as a dark silhouette with its white outline; pointed at → colours back, name shown; dropped in Plastic & Metal → "+15 Mystery!", score 0 → 15 | ✅ 31 Oct 2026 (the mystery forced from code) |
+| Malay "+15 Misteri!" | ✅ 31 Oct 2026 |
+| At its natural 1-in-8 chance; in Challenge in Play Mode | ⚠️ |
+
+### 5.22 Freeze power-up (D53)
+
+**Purpose.** A reward for a good run that the player decides when to use (ARCS **Confidence**: personal control;
+**Satisfaction**). **5 first-try sorts in a row** earn a **Freeze** (at most 1 saved). Press the snowflake button under the pause button
+(or **F**) and every item's countdown stops for **3 seconds**: their outlines turn icy blue and the button counts down
+3, 2, 1. The level clock keeps running and new items still appear.
+
+**The meter (D57, the developer's request after playing v1.6).** The button is visible all the time a level or run is
+played. A blue ring around it fills one fifth per first-try sort, over a pale track; until it is full the button is
+greyed and can't be pressed. Full: the button is bright, its ring pulses gently, and it can be used. While a Freeze runs
+the ring drains over its 3 s. Between levels (and on the results card) the button is hidden.
+
+**What counts.** A first-try correct sort adds one; a wrong drop, a sort after a mistake or a miss starts again from
+0. A sort that earns a Freeze while one is saved does nothing extra.
+
+**Flow.**
+```
+SortingController / ChallengeController: freeze.Record(firstTry) on every judged sort and miss
+FreezeController.Record → FreezeCharge.Record → (charged) FreezeCharged → Apply
+    → hud.ShowFreeze(FreezeMeter: charging with Progress, or ready)
+HudView: FreezeButton clicked, or F (Update, only while the game isn't paused) → FreezeClicked
+FreezeController.OnFreezeClicked → FreezeCharge.Use → FreezeUsed → Apply:
+    field.Frozen = true (ItemField.Tick skips every countdown), presenter.SetFrozen(true) (icy outlines),
+    hud.ShowFreeze(FreezeMeter: running, the ring = seconds left / 3, "3")   ... FreezeController.Tick (game time)
+    counts down ... → all back
+```
+Each level or run starts with no Freeze (`FreezeController.Reset`).
+
+**Scripts and settings.** `FreezeCharge` (Model, tested); `FreezeController` (Controller, made by both installers);
+`ItemField.Frozen`; `ItemFieldPresenter.SetFrozen`; `HudView` (freezeButton, freezeIcon, freezeLabel, freezeMeter,
+`FreezeClicked`, `ShowFreeze(FreezeMeter)`); `FreezeCharge.Progress`, `Off`, `Seconds`. The level's end and a Challenge
+run's end reset it (`FreezeController.Reset(null)`), which hides the button. `PlayFieldConfig` freezeStreak 5, freezeMaxCharges 1 (0 turns Freeze off), freezeSeconds 3,
+freezeColor (0.55, 0.85, 1). Icon `Art/Placeholder/PH_Snowflake.png` (generated with Python). Sounds `freezeCharged`,
+`freezeUsed`.
+
+**Limits.** The F key needs a keyboard; on a phone the button is the only way. In the Editor the key only works while
+the Game view has focus. The button doesn't explain itself: a first-time player may not know what the snowflake does
+(How to Play doesn't mention it yet).
+
+| Check | Status |
+|---|---|
+| Earning (5 in a row), a mistake restarts, the maximum, using it, game-time countdown; a frozen field holds every countdown but still spawns | 🧪 (`FreezeChargeTests`, `ItemFieldTests`) |
+| Level 2: the button appeared on the 5th first-try sort; pressed → items' time held (7.29 s and 7.99 s unchanged after 1.2 s), a new item appeared, the clock went 0:58 → 0:57, outlines icy blue, the button showed 3 then 2 (greyed while running); after 3 s the button hid and the field ran again | ✅ 31 Oct 2026 (screenshots) |
+| Challenge: the button under the pause button, clear of the Lives label | ✅ 31 Oct 2026 (screenshot) |
+| The F key | ⚠️ (the simulated key didn't reach the unfocused Game view) |
+| The meter's progress (a fifth per sort, emptied by a miss, full when ready, empty after use) | 🧪 (`FreezeChargeTests`) |
+| The meter in Level 1: 3/5 → ring 0.60, greyed, can't be pressed; 5/5 → full, bright, can be pressed; pressed → ring 0.67 after 1 s, "2" | ✅ 31 Oct 2026 (screenshots) |
+
+### 5.23 Rescue a missed item (D54)
+
+**Purpose.** A second chance (ARCS **Confidence**: personal control). When an item runs out, it still shows "Sepatutnya:
+Kaca / Ketik untuk selamatkan!" ("Belongs in: Glass / Tap to rescue!") and flies to its bin. **Tap or click it during
+those 1.1 seconds** and it glides back to its spot with 3 seconds to live. The miss (and in Challenge the life) only
+counts when it **lands**.
+
+**The catch.** A rescued item earns **half** its points (5 instead of 10 on a first try; no time in Challenge), never
+counts as a first try (no star credit, no streak, no combo, no Guide card, no Freeze progress; it is reported as
+attempt 2) and can't be rescued twice: if it runs out again, it is missed at once with the plain note.
+
+**Flow.**
+```
+ItemField.Tick → Expired(item) → presenter.Missed → SortingController / ChallengeController.OnMissed
+  first time:  presenter.ShowMissed(item, rescue note, "Terlepas!", rescued: OnRescued, landed: CountMiss)
+               the card stays mapped and tappable while it holds and flies (DraggableItemView.VanishInto)
+    tap  → OnRescued → field.Return(item, 3 s) (Rescued = true) → presenter.Rescue → ItemRescued
+    land → CountMiss → level.Miss / model.Miss (a life), ItemMissed, streak and Freeze reset, CheckDone
+  already rescued: plain note, CountMiss at once
+```
+The level can't finish while an item is in the air: it isn't counted yet, so `IsComplete` stays false until it
+lands.
+
+**Reduce animations.** The window is game time and doesn't shorten: the item holds still long enough for the whole
+1.1 s (`hold = max(missedHold, window − flight)`, or the whole window without the flight).
+
+**Scripts and settings.** `FieldItem.Rescued`; `ItemField.Return(item, lifetime)` (no `Spawned`, so it isn't a new
+item); `LevelModel.Sort` / `ChallengeModel.Sort` (half points, attempt 2); `ItemFieldPresenter.ShowMissed(…, rescued,
+landed)`, `Rescue`, `RescueLifetimeSeconds` (and a `rescuable` set so its outline isn't repainted while it flies);
+`DraggableItemView.VanishInto(…, rescued, window)`, `Rescue()`. `PlayFieldConfig` rescueWindowSeconds 1.1,
+rescueLifetimeSeconds 3; `ScoringConfig` and `ChallengeConfig` rescuePointsFactor 0.5. Key `guide.missedNoteRescue`.
+Sound `itemRescued`.
+
+| Check | Status |
+|---|---|
+| Return brings it back with a new life and no new-item event, not after the field stops; half points, attempt 2, no first-try credit (both modes); no life lost for a rescued sort | 🧪 |
+| Level 2: the note on two lines; miss not counted during the window; tapped → back with 3 s; sorted → "+5" (score 15 → 20), first tries unchanged | ✅ 31 Oct 2026 (pointer events from code, screenshots) |
+| Untapped: the miss counts when it lands; a rescued item running out again: missed at once, plain note, a tap does nothing | ✅ 31 Oct 2026 |
+| Challenge: lives 3 while it flies and after the tap; 3 → 2 when an untapped item lands | ✅ 31 Oct 2026 |
+| Malay note "Sepatutnya: Kaca / Ketik untuk selamatkan!" on two lines | ✅ 31 Oct 2026 |
+| A real tap on a phone; with Reduce animations on | ⚠️ |
+
 ---
 
 ## 6. Challenge mode
@@ -1246,13 +1881,18 @@ views and the same `ItemFieldPresenter`.
 - The run ends when lives reach 0 or the clock reaches 0. The best score is saved on the device (PlayerPrefs
   `challenge.best`).
 - **Combo and golden items (v1.4, D40)**: see section 6.9. The rules above don't change.
+- **v1.6:** End Game ends the run like 0:00 (section 5.19); skill check tokens after 8 sorts, the reward adds 1 s per
+  hit and a multiplier (5.20); mystery items after 5
+  sorts, +1 s (5.21); Freeze (5.22); a missed item can be rescued, so its life is only lost when it lands, and a rescued
+  item earns 5 points and no time (5.23).
 
 ### 6.3 Scripts
 
 | Script | Layer | Responsibility |
 |---|---|---|
 | `ChallengeInstaller` | Installer | Builds the run in `Start()`; calls `ChallengeController.Tick` from `Update()` |
-| `ChallengeController` | Controller | The run: countdown, the item field, drops and misses, difficulty, the end of the run, Play Again |
+| `ChallengeController` | Controller | The run: countdown, the item field, drops and misses (with the rescue window), golden and mystery items, difficulty, the end of the run (`EndNow` for End Game), Play Again, and the nickname prompt on the end card (D50) |
+| `FreezeController`, `SkillCheckController`, `NicknamePrompt` | Controller | Freeze (section 5.22); the skill check (5.20); the nickname pop-up when a player with no nickname finishes a run (section 6.10) |
 | `ChallengeModel` (+ `ChallengeSortResult`) | Model | Lives, score, counts, `TakeNext()`, `Sort(item, bin)`, `Miss(item)`, and the current `MaxOnScreen` and `LifetimeSeconds` |
 | `ShuffleBag<T>` | Model | Shuffled rounds without repeats |
 | `IChallengeBestStore` / `PlayerPrefsChallengeBestStore` | Model | Best score; `Submit(score)` returns true for a new best |
@@ -1260,7 +1900,7 @@ views and the same `ItemFieldPresenter`.
 | `ComboStarted`, `GoldenItemAppeared` | Event | The combo turned on; a golden item appeared (for their sounds, D40) |
 | `LeaderboardSubmission` (Leaderboard feature) | Model | Offers the run's score to the device leaderboard and says which end-card line to show (section 6.10) |
 | `ChallengeConfig` | Data | Start time, bonus time, points, lives, the difficulty settings, facts |
-| Reused | — | `ItemFieldPresenter`, `ItemField`, `StreakCounter`, `TimerController` (time-up message off), `ScoreController`, `PauseController`, the gameplay views, `LevelTimer.AddSeconds`, `Contamination` |
+| Reused | — | `ItemFieldPresenter`, `ItemField`, `StreakCounter`, `TimerController` (time-up message off), `ScoreController`, `PauseController`, the gameplay views, `ModelStage` (the scene has its own), `LevelTimer.AddSeconds` |
 
 ### 6.4 Execution flow
 
@@ -1273,7 +1913,7 @@ Begin()
   ├─ new ChallengeModel (lives 3, score 0), new LevelTimer(60), HUD "Nyawa: 3"
   └─ CountdownView.Play("3", "2", "1", "Mula!")
        └─ when it ends: new ItemField(model.TakeNext, model.MaxOnScreen, model.LifetimeSeconds, 0.7 s), playing = true
-Every frame (Tick): while playing, the clock and the field; always the blink
+Every frame (Tick): while playing, the clock and the field; always the timer outlines
 Drop → ChallengeModel.Sort → EventBus: ItemSorted
   ├─ first try: +10 (+15 in a combo; × 2 if golden), clock +2 s (+3 s if golden), the points over the bin (bigger in a
   │   combo, gold if golden), streak (with "Kombo!" while the combo is on); field.MaxOnScreen / LifetimeSeconds updated
@@ -1290,7 +1930,7 @@ Finish()
   ├─ EventBus: ChallengeFinished
   ├─ LeaderboardSubmission.Enter(profile, leaderboard, score, now)   (section 6.10)
   └─ results card: "Cabaran Tamat!" or "Rekod Baharu!", first-try count, best score, score, "Terlepas: N",
-     contamination, "Item emas: N daripada M", the leaderboard line, a random fact, no stars; "Main Lagi" → Begin()
+     "Item emas: N daripada M", the leaderboard line, a random fact, no stars; "Main Lagi" → Begin()
      again, "Menu" → main menu
 ```
 
@@ -1298,9 +1938,13 @@ Finish()
 
 The scene is a copy of `Gameplay` with these differences:
 - `ChallengeInstaller` replaces `GameplayInstaller`: items = `WasteItemCatalog`; config = `ChallengeConfig`;
-  categories = `CategoryCatalog`; hud; itemLayer; 4 bins; hint; streak; countdown; results; pause;
-  pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`. Pause → Mula Semula calls `ChallengeController.Begin`
-  (a fresh run, like Main Lagi); the run that was stopped is not scored or saved.
+  categories = `CategoryCatalog`; playField = `PlayFieldConfig`; hud; itemLayer; 4 bins; hint; streak; countdown; results; pause;
+  pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; since v1.6 nicknamePanel = the canvas's
+  `NicknamePanel` (a `UI_NicknamePanel` copy right after `ResultsPanel`, off by default). Pause → Mula Semula calls
+  `ChallengeController.Begin` (a fresh run, like Main Lagi); the run that was stopped is not scored or saved. Pause →
+  Tamatkan Permainan calls `ChallengeController.EndNow` (section 5.19).
+- `HUD/FreezeButton` (with its meter), `HUD/MultiplierLabel`, `PlayArea/ItemLayer/SkillToken` and
+  `ChallengeCanvas/SkillCheckPanel` as in Gameplay (section 5.14); `ChallengeInstaller` skillToken and skillPanel.
 - `PlayArea/ItemLayer`, `HUD/StreakLabel`, `ChallengeCanvas/Countdown` and the banner position are set up exactly
   as in Gameplay (section 5.14).
 - There is no `Scenery` object. The `Background` is a warmer colour (#FFF1DC). No ground strip; low bins (D26).
@@ -1308,9 +1952,11 @@ The scene is a copy of `Gameplay` with these differences:
 - `HUD/RulesLabel` has `LocalizedText` key `challenge.rules` ("…Salah atau terlepas: hilang satu nyawa.").
 - `HUD/StreakLabel/ComboLabel` (v1.4): "Kombo!" (`LocalizedText` key `challenge.combo`, 36 pt bold, gold, 46 px under
   the streak text, off by default) = `StreakView.comboLabel`. The Gameplay scene's streak has no combo label.
-- The results card's `Card/GoldenLabel` (`UI_ResultsPanel`, at −480 where a level's stars are) shows the golden line,
-  and `Card/LeaderboardLabel` (at −530, teal, one line that shrinks to fit, 22–32 pt) the leaderboard line (D41).
-  Both are hidden in the levels.
+- The results card's `Card/GoldenLabel` (`UI_ResultsPanel`, at −425, near where a level's stars are) shows the golden
+  line, and `Card/LeaderboardLabel` (at −475, teal, one line that shrinks to fit, 22–32 pt) the leaderboard line (D41).
+  Both are hidden in the levels. (Both moved up 55 px in v1.5 when the contamination line went.)
+- `ModelStage` (with its two lights) is set up as in Gameplay (section 5.9); `ItemLayerView` and the four bins point
+  to it.
 
 ### 6.6 Design decisions, limits and failure cases
 
@@ -1321,8 +1967,7 @@ The scene is a copy of `Gameplay` with these differences:
   and another miss may have changed the count by then. The HUD updates the lives at once.
 - **Difficulty grows with sorted items, not with time,** so a slow player isn't overwhelmed before they've
   sorted anything.
-- **The bin meters (D39)** work as in the levels (section 5.9): `ChallengeModel.PerBin`, and every run (Main Lagi or
-  Restart) starts with the meters hidden.
+- **The 3D items and bins** work as in the levels (section 5.9); up to 5 items spin at once late in a run.
 - `PlayStarted` is published at the start of each run, so "in one play" achievement counters count per run.
 - Challenge has its own, faster track (`challengeMusic`); if that slot is emptied, it plays the gameplay music.
 - **Failure case:** if `WasteItemCatalog` is empty, `ShuffleBag` throws `ArgumentException` when the run starts.
@@ -1333,7 +1978,7 @@ The scene is a copy of `Gameplay` with these differences:
 2. Right first time → "+10", the clock jumps by 2 s.
 3. After 5 sorts, a third item can be on screen.
 4. Wrong → "Nyawa: 2", the guide and the glowing bin; sort it → "+0".
-5. Let an item run out → it blinks, flies into its bin, "Terlepas!", "Nyawa" drops by one.
+5. Let an item run out → its outline drains to red, it flies into its bin, "Terlepas!", "Nyawa" drops by one.
 6. Lose all lives, or wait until 0:00 → the end card. The first run shows "Rekod Baharu!".
 7. Main Lagi → a fresh run (countdown, score 0, 3 lives, 1:00).
 
@@ -1344,7 +1989,8 @@ If the end card never appears, check `Time.timeScale` is 1 and that the Console 
 | Check | Status |
 |---|---|
 | Model rules (points, time, lives for drops and misses, difficulty steps and limits, no repeats in a round) | 🧪 |
-| Countdown; correct drops with +10 and the streak; difficulty after 5 sorts (3 items, 8.5 s); wrong drop with "Nyawa tinggal: 2", guide and glow; red blink; missed item note and flight; run ending by lost lives (all misses; and 1 wrong + 2 misses) with "Rekod Baharu!", "Terlepas: 2", contamination 14 %; Main Lagi | ✅ 17 Oct 2026 |
+| Countdown; correct drops with +10 and the streak; difficulty after 5 sorts (3 items, 8.5 s); wrong drop with "Nyawa tinggal: 2", guide and glow; red blink; missed item note and flight; run ending by lost lives (all misses; and 1 wrong + 2 misses) with "Rekod Baharu!", "Terlepas: 2", contamination 14 %; Main Lagi (the blink and the contamination line are gone since v1.5) | ✅ 17 Oct 2026 |
+| v1.5: the 3D items and bins, the lid sequence, the golden glow, the missed flight, Reduce animations; the end card without contamination; English and Malay; 16:9 and 19.5:9 | ✅ 29 Oct 2026 (section 5.9) |
 | Run ending at 0:00 | ✅ 11 Oct 2026 (before items disappeared); ⚠️ since |
 | Pause during a run, and Resume | ✅ 17 Oct 2026 |
 | Pause → Mula Semula during a run: 3 lives and 1:00 again | ✅ 22 Oct 2026 |
@@ -1370,7 +2016,9 @@ exists) and asks `ChallengeModel.TryMakeGolden(item)`:
 - never while another golden item is on screen (the model remembers it until it is sorted or missed);
 - then a roll from 0 to 1 must be under 1 / `goldenOneIn` (1 in 12, about 8 %).
 
-If it turns golden: `FieldItem.IsGolden` is set, the card turns gold (section 5.5), and `GoldenItemAppeared` is
+If it turns golden: `FieldItem.IsGolden` is set and, since v1.5, its **lifetime and time left are multiplied by
+`goldenLifetimeFactor` (0.6)**: it is rare, so it doesn't stay long, and its timer outline drains about 1.7 × faster
+(the developer's request, 29 Oct). Then the glow and sparkle show (section 5.5) and `GoldenItemAppeared` is
 published. Sorted right on the first try it scores `comboPoints` or `pointsPerFirstTry` × `goldenPointsMultiplier`
 (+20, or +30 in a combo) and adds `goldenSeconds` (+3 s); the points over the bin are gold and bigger
 (`BinFeedback.Golden`). A wrong drop or a miss costs one life, like any item; sorted after a mistake it earns nothing.
@@ -1381,12 +2029,13 @@ adds **"Item emas: N daripada M"** (golden items sorted right first time, out of
 the tests pass a fixed value to force a golden item (or none).
 
 **Design decisions and limits.** Challenge Champion stays at 200 points, so the combo and golden items make it easier
-to reach. A golden item can appear while the combo is on (+30 is the most one item can give). The golden chance and
+to reach. A golden item that appears late in a run (4 s lifetime) lasts only 2.4 s; the factor is in `ChallengeConfig`
+(0.2–1) if that proves too hard. A golden item can appear while the combo is on (+30 is the most one item can give). The golden chance and
 the combo are per run; Main Lagi and Restart start them again.
 
 **How to test.** Play a Challenge run and sort 5 items right in a row: "Kombo!" appears; the 6th scores +15 (bigger
-text). Keep going: about one item in 12 after the 5th sort is golden (gold frame, orange glow, stars); sort it first
-try for +20 / +30 in gold and +3 s. Let one run out, then check the end card's golden line. To force a golden item
+text). Keep going: about one item in 12 after the 5th sort is golden (orange glow, stars; its outline drains faster);
+sort it first try for +20 / +30 in gold and +3 s. Let one run out, then check the end card's golden line. To force a golden item
 while testing, lower **Golden One In** to 1 in `ChallengeConfig` (and set it back to 12).
 
 | Check | Status |
@@ -1395,6 +2044,9 @@ while testing, lower **Golden One In** to 1 in `ChallengeConfig` (and set it bac
 | 5 sorts in a row (+10 each), "x5 in a row! / Combo!"; the golden item appears (gold frame); sorted in the combo: "+30" in bigger gold text, +3 s (1:06 → 1:09), score 50 → 80, "x6 in a row! / Combo!" | ✅ 24 Oct 2026 (golden chance forced by the test) |
 | End card "Golden items: 1 of 2" after one golden item was sorted and one missed; the miss ended the combo | ✅ 24 Oct 2026 |
 | Malay: "Kombo!", the glow and the four stars visible around the golden card, end card "Item emas: 0 daripada 1" | ✅ 24 Oct 2026 |
+| A golden item lasts 60 % of a normal item (lifetime and time left), a normal item keeps its time | 🧪 |
+| v1.5: the glow behind a golden 3D item | ✅ 29 Oct 2026 (`SetGolden` called by the test) |
+| A golden item's faster outline in a real run | ⚠️ |
 | A golden item at its natural 1-in-12 chance in a normal run; its sounds (slots empty) | ⚠️ |
 
 ### 6.10 Nickname and device-only leaderboard (D41)
@@ -1460,14 +2112,24 @@ leaderboard** in Settings (section 9) empties the board on its own.
 
 | GameObject | Component | Inspector references |
 |---|---|---|
-| `LeaderboardInstaller` | `LeaderboardInstaller` | view = `LeaderboardCanvas`; nicknamePanel = `LeaderboardCanvas/NicknamePanel` |
-| `LeaderboardCanvas` | `LeaderboardView` | rowContainer = `Rows` (a `VerticalLayoutGroup`, 1200 × 740 at y −40, spacing 4); rowPrefab = `UI_LeaderboardRow`; emptyLabel = `EmptyLabel` (key `leaderboard.empty`); changeNicknameButton = `ChangeNicknameButton` (540 × 90, bottom right, key `leaderboard.changeNickname`); backButton = `BackButton`; the four circle colours |
+| `LeaderboardInstaller` | `LeaderboardInstaller` | view = `LeaderboardCanvas` (since v1.6 no nickname panel: D50) |
+| `LeaderboardCanvas` | `LeaderboardView` | rowContainer = `Rows` (a `VerticalLayoutGroup`, 1200 × 740 at y −40, spacing 4); rowPrefab = `UI_LeaderboardRow`; emptyLabel = `EmptyLabel` (key `leaderboard.empty`); backButton = `BackButton`; the four circle colours. `ChangeNicknameButton` and the scene's `NicknamePanel` were deleted in v1.6 (D50) |
 | `Title`, `Subtitle` | `LocalizedText` | `leaderboard.title`, `leaderboard.subtitle` |
 | `UI_LeaderboardRow.prefab` (1200 × 70) | `LeaderboardRowView`, `CanvasGroup` | background = itself (white, cream when highlighted); rankBadge = `RankBadge` (`PH_Circle`, 54 px) with rankLabel = `RankBadge/RankLabel`; nameLabel = `Name` (34 pt); scoreLabel = `Score` (36 pt bold); dateLabel = `Date` (26 pt) |
 | `UI_NicknamePanel.prefab` (copy of the pause panel) | `NicknamePanelView`, `CanvasGroup`, `PopupPanel` (card = `Card`, 1000 × 720) | titleLabel = `Card/Title` (no `LocalizedText`: set from code; one line, 40–68 pt); input = `Card/Input` (`TMP_InputField`, 640 × 110; placeholder key `nickname.placeholder`); saveButton = `Card/SaveButton` (`nickname.save`); skipButton = `Card/SkipButton` (`nickname.skip`); `Card/Message` (`nickname.message`) and `Card/Rules` (`nickname.rules`) are fixed labels |
 
-The Gameplay scene has a copy of the pop-up (`GameplayCanvas/NicknamePanel`, section 5.14); the Challenge scene doesn't
-need one.
+The Gameplay scene has a copy of the pop-up (`GameplayCanvas/NicknamePanel`, section 5.14), and since v1.6 so does the
+Challenge scene (section 6.5).
+
+**Change nickname removed; the nickname asked on the Challenge end card (v1.6, D50).** The Leaderboard screen's
+Change nickname button confused players: old rows kept the old name and only the highlight moved. It is gone. Instead,
+a player who has finished Journey but has no nickname (they pressed Langkau after Level 3) is asked when a Challenge
+run with points ends: `ChallengeController.Finish` sees `LeaderboardOutcome.NeedNickname` and opens the pop-up over the
+end card with the title **"Sertai papan pendahulu" / "Join the leaderboard"** (key `nickname.joinTitle`). **Simpan**
+saves the nickname and enters that run's score at once (`LeaderboardSubmission.Enter` again); the end card's line
+changes to the place, or "not placed" (`ResultsView.SetLeaderboardLine`). **Langkau** leaves the line as "Pilih nama
+samaran untuk menyertai papan pendahulu." (key `leaderboard.needNickname`). A 0-point run doesn't ask. Existing rows
+keep their names.
 
 **Design decisions and limits.**
 - **Device only** (D41): no server, no accounts, no personal data. An online leaderboard stays future work.
@@ -1475,16 +2137,20 @@ need one.
   Fine for a classroom or beta test; not a secure ranking.
 - The date is the device's clock; a wrong clock gives a wrong date (it only matters for ties).
 - **Not covered by the update:** what to show when Journey is finished but no nickname was chosen (the player pressed
-  Langkau). The game says to choose one on the Leaderboard screen.
+  Langkau). Since v1.6 the next Challenge run with points asks for one on its end card (D50).
+- A nickname can't be changed once saved, except by Reset progress (which also clears the Journey mark).
 - **Failure cases:** a damaged `leaderboard.challenge` value reads as an empty board (and is overwritten by the next
   placed score). If the pop-up isn't assigned on `GameplayInstaller`, the installer logs it and the scene doesn't start.
 
 **How to test.**
-1. Settings → Reset progress. Leaderboard screen → the empty message, no Change nickname.
+1. Settings → Reset progress. Leaderboard screen → the empty message, which since 31 Oct says to finish Journey,
+   play Challenge and choose a nickname when the run ends (key `leaderboard.empty`; it used to say "choose a nickname,
+   then play Challenge", but there is nowhere to choose one first since D50; defect 21).
 2. Play a Challenge run → the end card says to finish Journey.
 3. Play Kembara to the end → Selesai → the pop-up. Type "Al" (Save stays off), then a valid nickname → Simpan → menu.
 4. Play Challenge with points → "Tempat ke-1 di papan pendahulu!". The Leaderboard screen shows your row highlighted.
-5. Leaderboard → Tukar nama samaran → a new nickname → the highlight moves (your old row stays).
+5. With Journey finished and no nickname (Langkau after Level 3): play Challenge with points → the pop-up "Join the
+   leaderboard" over the end card → Simpan → the end card shows the place.
 6. Settings → Kosongkan papan pendahulu → Ya, padam → the Leaderboard screen is empty again.
 
 | Check | Status |
@@ -1495,6 +2161,8 @@ need one.
 | End card: placed (#8 with a full board, the tie rule), not placed, Journey not finished, no nickname | ✅ 25 Oct 2026 (English; the Journey line in Malay too) |
 | Level 3 → Journey finished → Selesai → pop-up → Langkau → menu, nickname kept | ✅ 25 Oct 2026 |
 | Typing with a real keyboard (the tests set the text from code); the phone keyboard on Android and in a phone browser | ⚠️ |
+| v1.6: Challenge end with no nickname → the pop-up; Save → "#3 on the leaderboard!" | ✅ 31 Oct 2026 |
+| v1.6: the Leaderboard screen without Change nickname, with the new empty text in Malay and English | ✅ 31 Oct 2026 (screenshots) |
 
 ---
 
@@ -1807,7 +2475,7 @@ second one: two copies fight over the size and the button jitters.
 | GameObject | Component | Inspector references |
 |---|---|---|
 | `MainMenuInstaller` | `MainMenuInstaller` | view = `MainMenuCanvas` |
-| `MainMenuCanvas` | `MenuIdleMotion` (v1.4, D37) | title = `Title`; bins = `BinsDecor/Bin1..4` (pivot at the bottom centre, so they rock on the ground); playButton = `MenuButtons/PlayButton`'s `HoverFeedback`; titleFloatPixels 6, titleFloatSeconds 4, wiggleEverySeconds 3–5, wiggleDegrees 6, wiggleSeconds 0.6, pulseEverySeconds 4 |
+| `MainMenuCanvas` | `MenuIdleMotion` (v1.4, D37) | title = `Title`; bins = `BinsDecor/Bin1..4` (pivot at the bottom centre, so they rock on the ground; since v1.5 240 × 240 showing the 3D bin pictures `Art/Bins/Bin_<category>.png`, section 5.9); playButton = `MenuButtons/PlayButton`'s `HoverFeedback`; titleFloatPixels 6, titleFloatSeconds 4, wiggleEverySeconds 3–5, wiggleDegrees 6, wiggleSeconds 0.6, pulseEverySeconds 4 |
 | `MainMenuCanvas` | `MainMenuView` | playButton = `MenuButtons/PlayButton`; howToPlayButton = `MenuButtons/HowToPlayButton`; recyclingGuideButton, achievementsButton, leaderboardButton, settingsButton = `IconButtons/…`; quitButton = `QuitButton`; versionLabel = `VersionLabel`; modePanel = `ModePanel`; journeyButton, challengeButton, modeCloseButton = `ModePanel/Card/…` |
 | `IconButtons` | `RectTransform` | top right, at (−30, −30), 560 × 130. The four icons are 110 × 110, 140 px apart: ? at −485, trophy −345, podium −205, gear −65 |
 | `IconButtons/RecyclingGuideButton`, `AchievementsButton`, `LeaderboardButton`, `SettingsButton`, and `QuitButton` | `Image` (`PH_Circle`, #8FC9E6), `Button`, `UiClickSound`, `HoverFeedback` (tooltip = its `Tooltip`) | children: `Icon` (`PH_Question` / `PH_Trophy` / `PH_Podium` / `PH_Gear` / `PH_Cross`, #263D4C); `Tooltip` (off by default) → `Label` with `LocalizedText` (`menu.recyclingGuide` / `menu.achievements` / `menu.leaderboard` / `menu.settings` / `menu.quit`) |
@@ -1820,11 +2488,11 @@ So restyling `UI_Button` doesn't change them.
 
 ### 10.6 Version label
 
-The main menu shows the game's version at the bottom left ("v1.3"). `MainMenuController` builds it with
+The main menu shows the game's version at the bottom left ("v1.6"). `MainMenuController` builds it with
 `text.Format("menu.version", Application.version)`, and `Application.version` is whatever is typed in
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
-**Current values (29 Oct 2026):** Version **1.4**, Android Bundle Version Code **5**.
+**Current values (31 Oct 2026, v1.6):** Version **1.6**, Android Bundle Version Code **7**.
 
 | Version | Date | What it contains |
 |---|---|---|
@@ -1833,6 +2501,8 @@ The main menu shows the game's version at the bottom left ("v1.3"). `MainMenuCon
 | v1.2 | 11 Oct 2026 | Contamination rate, Recycling Guide, Challenge mode, real-life settings, harder levels |
 | v1.3 | 17 Oct 2026 | New main menu, lower bins, items that appear and disappear (feedback at the bins, names on hover, countdown, streak), item photos, sound effects |
 | v1.4 | 29 Oct 2026 | Music, UI animation and Reduce animations, personal bests and ranks, bin meters, Challenge combo and golden item, nickname and leaderboard, pause Restart and Settings, sound sliders |
+| v1.5 | 29 Oct 2026 | 3D items and bins (spinning items, a timer outline, bin lids), six items swapped, the Blender pictures, contamination rate and bin meters removed, golden items shorter-lived |
+| v1.6 | 31 Oct 2026 | End Game in the pause menu, the nickname asked on the Challenge end card (Change nickname removed), the Skill check quick-time event (replacing the first Perfect drop), Mystery items, Freeze with its meter, Rescue a missed item |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
@@ -1849,6 +2519,21 @@ The main menu shows the game's version at the bottom left ("v1.3"). `MainMenuCon
 **When to use which number:** go up by 0.1 (1.3 → 1.4) for a set of changes you would show your supervisor or
 testers; save 2.0 for the final submitted version if you like. There is no need to change the version for every
 small fix: change it when you make a build for other people, so the label tells you which build they played.
+
+**How to make a Windows build (the .exe) yourself** (the v1.6 build for the lecturer was made this way on 31 Oct 2026):
+1. Save the open scene (**File → Save**), and check the version (above).
+2. **File → Build Profiles** (Unity 6), pick **Windows**, and check the **Scene List** has all 8 scenes ticked, with
+   `MainMenu` first.
+3. Click **Build**, make an empty folder such as `Builds/Windows_v1.7`, and name the file `Recreo.exe`. It takes about
+   a minute and a half. `Builds/` is ignored by Git, so builds are never committed.
+4. The game is the **whole folder**, not just the .exe: `Recreo.exe`, `Recreo_Data`, `UnityPlayer.dll`,
+   `UnityCrashHandler64.exe`, `MonoBleedingEdge` and `D3D12`. Leave out `Recreo_BurstDebugInformation_DoNotShip`
+   (Unity's own note says not to ship it). Zip the rest and send the zip.
+5. Tell the tester: unzip everything first, then run `Recreo.exe`. The game isn't signed, so Windows may say "Windows
+   protected your PC": click **More info → Run anyway**. Alt+Enter switches between full screen and a window.
+6. A build keeps its own saved progress (the registry key `HKEY_CURRENT_USER\Software\DefaultCompany\Recreo`),
+   separate from the Editor's, so your Editor progress isn't in it and the tester starts fresh.
+7. Record it in `DEVELOPMENT_LOG.md` (§A1 build targets, §A3 Current status).
 
 **If the label is wrong:** it still shows the old number → the project wasn't saved, or the Editor was in Play Mode
 when you typed (Play Mode changes to Project Settings are kept, but check the field after stopping). It shows
@@ -1902,12 +2587,15 @@ when you typed (Play Mode changes to Project Settings are kept, but check the fi
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
-Card_Glass, Card_General) with each bin's name, sentence and colour. The `Instructions` text (key `howto.steps`)
+Card_Glass, Card_General) with each bin's name, sentence and, since v1.5, the still picture of its 3D bin
+(`CategoryCatalog` → `binPicture`; without one the placeholder bin is tinted in the bin's colour). The `Instructions` text (key `howto.steps`)
 has four steps: items appear and vanish if left; drag each to the right bin; point at or tap an item to see its
 name; first try scores most, finishing fast gives a time bonus. It sits on the left (1180 × 270, auto-size
-28–36 pt). `ExampleItem` is a copy of `UI_ItemCard` showing the newspaper photo, with no controller: you can drag
-it and it always glides home, because nothing handles the drop. Its caption "Cuba seret saya!" is centred under
-it. Back → main menu. Layout ✅ 17 Oct 2026; dragging the example ✅ 11 Oct 2026 (v1.1).
+28–36 pt). `ExampleItem` is a copy of `UI_ItemCard` showing the newspaper's Blender render (the scene has no model
+stage, so it is flat and has no outline), with no controller: you can drag it and it always glides home, because
+nothing handles the drop. Its caption "Cuba seret saya!" is centred under
+it. Back → main menu. Layout ✅ 17 Oct 2026; dragging the example ✅ 11 Oct 2026 (v1.1); the bin pictures and the
+newspaper render ✅ 29 Oct 2026 (screenshot).
 
 ---
 
@@ -1938,6 +2626,10 @@ orientation flips. ⚠️ Not yet tested on a real phone or in a portrait browse
 Editor: a separate place under `…\Unity\UnityEditor\DefaultCompany\Recreo`, so Editor progress and build
 progress are separate. Web build: the browser's storage for that site. Android: the app's private storage.
 
+**Removed items (v1.5, D45):** a device that had unlocked Recycling Guide cards for the six removed items keeps those
+ids in `recyclingGuide.unlocked`; the Guide ignores ids it doesn't know, so they do no harm, and the six new items
+start locked.
+
 **To start fresh while testing:** Settings → Reset progress (and Clear leaderboard). To reset the language as well,
 use **Edit → Clear All PlayerPrefs** in the Editor.
 
@@ -1945,7 +2637,9 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 14. Tags, layers, Animator and physics
 
-- **Tags and layers:** none are used. Everything is found through Inspector references.
+- **Tags:** none are used. Everything is found through Inspector references.
+- **Layers:** since v1.5 one: `Models3D` (layer 8), for the 3D models in the model stage (section 5.9). The main
+  camera leaves it out; the stage cameras and lights see only it. Nothing else uses layers.
 - **Animator:** not used; there are no Animator Controllers or parameters. All movement is done by
   `UiTween` coroutines (`Run`, `Fade`, `ScaleTo`, `Scale`, `Move`, `MoveAndScale`, `Shake`, `PulseAlpha`, and
   `MoveUnscaled` for the toast, `CountUp` for numbers), `PopupPanel` for pop-up panels, `SceneLoader` for the scene
@@ -1958,41 +2652,61 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. 226 tests, all passing on 25 Oct 2026.
+Run them from **Window → General → Test Runner → EditMode → Run All**. 294 tests, all passing on 31 Oct 2026. Save
+the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
 
 | Test class | Tests | Covers |
 |---|---|---|
-| `LevelModelTests` | 15 | order, retry, points, guide timing, misses, completion, accuracy |
-| `ItemFieldTests` | 8 | first item, gaps, the maximum on screen, expiry, held items, freed places, empty field, new settings, stop |
+| `LevelModelTests` | 30 | order, retry, points, guide timing, misses, completion, accuracy; v1.6: ending early (3), mystery items (5), rescued items (2), the skill check multiplier (5) |
+| `ItemFieldTests` | 11 | first item, gaps, the maximum on screen, expiry, held items, freed places, empty field, new settings, stop; v1.6: a frozen field, `Return` (2) |
+| `SkillCheckSeriesTests` | 8 | the first round is the easiest; each round faster with a smaller zone; a press in the zone hits, outside misses; no press past the zone misses; presses between rounds ignored, the next round after the gap; every round played and the hits counted; the zone ends before 12 o'clock |
+| `SkillTokenScheduleTests` | 10 | a level: no tokens for 0, one in the window's middle, still due until it appears, three spread out (2 rolls), never more than items − 1; Challenge: after 8 sorts and by chance, a cooldown, the limit per run, never at 0 chance |
+| `SkillMultiplierTests` | 9 | the value for each number of hits (5 cases), an empty table, 0-point sorts don't use a sort, rounding, 1 or no sorts clears it |
+| `SkillCheckTests` | 6 | starts at 12 o'clock outside the zone; one turn per sweep and wrap-around; in the zone and just outside; the zone within its limits (2 rolls); a stopped check is never perfect |
+| `FreezeChargeTests` | 7 | earning after 5 in a row, a mistake restarts, the maximum, using one and its countdown, one at a time, 0 = off; the meter's progress |
 | `SpawnPositionsTests` | 4 | inside the area, outside blocked areas, distance from other items, crowded fallback |
 | `StreakCounterTests` | 2 | grows on first tries, restarts on a retry or reset |
 | `ScoringTests` | 16 | points table, stars, `ScoreModel` |
 | `LevelTimerTests` | 18 | countdown, pause, stop, time-up once, bonus, format, extra time |
-| `LevelResultTests` | 4 | total, no bonus after time-up, stars ignore time, missed items |
-| `ContaminationTests` | 10 | percentages and rounding, level drop counts, `LevelResult` |
-| `BinContaminationTests` | 6 | an empty bin is at 0; each bin counts only its own drops; a wrong drop counts against the bin it went into; a missed item is not a drop; Challenge records per bin; a new level starts clean |
-| `ChallengeModelTests` | 9 | Challenge rules, misses, difficulty steps |
-| `ChallengeComboGoldenTests` | 12 | combo from the 6th first-try sort and its points total; active after 5 in a row with the time bonus unchanged; ended by a wrong drop, a miss, a later-try sort; no golden item before 5 sorts; the chance decides; never two at once; stays after a wrong drop, leaves when missed; golden +20 and +3 s; +30 in a combo; a golden item's mistakes cost one life and earn nothing later |
+| `LevelResultTests` | 5 | total, no bonus after time-up, stars ignore time, missed items; an ended level (no bonus) |
+| `ChallengeModelTests` | 14 | Challenge rules, misses, difficulty steps (the drop-count test went with the contamination rate, D47); v1.6: mystery items (2), a rescued item, the skill check reward (3) |
+| `LifetimeColourTests` | 9 | (since 30 Oct with a `PlayFieldConfig` made in the test, whose defaults must be the developer's stops) the timer outline's colour: white while more than half is left, yellow / orange / red at their stops, a blend between, red near the end, out-of-range values clamped |
+| `ChallengeComboGoldenTests` | 15 | combo from the 6th first-try sort and its points total; active after 5 in a row with the time bonus unchanged; ended by a wrong drop, a miss, a later-try sort; no golden item before 5 sorts; the chance decides; never two at once; stays after a wrong drop, leaves when missed; golden +20 and +3 s; +30 in a combo; a golden item's mistakes cost one life and earn nothing later; a golden item lasts 60 % of a normal item, a normal item keeps its time; a golden item is never a mystery item |
 | `ShuffleBagTests` | 4 | rounds, reshuffle, no repeats, empty pool |
 | `RecyclingGuideTrackerTests` | 6 | unlock rules |
-| `AchievementTrackerTests` | 26 | all 10 achievements; a miss breaks the streak; a retried level counts once |
+| `AchievementTrackerTests` | 28 | all 10 achievements; a miss breaks the streak; a retried level counts once; an ended level unlocks no finish achievement (2) |
 | `LocalizerTests` | 9 | language lookup and fallback |
 | `GuideMessageTests` | 3 | the guide sentence |
 | `EventBusTests` | 2 | publish / unsubscribe |
 | `EaseTests` | 4 | every easing curve starts at 0 and ends at 1; out-curves start fast, `InCubic` slow; `OutBack` overshoots a little |
-| `ContentTests` | 20 | the real data: text in both languages, items and their pictures, levels and their spawn settings, catalogs, Challenge facts, the rank titles (`RankConfig`: starts at 0, goes up, every title has text, 9 stars at most), keys in scenes |
+| `ContentTests` | 26 | the real data (since 30 Oct also `PlayFieldConfig`'s values): text in both languages, items and their pictures and 3D models, bins and their models and pictures, levels and their spawn settings, catalogs, Challenge facts, the rank titles (`RankConfig`: starts at 0, goes up, every title has text, 9 stars at most), keys in scenes; each level's skill check settings (3) |
 | `RankTitleTests` | 9 | the title at every boundary (0, 2/3, 5/6, 8/9), the rank goes up with each title, 9 stars at most |
 | `NicknameRulesTests` | 14 | valid nicknames; wrong lengths, empty and spaces only rejected; symbols rejected; trimming before the length check |
 | `LeaderboardTests` | 15 | order and rank; top 10; one row per nickname ignoring case; a worse or equal score ignored; both tie rules; 0 ignored; JSON round trip; damaged saves; joining (Journey not finished, no nickname, placed and saved, not placed and not saved) |
 | `PersonalBestsTests` | 10 | a first finish with points is a new best (without points it isn't); a worse result never lowers a best; total and stars kept separately; an equal total isn't new; nothing saved when nothing changes; the star total; reset; the saved text written and read back, damaged parts skipped |
 
 Tests use `TestData` (makes in-memory items and levels), `FakeText` (in-memory string tables) and in-memory
-stores, so they never touch PlayerPrefs or scenes. **Not covered by unit tests:** views, scene wiring, layout,
+stores, so they never touch PlayerPrefs or scenes. `ContaminationTests` and `BinContaminationTests` (16 tests) were
+archived with the contamination rate in v1.5 (D47). **Not covered by unit tests:** views, scene wiring, layout,
 and anything you can only see. Those need the Play Mode checks in each section.
 
 ---
 
 ## 16. General debugging guide
+
+**v1.6 extras, quick checks.**
+- *No skill check token:* check the level's Skill Tokens (0 = none) and that the window (From / To) falls inside the
+  level; in Challenge it needs 8 sorts, luck (1 in 4) and the 20 s cooldown. Both installers need their Skill Token
+  and Skill Panel slots. Make the check easier while testing: `PlayFieldConfig` → First / Last Zone Degrees 150.
+- *The game stays frozen after a skill check:* the overlay restores `Time.timeScale` when it closes and when the level
+  or run ends (`Reset`); if a script error stopped it halfway, the Console shows it.
+- *Never a mystery item:* none in Level 1; in Challenge only after 5 sorts. Set Mystery One In to 1 in
+  `ScoringConfig` / `ChallengeConfig` to see one every time (set it back to 8).
+- *The Freeze button never appears:* `HudView.freezeButton` must be assigned (both scenes); Freeze Max Charges 0
+  turns it off; a wrong drop or a miss restarts the count. F does nothing while paused, or in the Editor until you
+  click the Game view.
+- *A missed item can't be tapped:* only the first time it runs out, and only before it lands (1.1 s). If the whole
+  level ends early with an item still flying, the miss is counted when it lands.
 
 | What you see | Likely cause | What to do |
 |---|---|---|
@@ -2012,8 +2726,14 @@ and anything you can only see. Those need the Play Mode checks in each section.
 | A row of buttons looks shifted to the right, or one sticks out of its card | the buttons are wider than their layout group | widen the group (section 2, layout components) |
 | A button jitters, or grows on hover more than others | two `HoverFeedback` components on one button | keep one (section 10.4) |
 | Items don't appear, or never vanish | the countdown hasn't finished, the game is paused, or a slot on the installer is empty | section 5.16 |
-| A bin meter never appears | nothing has been dropped into that bin yet (by design), or `BinView.meter` is empty on `UI_Bin` | section 5.9 |
-| A bin meter shows the percentage but the bar doesn't move | the game is paused (the bar uses game time), or `meterFill`'s pivot isn't on the left | section 5.9 |
+| Items are suddenly huge or tiny, don't spin, or the outline looks different | a value in `PlayFieldConfig` was changed (perhaps during Play Mode, where asset changes stay) | Recreo → Sandbox → Items & 3D → Reset to defaults, or set the field back (section 4.1) |
+| Console: `ModelStage: no PlayFieldConfig is assigned` | the scene's `ModelStage` has an empty Config slot (it then uses the defaults) | drag `Data/Config/PlayFieldConfig.asset` into it |
+| Items are flat pictures, or bins flat colours | the scene's `ModelStage` isn't assigned (`ItemLayerView.stage`, each `BinView.stage`), or the item or category has no model | section 5.9 |
+| A 3D model shows its back, or is pink | the stage's yaw values changed (items 200, bins 180); pink = a material lost its shader (re-extract, URP Lit) | section 5.9 |
+| A big white box over the bins in the Editor | `UI_Bin`'s `Body/Model` was left switched on (it must start off; `BinView.Setup` turns it on) | section 5.9 |
+| A bin's lid never opens | the FBX's hinge isn't named `LidHinge` or `<NAME>_LidHinge`; or Reduce animations is on and you expected motion | section 5.9 |
+| Items don't spin | the game is paused, the item is held, or Reduce animations is on | section 5.9 |
+| The models also appear somewhere on screen | the main camera's culling mask includes `Models3D` | section 5.9 |
 | A sound doesn't play | its `AudioConfig` slot is empty, or (Web) the browser waits for the first click | fill the slot; click once in a browser |
 | An achievement or card "won't unlock" | it was already unlocked earlier on this device | Settings → Reset progress, then try again |
 | "Rekod baharu!" never shows | the level's best is already higher on this device | Settings → Reset progress clears the bests |
@@ -2036,6 +2756,11 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-10-31 | No game change. **Windows build of v1.6** made for the developer's lecturer (`Builds/Windows_v1.6/Recreo.exe`, 136.4 MB; zip `Builds/Recreo_v1.6_Windows.zip`, 52.7 MB). Section 10.6 now explains how to make a Windows build and what to tell a tester | `GAME_SYSTEMS.md`, `DEVELOPMENT_LOG.md` (Iteration 17) | 0 errors, 0 warnings; the build started and reached Level 1; the developer tests the rest |
+| 2026-10-31 | **v1.6, after the developer's first play: the skill check becomes a quick-time event (D56), the Freeze meter (D57), the empty leaderboard text (defect 21).** The Perfect drop ring on the bins is gone (too little time, hidden by the dragged item). Instead a gold token appears now and then (each level's count, window and lifetime in the Sandbox; Challenge by chance with a cooldown); tapping it pauses the game for 5 skill check rounds (Space or tap, each harder); the hits give a points multiplier for the next 5 sorts (×1.2 to ×2) and in Challenge +1 s each; sounds for the token, each hit or miss and the result. The Freeze button is always shown during play with a ring that fills a fifth per first-try sort, greyed until full, pulsing when ready, draining while it runs. The empty Leaderboard no longer says to choose a nickname first. Section 5.20 rewritten; sections 2, 3.3, 3.5, 4.1, 5.2, 5.14, 5.22, 6.2, 6.3, 6.5, 6.10, 10.6, 15, 16 updated | New: `Gameplay/Model/SkillCheckSeries.cs` (`SkillCheckSettings`), `SkillTokenSchedule.cs`, `SkillMultiplier.cs`, `Gameplay/Controller/SkillCheckController.cs`, `Gameplay/View/SkillTokenView.cs`, `SkillCheckPanelView.cs`, `SkillCheckSeriesTests`, `SkillTokenScheduleTests`, `SkillMultiplierTests`, prefabs `UI_SkillToken`, `UI_SkillCheckPanel`, 4 Kenney sounds. Changed: `SkillCheck`, `SkillRingView` (comments), `BinView` (ring and drag events removed), `ItemFieldPresenter` (no bin check; `FreeSpot`), `LevelModel`, `ChallengeModel`, `SortResult`, `FreezeCharge`, `FreezeController`, `HudView` (`FreezeMeter`, `ShowMultiplier`, `SetPauseEnabled`), `SortingController`, `ChallengeController`, both installers, `LevelData`, `ScoringConfig`, `ChallengeConfig`, `PlayFieldConfig`, `AudioConfig`, `GameAudio`, `GameplayEvents`, `TextKeys`, tests. Assets: `UI_Bin` (SkillRing deleted), `Gameplay` and `Challenge` (token, overlay, meter, multiplier label), the levels and configs, `AudioConfig.asset`, both string tables (198 each) | The rules are plain C# (tested); `SkillCheckController` is shared by both modes like `FreezeController`, and each mode decides when a token is due and what the hits are worth. The pause is a real `timeScale` pause; the check runs on real time from the installers' `Update`. 294 / 294 tests. Seen in Play Mode (Level 1 and Challenge, English and Malay) with presses sent from code |
+| 2026-10-31 | **v1.6: End Game, the nickname on the Challenge end card, and four play-field extras** (the developer's requests, D49–D54). The pause card's Menu became **End Game**: a level ends with results ("Level Ended", items left missed, no bonus, not a finish), a Challenge run ends like 0:00. Change nickname left the Leaderboard screen; a player with no nickname is asked when a Challenge run ends. **Perfect drop:** a ring on the hovered bin's lid; letting go in its green zone gives +3 points or +2 s. **Mystery item:** a dark silhouette that reveals itself when pointed at; +5 points or +1 s on a first try. **Freeze:** 5 first-try sorts in a row earn a snowflake button (or F) that stops every item's countdown for 3 s. **Rescue:** a missed item can be tapped while it flies to its bin; it comes back for 3 s and earns half. New sections 5.19–5.23; sections 2, 3.3, 3.5, 4.1, 5.2, 5.13, 5.14, 6.2, 6.3, 6.5, 6.10, 15, 16 updated | New: `Gameplay/Model/SkillCheck.cs`, `FreezeCharge.cs`, `Gameplay/View/SkillRingView.cs`, `Gameplay/Controller/FreezeController.cs`, `SkillCheckTests`, `FreezeChargeTests`, `Art/Placeholder/PH_Ring.png`, `PH_Snowflake.png` (generated), 5 Kenney sounds in `Audio/SFX/`. Changed: `LevelModel`, `LevelResult`, `ChallengeModel`, `SortResult`, `FieldItem`, `ItemField`, `ScoringConfig`, `ChallengeConfig`, `PlayFieldConfig`, `AudioConfig`, `GameAudio`, `GameplayEvents`, `ItemFieldPresenter`, `SortingController` (rewritten), `ChallengeController`, `LevelFlowController`, `PauseController`, `PauseView`, `AchievementTracker`, `BinView`, `DraggableItemView`, `HudView`, `ResultsView`, `LeaderboardView`, `LeaderboardController`, `LeaderboardInstaller`, `GameplayInstaller`, `ChallengeInstaller`, `TextKeys`, `ItemOutline.shader`, `Recreo.asmdef` (Input System), tests. Assets: `UI_PausePanel`, `UI_Bin` (SkillRing), `Gameplay` and `Challenge` (FreezeButton; Challenge also NicknamePanel), `Leaderboard` (button and panel deleted), the three config assets, `AudioConfig.asset`, both string tables (192 each) | The rules are plain C# models (tested with fixed rolls); controllers ask them and tell the views; sounds go through five new EventBus messages; End Game reaches the flow through a `PauseController` event wired by each installer. Every number is in a config asset and shows in the Sandbox. 259 / 259 tests. Seen in Play Mode (End Game, nickname, Perfect drop, Mystery, Freeze, Rescue; English and Malay) with pointer events sent from code; not yet with a real mouse, finger or the F key, and the sounds not heard |
+| 2026-10-30 | **The sandbox: every look-and-feel value adjustable by hand** (the developer's request). New `PlayFieldConfig` asset with the item size and spacing, the warning time, the timer outline (width, dark edge, colour stops and colours), the 3D items and bins (sizes, angles, padding, spin, lid), the rendering settings, the clock's red time and the pause before the results, all with tooltips and ranges, read while the game runs. New **Recreo → Sandbox (tuning)** window showing it with the levels, Challenge, scoring and the item and bin prefabs. Item size is now one setting (it used to be fixed in the prefab, with a separate spacing value per scene); the 3D values moved from each scene's `ModelStage` into the shared asset; four code constants became settings. No change to how the game looks: the defaults are the shipped values. New section 4.1; sections 1.2, 2 (Inspector attributes, assets in Play Mode, Editor windows), 3.8, 4, 5.4, 5.5, 5.8, 5.9, 5.14, 6.5, 15, 16 updated | New: `Data/PlayFieldConfig.cs`, `Data/Config/PlayFieldConfig.asset`, `Editor/SandboxWindow.cs`, `Editor/Recreo.Editor.asmdef`. Changed: `LifetimeColour` (reads the config), `ModelStage`, `BinView`, `DraggableItemView` (`SetSize`, `SetOutlineStyle`, `SetTimeLeft(fraction, colour)`), `ItemLayerView` (no item size of its own), `ItemFieldPresenter`, `TimerController`, `SortingController`, `ChallengeController`, `GameplayInstaller`, `ChallengeInstaller`, `LifetimeColourTests`, `ContentTests`; `UNITY_ARCHITECTURE.md` (new §9, the rule for every future value). Assets: `Gameplay.unity`, `Challenge.unity` (the Play Field and Config slots) | The config is Data; installers pass it to controllers, which push values into the views; only `ModelStage` holds it itself, because it needs many values every frame. 223 / 223 tests. Live change of the item size and spin seen in Play Mode (Challenge), then set back |
+| 2026-10-29 | **v1.5: the developer's 3D items and bins (D46, D48), `GAME_UPDATE_2026-10-24.md` (D45–D47), golden items shorter-lived.** Items and bins are the developer's Blender models, drawn live by small cameras into render textures: each item spins slowly (stops while held or paused, still with Reduce animations); a white outline around the item drains clockwise from 12 o'clock and turns yellow, orange and red as its time runs out (no card, no frame, no blink); a bin's lid opens while an item is dragged over it and closes when it leaves or has gone in; the game's own name tag stays on the bin. Six items swapped (milk carton → plastic milk bottle, aerosol can → clear plastic fruit tray, receipt → used paper towel, broken mirror → dirty food container, broken ceramic plate → disposable diaper, chip packet → plastic spoon and fork); the Glass sentence updated; the item pictures are the Blender renders; the contamination rate and the bin meters removed; a golden item lasts 60 % of a normal one. New section 5.9 (replaces the contamination rate); sections 1.2, 2 (render texture, renderers, layers, shaders and materials, premultiplied alpha, FBX import, quaternions, pooling), 3.3, 3.5, 3.8, 4, 5.1–5.7, 5.11–5.17, 6.3–6.9, 10.5, 10.6, 11, 13–16 updated | New: `Gameplay/View/ModelStage.cs` (`ModelSlot`), `Gameplay/Model/LifetimeColour.cs`, `Art/Shaders/ItemOutline.shader` + `M_ItemOutline.mat`, `Assets/Settings/Renderer3D.asset`, `LifetimeColourTests`; 36 + 4 FBX, 38 textures, 109 materials, 36 renders, 4 bin pictures, 6 item assets. Changed: `WasteItemData` (`model`), `CategoryCatalog` (`binModel`, `binPicture`), `ChallengeConfig` (`goldenLifetimeFactor`), `ChallengeModel`, `FieldItem`, `DraggableItemView`, `BinView` (`Setup` also takes the picture), `Bins`, `ItemLayerView`, `ItemFieldPresenter`, `CategoryCardView`, `HowToPlayController`, `LevelModel`, `LevelResult`, `ResultsView`, `SortingController`, `ChallengeController`, `LevelFlowController`, `TextKeys`, `MotionSettingsService` (comment), `Recreo.asmdef` (URP references), tests. Archived: `Contamination`, `BinContamination` and their tests. Assets: `UI_ItemCard`, `UI_Bin`, `UI_ResultsPanel`, `Gameplay`, `Challenge`, `MainMenu`, `HowToPlay` scenes, `UniversalRP.asset`, `TagManager` (layer 8), the levels and catalogs, both string tables (188 each). Version 1.5, Android code 6 | The models are views only: `ModelStage` is a view helper the installer-made views share; the rules (lifetimes, golden factor, colour) stay in plain C# and are tested. 221 / 221 tests. Seen in Play Mode (Levels 1 and 3, Challenge, menu, How to Play, Recycling Guide; English and Malay; 16:9 and 19.5:9); not yet on a phone or in the web build |
 | 2026-10-25 | **Reduce animations is a checkbox** (the developer's request): "[ ] Kurangkan animasi", ticked = on, instead of a button reading "Hidup" / "Mati". Ticking makes the click sound. Sections 3.5, 9 and 16 updated | Changed: `SettingsView` (`Toggle`, `ReduceMotionChanged(bool)`), `SettingsController`, `UiClickSound` (works on a `Toggle` too), `TextKeys` (`SettingsOn` / `SettingsOff` removed). Assets: `Settings.unity` (`ReduceMotionToggle` replaces `ReduceMotionButton`), both string tables (`settings.on` / `settings.off` removed, 191 each) | Same view → controller → service path as before. 226 / 226 tests. Seen in Play Mode in English and Malay |
 | 2026-10-25 | **v1.4 step 6: the rest of the animations, Reduce animations and new sounds (D37).** Buttons squash when pressed and spring back; the main menu's title floats, a bin wiggles and Play pulses; the countdown punches and fades; the score counts up, the lives flash and shake, the clock pulses in its last 10 s; the results card reveals the total, stars, badges and buttons in order (tap to skip); lists come in one by one; the Guide's detail fades in. Reduce animations (Settings) makes every UI tween instant and the scene change a cut, without hiding information or changing gameplay timings. Five sounds added (star, new best, rank up, combo, golden item). Sections 2, 3.1–3.5, 3.8, 5.8, 5.12, 5.14, 5.17, 6.4, 6.8, 7.4, 8.2, 9, 10.4, 10.5, 10.9, 13, 14, 16 updated | New: `Core/Motion/MotionSettingsService.cs` (`IMotionSettings`, `MotionPreference`), `MainMenu/MenuIdleMotion.cs`, `Common/ListStagger.cs`. Changed: `SceneLoader`, `UiTween`, `HoverFeedback`, `BinView` (the points text doesn't rise with Reduce animations), `CountdownView`, `HudView`, `ScoreController`, `ResultsView`, `LevelFlowController`, `ChallengeController`, `GameplayEvents` (+3 messages), `AudioConfig` (+3 slots), `GameAudio`, `RecyclingGuideView`, `SettingsView`, `SettingsController`, `SettingsInstaller`, `TextKeys`; `UNITY_ARCHITECTURE.md` §13. Assets: `Systems.prefab`, `UI_ResultsPanel.prefab`, `MainMenu`, `Achievements`, `Leaderboard`, `RecyclingGuide`, `Settings` scenes, `AudioConfig.asset`, 5 sounds in `Audio/SFX/`, both string tables (+3, 193 each) | Views still only show things; the results reveal reports its moments through C# events and `LevelFlowController` publishes them for `GameAudio`. The setting is a Core service on the Systems prefab; `UiTween` reads it (an allowed exception, like `LocalizedText`). 226 / 226 tests. Checked in Play Mode by reading the animated values frame by frame; not yet watched by eye or heard |
 | 2026-10-25 | **v1.4 step 5: nickname and device-only Challenge leaderboard (D41).** Finishing Level 3 marks Journey as finished; Selesai then opens a nickname pop-up (3–12 letters, numbers or spaces). Challenge scores of players with a finished Journey and a nickname go on a top-10 leaderboard kept on the device; the end card shows the place or how to join. New Leaderboard screen and main-menu podium icon (title moved down 40 px); Settings has Clear leaderboard; Reset progress clears the nickname and Journey mark and keeps the leaderboard. New section 6.10; sections 1.2, 1.4, 1.6, 2 (text box, JSON, LINQ, enum and switch, case-insensitive compare), 3.1–3.3, 5.12, 5.14, 5.17, 6.3–6.5, 6.8, 9, 10, 13, 15, 16 updated | New: `Features/Leaderboard/` (`NicknameRules`, `LeaderboardModel`, `LeaderboardStores`, `LeaderboardSubmission`, `NicknamePanelView`, `LeaderboardRowView`, `LeaderboardView`, `NicknamePrompt`, `LeaderboardController`, `LeaderboardInstaller`), `NicknameRulesTests`, `LeaderboardTests`, `Art/Placeholder/PH_Podium.png` (generated). Changed: `SceneNames`, `TextKeys`, `SystemsInstaller`, `ResultsView`, `MainMenuView`, `MainMenuController`, `LevelFlowController`, `GameplayInstaller`, `ChallengeController`, `ChallengeInstaller`, `SettingsView`, `SettingsController`, `SettingsInstaller`, `TestData`. Assets: `UI_NicknamePanel.prefab`, `UI_LeaderboardRow.prefab`, `Leaderboard.unity` (new, Build Settings 7); `UI_ResultsPanel.prefab` (LeaderboardLabel), `MainMenu`, `Gameplay`, `Settings` scenes, both string tables (+18, one reworded; 190 each) | The rules are plain C# models (tested); two new stores registered by `SystemsInstaller` like the others; the Journey flow and Challenge controller use them through their constructors; no new EventBus messages. The leaderboard store is deliberately not in the Reset list. 226 / 226 tests. Seen in Play Mode in English and Malay; phone keyboards not yet tested |

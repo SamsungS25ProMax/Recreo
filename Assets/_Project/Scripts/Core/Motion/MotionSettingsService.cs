@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Recreo.Core
 {
     /// The player's Reduce animations choice (D37). When it is on, UI animations jump straight to their end, the idle
-    /// motion on the menu stays still and a scene change is a cut instead of a fade. Gameplay timings (how long items
-    /// last, the warning blink, the pause before the results) don't change.
+    /// motion on the menu stays still and a scene change is a cut instead of a fade; since v1.5 the 3D items don't spin
+    /// and the bin lids snap open (D48). Gameplay timings (how long items last, the timer outline, the pause before the
+    /// results) don't change.
     public interface IMotionSettings
     {
         bool ReduceMotion { get; }

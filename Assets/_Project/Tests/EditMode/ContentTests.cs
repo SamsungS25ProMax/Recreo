@@ -23,6 +23,9 @@ namespace Recreo.Tests
 
         static readonly string[] Languages = { "ms", "en" };
 
+        static PlayFieldConfig PlayField() =>
+            AssetDatabase.LoadAssetAtPath<PlayFieldConfig>($"{ConfigFolder}/PlayFieldConfig.asset");
+
         static StringTable Table(string language) =>
             AssetDatabase.LoadAssetAtPath<StringTable>($"{TablesFolder}/StringTable_{language}.asset");
 
@@ -116,8 +119,8 @@ namespace Recreo.Tests
         {
             var expected = new[]
             {
-                "egg_tray", "milk_carton", "aluminium_tray", "greasy_pizza_box", "receipt", "paper_coffee_cup",
-                "broken_mirror", "broken_ceramic_plate", "styrofoam_box", "chip_packet"
+                "egg_tray", "plastic_milk_bottle", "aluminium_tray", "greasy_pizza_box", "fruit_tray",
+                "used_paper_towel", "paper_coffee_cup", "dirty_food_container", "styrofoam_box", "plastic_cutlery"
             };
             var tricky = LoadAll<WasteItemData>(ItemsFolder).Where(i => i.IsTricky).Select(i => i.Id);
 
@@ -143,6 +146,21 @@ namespace Recreo.Tests
             Assert.IsNotNull(level.Background, $"Level {number} has no setting picture.");
         }
 
+        // The skill check tokens (D56): a count the level can hold, a window inside the level, a sensible life.
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void Levels_SkillCheckSettingsWork(int number)
+        {
+            var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
+
+            Assert.That(level.SkillTokens, Is.InRange(0, level.Items.Count - 1), $"Level {number} token count");
+            Assert.That(level.SkillTokenFrom, Is.InRange(0f, 1f));
+            Assert.That(level.SkillTokenTo, Is.InRange(0f, 1f));
+            Assert.Less(level.SkillTokenFrom, level.SkillTokenTo, $"Level {number} token window");
+            Assert.GreaterOrEqual(level.SkillTokenSeconds, 1f);
+        }
+
         // Items on screen (D27): harder levels have more items at once and shorter lifetimes.
         [TestCase(1, 2, 10f)]
         [TestCase(2, 3, 8f)]
@@ -153,7 +171,8 @@ namespace Recreo.Tests
 
             Assert.AreEqual(maxOnScreen, level.MaxOnScreen, "items on screen");
             Assert.AreEqual(lifetime, level.ItemLifetimeSeconds, "item lifetime");
-            Assert.Greater(level.ItemLifetimeSeconds, 2f, "An item must live longer than its 2-second warning.");
+            Assert.Greater(level.ItemLifetimeSeconds, PlayField().WarningSeconds,
+                "An item must live longer than its warning time (PlayFieldConfig).");
         }
 
         [Test]
@@ -161,6 +180,25 @@ namespace Recreo.Tests
         {
             var missing = LoadAll<WasteItemData>(ItemsFolder).Where(i => i.Icon == null).Select(i => i.Id).ToList();
             CollectionAssert.IsEmpty(missing, "Items without a picture.");
+        }
+
+        [Test]
+        public void EveryItem_HasA3DModel()
+        {
+            var missing = LoadAll<WasteItemData>(ItemsFolder).Where(i => i.Model == null).Select(i => i.Id).ToList();
+            CollectionAssert.IsEmpty(missing, "Items without a 3D model (D48).");
+        }
+
+        [Test]
+        public void EveryBin_HasA3DModelAndAPicture()
+        {
+            var catalog = LoadAll<CategoryCatalog>(ConfigFolder).Single();
+            foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
+            {
+                var entry = catalog.Get(category);
+                Assert.IsNotNull(entry.BinModel, $"{category} has no 3D bin.");
+                Assert.IsNotNull(entry.BinPicture, $"{category} has no bin picture.");
+            }
         }
 
         [Test]
@@ -180,6 +218,25 @@ namespace Recreo.Tests
 
             var inLevelOrder = LoadAll<LevelData>(LevelsFolder).OrderBy(l => l.LevelNumber).SelectMany(l => l.Items);
             CollectionAssert.AreEqual(inLevelOrder, catalog.Items);
+        }
+
+        // The sandbox values (PlayFieldConfig) can be changed by hand; these catch a value that would break the game.
+        [Test]
+        public void PlayFieldConfig_Exists_AndItsValuesWork()
+        {
+            var look = PlayField();
+            Assert.IsNotNull(look, "PlayFieldConfig.asset is missing.");
+            Assert.Greater(look.ItemSize, 0f, "item size");
+            Assert.GreaterOrEqual(look.ModelOverhang, 0f, "model overhang");
+            Assert.GreaterOrEqual(look.ItemTextureSize, 64, "item texture size");
+            Assert.GreaterOrEqual(look.ItemPadding, 1f, "item padding below 1 lets a spinning item leave its picture");
+            Assert.Greater(look.BinSize.x, 0f, "bin width");
+            Assert.Greater(look.BinSize.y, 0f, "bin height");
+            Assert.GreaterOrEqual(look.BinTextureSize.x, 64, "bin texture width");
+            Assert.IsTrue(look.WhiteUntil >= look.YellowAt && look.YellowAt >= look.OrangeAt && look.OrangeAt >= look.RedAt,
+                "The outline's colour shares must go down: white until ≥ yellow ≥ orange ≥ red.");
+            Assert.GreaterOrEqual(look.LidHoldSeconds, look.LidSeconds, "the lid should finish opening before it closes after a drop");
+            Assert.GreaterOrEqual(UnityEngine.LayerMask.NameToLayer(look.LayerName), 0, $"there is no '{look.LayerName}' layer");
         }
 
         [Test]

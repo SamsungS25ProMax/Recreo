@@ -41,6 +41,40 @@ namespace Recreo.Data
         [SerializeField, Min(1)] int goldenPointsMultiplier = 2;
         [Tooltip("Seconds added for a golden item sorted right on the first try (instead of Seconds Per First Try).")]
         [SerializeField, Min(0f)] float goldenSeconds = 3f;
+        [Tooltip("A golden item lasts this share of a normal item's lifetime: it's rare, so its timer drains faster.")]
+        [SerializeField, Range(0.2f, 1f)] float goldenLifetimeFactor = 0.6f;
+
+        [Header("Skill check: when tokens appear (D56)")]
+        [Tooltip("Tokens can appear once this many items have been sorted in the run.")]
+        [SerializeField, Min(0)] int skillAfterSorts = 8;
+        [Tooltip("After that, each correct sort has a 1-in-this chance of bringing a token. 0 = never.")]
+        [SerializeField, Min(0)] int skillOneIn = 4;
+        [Tooltip("At least this many seconds (game time) between two tokens.")]
+        [SerializeField, Min(0f)] float skillCooldownSeconds = 20f;
+        [Tooltip("At most this many tokens in one run. 0 = no limit.")]
+        [SerializeField, Min(0)] int skillMaxPerRun = 0;
+        [Tooltip("Seconds a token stays before it disappears if nobody taps it (game time).")]
+        [SerializeField, Range(1f, 15f)] float skillTokenSeconds = 5f;
+
+        [Header("Skill check reward (D56)")]
+        [Tooltip("The points multiplier for 0, 1, 2, 3, 4, 5 hits (one value per number of hits; more hits than values use the last one). 1 = no reward.")]
+        [SerializeField] float[] skillMultipliers = { 1f, 1.2f, 1.4f, 1.6f, 1.8f, 2f };
+        [Tooltip("How many of the next sorts that earn points are multiplied.")]
+        [SerializeField, Min(0)] int skillMultiplierSorts = 5;
+        [Tooltip("Seconds added to the clock for each hit.")]
+        [SerializeField, Min(0f)] float skillSecondsPerHit = 1f;
+
+        [Header("Mystery item (D52)")]
+        [Tooltip("Mystery items can appear once this many items have been sorted in the run.")]
+        [SerializeField, Min(0)] int mysteryAfterSorts = 5;
+        [Tooltip("A new item that isn't golden has a 1-in-this chance of being a mystery item (never two at once). 0 = never.")]
+        [SerializeField, Min(0)] int mysteryOneIn = 8;
+        [Tooltip("Extra seconds for a mystery item sorted right on the first try.")]
+        [SerializeField, Min(0f)] float mysteryBonusSeconds = 1f;
+
+        [Header("Rescue (D54)")]
+        [Tooltip("A rescued item sorted right without a mistake earns this share of the first-try points (no extra time, no combo), and its life is kept.")]
+        [SerializeField, Range(0f, 1f)] float rescuePointsFactor = 0.5f;
 
         [Header("End of run")]
         [Tooltip("String table keys of the facts shown at the end of a run (one at random).")]
@@ -64,5 +98,18 @@ namespace Recreo.Data
         public int GoldenOneIn => goldenOneIn;
         public int GoldenPointsMultiplier => goldenPointsMultiplier;
         public float GoldenSeconds => goldenSeconds;
+        public float GoldenLifetimeFactor => goldenLifetimeFactor;
+        public int SkillAfterSorts => skillAfterSorts;
+        public int SkillOneIn => skillOneIn;
+        public float SkillCooldownSeconds => skillCooldownSeconds;
+        public int SkillMaxPerRun => skillMaxPerRun;
+        public float SkillTokenSeconds => skillTokenSeconds;
+        public IReadOnlyList<float> SkillMultipliers => skillMultipliers;
+        public int SkillMultiplierSorts => skillMultiplierSorts;
+        public float SkillSecondsPerHit => skillSecondsPerHit;
+        public int MysteryAfterSorts => mysteryAfterSorts;
+        public int MysteryOneIn => mysteryOneIn;
+        public float MysteryBonusSeconds => mysteryBonusSeconds;
+        public float RescuePointsFactor => rescuePointsFactor;
     }
 }

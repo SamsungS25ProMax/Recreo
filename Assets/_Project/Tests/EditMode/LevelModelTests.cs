@@ -27,16 +27,23 @@ namespace Recreo.Tests
         [TearDown]
         public void TearDown() => data.DestroyAll();
 
-        LevelModel NewLevel(WasteCategory[] bins, int itemCount, int seed = 1)
+        LevelModel NewLevel(WasteCategory[] bins, int itemCount, int seed = 1, int levelNumber = 1)
         {
             var items = Enumerable.Range(0, itemCount)
                 .Select(i => data.Item($"item_{i}", bins[i % bins.Length]))
                 .ToArray();
-            return new LevelModel(data.Level(1, bins, items), data.Scoring(), score, new Random(seed));
+            return new LevelModel(data.Level(levelNumber, bins, items), data.Scoring(), score, new Random(seed));
         }
 
         /// The next item, as it would appear on screen.
         static FieldItem Next(LevelModel level) => new(level.SpawnedCount, level.TakeNext(), 10f);
+
+        /// Marks an item as rescued the way the game does (D54): a missed item put back on a field.
+        static FieldItem Rescued(FieldItem item)
+        {
+            new ItemField(() => null, 1, 10f, 1f).Return(item, 3f);
+            return item;
+        }
 
         static WasteCategory Wrong(LevelModel level, FieldItem item, int offset = 1)
         {
@@ -254,6 +261,226 @@ namespace Recreo.Tests
             level.Miss(item);
 
             Assert.Throws<InvalidOperationException>(() => level.Miss(item));
+        }
+
+        // End the game from the pause menu (D49)
+
+        [Test]
+        public void EndEarly_CountsEveryUnsortedItemAsMissed_AndCompletesTheLevel()
+        {
+            var level = NewLevel(TwoBins, 6);
+            var first = Next(level);
+            level.Sort(first, first.Data.Category);
+            Next(level); // on screen, not sorted
+
+            level.EndEarly();
+
+            Assert.IsTrue(level.EndedEarly);
+            Assert.IsTrue(level.IsComplete);
+            Assert.AreEqual(5, level.MissedCount);
+            Assert.AreEqual(1, level.SortedCount);
+            Assert.IsNull(level.TakeNext(), "no more items appear after the level ended");
+            Assert.AreEqual(1f / 6f, level.FirstTryAccuracy, 1e-5f);
+        }
+
+        [Test]
+        public void EndEarly_BeforeAnyItem_MissesThemAll()
+        {
+            var level = NewLevel(TwoBins, 6);
+
+            level.EndEarly();
+
+            Assert.AreEqual(6, level.MissedCount);
+            Assert.AreEqual(0f, level.FirstTryAccuracy);
+        }
+
+        [Test]
+        public void EndEarly_OnACompleteLevel_ChangesNothing()
+        {
+            var level = NewLevel(TwoBins, 1);
+            var item = Next(level);
+            level.Sort(item, item.Data.Category);
+
+            level.EndEarly();
+
+            Assert.IsFalse(level.EndedEarly);
+            Assert.AreEqual(0, level.MissedCount);
+        }
+
+        // Skill check reward (D56): the hits pick a multiplier (1 hit ×1.2 … 5 hits ×2) for the next 5 sorts that
+        // earn points.
+
+        [Test]
+        public void SkillReward_MultipliesTheNextSort()
+        {
+            var level = NewLevel(TwoBins, 8);
+
+            var multiplier = level.ApplySkillReward(4);
+            var item = Next(level);
+            var result = level.Sort(item, item.Data.Category);
+
+            Assert.AreEqual(1.8f, multiplier, 1e-4f);
+            Assert.AreEqual(18, result.Points);
+            Assert.AreEqual(1.8f, result.Multiplier, 1e-4f);
+            Assert.AreEqual(18, score.Value);
+            Assert.AreEqual(4, level.Multiplier.SortsLeft);
+        }
+
+        [Test]
+        public void SkillReward_LastsFiveSorts()
+        {
+            var level = NewLevel(TwoBins, 8);
+            level.ApplySkillReward(5);
+
+            var points = new List<int>();
+            for (var i = 0; i < 6; i++)
+            {
+                var item = Next(level);
+                points.Add(level.Sort(item, item.Data.Category).Points);
+            }
+
+            CollectionAssert.AreEqual(new[] { 20, 20, 20, 20, 20, 10 }, points);
+            Assert.IsFalse(level.Multiplier.Active);
+        }
+
+        [Test]
+        public void SkillReward_ZeroHits_GivesNothing()
+        {
+            var level = NewLevel(TwoBins, 4);
+
+            var multiplier = level.ApplySkillReward(0);
+            var item = Next(level);
+            var result = level.Sort(item, item.Data.Category);
+
+            Assert.AreEqual(1f, multiplier);
+            Assert.AreEqual(10, result.Points);
+            Assert.AreEqual(1f, result.Multiplier);
+        }
+
+        [Test]
+        public void SkillReward_AWrongDropUsesNoSort_AndALaterTryIsMultipliedToo()
+        {
+            var level = NewLevel(TwoBins, 4);
+            level.ApplySkillReward(1);
+            var item = Next(level);
+
+            level.Sort(item, Wrong(level, item));
+            Assert.AreEqual(5, level.Multiplier.SortsLeft);
+
+            var result = level.Sort(item, item.Data.Category);
+            Assert.AreEqual(6, result.Points, "5 points on the second try × 1.2");
+            Assert.AreEqual(4, level.Multiplier.SortsLeft);
+        }
+
+        [Test]
+        public void SkillReward_ANewRewardReplacesTheOld()
+        {
+            var level = NewLevel(TwoBins, 4);
+            level.ApplySkillReward(5);
+            var item = Next(level);
+            level.Sort(item, item.Data.Category);
+
+            level.ApplySkillReward(1);
+
+            Assert.AreEqual(1.2f, level.Multiplier.Value, 1e-4f);
+            Assert.AreEqual(5, level.Multiplier.SortsLeft);
+        }
+
+        // Mystery item (D52): from Level 2, 1 in 8, one at a time; +5 on a first-try sort.
+
+        [Test]
+        public void Mystery_NeverInLevelOne()
+        {
+            var level = NewLevel(TwoBins, 4);
+            var item = Next(level);
+
+            Assert.IsFalse(level.TryMakeMystery(item, 0.0));
+            Assert.IsFalse(item.IsMystery);
+        }
+
+        [Test]
+        public void Mystery_FromLevelTwo_WhenTheRollIsUnderOneInEight()
+        {
+            var level = NewLevel(TwoBins, 4, levelNumber: 2);
+            var unlucky = Next(level);
+            var lucky = Next(level);
+
+            Assert.IsFalse(level.TryMakeMystery(unlucky, 0.2));
+            Assert.IsTrue(level.TryMakeMystery(lucky, 0.1));
+            Assert.IsTrue(lucky.IsMystery);
+        }
+
+        [Test]
+        public void Mystery_NeverTwoAtOnce_UntilTheFirstIsGone()
+        {
+            var level = NewLevel(TwoBins, 6, levelNumber: 2);
+            var first = Next(level);
+            var second = Next(level);
+            level.TryMakeMystery(first, 0.0);
+
+            Assert.IsFalse(level.TryMakeMystery(second, 0.0));
+
+            level.Miss(first);
+            Assert.IsTrue(level.TryMakeMystery(Next(level), 0.0));
+        }
+
+        [Test]
+        public void MysteryFirstTry_AddsTheMysteryBonus()
+        {
+            var level = NewLevel(TwoBins, 4, levelNumber: 2);
+            var item = Next(level);
+            level.TryMakeMystery(item, 0.0);
+
+            var result = level.Sort(item, item.Data.Category);
+
+            Assert.IsTrue(result.MysteryBonus);
+            Assert.AreEqual(15, result.Points);
+            Assert.AreEqual(1, level.FirstTryCorrectCount);
+        }
+
+        [Test]
+        public void MysteryAfterAMistake_GetsNoBonus()
+        {
+            var level = NewLevel(TwoBins, 4, levelNumber: 2);
+            var item = Next(level);
+            level.TryMakeMystery(item, 0.0);
+
+            level.Sort(item, Wrong(level, item));
+            var result = level.Sort(item, item.Data.Category);
+
+            Assert.IsFalse(result.MysteryBonus);
+            Assert.AreEqual(5, result.Points);
+        }
+
+        // Rescue (D54): half the points, never a first try.
+
+        [Test]
+        public void RescuedItem_EarnsHalfItsPoints_AndIsNotAFirstTry()
+        {
+            var level = NewLevel(TwoBins, 2);
+            var item = Rescued(Next(level));
+
+            var result = level.Sort(item, item.Data.Category);
+
+            Assert.IsTrue(result.Correct);
+            Assert.AreEqual(5, result.Points);
+            Assert.AreEqual(2, result.Attempt, "reported as a later try, so no streak, star or guide credit");
+            Assert.AreEqual(0, level.FirstTryCorrectCount);
+            Assert.AreEqual(1, level.SortedCount);
+        }
+
+        [Test]
+        public void RescuedMystery_GetsNoMysteryBonus()
+        {
+            var level = NewLevel(TwoBins, 2, levelNumber: 2);
+            var item = Next(level);
+            level.TryMakeMystery(item, 0.0);
+            Rescued(item);
+
+            var result = level.Sort(item, item.Data.Category);
+
+            Assert.IsFalse(result.MysteryBonus);
+            Assert.AreEqual(5, result.Points);
         }
     }
 }

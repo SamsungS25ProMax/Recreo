@@ -5,30 +5,27 @@ using Recreo.Data;
 
 namespace Recreo.Leaderboard
 {
-    /// The Leaderboard screen (D41): fills the rows from the saved board (the current nickname highlighted), shows the
-    /// empty state, and offers Change nickname once Journey has been finished on this device.
+    /// The Leaderboard screen (D41): fills the rows from the saved board (the current nickname highlighted) and shows
+    /// the empty state. Change nickname was removed in v1.6 (D50): renaming didn't rename the player's rows, only moved
+    /// the highlight; a player without a nickname is asked on the Challenge end card instead.
     public class LeaderboardController : IDisposable
     {
         readonly LeaderboardView view;
         readonly ILeaderboardStore store;
         readonly IPlayerProfileStore profile;
-        readonly NicknamePrompt nickname;
         readonly ISceneLoader scenes;
 
         public LeaderboardController(LeaderboardView view, ILeaderboardStore store, IPlayerProfileStore profile,
-            NicknamePrompt nickname, ISceneLoader scenes)
+            ISceneLoader scenes)
         {
             this.view = view;
             this.store = store;
             this.profile = profile;
-            this.nickname = nickname;
             this.scenes = scenes;
 
-            view.SetChangeNicknameVisible(profile.JourneyFinished);
             Refresh();
 
             view.BackClicked += OnBackClicked;
-            view.ChangeNicknameClicked += OnChangeNicknameClicked;
         }
 
         void Refresh()
@@ -45,17 +42,11 @@ namespace Recreo.Leaderboard
             view.ShowEmpty(board.Entries.Count == 0);
         }
 
-        void OnChangeNicknameClicked() => nickname.Open(TextKeys.NicknameChangeTitle, saved =>
-        {
-            if (saved) Refresh(); // the highlighted row follows the new nickname
-        });
-
         void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
 
         public void Dispose()
         {
             view.BackClicked -= OnBackClicked;
-            view.ChangeNicknameClicked -= OnChangeNicknameClicked;
         }
     }
 }

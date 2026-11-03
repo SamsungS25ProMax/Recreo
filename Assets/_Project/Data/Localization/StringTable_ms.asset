@@ -119,8 +119,7 @@ MonoBehaviour:
   - key: category.glass
     value: Kaca
   - key: category.glass.reason
-    value: Botol dan balang kaca boleh dikitar semula. Cermin dan pinggan pecah tidak
-      boleh.
+    value: Botol dan balang kaca yang kosong boleh dikitar semula.
   - key: category.general
     value: Sisa Am
   - key: category.general.reason
@@ -203,10 +202,6 @@ MonoBehaviour:
     value: Tiub tisu tandas
   - key: item.envelope
     value: Sampul surat
-  - key: item.milk_carton
-    value: Kotak susu
-  - key: item.milk_carton.hint
-    value: Kebanyakannya kertas, dengan lapisan nipis di dalam.
   - key: item.biscuit_tin
     value: Tin biskut
   - key: item.yoghurt_cup
@@ -233,30 +228,14 @@ MonoBehaviour:
     value: Kotak piza berminyak
   - key: item.greasy_pizza_box.hint
     value: Minyak dan sisa makanan menghalang kertas daripada dikitar semula.
-  - key: item.receipt
-    value: Resit
-  - key: item.receipt.hint
-    value: Kertas resit berkilat tidak boleh dikitar semula.
   - key: item.paper_coffee_cup
     value: Cawan kopi kertas
   - key: item.paper_coffee_cup.hint
     value: Ada lapisan plastik di dalamnya.
-  - key: item.broken_mirror
-    value: Cermin pecah
-  - key: item.broken_mirror.hint
-    value: Cermin bukan kaca botol.
-  - key: item.broken_ceramic_plate
-    value: Pinggan seramik pecah
-  - key: item.broken_ceramic_plate.hint
-    value: Seramik bukan kaca.
   - key: item.styrofoam_box
     value: Bekas makanan polistirena
   - key: item.styrofoam_box.hint
     value: Biasanya tidak diterima untuk kitar semula di Malaysia.
-  - key: item.chip_packet
-    value: Paket kerepek
-  - key: item.chip_packet.hint
-    value: Lapisan plastik dan kerajang bercampur.
   - key: item.cereal_box
     value: Kotak bijirin
   - key: item.paper_bag
@@ -265,10 +244,6 @@ MonoBehaviour:
     value: Bekas makanan plastik (dibilas)
   - key: item.plastic_food_container.hint
     value: Bekas yang dibilas boleh dikitar semula.
-  - key: item.aerosol_can
-    value: Tin aerosol kosong
-  - key: item.aerosol_can.hint
-    value: Hanya apabila ia benar-benar kosong.
   - key: item.vinegar_bottle
     value: Botol cuka
   - key: item.glass_juice_bottle
@@ -285,11 +260,6 @@ MonoBehaviour:
     value: Dapur rumah
   - key: setting.gotongRoyong
     value: Gotong-royong
-  - key: results.contamination
-    value: 'Kadar pencemaran: {0}% ({1} daripada {2} masukan ke tong yang salah)'
-  - key: results.contaminationNote
-    value: Satu barang dalam tong yang salah boleh mencemarkan bahan kitar semula
-      yang lain.
   - key: challenge.rules
     value: 'Isih seberapa banyak yang boleh. Betul pada cubaan pertama: +10 mata
       dan +2 saat. Salah atau terlepas: hilang satu nyawa.'
@@ -373,8 +343,6 @@ MonoBehaviour:
     value: Kesan bunyi
   - key: settings.volumePercent
     value: '{0}%'
-  - key: bin.contamination
-    value: '{0}%'
   - key: challenge.golden
     value: 'Item emas: {0} daripada {1}'
   - key: challenge.combo
@@ -386,20 +354,16 @@ MonoBehaviour:
   - key: leaderboard.subtitle
     value: "Cabaran \xB7 skor pada peranti ini"
   - key: leaderboard.empty
-    value: Belum ada skor. Tamatkan ketiga-tiga tahap Kembara, pilih nama samaran,
-      kemudian main Cabaran.
-  - key: leaderboard.changeNickname
-    value: Tukar nama samaran
+    value: Belum ada skor. Tamatkan ketiga-tiga tahap Kembara, kemudian main Cabaran.
+      Anda akan memilih nama samaran apabila Cabaran tamat.
   - key: leaderboard.placed
     value: Tempat ke-{0} di papan pendahulu!
   - key: leaderboard.needJourney
     value: Tamatkan ketiga-tiga tahap Kembara untuk menyertai papan pendahulu.
   - key: leaderboard.needNickname
-    value: Pilih nama samaran di skrin Papan Pendahulu untuk menyertainya.
+    value: Pilih nama samaran untuk menyertai papan pendahulu.
   - key: nickname.title
     value: Kembara selesai!
-  - key: nickname.changeTitle
-    value: Tukar nama samaran anda
   - key: nickname.message
     value: Pilih nama samaran untuk papan pendahulu Cabaran pada peranti ini.
   - key: nickname.rules
@@ -420,3 +384,53 @@ MonoBehaviour:
     value: Papan pendahulu telah dikosongkan.
   - key: settings.reduceMotion
     value: Kurangkan animasi
+  - key: item.plastic_milk_bottle
+    value: Botol susu plastik
+  - key: item.plastic_milk_bottle.hint
+    value: Ini botol plastik, bukan kotak kertas. Bilas dahulu.
+  - key: item.fruit_tray
+    value: Dulang buah plastik
+  - key: item.fruit_tray.hint
+    value: Dulang makanan plastik jernih boleh dikitar semula.
+  - key: item.used_paper_towel
+    value: Tuala kertas terpakai
+  - key: item.used_paper_towel.hint
+    value: Kertas yang kotor dan basah tidak boleh dikitar semula.
+  - key: item.dirty_food_container
+    value: Bekas makanan kotor
+  - key: item.dirty_food_container.hint
+    value: Sisa makanan di dalamnya menghalang ia dikitar semula.
+  - key: item.disposable_diaper
+    value: Lampin pakai buang
+  - key: item.disposable_diaper.hint
+    value: Lampin terpakai ialah sisa am.
+  - key: item.plastic_cutlery
+    value: Sudu dan garpu plastik
+  - key: item.plastic_cutlery.hint
+    value: Sudu dan garpu pakai buang biasanya tidak dikitar semula.
+  - key: pause.end
+    value: Tamatkan Permainan
+  - key: results.levelEnded
+    value: Tahap Ditamatkan
+  - key: nickname.joinTitle
+    value: Sertai papan pendahulu
+  - key: feedback.mystery
+    value: '{0} Misteri!'
+  - key: guide.missedNoteRescue
+    value: 'Sepatutnya: {0}
+
+      Ketik untuk selamatkan!'
+  - key: feedback.multiplied
+    value: "{0} \xD7{1}"
+  - key: skill.title
+    value: Ujian Kemahiran!
+  - key: skill.hint
+    value: Tekan Space atau ketik bila jarum dalam zon hijau
+  - key: skill.result
+    value: "{0}/{1} \xB7 \xD7{2} untuk {3} isihan seterusnya"
+  - key: skill.resultTime
+    value: "{0}/{1} \xB7 \xD7{2} untuk {3} isihan seterusnya, +{4} s"
+  - key: skill.none
+    value: "{0}/{1} \xB7 Tiada bonus kali ini"
+  - key: hud.multiplier
+    value: "\xD7{0} \xB7 {1} lagi"

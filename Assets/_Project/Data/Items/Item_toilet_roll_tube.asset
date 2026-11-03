@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_toilet_roll_tube
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: toilet_roll_tube
-  icon: {fileID: 21300000, guid: 6b3641bcfa60145479eeca26f539a4b0, type: 3}
+  icon: {fileID: 5092115796980891011, guid: 713857b460ee11a4492a06b0d71e544b, type: 3}
+  model: {fileID: 919132149155446097, guid: 561ebb02afab76b4c8d00eaa23cc999f, type: 3}
   category: 0
   isTricky: 0

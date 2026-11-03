@@ -513,7 +513,7 @@ MonoBehaviour:
   resumeButton: {fileID: 104400271605638320}
   restartButton: {fileID: 4936233499127513768}
   settingsButton: {fileID: 4812537786111326865}
-  menuButton: {fileID: 8036588732772443464}
+  endButton: {fileID: 8036588732772443464}
   mainCard: {fileID: 9025338807348328068}
   settingsCard: {fileID: 3995023677673616312}
   settingsBackButton: {fileID: 7258975578977365932}
@@ -1076,11 +1076,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3564437634782142322, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Name
-      value: MenuButton
+      value: EndButton
       objectReference: {fileID: 0}
     - target: {fileID: 3592107571860145743, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_text
-      value: Menu
+      value: Tamatkan Permainan
       objectReference: {fileID: 0}
     - target: {fileID: 5726285644819959278, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Pivot.x
@@ -1192,7 +1192,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f9542fb18651b24b99ca1ebc6565fc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Recreo::Recreo.Common.LocalizedText
-  key: common.menu
+  key: pause.end
 --- !u!114 &8036588732772443464 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3687842739811036897, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}

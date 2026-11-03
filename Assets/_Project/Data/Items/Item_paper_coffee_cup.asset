@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_paper_coffee_cup
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: paper_coffee_cup
-  icon: {fileID: 21300000, guid: 58df220a4b718454997584c133c26cf7, type: 3}
+  icon: {fileID: -2917806694105212315, guid: c5713d49e31a55847a584c272478547c, type: 3}
+  model: {fileID: 919132149155446097, guid: 31ce6deab7c7d18489366220d6d5850f, type: 3}
   category: 3
   isTricky: 1

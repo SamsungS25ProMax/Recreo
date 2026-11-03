@@ -13,6 +13,8 @@ namespace Recreo.Gameplay
         readonly ScoringConfig scoring;
         readonly ScoreModel score;
         int nextIndex;
+        FieldItem mysteryOnScreen;
+        readonly SkillMultiplier multiplier = new();
 
         public LevelModel(LevelData data, ScoringConfig scoring, ScoreModel score, Random random)
         {
@@ -33,27 +35,21 @@ namespace Recreo.Gameplay
         public int SpawnedCount => nextIndex;
         public int SortedCount { get; private set; }
         public int FirstTryCorrectCount { get; private set; }
-        /// Drops into a wrong bin. Each one would have contaminated that bin (M1).
-        public int WrongDropCount { get; private set; }
+        /// The skill check's reward (D56): its multiplier and the sorts it has left.
+        public SkillMultiplier Multiplier => multiplier;
         /// Items that disappeared before they were sorted (D27).
         public int MissedCount { get; private set; }
-        /// Every drop into a bin, right or wrong. Missed items are not drops.
-        public int DropCount => SortedCount + WrongDropCount;
         /// True once the guide has been shown for any item in this level.
         public bool GuideShown { get; private set; }
         public bool AllFirstTry => ItemCount > 0 && FirstTryCorrectCount == ItemCount;
         /// Every item has been sorted or missed.
         public bool IsComplete => SortedCount + MissedCount >= ItemCount;
+        /// The player ended the level from the pause menu (D49); it doesn't count as finishing it.
+        public bool EndedEarly { get; private set; }
 
         /// Items sorted correctly on the first try ÷ items in the level. Drives the star rating. A missed item
         /// was never right first time, so it lowers this like a mistake does.
         public float FirstTryAccuracy => ItemCount == 0 ? 0f : (float)FirstTryCorrectCount / ItemCount;
-
-        /// Wrong drops ÷ all drops (M1).
-        public float ContaminationRate => Contamination.Rate(WrongDropCount, DropCount);
-
-        /// Each bin's own contamination rate, for the meters on the bins (D39).
-        public BinContamination PerBin { get; } = new();
 
         /// The next item to show, or null when every item has appeared.
         public WasteItemData TakeNext() => nextIndex < queue.Count ? queue[nextIndex++] : null;
@@ -66,20 +62,39 @@ namespace Recreo.Gameplay
             var attempt = item.WrongAttempts + 1;
             if (chosen == item.Data.Category)
             {
+                // A rescued item (D54) earns part of its points and never counts as a first try.
+                var firstTry = attempt == 1 && !item.Rescued;
                 var points = scoring.PointsForAttempt(attempt);
-                if (attempt == 1) FirstTryCorrectCount++;
+                if (item.Rescued)
+                    points = (int)Math.Round(points * scoring.RescuePointsFactor, MidpointRounding.AwayFromZero);
+                // A mystery item sorted right first time (D52) adds a few points.
+                var mystery = firstTry && item.IsMystery;
+                if (mystery) points += scoring.MysteryBonusPoints;
+                // A skill check reward (D56) multiplies the points of the next few sorts that earn any.
+                points = multiplier.Apply(points, out var used);
+                if (firstTry) FirstTryCorrectCount++;
                 SortedCount++;
-                PerBin.Record(chosen, false);
+                if (mysteryOnScreen == item) mysteryOnScreen = null;
                 score.Add(points);
-                return SortResult.ForCorrect(item.Data, attempt, points);
+                return SortResult.ForCorrect(item.Data, item.Rescued ? Math.Max(2, attempt) : attempt, points, mystery,
+                    used);
             }
 
             item.WrongAttempts++;
-            WrongDropCount++;
-            PerBin.Record(chosen, true);
             var showGuide = ShouldGuide(item.WrongAttempts);
             GuideShown |= showGuide;
             return SortResult.ForWrong(item.Data, attempt, showGuide);
+        }
+
+        /// "End the game" from the pause menu (D49): every item not yet sorted (on screen or still to come) counts as
+        /// missed, so the level is complete and its stars reflect what was sorted. Does nothing once complete.
+        public void EndEarly()
+        {
+            if (IsComplete) return;
+
+            MissedCount = ItemCount - SortedCount;
+            nextIndex = queue.Count;
+            EndedEarly = true;
         }
 
         /// The item disappeared before it was sorted: no points, and it can't count as a first try.
@@ -89,6 +104,29 @@ namespace Recreo.Gameplay
             if (IsComplete) throw new InvalidOperationException("The level is already complete.");
 
             MissedCount++;
+            if (mysteryOnScreen == item) mysteryOnScreen = null;
+        }
+
+        /// The skill check's reward (D56): hits picks the multiplier from ScoringConfig, for its number of sorts. A new
+        /// reward replaces the old one; 0 hits gives none. Returns the multiplier (1 when none).
+        public float ApplySkillReward(int hits)
+        {
+            multiplier.Set(SkillMultiplier.For(scoring.SkillMultipliers, hits), scoring.SkillMultiplierSorts);
+            return multiplier.Value;
+        }
+
+        /// A new item may be a mystery item (D52): not in the warm-up level, never two at once, and only when roll
+        /// (0 to 1) is under 1 in MysteryOneIn. Returns true when it became one.
+        public bool TryMakeMystery(FieldItem item, double roll)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            if (IsComplete || item.IsMystery || item.IsGolden || mysteryOnScreen != null) return false;
+            if (LevelNumber < scoring.MysteryFromLevel || scoring.MysteryOneIn <= 0) return false;
+            if (roll >= 1.0 / scoring.MysteryOneIn) return false;
+
+            item.IsMystery = true;
+            mysteryOnScreen = item;
+            return true;
         }
 
         // Guide on the mistake that leaves only the correct bin untried, so the

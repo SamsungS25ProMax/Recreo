@@ -13,11 +13,11 @@ namespace Recreo.Challenge
     /// also costs a life. The run ends when the lives or the clock run out; then the end-of-run screen with the
     /// score and best score. Reuses the gameplay views and the ItemFieldPresenter. Since v1.4 (D40): new items can be
     /// golden, and a combo bonus starts after enough first-try sorts in a row; the score goes on the device's
-    /// leaderboard once Journey is finished and a nickname is chosen (D41).
+    /// leaderboard once Journey is finished and a nickname is chosen (D41). Since v1.6: mystery items (D52), the
+    /// Freeze power-up (D53), and a missed item can be rescued while it flies to its bin, so its life is only lost
+    /// when it lands (D54).
     public class ChallengeController : IDisposable
     {
-        const float FinishDelaySeconds = 1.3f;
-
         readonly IReadOnlyList<WasteItemData> pool;
         readonly ChallengeConfig config;
         readonly ScoreModel score;
@@ -31,6 +31,9 @@ namespace Recreo.Challenge
         readonly IChallengeBestStore best;
         readonly ILeaderboardStore leaderboard;
         readonly IPlayerProfileStore profile;
+        readonly NicknamePrompt nickname;
+        readonly FreezeController freeze;
+        readonly SkillCheckController skill;
         readonly ILocalizationService text;
         readonly ISceneLoader scenes;
         readonly Random random;
@@ -38,6 +41,7 @@ namespace Recreo.Challenge
 
         ChallengeModel model;
         ItemField field;
+        SkillTokenSchedule tokens;
         LevelTimer timer;
         bool playing;
         bool runOver;
@@ -47,7 +51,8 @@ namespace Recreo.Challenge
             ItemFieldPresenter presenter, IReadOnlyList<BinView> bins, CategoryCatalog catalog, HudView hud,
             TimerController timers, StreakView streakView, CountdownView countdown, ResultsView results,
             IChallengeBestStore best, ILeaderboardStore leaderboard, IPlayerProfileStore profile,
-            ILocalizationService text, ISceneLoader scenes, Random random)
+            NicknamePrompt nickname, FreezeController freeze, SkillCheckController skill, ILocalizationService text,
+            ISceneLoader scenes, Random random)
         {
             this.pool = pool;
             this.config = config;
@@ -62,6 +67,9 @@ namespace Recreo.Challenge
             this.best = best;
             this.leaderboard = leaderboard;
             this.profile = profile;
+            this.nickname = nickname;
+            this.freeze = freeze;
+            this.skill = skill;
             this.text = text;
             this.scenes = scenes;
             this.random = random;
@@ -69,6 +77,7 @@ namespace Recreo.Challenge
             Bins.Setup(bins, catalog, text);
             presenter.Dropped += OnDropped;
             presenter.Missed += OnMissed;
+            skill.Completed += OnSkillCompleted;
             countdown.Stepped += OnCountdownStepped;
             results.NextClicked += Begin; // Play again
             results.MenuClicked += OnMenuClicked;
@@ -81,11 +90,7 @@ namespace Recreo.Challenge
             results.Hide();
             presenter.ClearAll();
             streakView.Hide();
-            foreach (var bin in bins)
-            {
-                bin.SetVisible(true);
-                bin.HideMeter(); // each run starts clean (D39)
-            }
+            foreach (var bin in bins) bin.SetVisible(true);
             hud.ShowSetting(null);
 
             playing = false;
@@ -93,7 +98,13 @@ namespace Recreo.Challenge
             finishDelay = -1f;
             streak.Reset();
             if (field != null) field.Spawned -= OnItemSpawned;
+            field = null;
+            freeze.Reset(null);
+            skill.Reset();
             model = new ChallengeModel(pool, config, score, random);
+            skill.ShowMultiplier(model.Multiplier);
+            tokens = SkillTokenSchedule.ForChallenge(config.SkillAfterSorts, config.SkillOneIn,
+                config.SkillCooldownSeconds, config.SkillMaxPerRun);
 
             if (timer != null) timer.TimeRanOut -= OnTimeRanOut;
             timer = new LevelTimer(config.StartSeconds);
@@ -107,6 +118,7 @@ namespace Recreo.Challenge
                 presenter.Bind(field);
                 // Subscribed after the presenter, so the item's card already exists when it may turn golden.
                 field.Spawned += OnItemSpawned;
+                freeze.Reset(field);
                 playing = true;
             });
         }
@@ -116,10 +128,13 @@ namespace Recreo.Challenge
         {
             if (playing)
             {
+                freeze.Tick(deltaSeconds);
+                skill.Tick(deltaSeconds);
+                tokens.Tick(deltaSeconds);
                 timers.Tick(deltaSeconds);
                 field?.Tick(deltaSeconds);
             }
-            presenter.Tick();
+            presenter.Tick(deltaSeconds);
 
             if (finishDelay < 0f) return;
             finishDelay -= deltaSeconds;
@@ -143,17 +158,17 @@ namespace Recreo.Challenge
             var sort = result.Sort;
             EventBus<ItemSorted>.Publish(new ItemSorted(sort.Correct, sort.Attempt, sort.ShowGuide, item.Data.IsTricky,
                 item.Data.Id));
-            // The bin's own meter moves in the same frame as its bounce or shake (D39).
-            bin.ShowContamination(model.PerBin.Rate(bin.Category),
-                text.Format(TextKeys.BinContamination, model.PerBin.Percent(bin.Category)));
 
             if (sort.Correct)
             {
                 field.Remove(item);
                 // Golden points are gold and bigger; combo points are bigger (D40).
-                var kind = result.Golden ? BinFeedback.Golden : result.Combo ? BinFeedback.Bonus : BinFeedback.Correct;
-                presenter.Accept(item, bin, $"+{sort.Points}", kind);
+                var kind = result.Golden ? BinFeedback.Golden
+                    : result.Combo || sort.MysteryBonus || sort.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct;
+                presenter.Accept(item, bin, Points(sort), kind);
                 timer.AddSeconds(result.SecondsAdded);
+                freeze.Record(sort.Attempt == 1);
+                skill.ShowMultiplier(model.Multiplier);
                 if (streak.Hit(sort.Attempt == 1) >= 2)
                 {
                     streakView.Show(text.Format(TextKeys.StreakLabel, streak.Count), model.ComboActive);
@@ -163,10 +178,14 @@ namespace Recreo.Challenge
                 // Harder as the run goes on: more items at once, shorter lifetimes.
                 field.MaxOnScreen = model.MaxOnScreen;
                 field.LifetimeSeconds = model.LifetimeSeconds;
+                // A skill check token (D56) now and then, when the run's schedule allows one.
+                if (tokens.IsDue(model.SortedCount, random.NextDouble()) && skill.Offer(config.SkillTokenSeconds))
+                    tokens.MarkOffered();
                 return;
             }
 
             streak.Reset();
+            freeze.Record(false);
             presenter.Reject(item, bin, text.Format(TextKeys.ChallengeLivesLeft, result.LivesLeft),
                 GuideMessage.Build(item.Data, text));
             ShowLives();
@@ -174,32 +193,101 @@ namespace Recreo.Challenge
             if (result.OutOfLives) EndRun();
         }
 
+        // "+10", "+10 Mystery!", "+18 ×1.8" or "+18 Mystery! ×1.8".
+        string Points(SortResult sort)
+        {
+            var points = $"+{sort.Points}";
+            if (sort.MysteryBonus) points = text.Format(TextKeys.FeedbackMystery, points);
+            return sort.Multiplier > 1f
+                ? text.Format(TextKeys.FeedbackMultiplied, points, SkillCheckController.Format(sort.Multiplier))
+                : points;
+        }
+
+        // The skill check is over (D56): its hits give a multiplier and extra seconds, shown on the overlay and HUD.
+        void OnSkillCompleted(int hits, int rounds)
+        {
+            if (runOver || model == null) return;
+
+            var seconds = model.ApplySkillReward(hits);
+            if (seconds > 0f) timer.AddSeconds(seconds);
+            var multiplier = model.Multiplier;
+            skill.ShowResult(multiplier.Active
+                ? text.Format(TextKeys.SkillResultTime, hits, rounds, SkillCheckController.Format(multiplier.Value),
+                    multiplier.SortsLeft, Math.Round(seconds, 1))
+                : text.Format(TextKeys.SkillNone, hits, rounds));
+            skill.ShowMultiplier(multiplier);
+        }
+
+        // An item ran out of time. The first time, it can be rescued while it shows its bin and flies there (D54),
+        // so the life is only lost if it lands; an item that was already rescued once is missed at once.
         void OnMissed(FieldItem item)
+        {
+            if (runOver) return;
+
+            var bin = text.Get(TextKeys.CategoryName(item.Data.Category));
+            // The bin's "Missed!" appears when the item lands about a second later, so it doesn't repeat the
+            // lives count: another miss may have changed it by then.
+            if (item.Rescued)
+            {
+                presenter.ShowMissed(item, text.Format(TextKeys.GuideMissedNote, bin), text.Get(TextKeys.FeedbackMissed));
+                CountMiss(item);
+                return;
+            }
+
+            presenter.ShowMissed(item, text.Format(TextKeys.GuideMissedNoteRescue, bin), text.Get(TextKeys.FeedbackMissed),
+                () => OnRescued(item), () => CountMiss(item));
+        }
+
+        void OnRescued(FieldItem item)
+        {
+            if (runOver || field == null || field.IsStopped) return;
+
+            field.Return(item, presenter.RescueLifetimeSeconds);
+            presenter.Rescue(item);
+            EventBus<ItemRescued>.Publish(new ItemRescued());
+        }
+
+        void CountMiss(FieldItem item)
         {
             if (runOver) return;
 
             var livesLeft = model.Miss(item);
             streak.Reset();
+            freeze.Record(false);
             EventBus<ItemMissed>.Publish(new ItemMissed(item.Data.Id, item.Data.IsTricky));
-            var bin = text.Get(TextKeys.CategoryName(item.Data.Category));
-            // The bin's "Missed!" appears when the item lands about a second later, so it doesn't repeat the
-            // lives count: another miss may have changed it by then. The HUD shows the lives at once.
-            presenter.ShowMissed(item, text.Format(TextKeys.GuideMissedNote, bin), text.Get(TextKeys.FeedbackMissed));
             ShowLives();
             hud.ShowLifeLost();
             if (livesLeft <= 0) EndRun();
         }
 
-        // A new item may be golden (D40): the model decides, the presenter shows it.
+        // A new item may be golden (D40) or, if not, a mystery item (D52): the model decides, the presenter shows it.
         void OnItemSpawned(FieldItem item)
         {
-            if (runOver || !model.TryMakeGolden(item)) return;
+            if (runOver) return;
 
-            presenter.MarkGolden(item);
-            EventBus<GoldenItemAppeared>.Publish(new GoldenItemAppeared());
+            if (model.TryMakeGolden(item))
+            {
+                presenter.MarkGolden(item);
+                EventBus<GoldenItemAppeared>.Publish(new GoldenItemAppeared());
+                return;
+            }
+            if (!model.TryMakeMystery(item, random.NextDouble())) return;
+
+            presenter.MarkMystery(item);
+            EventBus<MysteryItemAppeared>.Publish(new MysteryItemAppeared());
         }
 
         void OnTimeRanOut() => EndRun();
+
+        /// "End the game" from the pause menu (D49): the run ends as if the clock had run out, so the end card, the
+        /// best score and the leaderboard work as usual. Works during the 3-2-1 too (a score of 0).
+        public void EndNow()
+        {
+            if (runOver) return;
+
+            countdown.Stop();
+            EndRun();
+        }
 
         // No more items or drops; the end screen opens once the last animation has played.
         void EndRun()
@@ -210,7 +298,9 @@ namespace Recreo.Challenge
             playing = false;
             field?.Stop();
             timer.Stop();
-            finishDelay = FinishDelaySeconds;
+            freeze.Reset(null);
+            skill.Reset();
+            finishDelay = presenter.ResultsDelaySeconds;
         }
 
         void Finish()
@@ -232,14 +322,22 @@ namespace Recreo.Challenge
                 TotalValue = model.Score,
                 TotalFormat = text.Get(TextKeys.ChallengeScore),
                 Missed = text.Format(TextKeys.ResultsMissed, model.MissedCount),
-                Contamination = text.Format(TextKeys.ResultsContamination,
-                    Contamination.Percent(model.WrongDropCount, model.DropCount), model.WrongDropCount, model.DropCount),
                 HideStars = true,
                 Fact = facts.Count > 0 ? text.Get(facts[random.Next(facts.Count)]) : string.Empty,
                 NextLabel = text.Get(TextKeys.ChallengePlayAgain),
                 ShowMenuButton = true,
                 Golden = text.Format(TextKeys.ChallengeGolden, model.GoldenSortedFirstTry, model.GoldenAppeared),
                 Leaderboard = LeaderboardLine(entry)
+            });
+
+            // Journey finished but no nickname yet (D50): ask now, and enter this run's score if one is saved. A score of
+            // 0 never goes on the board, so it doesn't ask then.
+            if (entry.Outcome != LeaderboardOutcome.NeedNickname || model.Score <= 0) return;
+            var score = model.Score;
+            nickname.Open(TextKeys.NicknameJoinTitle, saved =>
+            {
+                if (!saved) return;
+                results.SetLeaderboardLine(LeaderboardLine(LeaderboardSubmission.Enter(profile, leaderboard, score, DateTime.Now)));
             });
         }
 

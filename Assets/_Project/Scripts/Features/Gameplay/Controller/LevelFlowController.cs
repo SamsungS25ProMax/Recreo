@@ -12,6 +12,8 @@ namespace Recreo.Gameplay
     /// shows the results (with the level's personal best and any rank-up, D38), and moves on, plays the level again,
     /// or goes back to the menu. Restart (from the pause menu) starts the current level again at once. Finishing the
     /// final level marks Journey as finished on this device, and Finish asks for a nickname before the menu (D41).
+    /// "End the game" on the pause menu ends the level at once and shows its results, without counting as a finish
+    /// (D49).
     public class LevelFlowController : IDisposable
     {
         readonly IReadOnlyList<LevelData> levels;
@@ -33,6 +35,8 @@ namespace Recreo.Gameplay
         readonly Random random;
         int levelIndex;
         bool playing;
+        bool levelDone;
+        bool lastEndedEarly;
 
         public LevelFlowController(IReadOnlyList<LevelData> levels, ScoringConfig scoring, ScoreModel score,
             SortingController sorting, TimerController timers, HudView hud, SceneryView scenery,
@@ -96,18 +100,33 @@ namespace Recreo.Gameplay
             StartLevel(levelIndex);
         }
 
+        /// "End the game" from the pause menu (D49): the level ends now and its results show. Items not yet sorted
+        /// count as missed and there is no time bonus; it isn't a finish, so no personal best, no finish achievements
+        /// and no Journey mark. Works during the 3-2-1 too (every item then counts as missed).
+        public void EndLevel()
+        {
+            if (levelDone) return;
+
+            countdown.Stop();
+            var level = sorting.EndEarly();
+            if (level == null)
+            {
+                level = new LevelModel(levels[levelIndex], scoring, score, random);
+                level.EndEarly();
+            }
+            timers.Stop();
+            OnLevelFinished(level);
+        }
+
         void StartLevel(int index)
         {
             levelIndex = index;
             playing = false;
+            levelDone = false;
             var data = levels[index];
 
             results.Hide();
-            foreach (var bin in bins)
-            {
-                bin.SetVisible(data.Categories.Contains(bin.Category));
-                bin.HideMeter(); // each level and retry starts clean (D39)
-            }
+            foreach (var bin in bins) bin.SetVisible(data.Categories.Contains(bin.Category));
             hud.ShowLevel(text.Format(TextKeys.HudLevel, data.LevelNumber));
             hud.ShowSetting(string.IsNullOrEmpty(data.SettingKey) ? null : text.Get(data.SettingKey));
             scenery.Show(data.Background);
@@ -126,29 +145,45 @@ namespace Recreo.Gameplay
         void OnLevelFinished(LevelModel level)
         {
             playing = false;
+            levelDone = true;
+            lastEndedEarly = level.EndedEarly;
             var result = LevelResult.Create(level, score.Value, timers.Current, scoring);
             EventBus<LevelCompleted>.Publish(new LevelCompleted(result, levels.Count, IsFinalLevel));
 
-            // Personal best and rank title (D38): every result counts, retries too.
-            var best = bests.Submit(result.LevelNumber, result.Total, result.Stars);
-            var rankUp = RankTitle.Index(best.StarsAfter, ranks) > RankTitle.Index(best.StarsBefore, ranks);
-            // Finishing the last level lets this device's player join the Challenge leaderboard (D41).
-            if (IsFinalLevel) profile.MarkJourneyFinished();
+            // Personal best and rank title (D38): every finished result counts, retries too. An ended level (D49)
+            // only shows the best it already had.
+            string bestText = null;
+            var isNewBest = false;
+            string rankUp = null;
+            if (result.EndedEarly)
+            {
+                var before = bests.For(result.LevelNumber);
+                if (before.Total > 0) bestText = text.Format(TextKeys.ResultsBest, before.Total);
+            }
+            else
+            {
+                var best = bests.Submit(result.LevelNumber, result.Total, result.Stars);
+                bestText = text.Format(TextKeys.ResultsBest, best.BestTotal);
+                isNewBest = best.IsNewBest;
+                if (RankTitle.Index(best.StarsAfter, ranks) > RankTitle.Index(best.StarsBefore, ranks))
+                    rankUp = text.Format(TextKeys.ResultsRankUp, text.Get(RankTitle.Key(best.StarsAfter, ranks)));
+                // Finishing the last level lets this device's player join the Challenge leaderboard (D41).
+                if (IsFinalLevel) profile.MarkJourneyFinished();
+            }
 
             results.Show(new ResultsDisplay
             {
-                Title = text.Get(IsFinalLevel ? TextKeys.ResultsAllComplete : TextKeys.ResultsLevelComplete),
+                Title = text.Get(result.EndedEarly ? TextKeys.ResultsLevelEnded
+                    : IsFinalLevel ? TextKeys.ResultsAllComplete : TextKeys.ResultsLevelComplete),
                 ItemsScore = text.Format(TextKeys.ResultsItemsScore, result.ItemsScore),
                 TimeBonus = text.Format(TextKeys.ResultsTimeBonus, result.TimeBonus),
                 Total = text.Format(TextKeys.ResultsTotal, result.Total),
                 TotalValue = result.Total,
                 TotalFormat = text.Get(TextKeys.ResultsTotal),
-                Best = text.Format(TextKeys.ResultsBest, best.BestTotal),
-                IsNewBest = best.IsNewBest,
-                RankUp = rankUp ? text.Format(TextKeys.ResultsRankUp, text.Get(RankTitle.Key(best.StarsAfter, ranks))) : null,
+                Best = bestText,
+                IsNewBest = isNewBest,
+                RankUp = rankUp,
                 Missed = text.Format(TextKeys.ResultsMissed, result.Missed),
-                Contamination = text.Format(TextKeys.ResultsContamination, result.ContaminationPercent,
-                    result.WrongDrops, result.TotalDrops),
                 Stars = result.Stars,
                 Fact = text.Get(level.Data.FactKey),
                 NextLabel = text.Get(IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
@@ -159,9 +194,11 @@ namespace Recreo.Gameplay
 
         void OnNextClicked()
         {
-            // After every finished Journey: choose or confirm a nickname, then the menu (D41).
-            if (IsFinalLevel) nickname.Open(TextKeys.NicknameTitle, _ => scenes.Load(SceneNames.MainMenu));
-            else StartLevel(levelIndex + 1);
+            // After every finished Journey: choose or confirm a nickname, then the menu (D41). An ended Level 3 isn't a
+            // finished Journey (D49), so it goes straight to the menu.
+            if (!IsFinalLevel) StartLevel(levelIndex + 1);
+            else if (lastEndedEarly) scenes.Load(SceneNames.MainMenu);
+            else nickname.Open(TextKeys.NicknameTitle, _ => scenes.Load(SceneNames.MainMenu));
         }
 
         // Play the same level again (D34). Not a new play: "in one play" achievement counts carry on.

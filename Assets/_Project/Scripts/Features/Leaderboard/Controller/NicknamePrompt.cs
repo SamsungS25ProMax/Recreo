@@ -3,7 +3,8 @@ using Recreo.Core;
 
 namespace Recreo.Leaderboard
 {
-    /// Runs the nickname pop-up (D41), after a finished Journey and from the Leaderboard screen: shows the saved
+    /// Runs the nickname pop-up (D41), after a finished Journey and, since v1.6, on the Challenge end card when the
+    /// player has finished Journey but has no nickname yet (D50): shows the saved
     /// nickname, keeps Save off until the text is valid, saves the cleaned nickname, and tells the caller whether it
     /// was saved (true) or skipped (false).
     public class NicknamePrompt : IDisposable

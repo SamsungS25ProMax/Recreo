@@ -16,6 +16,7 @@ namespace Recreo.Challenge
         readonly ScoreModel score;
         readonly Func<double> goldenRoll;
         FieldItem goldenOnScreen;
+        FieldItem mysteryOnScreen;
 
         /// goldenRoll returns a number from 0 to 1 for the golden chance; leave it null to use random. Tests pass a
         /// fixed value to force a golden item (or none).
@@ -31,18 +32,18 @@ namespace Recreo.Challenge
             score.Reset();
         }
 
+        readonly SkillMultiplier multiplier = new();
+
         public int LivesLeft { get; private set; }
+        /// The skill check's reward (D56): its multiplier and the sorts it has left.
+        public SkillMultiplier Multiplier => multiplier;
         public bool IsOutOfLives => LivesLeft <= 0;
         public int Score => score.Value;
         /// Items sorted right on the first try.
         public int FirstTryCount { get; private set; }
         /// Items sorted, whatever the attempt.
         public int SortedCount { get; private set; }
-        public int WrongDropCount { get; private set; }
         public int MissedCount { get; private set; }
-        public int DropCount => SortedCount + WrongDropCount;
-        /// Each bin's own contamination rate, for the meters on the bins (D39).
-        public BinContamination PerBin { get; } = new();
 
         /// First-try sorts in a row; a wrong drop, a miss or a sort after a mistake starts it again (D40).
         public int FirstTryRun { get; private set; }
@@ -72,6 +73,9 @@ namespace Recreo.Challenge
             if (goldenRoll() >= 1.0 / Math.Max(1, config.GoldenOneIn)) return false;
 
             item.IsGolden = true;
+            // Rare, so it doesn't stay long: its whole lifetime (and so its timer outline) is shorter (29 Oct).
+            item.LifetimeSeconds *= config.GoldenLifetimeFactor;
+            item.TimeLeft *= config.GoldenLifetimeFactor;
             goldenOnScreen = item;
             GoldenAppeared++;
             return true;
@@ -85,9 +89,11 @@ namespace Recreo.Challenge
             var attempt = item.WrongAttempts + 1;
             if (chosen == item.Data.Category)
             {
-                var firstTry = attempt == 1;
+                // A rescued item (D54) never counts as a first try.
+                var firstTry = attempt == 1 && !item.Rescued;
                 var combo = false;
                 var golden = false;
+                var mystery = false;
                 var points = 0;
                 var seconds = 0f;
                 if (firstTry)
@@ -100,20 +106,31 @@ namespace Recreo.Challenge
                     seconds = golden ? config.GoldenSeconds : config.SecondsPerFirstTry;
                     FirstTryCount++;
                     if (golden) GoldenSortedFirstTry++;
+                    // A mystery item sorted right first time (D52) adds a little time.
+                    mystery = item.IsMystery;
+                    if (mystery) seconds += config.MysteryBonusSeconds;
                 }
-                else FirstTryRun = 0; // right, but only after a mistake: no points, and the combo ends
+                else
+                {
+                    // Right, but only after a mistake: no points, and the combo ends. A rescued item sorted right
+                    // without a mistake earns part of the first-try points (D54).
+                    FirstTryRun = 0;
+                    if (item.Rescued && attempt == 1)
+                        points = (int)Math.Round(config.PointsPerFirstTry * config.RescuePointsFactor,
+                            MidpointRounding.AwayFromZero);
+                }
+                // A skill check reward (D56) multiplies the points of the next few sorts that earn any.
+                points = multiplier.Apply(points, out var used);
 
                 SortedCount++;
-                PerBin.Record(chosen, false);
                 LeaveScreen(item);
                 score.Add(points);
-                return new ChallengeSortResult(SortResult.ForCorrect(item.Data, attempt, points), seconds, LivesLeft,
-                    combo, golden);
+                return new ChallengeSortResult(
+                    SortResult.ForCorrect(item.Data, item.Rescued ? Math.Max(2, attempt) : attempt, points, mystery,
+                        used), seconds, LivesLeft, combo, golden);
             }
 
             item.WrongAttempts++;
-            WrongDropCount++;
-            PerBin.Record(chosen, true);
             LivesLeft--;
             FirstTryRun = 0;
             // The mistake has already cost a life, so the guide shows the right bin straight away.
@@ -133,9 +150,32 @@ namespace Recreo.Challenge
             return LivesLeft;
         }
 
+        /// The skill check's reward (D56): hits picks the multiplier from ChallengeConfig, for its number of sorts (a new
+        /// reward replaces the old one; 0 hits gives none). Returns the seconds to add to the clock.
+        public float ApplySkillReward(int hits)
+        {
+            multiplier.Set(SkillMultiplier.For(config.SkillMultipliers, hits), config.SkillMultiplierSorts);
+            return Math.Max(0, hits) * config.SkillSecondsPerHit;
+        }
+
+        /// A new item that isn't golden may be a mystery item (D52): only after MysteryAfterSorts sorts, never two at
+        /// once, and only when roll (0 to 1) is under 1 in MysteryOneIn. Returns true when it became one.
+        public bool TryMakeMystery(FieldItem item, double roll)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            if (IsOutOfLives || item.IsGolden || item.IsMystery || mysteryOnScreen != null) return false;
+            if (SortedCount < config.MysteryAfterSorts || config.MysteryOneIn <= 0) return false;
+            if (roll >= 1.0 / config.MysteryOneIn) return false;
+
+            item.IsMystery = true;
+            mysteryOnScreen = item;
+            return true;
+        }
+
         void LeaveScreen(FieldItem item)
         {
             if (goldenOnScreen == item) goldenOnScreen = null;
+            if (mysteryOnScreen == item) mysteryOnScreen = null;
         }
     }
 

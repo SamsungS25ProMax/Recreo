@@ -9,22 +9,28 @@ using UnityEngine.UI;
 
 namespace Recreo.Gameplay
 {
-    /// A waste item the player drags (a picture on a small card). It only moves and shows itself; whether a drop
-    /// is correct is decided elsewhere, which then calls ReturnHome, AcceptInto or VanishInto.
-    /// Pointing at it (or tapping it) makes it grow a little and fades in its name in a small bubble (D31).
-    /// While its time is nearly up it blinks and its frame turns red (D27). In Challenge mode an item can be golden
-    /// (D40): a gold frame, a soft glow that pulses, and a short sparkle when it appears.
+    /// A waste item the player drags. It only moves and shows itself; whether a drop is correct is decided elsewhere,
+    /// which then calls ReturnHome, AcceptInto or VanishInto.
+    /// Since v1.5 (D48) it shows the item's 3D model, spinning slowly, from the scene's ModelStage, with a timer
+    /// outline that hugs the item's shape: it starts white, drains clockwise from 12 o'clock as the item's time runs
+    /// out and turns yellow, orange and red near the end (no card frame, no blink). Without a stage (How to Play) it
+    /// shows the item's picture instead. Pointing at it (or tapping it) makes it grow a little and fades in its name
+    /// (D31). In Challenge mode an item can be golden (D40): a soft glow that pulses and a short sparkle. Its size and
+    /// outline style come from PlayFieldConfig through the presenter (SetSize, SetOutlineStyle, SetTimeLeft).
     [RequireComponent(typeof(CanvasGroup))]
     public class DraggableItemView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
         IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         [Header("Parts")]
-        [Tooltip("The card (frame + picture). Grows on hover and blinks when time is nearly up.")]
+        [Tooltip("The item's picture area. Grows on hover.")]
         [SerializeField] RectTransform body;
-        [SerializeField] CanvasGroup bodyGroup;
-        [SerializeField] Image frame;
+        [Tooltip("Shows the 3D model's render texture, with the timer outline (D48).")]
+        [SerializeField] RawImage model;
+        [Tooltip("The flat picture, used when there is no model stage (How to Play) or no model.")]
         [SerializeField] Image icon;
-        [Tooltip("The name bubble above the card.")]
+        [Tooltip("The outline shader's material (Recreo/UI/ItemOutline). Each card makes its own copy.")]
+        [SerializeField] Material outlineMaterial;
+        [Tooltip("The name bubble above the item.")]
         [SerializeField] CanvasGroup bubble;
         [SerializeField] TMP_Text nameLabel;
 
@@ -39,16 +45,21 @@ namespace Recreo.Gameplay
         [SerializeField] float bubbleFadeSeconds = 0.15f;
         [Tooltip("How long the name stays after a tap (touch screens have no hover).")]
         [SerializeField] float tapBubbleSeconds = 1.5f;
-        [SerializeField] Color frameColor = new(0.23f, 0.35f, 0.42f);
-        [SerializeField] Color warningFrameColor = new(0.86f, 0.26f, 0.21f);
 
         [Header("Golden item (D40)")]
-        [Tooltip("Optional glow behind the card, shown and pulsing while the item is golden.")]
+        [Tooltip("Optional glow behind the item, shown and pulsing while the item is golden.")]
         [SerializeField] Image glow;
         [Tooltip("Optional small stars that burst out once when a golden item appears.")]
         [SerializeField] RectTransform[] sparkles;
-        [SerializeField] Color goldenFrameColor = new(0.96f, 0.72f, 0.08f);
         [SerializeField, Min(0f)] float sparkleSeconds = 0.5f;
+
+        static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
+        static readonly int FillId = Shader.PropertyToID("_Fill");
+        static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
+        static readonly int EdgeAlphaId = Shader.PropertyToID("_EdgeAlpha");
+        static readonly int EdgeWidthId = Shader.PropertyToID("_EdgeWidth");
+        static readonly int SilhouetteId = Shader.PropertyToID("_Silhouette");
+        static readonly int SilhouetteColorId = Shader.PropertyToID("_SilhouetteColor");
 
         RectTransform rect;
         CanvasGroup group;
@@ -59,14 +70,23 @@ namespace Recreo.Gameplay
         bool dragging;
         bool dropHandled;
         bool hovered;
-        bool warning;
         bool forceBubble;
-        bool golden;
         float tapUntil;
         float bodyScale = 1f;
+        float shownFill = -1f;
+        Color shownColour;
+        float baseSize;
+        string displayName;
+        bool mystery;
+        float revealSeconds;
+        Color silhouetteColour;
+        Action rescueAction;
         Coroutine motion;
         Coroutine glowPulse;
         Vector2[] sparkleHomes;
+        ModelStage stage;
+        ModelSlot slot;
+        Material outline;
 
         public event Action<DraggableItemView> DragStarted;
         public event Action<DraggableItemView> DragEnded;
@@ -80,7 +100,9 @@ namespace Recreo.Gameplay
             canvas = GetComponentInParent<Canvas>().rootCanvas;
             placeholderIcon = icon.sprite;
             homePosition = rect.anchoredPosition;
+            baseSize = rect.rect.width;
             bubble.alpha = 0f;
+            if (model != null) model.gameObject.SetActive(false);
 
             if (glow != null) glow.gameObject.SetActive(false);
             if (sparkles == null) return;
@@ -103,10 +125,12 @@ namespace Recreo.Gameplay
             var showName = forceBubble || hovered || dragging || Time.unscaledTime < tapUntil;
             bubble.alpha = Mathf.MoveTowards(bubble.alpha, showName ? 1f : 0f, dt / bubbleFadeSeconds);
 
-            // Blinks with the game's clock, so it freezes while paused.
-            bodyGroup.alpha = warning ? 0.4f + 0.6f * (0.5f + 0.5f * Mathf.Cos(Time.time * 12f)) : 1f;
-            frame.color = warning ? warningFrameColor : golden ? goldenFrameColor : frameColor;
+            // The model stops turning while it's held, so the player can see what they're carrying.
+            if (slot != null) slot.Spinning = !dragging;
         }
+
+        /// The scene's model stage (set by ItemLayerView). Without one the item shows its flat picture.
+        public void UseStage(ModelStage modelStage) => stage = modelStage;
 
         public void SetHome(Vector2 anchoredPosition)
         {
@@ -114,16 +138,76 @@ namespace Recreo.Gameplay
             rect.anchoredPosition = anchoredPosition;
         }
 
-        public void Show(string displayName, Sprite sprite)
+        /// modelPrefab: the item's 3D model (shown spinning if this scene has a model stage); picture: its flat
+        /// render, used otherwise.
+        public void Show(string displayName, GameObject modelPrefab, Sprite picture)
         {
             gameObject.SetActive(true);
             StopMotion();
+            this.displayName = displayName;
             nameLabel.text = displayName;
-            icon.sprite = sprite != null ? sprite : placeholderIcon;
             rect.anchoredPosition = homePosition;
-            warning = false;
             forceBubble = false;
+            mystery = false;
+            rescueAction = null;
+
+            ReleaseSlot();
+            var in3D = stage != null && modelPrefab != null && model != null;
+            if (in3D)
+            {
+                slot = stage.RentItem(modelPrefab);
+                model.texture = slot.Texture;
+                if (outline == null && outlineMaterial != null) outline = new Material(outlineMaterial);
+                if (outline != null) outline.SetFloat(SilhouetteId, 0f);
+                model.material = outline;
+                shownFill = -1f;
+                SetTimeLeft(1f, Color.white);
+            }
+            else icon.sprite = picture != null ? picture : placeholderIcon;
+            if (model != null) model.gameObject.SetActive(in3D);
+            icon.gameObject.SetActive(!in3D);
+
             motion = StartCoroutine(UiTween.Scale(rect, 0.6f, 1f, 0.2f));
+        }
+
+        /// The item's size on screen (PlayFieldConfig): the card is size × size, the 3D picture reaches overhang
+        /// pixels past it on each side (room for the outline), and the golden glow, sparkle and flat picture grow with it.
+        public void SetSize(float size, float overhang)
+        {
+            rect.sizeDelta = new Vector2(size, size);
+            if (model != null)
+            {
+                model.rectTransform.offsetMin = new Vector2(-overhang, -overhang);
+                model.rectTransform.offsetMax = new Vector2(overhang, overhang);
+            }
+            var scale = Vector3.one * (baseSize > 0f ? size / baseSize : 1f);
+            icon.rectTransform.localScale = scale;
+            if (glow != null) glow.rectTransform.localScale = scale;
+            if (sparkles != null && sparkles.Length > 0 && sparkles[0] != null) sparkles[0].parent.localScale = scale;
+        }
+
+        /// The timer outline's thickness and its dark edge (PlayFieldConfig). Does nothing for a flat picture.
+        public void SetOutlineStyle(float width, float edgeStrength, float edgeWidth)
+        {
+            if (outline == null) return;
+
+            outline.SetFloat(OutlineWidthId, width);
+            outline.SetFloat(EdgeAlphaId, edgeStrength);
+            outline.SetFloat(EdgeWidthId, edgeWidth);
+        }
+
+        /// The timer outline (D48): fractionLeft is the item's time left ÷ its lifetime; the outline empties
+        /// clockwise from 12 o'clock. colour: from LifetimeColour, warming from white to red as it runs out.
+        public void SetTimeLeft(float fractionLeft, Color colour)
+        {
+            if (outline == null) return;
+
+            var f = Mathf.Clamp01(fractionLeft);
+            if (Mathf.Approximately(f, shownFill) && colour == shownColour) return;
+            shownFill = f;
+            shownColour = colour;
+            outline.SetFloat(FillId, f);
+            outline.SetColor(OutlineColorId, colour);
         }
 
         public void SetInteractable(bool value)
@@ -132,14 +216,46 @@ namespace Recreo.Gameplay
             group.blocksRaycasts = value && !dragging;
         }
 
-        /// The last seconds before the item disappears.
-        public void SetWarning(bool on) => warning = on;
+        /// A mystery item (D52): a dark silhouette and "???" until it is pointed at or picked up, then its colours fade
+        /// in over revealSeconds (game time).
+        public void SetMystery(bool on, Color silhouette, float revealSeconds)
+        {
+            mystery = on;
+            this.revealSeconds = revealSeconds;
+            silhouetteColour = silhouette;
+            nameLabel.text = on ? "???" : displayName;
+            ApplySilhouette(on ? 1f : 0f);
+        }
 
-        /// A golden item (Challenge mode, D40). The glow pulses and the sparkle plays on game time, so they freeze while
-        /// paused. The red warning frame still wins in the last seconds.
+        /// Shows a mystery item's colours and name (D52). Does nothing for an ordinary item.
+        public void Reveal(bool instantly = false)
+        {
+            if (!mystery) return;
+
+            mystery = false;
+            if (!forceBubble) nameLabel.text = displayName;
+            if (instantly || !isActiveAndEnabled)
+            {
+                ApplySilhouette(0f);
+                return;
+            }
+            StartCoroutine(UiTween.Run(revealSeconds, false, Ease.OutCubic, k => ApplySilhouette(1f - k)));
+        }
+
+        void ApplySilhouette(float amount)
+        {
+            if (outline != null)
+            {
+                outline.SetColor(SilhouetteColorId, silhouetteColour);
+                outline.SetFloat(SilhouetteId, amount);
+            }
+            else icon.color = Color.Lerp(Color.white, silhouetteColour, amount);
+        }
+
+        /// A golden item (Challenge mode, D40). The glow pulses and the sparkle plays on game time, so they freeze
+        /// while paused.
         public void SetGolden(bool on)
         {
-            golden = on;
             if (glow != null)
             {
                 if (glowPulse != null) StopCoroutine(glowPulse);
@@ -165,19 +281,43 @@ namespace Recreo.Gameplay
             dropHandled = true;
             SetInteractable(false);
             StopMotion();
+            Reveal(true);
             motion = StartCoroutine(ShrinkInto(bin, acceptSeconds, done));
         }
 
         /// Missed item: show a note in the bubble (e.g. "Belongs in: Paper") at full size for a moment, then fly
-        /// into its correct bin, then hide and call done (D32).
-        public void VanishInto(RectTransform bin, string note, Action done = null)
+        /// into its correct bin, then hide and call done (D32). With rescued (D54), a tap on it while it holds or
+        /// flies calls rescued; it then holds long enough for rescueWindowSeconds to pass even with Reduce animations.
+        public void VanishInto(RectTransform bin, string note, Action done = null, Action rescued = null,
+            float rescueWindowSeconds = 0f)
         {
             SetInteractable(false);
             StopMotion();
-            warning = false;
+            Reveal(true);
+            SetTimeLeft(0f, Color.clear);
             nameLabel.text = note;
             forceBubble = true;
-            motion = StartCoroutine(HoldThenShrinkInto(bin, done));
+            rescueAction = rescued;
+            var hold = missedHoldSeconds;
+            if (rescued != null)
+            {
+                group.blocksRaycasts = true; // a tap must reach it, though it can't be dragged
+                hold = Mathf.Max(missedHoldSeconds, rescueWindowSeconds - (UiTween.Reduced ? 0f : vanishSeconds));
+            }
+            motion = StartCoroutine(HoldThenShrinkInto(bin, hold, done));
+        }
+
+        /// A rescued item (D54): back to full size at its spot, its name shown again, and draggable.
+        public void Rescue()
+        {
+            StopMotion();
+            rescueAction = null;
+            forceBubble = false;
+            nameLabel.text = displayName;
+            rect.localScale = Vector3.one;
+            shownFill = -1f;
+            SetInteractable(true);
+            motion = StartCoroutine(UiTween.Move(rect, rect.anchoredPosition, homePosition, returnSeconds));
         }
 
         /// End of a run: shrink away where it is.
@@ -188,16 +328,34 @@ namespace Recreo.Gameplay
             motion = StartCoroutine(ShrinkAway(done));
         }
 
-        public void OnPointerEnter(PointerEventData eventData) => hovered = true;
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            hovered = true;
+            if (interactable) Reveal();
+        }
+
         public void OnPointerExit(PointerEventData eventData) => hovered = false;
 
-        // A tap without a drag shows the name for a moment (touch screens have no hover).
-        public void OnPointerClick(PointerEventData eventData) => tapUntil = Time.unscaledTime + tapBubbleSeconds;
+        // A tap without a drag shows the name for a moment (touch screens have no hover); on a missed item that can
+        // still be caught, it rescues it (D54).
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (rescueAction != null)
+            {
+                var rescue = rescueAction;
+                rescueAction = null;
+                rescue();
+                return;
+            }
+            if (interactable) Reveal();
+            tapUntil = Time.unscaledTime + tapBubbleSeconds;
+        }
 
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (!interactable) return;
 
+            Reveal();
             StopMotion();
             dragging = true;
             dropHandled = false;
@@ -225,6 +383,20 @@ namespace Recreo.Gameplay
             DragEnded?.Invoke(this);
         }
 
+        void OnDestroy()
+        {
+            ReleaseSlot();
+            if (outline != null) Destroy(outline);
+        }
+
+        void ReleaseSlot()
+        {
+            if (slot == null) return;
+            if (stage != null) stage.Return(slot);
+            slot = null;
+            shownFill = -1f;
+        }
+
         IEnumerator ShrinkInto(RectTransform bin, float seconds, Action done)
         {
             var parent = (RectTransform)rect.parent;
@@ -235,11 +407,15 @@ namespace Recreo.Gameplay
             done?.Invoke();
         }
 
-        IEnumerator HoldThenShrinkInto(RectTransform bin, Action done)
+        IEnumerator HoldThenShrinkInto(RectTransform bin, float holdSeconds, Action done)
         {
-            for (var t = 0f; t < missedHoldSeconds; t += Time.deltaTime) yield return null;
-            forceBubble = false; // the note fades out while the card flies
-            yield return ShrinkInto(bin, vanishSeconds, done);
+            for (var t = 0f; t < holdSeconds; t += Time.deltaTime) yield return null;
+            forceBubble = false; // the note fades out while the item flies
+            yield return ShrinkInto(bin, vanishSeconds, () =>
+            {
+                rescueAction = null;
+                done?.Invoke();
+            });
         }
 
         IEnumerator ShrinkAway(Action done)
@@ -250,7 +426,7 @@ namespace Recreo.Gameplay
             done?.Invoke();
         }
 
-        // The stars grow out from the card and fade, once.
+        // The stars grow out from the item and fade, once.
         IEnumerator Sparkle()
         {
             foreach (var star in sparkles) star.gameObject.SetActive(true);

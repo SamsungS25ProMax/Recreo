@@ -12,13 +12,12 @@ namespace Recreo.Gameplay
     /// where each item appears, keeps track of which card is which item, reports drops and misses, and plays the
     /// results: into the bin, back where it came from, or flying to its correct bin when missed. It holds no
     /// rules: SortingController and ChallengeController decide, then call Accept, Reject or ShowMissed.
+    /// The item size, spacing, warning time and timer-outline look come from PlayFieldConfig, read as they are used,
+    /// so a change in the sandbox reaches the next item (the outline colour at once). FreeSpot finds a free place for
+    /// the skill check token (D56).
     public class ItemFieldPresenter : IDisposable
     {
-        /// An item blinks for its last seconds before it disappears.
-        public const float WarningSeconds = 2f;
-        /// Items don't appear closer than this to each other (canvas units).
-        const float MinDistance = 230f;
-
+        readonly PlayFieldConfig look;
         readonly ItemLayerView layer;
         readonly IReadOnlyList<BinView> bins;
         readonly HintView hint;
@@ -30,10 +29,14 @@ namespace Recreo.Gameplay
         readonly HashSet<FieldItem> warned = new();
         ItemField field;
         FieldItem guideItem;
+        bool frozen;
+        // Missed items that can still be tapped while they fly to their bin (D54): their outline is left alone.
+        readonly HashSet<FieldItem> rescuable = new();
 
-        public ItemFieldPresenter(ItemLayerView layer, IReadOnlyList<BinView> bins, HintView hint,
+        public ItemFieldPresenter(PlayFieldConfig look, ItemLayerView layer, IReadOnlyList<BinView> bins, HintView hint,
             ILocalizationService text, Random random)
         {
+            this.look = look;
             this.layer = layer;
             this.bins = bins;
             this.hint = hint;
@@ -42,6 +45,12 @@ namespace Recreo.Gameplay
 
             foreach (var bin in bins) bin.ItemDropped += OnItemDropped;
         }
+
+        /// How long the end of a level or run waits for the last animation (a missed item's note and flight) before
+        /// the results open (PlayFieldConfig).
+        public float ResultsDelaySeconds => look.ResultsDelaySeconds;
+        /// How long a rescued item stays before it is missed for good (D54).
+        public float RescueLifetimeSeconds => look.RescueLifetimeSeconds;
 
         /// An item was dropped on a bin. The controller judges it.
         public event Action<FieldItem, BinView> Dropped;
@@ -65,14 +74,18 @@ namespace Recreo.Gameplay
             field = null;
         }
 
-        /// Every frame: blink the items whose time is nearly up (and announce each one once, for its sound).
-        public void Tick()
+        /// Every frame: each item's timer outline shows its time left (D48); an item whose time is nearly up is
+        /// announced once, for its sound.
+        public void Tick(float deltaSeconds)
         {
             foreach (var pair in views)
             {
-                var warn = !pair.Key.Held && pair.Key.IsAboutToVanish(WarningSeconds);
-                pair.Value.SetWarning(warn);
-                if (warn && warned.Add(pair.Key)) EventBus<ItemWarned>.Publish(new ItemWarned());
+                var item = pair.Key;
+                if (rescuable.Contains(item)) continue;
+                var left = item.LifetimeSeconds > 0f ? item.TimeLeft / item.LifetimeSeconds : 0f;
+                pair.Value.SetTimeLeft(left, frozen ? look.FreezeColor : LifetimeColour.For(left, look));
+                var warn = !item.Held && item.IsAboutToVanish(look.WarningSeconds);
+                if (warn && warned.Add(item)) EventBus<ItemWarned>.Publish(new ItemWarned());
             }
         }
 
@@ -85,7 +98,16 @@ namespace Recreo.Gameplay
             if (view != null) view.AcceptInto(bin.DropPoint, () => Object.Destroy(view.gameObject));
         }
 
-        /// Shows an item's card as golden (Challenge mode, D40): gold frame, glow and a short sparkle.
+        /// Shows an item as a mystery item (D52): a silhouette and "???" until it is pointed at or picked up.
+        public void MarkMystery(FieldItem item)
+        {
+            if (views.TryGetValue(item, out var view)) view.SetMystery(true, look.SilhouetteColor, look.MysteryRevealSeconds);
+        }
+
+        /// The Freeze power-up (D53): while on, every item's outline is icy blue (its countdown is held by the field).
+        public void SetFrozen(bool on) => frozen = on;
+
+        /// Shows an item as golden (Challenge mode, D40): a glow and a short sparkle.
         public void MarkGolden(FieldItem item)
         {
             if (views.TryGetValue(item, out var view)) view.SetGolden(true);
@@ -110,24 +132,46 @@ namespace Recreo.Gameplay
         }
 
         /// A missed item shows a short note, flies into its correct bin (D32) and disappears; the bin shows
-        /// the feedback when it lands.
-        public void ShowMissed(FieldItem item, string note, string feedback)
+        /// the feedback when it lands. With rescued (D54), a tap on it while it holds and flies calls rescued (the
+        /// controller decides, then calls Rescue), and landed is called if it lands; until then it stays on the field.
+        public void ShowMissed(FieldItem item, string note, string feedback, Action rescued = null, Action landed = null)
         {
-            var view = Take(item);
-            ClearGuideFor(item);
-            var bin = BinFor(item.Data.Category);
-            if (view == null) return;
-
-            if (bin == null || !bin.isActiveAndEnabled)
+            if (!views.TryGetValue(item, out var view))
             {
-                view.FadeOut(() => Object.Destroy(view.gameObject));
+                landed?.Invoke();
                 return;
             }
+            ClearGuideFor(item);
+            var bin = BinFor(item.Data.Category);
+            if (bin == null || !bin.isActiveAndEnabled)
+            {
+                Take(item);
+                view.FadeOut(() => Object.Destroy(view.gameObject));
+                landed?.Invoke();
+                return;
+            }
+
+            if (rescued == null) Take(item);
+            else rescuable.Add(item);
             view.VanishInto(bin.DropPoint, note, () =>
             {
+                rescuable.Remove(item);
+                Take(item);
                 bin.ShowFeedback(feedback, BinFeedback.Missed);
                 Object.Destroy(view.gameObject);
-            });
+                landed?.Invoke();
+            }, rescued, look.RescueWindowSeconds);
+        }
+
+        /// A rescued item (D54) glides back to its spot and can be dragged again.
+        public void Rescue(FieldItem item)
+        {
+            if (!views.TryGetValue(item, out var view)) return;
+
+            warned.Remove(item);
+            rescuable.Remove(item);
+            view.Rescue();
+            view.SetTimeLeft(1f, frozen ? look.FreezeColor : LifetimeColour.For(1f, look));
         }
 
         /// Removes every card (end of a Challenge run, or Play Again).
@@ -142,6 +186,7 @@ namespace Recreo.Gameplay
             items.Clear();
             taken.Clear();
             warned.Clear();
+            rescuable.Clear();
             ClearGuide();
         }
 
@@ -152,14 +197,29 @@ namespace Recreo.Gameplay
             guideItem = null;
         }
 
+        /// A free place on the field, away from the items on screen (and from extra, e.g. the token itself), for the
+        /// skill check token (D56). Same rules as a new item's place.
+        public Vector2 FreeSpot(params Vector2[] extra)
+        {
+            taken.Clear();
+            foreach (var v in views.Values) taken.Add(v.Home);
+            taken.AddRange(extra);
+            var size = look.ItemSize;
+            return SpawnPositions.Pick(layer.SpawnArea(size), layer.Blocked(size), taken, look.MinSpawnDistance, random);
+        }
+
         void OnSpawned(FieldItem item)
         {
             taken.Clear();
             foreach (var v in views.Values) taken.Add(v.Home);
 
+            var size = look.ItemSize;
             var view = layer.Create();
-            view.SetHome(SpawnPositions.Pick(layer.SpawnArea, layer.Blocked, taken, MinDistance, random));
-            view.Show(text.Get(TextKeys.ItemName(item.Data)), item.Data.Icon);
+            view.SetSize(size, look.ModelOverhang);
+            view.SetHome(SpawnPositions.Pick(layer.SpawnArea(size), layer.Blocked(size), taken, look.MinSpawnDistance, random));
+            view.Show(text.Get(TextKeys.ItemName(item.Data)), item.Data.Model, item.Data.Icon);
+            view.SetOutlineStyle(look.OutlineWidth, look.DarkEdgeStrength, look.DarkEdgeWidth);
+            view.SetTimeLeft(1f, LifetimeColour.For(1f, look));
             view.DragStarted += OnDragStarted;
             view.DragEnded += OnDragEnded;
             views[item] = view;
@@ -184,6 +244,8 @@ namespace Recreo.Gameplay
         void OnDragEnded(DraggableItemView view)
         {
             if (field != null && items.TryGetValue(view, out var item)) field.SetHeld(item, false);
+            // A lid left open by a drag that ended away from the bin closes (one taking an item in stays open).
+            foreach (var bin in bins) bin.CloseLidIfIdle();
         }
 
         DraggableItemView Take(FieldItem item)

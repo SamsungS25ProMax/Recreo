@@ -14,68 +14,112 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 ## Project at a glance (read this first)
 
-*Updated 2026-10-25. A self-contained summary for a new chat session, or for reading this file outside the Unity
+*Updated 2026-10-31, end of session (after the Windows v1.6 build and a handover check). A self-contained summary for a new chat session, or for reading this file outside the Unity
 project (for example in the report folder). The details are in the sections it points to.*
 
 **What Recreo is.** The developer's UiTM final-year project (BSc Multimedia Computing): a 2D drag-and-drop
 waste-sorting game that teaches adults (18+) to sort household waste into Malaysia's four recycling bins: Kertas
 (Paper, blue), Plastik & Logam (Plastic & Metal, orange), Kaca (Glass, brown) and Sisa Am (General Waste, grey). Made
-in Unity 6.3 (2D, uGUI) for Windows, Web and Android. Malay by default, English in Settings. The evaluation measures
+in Unity 6.3 (2D UI with live 3D items and bins since v1.5) for Windows, Web and Android. Malay by default, English in Settings. The evaluation measures
 **motivation only**, with the RIMMS questionnaire (12 items on Keller's ARCS model) in a beta test with about 30 adults.
+**Keller's ARCS model is the project's framework** (D55, 31 Oct): the IPO model is being removed from the report, and
+Chapter 4 explains the features through ARCS (§A9).
 
 **The report.** Chapters 1–3 were rewritten on 11–19 Oct 2026 (Chapter 1 v5.4, Chapter 2 v1.6, Chapter 3 v1.3) and are
-complete; they are the reference, and the game changes where the two differ. Chapters 4–6 are written from this log:
+complete; they are the reference, and the game changes where the two differ. The current file is
+`FYP_Report_v11_REFINED_v2.pdf` (31 Oct); its Chapter 3 describes the game as of v1.3, so everything since is a
+Chapter 4 design change (§A6). Chapters 4–6 are written from this log:
 Part A → Chapter 4 (Design and Development), Part B → Chapter 5 (Result and Analysis), Part C → Chapter 6 (Conclusion
 and Recommendation). Report changes caused by later decisions are listed in `REPORT_CHANGES.md`. The supervisor's
 change requests arrive as `GAME_UPDATE_*.md` files. Final submission: around January 2027.
 
-**Where the game is now.** **v1.4** (Player Settings 1.4, Android code 5), committed to Git on 29 Oct 2026 as "Recreo
-v1.4" and pushed to the developer's private GitHub backup. That commit also holds the v1.3 work, which was never
-committed on its own. Of v1.4's eight steps (`GAME_UPDATE_2026-10-22.md`, Iteration 12), steps 0–6 are done; step 7
-(builds and phone checks) and step 8 (final logs) are **on hold** (the developer's choice, 29 Oct). Next: **v1.5**
-(Iteration 13): `GAME_UPDATE_2026-10-24.md` and the developer's 3D items and bins.
+**Where the game is now.** **v1.6** (Player Settings 1.6, Android code 7), built on 31 Oct 2026 (Iterations 15–16, and
+a Windows build of it in Iteration 17), on
+top of **v1.5** (29 Oct, Iteration 13: 3D items and bins, `GAME_UPDATE_2026-10-24.md`) and the sandbox (30 Oct,
+Iteration 14). **All three were committed on 3 Nov 2026 as "Recreo v1.6"** (the developer's request; they push it themselves). v1.6: End Game in the pause menu (D49), the nickname asked on the
+Challenge end card (D50), and four play-field extras: a Skill check quick-time event (D56, which replaced the first
+version, the Perfect drop, D51, after the developer played it), Mystery items (D52), Freeze with a meter (D53, D57)
+and Rescue (D54). v1.4 was committed and pushed on 29 Oct as "Recreo v1.4" (`aa737ee`, with the v1.3 work). v1.4's step 7
+(builds and phone checks) and step 8 (final logs) are **on hold** (the developer's choice, 29 Oct).
 
-**The game as built (v1.3 plus v1.4 steps 0–6).**
+**The game as built (v1.6).**
 - **Main menu:** Play opens a mode choice, *Kembara* (Journey) or *Cabaran* (Challenge); How to Play; icons for the
   Recycling Guide, Achievements, Leaderboard and Settings; Quit; the version number.
 - **Journey:** three levels in real-life settings (university campus, home kitchen, gotong-royong) with 2 / 3 / 4 bins,
   6 / 12 / 18 items and 45 / 60 / 80 s. After a 3-2-1, items appear at random spots (2 / 3 / 4 at once, lasting
-  10 / 8 / 6 s, blinking before they vanish). Points: +10 first try, +5 second, +2 later, plus a time bonus; a wrong
-  drop sends the item back, and the guide explains the right bin after repeated mistakes; a missed item flies into its
-  bin. Results: score, time bonus, total, personal best, missed items, contamination rate, 0–3 stars (first-try
-  accuracy), a Malaysian recycling fact, and Menu / Retry Level / Next Level. Finishing Level 3 asks for a nickname.
+  10 / 8 / 6 s). Each item is a slowly spinning 3D model with a white outline that drains like a clock and turns
+  yellow, orange and red before it vanishes; a bin's lid opens while an item is dragged over it. Points: +10 first
+  try, +5 second, +2 later, plus a time bonus; a wrong drop sends the item back, and the guide explains the right bin
+  after repeated mistakes; a missed item flies into its bin. Results: score, time bonus, total, personal best, missed
+  items, 0–3 stars (first-try accuracy), a Malaysian recycling fact, and Menu / Retry Level / Next Level. Finishing
+  Level 3 asks for a nickname.
+- **Play-field extras (v1.6, both modes):** a gold **skill check token** appears now and then (once per level by
+  default; each level's count is set in the Sandbox); tapping it pauses the game for **5 skill check rounds** (Space or
+  tap when the needle is in the green, each round harder), and the hits give a **points multiplier** for the next 5
+  sorts (×1.2 to ×2; in Challenge also +1 s per hit); **Mystery items** drawn as a dark silhouette until pointed at (from Level 2; +5 or
+  +1 s on a first try); **Freeze**, earned by 5 first-try sorts in a row (a ring around its button fills as you go),
+  stops every item's countdown for 3 s (button or F); a missed item can be **rescued** with a tap while it flies to its bin (it comes back for 3 s and earns half).
 - **Challenge:** all four bins and 36 items; 60 s, +10 points and +2 s per first-try sort, 3 lives, faster every 5
-  sorts; a combo (+15) after 5 first-try sorts in a row; rare golden items (double points, +3 s); a best score and a
-  device-only top-10 leaderboard for players who finished Journey and chose a nickname.
+  sorts; a combo (+15) after 5 first-try sorts in a row; rare golden items (double points, +3 s, 60 % of the time); a
+  best score and a
+  device-only top-10 leaderboard for players who finished Journey and chose a nickname (a player with no nickname is
+  asked on the end card; the Leaderboard screen has no Change nickname since v1.6).
 - **Progress:** a Recycling Guide of 36 item cards unlocked by first-try sorts; 10 achievements; personal bests per
   level and rank titles from the best stars (Perantis Kitar Semula, Pengasing Bijak, Pakar Kitar Semula, Wira Sisa).
-- **Feedback and polish:** points or "Salah" at the bins, a contamination meter on each bin, a streak message, pop-up
+- **Feedback and polish:** points or "Salah" at the bins, opening bin lids, a streak message, pop-up
   panels, a scene fade, button press feedback, an animated results card, menu idle motion, sounds for every event and
   three music tracks.
 - **Settings:** language, music and sound-effects volume, a "Kurangkan animasi" (Reduce animations) checkbox, Reset
-  progress (keeps the leaderboard) and Clear leaderboard. The pause menu has Resume, Restart, Settings and Menu.
-- **Art and sound:** placeholder item photos (Wikimedia Commons) and generated icons; Kenney CC0 sound effects and
-  MintoDog CC0 music. The developer's Blender renders of the items and bins (in `Assets/_Project/Recreo3DAsset/`) are
-  not used yet.
+  progress (keeps the leaderboard) and Clear leaderboard. The pause menu has Resume, Restart, Settings and End Game
+  (v1.6: a level ends with its results, a Challenge run as at 0:00).
+- **Art and sound:** 3D models of the 36 items (generated with Claude's help through a Blender add-on and checked by
+  the developer) and the 4 bins (modelled by the developer), live 3D in play, renders and stills elsewhere (D46, D48);
+  placeholder CC0 background photos and generated icons; Kenney CC0 sound effects and MintoDog CC0 music.
 
 **Code and quality.** Loosely coupled layers: data (ScriptableObjects), models (plain C#), passive views, controllers,
-and one installer per scene, with an event bus between features (`UNITY_ARCHITECTURE.md`). 226 automated unit tests
-pass (25 Oct 2026), and the features have been checked in Play Mode in the Editor (§A10, which also lists what hasn't:
-a real mouse or touch drag, the sounds by ear, anything on a phone). Only a Windows v1.2 build exists so far.
+and one installer per scene, with an event bus between features (`UNITY_ARCHITECTURE.md`). Every value that changes
+how the game looks or plays can be tuned by hand in the Inspector, all in one window, **Recreo → Sandbox** (30 Oct
+2026; `UNITY_ARCHITECTURE.md` §9). 294 automated unit tests pass (31 Oct 2026), and the features have been checked in Play Mode in the Editor (§A10, which also lists what hasn't:
+a real mouse or touch drag, the F and Space keys, the sounds by ear, anything on a phone, the 3D frame time on Web and Android). **A Windows build of
+v1.6 exists** (31 Oct 2026, `Builds/Windows_v1.6/Recreo.exe`, zipped as `Builds/Recreo_v1.6_Windows.zip`, 52.7 MB),
+made for the developer to send to their lecturer to test; the older Windows v1.2 build is kept. No Web or Android
+build yet.
 
 **What comes next.**
-1. v1.4 step 7: Version 1.4 and Android code 5; Windows, Web and Android builds; checks on the developer's phone
-   (touch, keyboard, layout, Android Back button). To be done in a new session.
-2. v1.4 step 8: the final logs pass for v1.4.
-3. `GAME_UPDATE_2026-10-24.md`, planned first: six item swaps, the Blender item pictures, and removing the contamination
-   rate and the bin meter. Its decision numbers D42–D44 are already used here, so it becomes D45–D47 (next free: D45).
-4. Then the beta test (December) and Chapters 4–6.
+1. The developer tests v1.5 and v1.6 (in the Editor and in the Windows v1.6 build, which they are sending to their
+   lecturer) and says when to commit them (don't commit before). The developer said on 31 Oct: "I'll test it myself,
+   I don't report anything that mean it's good": no report from them means no problem was found; don't re-test what
+   they are testing unless asked.
+2. The Web and Android builds and the phone checks (v1.4 step 7, on hold; a Windows build of v1.6 was made on 31 Oct
+   for the lecturer): the developer's phone (touch, keyboard, layout, Android Back button) and the 3D frame time.
+3. The final logs pass (v1.4 step 8, on hold).
+4. Then the beta test (December) and Chapters 4–6. Next free decision number: D58.
 
-**Waiting on the developer:** listening to the sounds and music; watching the v1.4 animations by eye; reviewing the
-Malay draft texts and item classifications; their own beta-test notes; which proposed ideas in §C3 to build.
+**Open threads (end of the 31 Oct session).**
+- **Nothing is half-built.** The code compiles, 294 / 294 tests pass, every scene and prefab is saved, and the docs
+  describe the game as it is. No Unity object or script is waiting to be wired.
+- **The lecturer's test.** The developer is sending `Builds/Recreo_v1.6_Windows.zip` to their lecturer. Feedback will
+  come through the developer (perhaps as a `GAME_UPDATE_*.md` file, like the supervisor's). Treat it like supervisor
+  feedback: plan it, ask what's unclear, record new decisions from D58, and make a new build with a new version
+  (v1.7) when the game changes.
+- **A question the developer hasn't answered yet (31 Oct):** should How to Play explain the v1.6 extras (the skill
+  check token, the Freeze meter, mystery silhouettes, the rescue tap)? It's idea 13 in §C3. Don't build it unless they
+  say yes.
+- **How the developer works now:** they test everything themselves and only report problems ("I dont report anything
+  that mean it's good"); don't drive long play-throughs of things they are testing. No commit until they say so.
+- **All `GAME_UPDATE_*.md` files are applied** (10-19 in Iteration 11, 10-22 in Iteration 12, 10-24 in Iteration 13;
+  10-11 is historical). A newer one is new work.
+
+**Waiting on the developer:** their lecturer's feedback on the Windows v1.6 build; an answer on explaining the v1.6
+extras in How to Play (§C3 idea 13); testing v1.5 (the 3D items and bins, the timer outline, the lids) and v1.6 (End Game,
+the nickname on the Challenge end card, the skill check, Mystery, Freeze and its meter, Rescue, with a real mouse and
+the F and Space keys) and
+the go-ahead to commit; listening to the sounds and music; watching the animations by eye; reviewing the Malay draft texts (now
+including the six new items) and item classifications; their own beta-test notes; which proposed ideas in §C3 to
+build.
 
 **Where to look.** Live status and every session's notes: §A3 (*Current status*, then the latest iteration).
-Decisions D1–D44: §A6. Scripts: §A4. Storyboard trace: §A7. Assets and licences: §A8. Tests: §A10. Future work: §C3.
+Decisions D1–D57: §A6. ARCS mapping: §A9. Scripts: §A4. Storyboard trace: §A7. Assets and licences: §A8. Tests: §A10. Future work: §C3.
 In the Unity project also: `GAME_SYSTEMS.md` (how every mechanic works, for the developer), `REPORT_CHANGES.md`,
 `UNITY_ARCHITECTURE.md`, `CLAUDE.md` (rules for AI sessions).
 
@@ -105,11 +149,12 @@ The sample report gives each tool a short paragraph plus a screenshot of its int
 |---|---|---|---|
 | Unity Editor | 6000.3.25f1 (Unity 6.3), URP 17.3.0, 2D Renderer | Building and assembling the game | ⬜ |
 | C# / Visual Studio | — | Writing scripts | ⬜ |
-| AI image generator (tool ⬜ to choose) | — | Final graphic assets in a clean, flat style (D19); disclose in the report | ⬜ |
-| Canva or another image editor | — | Cleaning up, cropping and cutting out the AI images (if needed) | ⬜ |
+| Blender | 4.4.3 | The 3D models (D46): the 36 item models were generated with Claude's help through a Blender add-on and checked by the developer; the 4 bins were modelled by the developer (report v11 §3.2.2). Exported as FBX for the live 3D in play (D48) and as 512 × 512 renders for the item pictures | ⬜ |
+| AI image generator (tool ⬜ to choose) | — | Final 2D assets other than the items and bins (backgrounds, buttons, icons) in a clean, flat style (D19, narrowed by D46); disclose in the report | ⬜ |
+| Canva | — | Listed in the report's Table 3.7: cleaning up, cropping and cutting out 2D images (if needed) | ⬜ |
 | Audacity | — | Sound assets | ⬜ |
 | Git + GitHub (private repository) | Git 2.52 | Version control and an off-computer backup; Claude Code and MCP files are left out by `.gitignore` (2026-10-13) | ⬜ |
-| Claude Code + Funplay Unity MCP | — | AI-assisted scene setup, scripting and verification (disclose as with the Ch3 wireframes) | ⬜ |
+| Claude Code + Funplay Unity MCP | — | AI-assisted scene setup, scripting and verification (disclose as with the Ch3 wireframes); Claude also generated the item models through a Blender add-on (D46) | ⬜ |
 
 Supporting packages: uGUI 2.0.0 (includes TextMeshPro), Input System 1.20.0, Unity Test Framework 1.6.0.
 
@@ -117,7 +162,7 @@ Build targets:
 
 | Target | Purpose | Status |
 |---|---|---|
-| Windows standalone (64-bit, offline .exe) | Main build | ✅ v1.2, 2026-10-11: `Builds/Windows_v1.2/Recreo.exe`, 105.2 MB, 0 errors, 0 warnings, 12-second headless start-up test clean. The v1.1 build is kept in `Builds/Windows/` |
+| Windows standalone (64-bit, offline .exe) | Main build | ✅ **v1.6, 2026-10-31:** `Builds/Windows_v1.6/Recreo.exe`, 136.4 MB, 0 errors, 0 warnings, built in 76 s (Mono, Direct3D 12, full-screen window by default); for sending, `Builds/Recreo_v1.6_Windows.zip` (52.7 MB, 200 files in a `Recreo_v1.6` folder, without `Recreo_BurstDebugInformation_DoNotShip`, which Unity says not to ship). Started in a 1280 × 720 window: main menu ("v1.6"), mode choice and Level 1 with the 3D items seen; the player log has no game errors (only Unity's analytics servers unreachable). Made for the developer's lecturer to test. Earlier: ✅ v1.2, 2026-10-11: `Builds/Windows_v1.2/Recreo.exe`, 105.2 MB, 0 errors, 0 warnings, 12-second headless start-up test clean. The v1.1 build is kept in `Builds/Windows/` |
 | Web (WebGL) | Beta testing from a link, on computers, phones and tablets; also how Apple (iPhone, iPad, Mac) users play (D16) | ⬜ Settings prepared (gzip with decompression fallback, 1280×720 page); needs Unity's *Web Build Support* module, which is not installed |
 | Android (APK) | Native app for Android phones and tablets, installed directly from the APK file (D16) | ⬜ Needs Unity's *Android Build Support* module (with the Android SDK, NDK and OpenJDK). Still to do: lock to landscape, make the Back button act like Pause / Back, check text size on a small phone |
 
@@ -134,7 +179,7 @@ GDLC, with the production iterations below as evidence of the iterative cycle.
 | Pre-production | Flowchart, storyboard, level/scoring design, asset list | Proposal semester | Report Ch 3 |
 | Production | See iteration log (A3) | from 2026-10-07 | A3 |
 | Testing | Alpha (A10), beta (Part B) | Alpha from 2026-10-07 | A10 |
-| Release | Windows, Web and Android builds from one project (D16); Web build for beta testing | Windows 2026-10-11; Web and Android pending | A1 |
+| Release | Windows, Web and Android builds from one project (D16); Web build for beta testing | Windows 2026-10-11 (v1.2) and 2026-10-31 (v1.6, sent to the lecturer); Web and Android pending | A1 |
 
 Semester 6 plan (draft, 2026-10-11; adjust to the faculty's dates when known). Final submission around
 **January 2027**.
@@ -160,51 +205,70 @@ Version numbers, shown bottom-left on the main menu (read from Player Settings �
 | v1.2 | 2026-10-11 | Contamination rate, Recycling Guide, Challenge mode, real-life settings, harder levels | 4 |
 | v1.3 | 2026-10-17 | New main menu with a mode choice, lower bins, items that appear and disappear (feedback at the bins, names on hover, countdown, streak), item photos, sound effects; on 18 Oct (before the developer's test and commit) a sound slot for every event and Retry Level; on 22 Oct the Level 2 fact from the refined report (D36). Android version code 4 | 7–11 |
 | v1.4 | 2026-10-29 | Background music; UI animation with a Reduce animations setting (D37); personal bests and rank titles (D38); a contamination meter on each bin (D39); Challenge combo and golden item (D40); nickname and device-only leaderboard (D41); pause menu Restart and Settings (D42); results buttons Menu, Retry, Next (D43); sound sliders (D44). Android version code 5. Committed with the v1.3 work on 29 Oct; builds (step 7) on hold | 12 |
+| v1.5 | 2026-10-29 | 3D items and bins (D46, D48): spinning items, a timer outline instead of the card and blink, bin lids that open on drag-over; six items swapped (D45); the Blender item pictures; the contamination rate and bin meters removed (D47); golden items last 60 % of the time (D40). Android version code 6. Committed with v1.6 on 3 Nov | 13 |
+| v1.6 | 2026-10-31 | End Game in the pause menu (D49); the nickname asked on the Challenge end card, Change nickname removed (D50); a skill check quick-time event (D56, replacing the Perfect drop, D51), Mystery items (D52), Freeze with a meter (D53, D57), Rescue a missed item (D54). Android version code 7. Committed on 3 Nov 2026 as "Recreo v1.6" (with v1.5 and Iteration 14's sandbox). Windows build made on 31 Oct for the lecturer (Iteration 17) | 15–17 |
 
 Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
 
-**As of 2026-10-25, after Iteration 11 and steps 0–6 of Iteration 12 (v1.4, in progress; steps 7–8 to come), plus the
-Reduce animations checkbox. Step 7 starts in a new session.**
+**As of 2026-10-31, after Iteration 17 (the Windows v1.6 build). v1.4's steps 7–8 (builds, final logs) are on hold.**
 
-- **Version:** v1.4 (Player Settings → Version 1.4, Android version code 5; set 29 Oct 2026). Chapter 3's wireframes
+- **Version:** v1.6 (Player Settings → Version 1.6, Android version code 7; set 31 Oct 2026). Chapter 3's wireframes
   come from v1.3 screenshots.
-- **Git:** "Recreo v1.4" committed and pushed on 29 Oct 2026 at the developer's request (Iterations 7–12: v1.3 and
-  v1.4 together). Work after that is uncommitted. **Don't commit or push again until the developer says so.**
-- **Unit tests:** 226 / 226 Edit Mode tests pass (2026-10-25, after Iteration 12 step 6).
+- **Git:** "Recreo v1.4" (`aa737ee`) committed and pushed on 29 Oct 2026 at the developer's request (Iterations 7–12).
+  **"Recreo v1.6" committed on 3 Nov 2026** at the developer's request, with v1.5 (Iteration 13), the sandbox
+  (Iteration 14) and v1.6 (Iterations 15–17); the developer pushes it themselves. The `Archive/` folder at the project
+  root (outside `Assets`: the archived item assets, photos and contamination scripts) went into that commit as a
+  backup. Don't commit or push later work until the developer says so.
+- **Unit tests:** 294 / 294 Edit Mode tests pass (2026-10-31, after Iteration 16).
+- **Framework:** ARCS (D55). §A9 maps every feature to Keller's twelve ARCS subcategories; the IPO model is being
+  removed from the report by the developer (`REPORT_CHANGES.md` §8 lists where it appears).
+- **Sandbox:** Recreo → Sandbox (tuning) shows every tunable value, including v1.6's (`PlayFieldConfig`,
+  `ScoringConfig`, `ChallengeConfig`, and on each level how many skill check tokens appear, when and for how long).
 - **Waiting on the developer:**
-  - their beta-test report on v1.3;
-  - reviewing the new Malay Level 2 fact (D36), which is a draft;
-  - listening to the background music (the MintoDog set they chose on 22 Oct, now in the three slots, §A8);
-  - their OK after each step of v1.4 (`GAME_UPDATE_2026-10-22.md`, Iteration 12, in progress);
-  - reviewing the new Malay strings from steps 2, 4, 5 and 6 (rank titles, best and badges, Mula Semula, the sound
-    labels, "Item emas: {0} daripada {1}", "Kombo!", the leaderboard and nickname text, and "Kurangkan animasi";
-    listed in Iteration 12), all drafts;
-  - listening to the five new sounds from step 6 (star pop, new best, rank up, combo, golden item; §A8);
-  - watching the v1.4 animations by eye (the checks read the values frame by frame; §A10);
-  - listening to the sounds and swapping any that don't fit (`AudioConfig`, how-to in `GAME_SYSTEMS.md` §3.5);
-  - which of the proposed ideas in §C3 to build, if any;
-  - reviewing the Malay text and the ⚠ item classifications (§A7).
-- **Not yet seen in Play Mode:** a real mouse drag and a touch tap (tests send drops
-  to the bin directly); the clock-low, time-up, pick-up, guide, achievement, new-record and Recycling Guide card
-  sounds.
-- **Builds:** only the Windows v1.2 build exists (`Builds/Windows_v1.2/`). No v1.3 build. The developer installed
-  Unity's Web Build Support and Android Build Support (with OpenJDK and the Android SDK & NDK) on 2026-10-22; the
-  first Web and Android builds come with v1.4 (Iteration 12, step 7), needed before the alpha platform tests
-  (TC01–TC07 and TC30 on each platform, Chapter 3 Table 3.8) and the beta test.
-- **Report:** Chapters 1–3 were rewritten on 11–19 Oct 2026 (Chapter 1 v5.4, Chapter 2 v1.6, Chapter 3 v1.3), are
-  complete, and are now the reference: where the game and the refined report differ, the game changes. Any changes
-  the supervisor asks for will come from the developer as a markdown file (like `GAME_UPDATE_2026-10-19.md`). The
-  final submission (game and Chapters 4–6) is around January 2027.
-- **Next:** v1.4 step 7 (Version 1.4 and Android code 5, Windows / Web / Android builds, checks on the developer's
-  phone), then step 8 (final logs). After that `GAME_UPDATE_2026-10-24.md` (six item swaps, the Blender item
-  pictures from `Assets/_Project/Recreo3DAsset/Recreo3DAssets/`, removing the contamination rate and the bin meter),
-  planned first; its decision numbers D42–D44 are already taken, so it becomes D45–D47.
-- **Good to know:** the Editor's saved language is English (Settings), and Reduce animations is off. The Editor has
-  no nickname, Journey mark or leaderboard saved: the step 5 and 6 tests used made-up names and scores, and the
-  Editor's PlayerPrefs were restored from a backup after each test session (checked identical). The item photos are placeholders, and most
-  need a credit if the game is shared (§A8). `FeedbackView` and `UI_FeedbackPopup` are unused and can be archived.
+  - testing v1.5 and v1.6 by hand (the 3D items and bins, the lids, End Game, the nickname on the Challenge end card,
+    the skill check with a real mouse, a finger and Space, Mystery items at their natural chance, Freeze and its meter
+    with the button and the F key, a Rescue tap) and the go-ahead to commit;
+  - the Malay drafts: v1.6's strings (`pause.end` "Tamatkan Permainan", `results.levelEnded` "Tahap Ditamatkan",
+    `skill.title` "Ujian Kemahiran!", `skill.hint`, `skill.result`, `hud.multiplier` "×{0} · {1} lagi",
+    `feedback.mystery` "Misteri!", `guide.missedNoteRescue` "Ketik untuk selamatkan!", `nickname.joinTitle`,
+    `leaderboard.needNickname`, `leaderboard.empty`), the six new items (D45) and earlier drafts;
+  - listening to the music and the sounds, including v1.6's (§A8), and watching the animations by eye;
+  - which of the proposed ideas in §C3 to build, if any (idea 13, explaining the v1.6 extras in How to Play, was put
+    to them on 31 Oct with no answer yet); the ⚠ item classifications (§A7);
+  - their lecturer's feedback on the Windows v1.6 build.
+- **Not yet seen in Play Mode:** a real mouse drag and a touch tap (tests send pointer events from code); the F and
+  Space keys (simulated keys don't reach an unfocused Game view); Mystery items in Challenge; a mystery or golden item
+  at its natural chance; several sounds (§A10).
+- **Builds:** **Windows v1.6** (31 Oct 2026, Iteration 17): `Builds/Windows_v1.6/Recreo.exe` and the zip to send,
+  `Builds/Recreo_v1.6_Windows.zip` (52.7 MB). The developer is sending it to their lecturer to test; any feedback will
+  come from the developer (probably as a markdown file, like the supervisor's updates). `Builds/` is ignored by Git, so
+  builds are never committed. The Windows v1.2 build (`Builds/Windows_v1.2/`) and an older `Builds/Windows/` are kept.
+  If the game changes before the lecturer's feedback, make a new build with a new version (v1.7) so the two can be told
+  apart; the steps are in `GAME_SYSTEMS.md` §10.6. The developer installed Unity's Web Build
+  Support and Android Build Support (with OpenJDK and the Android SDK & NDK) on 2026-10-22. The first Web and Android
+  builds (v1.4 step 7, on hold) are needed before the alpha platform tests (TC01–TC07 and TC30 on each platform,
+  Chapter 3 Table 3.8) and the beta test, and now also to measure the 3D frame time on a phone and in a browser.
+- **Report:** the current file is `FYP_Report_v11_REFINED_v2.pdf`; its Chapter 3 describes v1.3, so v1.4–v1.6 are
+  Chapter 4 design changes (§A6). `REPORT_CHANGES.md` §8 lists the v1.6 rows and where the IPO model appears. Any
+  changes the supervisor asks for come as a markdown file. Final submission around January 2027.
+- **Next:** the developer's test of v1.5 and v1.6 and the commit when they say so; then the builds and phone checks (on
+  hold). Next free decision number: D58.
+- **Good to know:** the Editor's saved language is English (Settings), and Reduce animations is off. The Editor's
+  PlayerPrefs hold the developer's own progress (on 31 Oct: bests for Levels 1–2, four achievements, Guide cards, a
+  Challenge best of 90; no nickname, Journey mark or leaderboard rows yet). Take a fresh backup at the start of every
+  session (registry `HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo`, read with `reg export`) and never
+  restore an older one: the developer plays between sessions. On 31 Oct every test left them identical to that
+  backup. A built game keeps its own progress under `HKCU\Software\DefaultCompany\Recreo`; back that up too before
+  running a build, and restore it after.
+- **Session tooling:** save the open scene before running the tests (an unsaved scene makes Unity show a "Scene(s) Have
+  Been Modified" dialog that blocks the Editor and the MCP until someone answers it). A build is started from
+  `execute_code` with `EditorApplication.delayCall` + `BuildPipeline.BuildPlayer` (about 80 s) and its result read from
+  `Editor.log`; `GAME_SYSTEMS.md` §10.6 has the steps by hand. Simulated keys (F, Space) don't reach an unfocused Game
+  view, so key shortcuts stay ⚠️ for the developer. The Guide cards the developer had unlocked for the six removed items stay saved but are
+  ignored. The background photos are CC0 placeholders (§A8). `FeedbackView` and `UI_FeedbackPopup` are unused and can
+  be archived. The 3D models are copies: the developer's working files stay in `Assets/_Project/Recreo3DAsset/`.
 
 #### Iteration 0: Planning and architecture (2026-10-07)
 - **Goal:** Confirm Unity feasibility and set up the code architecture before production.
@@ -740,6 +804,257 @@ Reduce animations checkbox. Step 7 starts in a new session.**
     saved data was restored to its state before the check (the developer's own 78 % music volume kept).
 - **Steps 7–8:** to come (version 1.4 and builds; logs).
 
+#### Iteration 13: 3D items and bins, six item swaps, no contamination rate (2026-10-29, v1.5)
+- **Goal:** the developer's request (29 Oct): put v1.4's steps 7 and 8 on hold, commit and push v1.4, then build
+  v1.5: apply `GAME_UPDATE_2026-10-24.md`; swap the waste items and bins to the developer's 3D models; open a bin's lid
+  while an item is dragged over it and close it when the item is dragged away; make the 3D items spin slowly; and give
+  each item a white highlight at its edge that also serves as its timer, turning yellow, orange and red before it
+  disappears.
+- **The developer's answers (29 Oct):** Version 1.4 (Android 5) before the commit and 1.5 (Android 6) at the end; a
+  slow turntable spin while the item is on screen, stopped while it is dragged or the game is paused, and still with
+  Reduce animations; hide the models' English title and keep the game's own name tag (Malay / English); **scrap the
+  blink and the card frame**; the highlight copies the Roblox ProximityPrompt: it follows the item's outline and works
+  like a fill bar that **drains clockwise from 12 o'clock**; white until half the time is left, then yellow (50 %),
+  orange (30 %), red (15 % to empty); golden items keep their glow and sparkle. Later the same day: **a golden item's
+  outline drains faster because it is rare** (chosen: it lasts 60 % of a normal item's time), and update the report's
+  markdown files.
+- **Decision numbers:** the 10-24 update calls its decisions D42–D44, but those were already used (Iteration 12). They
+  became **D45** (item swaps), **D46** (Blender 3D art) and **D47** (contamination rate and bin meters removed); the 3D
+  presentation is **D48** (§A6).
+- **Part 0, v1.4 committed (done 29 Oct):** Version 1.4 and Android code 5 set; the docs brought up to date; commit
+  `aa737ee` "Recreo v1.4" (653 files, the v1.3 work included) pushed to the private GitHub backup.
+- **Part A, six item swaps (D45):**
+  - Six new `WasteItemData` assets in the same level slots and catalog places: `plastic_milk_bottle` (Level 2 #9,
+    Plastic & Metal, ★), `fruit_tray` (#23, Plastic & Metal, ★), `used_paper_towel` (#31, General, ★),
+    `dirty_food_container` (#33, General, ★), `disposable_diaper` (#34, General, not tricky), `plastic_cutlery` (#36,
+    General, ★). Tricky items stay 0 / 3 / 7. Level 2's bins now hold Paper 3, Plastic & Metal 5, Glass 4 items.
+  - The six old item assets archived (not deleted) to `Archive/2026-10-24_items/` at the project root.
+  - Text: the 12 old keys removed, the 12 new ones added (the update's Malay drafts); the Glass sentence is now "Botol
+    dan balang kaca yang kosong boleh dikitar semula." / "Empty glass bottles and jars can be recycled." The other bin
+    sentences and How to Play mention none of the removed items.
+  - Tests that named old ids now use new ones: `ContentTests` (the 10 tricky ids), `GuideMessageTests`
+    (`coffee_jar`), `RecyclingGuideTrackerTests` and `AchievementTrackerTests` (`used_paper_towel`).
+- **Part B, contamination rate and bin meters removed (D47):**
+  - Nothing else used the drop counts (stars and achievements use first-try accuracy), so they went too:
+    `LevelResult` (wrong drops, all drops, percentage), `LevelModel` and `ChallengeModel` (`WrongDropCount`,
+    `DropCount`, `ContaminationRate`, `PerBin`), the meter calls in `SortingController`, `ChallengeController` and
+    `LevelFlowController`, `ResultsView`'s line, `BinView`'s meter, two `TextKeys`.
+  - `Contamination.cs`, `BinContamination.cs` and their two test classes archived to `Archive/2026-10-29_contamination/`;
+    the Challenge drop-count test removed.
+  - `UI_ResultsPanel`: `Contamination` and `ContaminationNote` removed and the gap closed (card 1100 × 940; stars and
+    badges at −455, golden line −425, leaderboard line −475, fact −645). `UI_Bin`: `Meter` removed. Strings
+    `results.contamination`, `results.contaminationNote` and `bin.contamination` removed (188 keys per language).
+- **Part C, the Blender pictures (D46):** the developer's 36 renders copied to `Art/Items/` (Sprite, max 512, no
+  mipmaps) and set as every item's icon; the How to Play example item shows the newspaper render; the 36 Wikimedia
+  placeholder photos archived to `Archive/2026-10-24_item_photos/` once a search showed nothing pointed at them (the
+  How to Play scene still did; it was fixed first). The pictures show in the Recycling Guide and How to Play; in play
+  the items are 3D.
+- **Part D, live 3D (D46, D48):**
+  - **Rendering:** a second URP renderer, `Renderer3D` (Universal Forward, renderer index 1; the 2D renderer stays the
+    default), a `Models3D` layer (8), and a `ModelStage` in Gameplay and Challenge (5000 units to the side, a key and a
+    fill light). Each item and bin gets a small orthographic camera that draws only that layer into a render texture
+    with a transparent background; a `RawImage` in the UI shows it. The UI, drag and drop and every animation stay 2D.
+  - **Assets:** the 36 item FBX and the 4 bin FBX (`FBX/Bins_v2`) copied to `Art/Models/`; textures found by name
+    (copied next to the models); 109 materials extracted as URP Lit, 8 of them set to transparent by hand (the PET
+    bottle, the glass items, the rinsed and dirty containers, the fruit tray, the vinegar); every item and bin model
+    assigned (`WasteItemData.model`, `CategoryCatalog.binModel`).
+  - **Items:** spin 60° per second (one turn in 6 s) on game time; still while held or paused; held at a three-quarter
+    angle with Reduce animations; framed so they never leave the picture while spinning. `UI_ItemCard` lost its `Frame`
+    and `Face`; its `Body/Model` RawImage is 240 × 240.
+  - **Timer outline:** a new UI shader, `Recreo/UI/ItemOutline`: it paints the empty pixels within 5 texels of the item
+    (so the outline follows the item's shape), shows only the part from `1 − fill` to 1 clockwise from 12 o'clock, and
+    adds a thin soft dark edge outside it so the white outline also shows on the light backgrounds (my addition, after
+    the white edge was faint on the campus photo; the developer can turn it off with one value). The colour comes from
+    `LifetimeColour` (white above 55 %, yellow at 50 %, orange at 30 %, red from 15 %; tested). `ItemFieldPresenter.Tick`
+    passes time left ÷ lifetime every frame; `ItemWarned` still fires at 2 s for its (empty) sound slot.
+  - **Bins:** the 3D bins with their English title hidden and the game's name tag on the label panel; the lid
+    (`<NAME>_LidHinge`) turns −110° over 0.2 s when an item is dragged over the bin, closes when it leaves, stays open
+    0.35 s while a dropped item goes in, and every lid closes when a drag ends elsewhere (game time; instant with
+    Reduce animations). `UI_Bin`: `Body/Model` RawImage 400 × 500 (the can draws about 180 × 330 with its bottom
+    quarter off-screen, as D26); the points text moved up to 210.
+  - **Golden items (D40 changed):** `ChallengeConfig.goldenLifetimeFactor` = 0.6; `ChallengeModel.TryMakeGolden`
+    multiplies the golden item's lifetime and time left by it, so its outline drains about 1.7 × faster (tested).
+  - **Bin pictures:** the 4 bins rendered once in Unity to `Art/Bins/` (512 × 512, lid shut, no title) and set as
+    `CategoryCatalog.binPicture`; used for the main menu's decorative bins (now 240 × 240) and the How to Play cards
+    (`CategoryCardView` takes a picture), as the bins' look in the Editor, and as the fallback without a model stage.
+  - **The bins in the Editor (the developer's question, 29 Oct: why can't I see the bins in the Scene view?):** the 3D
+    bins only exist in Play Mode, and outside it each bin's empty `Model` RawImage drew a white box; the four joined
+    into one white rectangle over the bins. `Body/Model` now starts switched off in `UI_Bin` (`BinView.Setup` turns it
+    on) and each scene bin's `Body` shows its picture, so the Editor shows the bins; `BinView.Setup` also takes the
+    picture for the no-stage fallback.
+- **Code (A4):** new `ModelStage` (with `ModelSlot`), `LifetimeColour`, the `ItemOutline` shader and material,
+  `LifetimeColourTests`. Changed: `WasteItemData`, `CategoryCatalog`, `ChallengeConfig`, `ChallengeModel`, `FieldItem`
+  (`LifetimeSeconds` settable inside the game assembly), `DraggableItemView` (rewritten), `BinView`, `Bins`,
+  `ItemLayerView`, `ItemFieldPresenter`, `CategoryCardView`, `HowToPlayController`, `LevelModel`, `LevelResult`,
+  `ResultsView`, `SortingController`, `ChallengeController`, `LevelFlowController`, `TextKeys`,
+  `MotionSettingsService` (comment), `Recreo.asmdef` (the URP runtime references), tests. Archived: `Contamination`,
+  `BinContamination`, `ContaminationTests`, `BinContaminationTests`.
+- **Version:** Player Settings 1.5, Android code 6 (set at the end, as agreed).
+- **Tested:** 221 / 221 Edit Mode tests (226 − 16 contamination tests − 1 drop-count test + 8 `LifetimeColour` + 2
+  golden lifetime + 2 content checks). Play Mode (A10): Level 1, Level 3 and Challenge runs; spin, pause, held items,
+  Reduce animations and the lid sequence read back as values; the timer outline, the golden glow, the missed flight,
+  the results card without the contamination line, the menu, How to Play and the Recycling Guide in screenshots;
+  English and Malay; 16:9 and 19.5:9 (2340 × 1080); frame time in the Editor about 5.3 ms CPU, 1.3 ms GPU. The Editor's
+  PlayerPrefs restored afterwards (checked identical).
+- **Issues found and fixed (A10 defects 15–19):** the models showed their backs; their textures were missing on
+  import; the lid didn't open (the hinge is named `PAPER_LidHinge`, not `LidHinge`); the bins drew at about half the
+  old width with the name tag half off the label panel; and the white box over the bins in the Editor.
+- **Not done:** Level 2 not played since the swap; a real mouse or touch drag; every model watched spinning by eye; the
+  3D frame time on the web build and a phone (with the builds, on hold). v1.5 not committed.
+
+#### Iteration 14: The sandbox, every value adjustable by hand (2026-10-30, still v1.5)
+- **Goal:** the developer's request (30 Oct): "Is there a sandbox setting where I can adjust waste item size and the
+  waste item disappear time? Make sure everything can be adjusted manually by me just in case something doesn't look
+  right", and add the rule to `UNITY_ARCHITECTURE.md` for future scripts and mechanics.
+- **What existed:** the item lifetimes were already Inspector values (each `LevelData`, `ChallengeConfig`). The item
+  size was not one setting: `ItemLayerView.itemSize` only spaced the items out and the card's real size was fixed in
+  `UI_ItemCard`; the 3D values sat on each scene's `ModelStage` (two copies), and the outline colours, the item
+  warning time, the spawn spacing, the clock's red time and the pause before the results were code constants.
+- **Built:**
+  - `PlayFieldConfig` (Data, `Data/Config/PlayFieldConfig.asset`): item size and the 3D picture's overhang, spawn
+    spacing, warning time; the 3D items (picture size, camera angle, padding, spin, resting angle); the timer
+    outline (width, dark edge, colour stops and colours); the 3D bins (size on screen, picture width, camera angle,
+    padding, turn, lid angle and timing); rendering (renderer, layer, anti-aliasing, ambient); the clock's red time
+    and the pause before the results. Every field has a tooltip, a range and the shipped value as its default.
+  - The values are read while the game runs: `GameplayInstaller` and `ChallengeInstaller` pass the asset to
+    `ItemFieldPresenter` (size, spacing, warning, outline style, colours through `LifetimeColour.For(f, config)`, the
+    results delay), `TimerController` (red clock) and, through the presenter, `SortingController` and
+    `ChallengeController`; `ModelStage` holds it itself (it needs many values every frame); `BinView` reads the lid and
+    size from the stage. `DraggableItemView` gained `SetSize`, `SetOutlineStyle` and `SetTimeLeft(fraction, colour)`.
+  - **Recreo → Sandbox (tuning)**, an Editor-only window (`Editor/SandboxWindow.cs`, assembly `Recreo.Editor`) with
+    five tabs: Items & 3D (`PlayFieldConfig`, with Reset to defaults), Levels (the three `LevelData`, where each
+    item's lifetime is), Challenge, Scoring, and Feel (the item and bin prefabs' animation values). It draws the normal
+    Inspectors, so it adds no rules.
+  - `UNITY_ARCHITECTURE.md` §9 (new): where each kind of value lives, what isn't allowed (constants and per-scene
+    copies of tunable values), the six steps to make a value tunable, and why an asset (its Play Mode changes are
+    kept). Checklist, folder map, assemblies and the worked example updated; sections renumbered 10–14.
+- **Tested:** 223 / 223 Edit Mode tests (+1 `LifetimeColourTests`: the defaults are the developer's stops; +1
+  `ContentTests`: the asset's values work). Play Mode (A10): Item Size 260 and Spin 0 set on the asset during a
+  Challenge run: the next item appeared at 260 px (its 3D picture 310 px) and the items stopped turning; both set back
+  and checked equal to the defaults. The window's tabs seen in screenshots. No Console errors.
+- **Found:** the Editor's saved progress had changed since 29 Oct (new achievements, a Challenge best of 200, a new
+  nickname and leaderboard row, better personal bests): the developer's own play. It was left as it is; from now on a
+  fresh backup is taken at the start of each session.
+- **Not done:** Reset to defaults and Save clicked by a person.
+
+#### Iteration 15: End Game, the nickname on the end card, four play-field extras, ARCS (2026-10-31, v1.6)
+- **Goal:** the developer's requests (31 Oct): finish the sandbox notes; "remove the change nickname from leaderboard,
+  it only able to change the name at the top"; when the player pauses and presses Menu "the game would also calculate
+  the result" (rename it "End the game", with the usual end card); "add a skill check like dead by daylight … it reward
+  player with more time or other reward"; brainstorm more mechanics; and, for the report (`FYP_Report_v11_REFINED_v2.pdf`),
+  "ignore the IPO model framework since it will be removed later, I will use ARCS model as my framework", updating the
+  Chapter 4 notes. The developer chose from the options offered: End in Journey = results, not a finish; End in
+  Challenge = like time running out; the nickname asked on the Challenge end card; Perfect drop; Rescue, Mystery item
+  and Freeze, in both modes.
+- **Built:**
+  - **End Game (D49):** the pause card's Menu became "Tamatkan Permainan" / "End Game". `PauseController` raises
+    `EndRequested`; the installers connect it to `LevelFlowController.EndLevel` (unsorted items missed, no time bonus,
+    "Level Ended", no best, rank-up, Journey mark or finish achievement) and `ChallengeController.EndNow` (as at 0:00).
+    `LevelModel.EndEarly`, `LevelResult.EndedEarly`, `SortingController.EndEarly`, `AchievementTracker` skips ended
+    levels; `PauseView.endButton` keeps the old reference through `[FormerlySerializedAs]`.
+  - **Nickname (D50):** Change nickname and the Leaderboard scene's pop-up deleted; `ChallengeController` opens a
+    `NicknamePrompt` ("Join the leaderboard") over the end card when a player with Journey finished but no nickname
+    ends a run with points; Save enters that score at once (`ResultsView.SetLeaderboardLine`). A `UI_NicknamePanel`
+    copy added to `Challenge.unity`.
+  - **Perfect drop (D51; replaced later that day by the skill check quick-time event, D56, Iteration 16):** `SkillCheck` (Model) and `SkillRingView` (a ring with a green zone and needle on each
+    bin's lid, its own canvas so the held item never covers it); `BinView` reports drag enter and exit;
+    `ItemFieldPresenter` runs the check on game time and reports `perfect` with each drop; +3 points
+    (`ScoringConfig`) or +2 s (`ChallengeConfig`); "+13 Tepat!".
+  - **Mystery item (D52):** `TryMakeMystery` in both models (Level 2 on / after 5 Challenge sorts, 1 in 8, one at a
+    time, never golden); `_Silhouette` in `ItemOutline.shader`; `DraggableItemView.SetMystery` / `Reveal`; +5 points or
+    +1 s on a first try.
+  - **Freeze (D53):** `FreezeCharge` (Model) and `FreezeController`; `ItemField.Frozen`; a snowflake `FreezeButton`
+    (generated `PH_Snowflake`) under the pause button in both scenes, with a countdown; the F key through the Input
+    System (`Recreo.asmdef` now references `Unity.InputSystem`); icy outlines while it runs.
+  - **Rescue (D54):** a missed item stays tappable while it holds and flies to its bin ("Tap to rescue!");
+    `ItemField.Return`, `FieldItem.Rescued`; half points, never a first try; the miss (and a Challenge life) counts only
+    when it lands; `SortingController` was rewritten around `OnMissed` / `OnRescued` / `CountMiss`.
+  - Five EventBus messages and `AudioConfig` slots, filled with Kenney CC0 sounds (§A8); 6 new strings, 2 removed and 1 reworded (192 per
+    table); every new number in `PlayFieldConfig`, `ScoringConfig` or `ChallengeConfig`, so it shows in the Sandbox.
+  - Version 1.6, Android code 7.
+  - **Docs:** §A9 rewritten for ARCS (D55); D46 corrected (the item models were generated with Claude's help through
+    a Blender add-on and checked by the developer; the bins are the developer's); the IPO wording in §A4 replaced;
+    `GAME_SYSTEMS.md` sections 5.19–5.23; `REPORT_CHANGES.md` §8.
+- **Tested:** 259 / 259 Edit Mode tests (+36: `SkillCheckTests` 6, `FreezeChargeTests` 6, `LevelModelTests` +12,
+  `ChallengeModelTests` +5, `ItemFieldTests` +3, `AchievementTrackerTests` +2, `LevelResultTests` +1,
+  `ChallengeComboGoldenTests` +1). Play Mode checks in §A10 (End Game in Levels 1 and 3 and Challenge; the nickname
+  prompt; Perfect drop; Mystery, Freeze and Rescue in Level 2 and Challenge; English and Malay). PlayerPrefs backed up
+  at the start and compared after each test session: identical.
+- **Issues found:**
+  - The old Menu bug couldn't be reproduced: pressing Menu from code loaded the main menu in both modes, and no
+    `LevelCompleted` or `ChallengeFinished` was published. Recorded as defect 20; the button no longer exists.
+  - The nickname prompt would have opened after a 0-point run; guarded.
+  - A missed item's outline would have been repainted every frame while it flew (it stays on the field to be
+    tappable); the presenter now leaves rescuable items alone.
+  - The F key couldn't be checked: the Editor sends keys only to a focused Game view.
+- **Next:** the developer tests v1.5 and v1.6 (real mouse, F key, sounds by ear, Malay drafts) and says when to
+  commit; then the builds (on hold).
+
+#### Iteration 16: The skill check becomes a quick-time event, the Freeze meter (2026-10-31, still v1.6)
+- **Goal:** the developer's feedback after playing v1.6 (31 Oct): "for the skill check, I actually don't want it to be
+  that way, player won't have enough time to finish the level, the UI is small and blocked by the waste item the player
+  dragged … Instead I want a quick time event, an item (placeholder) when player clicked (or tap), game is paused and
+  player perform skill check (press space or tap), 5 times, the skill check become harder. More successful skill check
+  mean better reward … with sound cue"; "the power up (freeze) should have a meter for player to track"; the
+  leaderboard's empty text still told players to choose a nickname first; and, while planning, "make sure the QTE item
+  spawn quantity can be controlled for each level in sandbox mode and any other relevant setting". The developer's
+  answers: multiplier + time; once per level and more in Challenge; all 5 rounds played, hits counted; a ring around the
+  Freeze button. Planned and approved before building.
+- **Built:**
+  - **Perfect drop removed (D51 → D56):** the ring on `UI_Bin`, `BinView`'s drag events and ring methods, the
+    presenter's bin check, the `perfect` parameter, `SortResult.Perfect`, the perfect-drop points and seconds, the
+    `feedback.perfect` string and the `PerfectDropped` event.
+  - **Skill check (D56):** `SkillCheckSeries` (5 rounds, 1.6 s / 70° easing to 0.8 s / 30°, hits counted; reuses
+    `SkillCheck`), `SkillTokenSchedule` (a level's count spread over its window; Challenge after 8 sorts, 1 in 4, 20 s
+    apart, optional limit), `SkillMultiplier` (×1.2 … ×2 for the next 5 sorts that earn points);
+    `SkillCheckController` (token, `Time.timeScale` 0, pause button off, rounds on real time, at most 0.05 s a frame,
+    result 1.4 s), `SkillTokenView`, `SkillCheckPanelView`; `LevelModel` / `ChallengeModel.ApplySkillReward`;
+    `HudView.ShowMultiplier`; Challenge +1 s per hit. Prefabs `UI_SkillToken`, `UI_SkillCheckPanel` (its ring copied
+    from the bin's), placed in both scenes; a multiplier line on the score row.
+  - **Sandbox:** each `LevelData` has Skill Tokens (0–5, default 1), Skill Token From / To (0.3 / 0.7) and Skill Token
+    Seconds (5); `ChallengeConfig` the spawn rules, the most per run, the multiplier table, sorts and seconds per hit;
+    `ScoringConfig` the levels' table and sorts; `PlayFieldConfig` the rounds, timings and token look.
+  - **Freeze meter (D57):** `FreezeCharge.Progress`; `FreezeController` pushes a `FreezeMeter` (charging, ready,
+    running); `HudView` shows the button all through play with a filling ring (`Meter` over `MeterTrack`), greyed until
+    full, pulsing when ready, draining while it runs; hidden between levels.
+  - **Leaderboard text (defect 21):** `leaderboard.empty` now says to finish Journey, play Challenge and choose a
+    nickname when the run ends.
+  - Sounds: `skillToken` (`maximize_008`), `skillHit` (the old perfect-drop slot, `confirmation_003`), `skillMiss`
+    (`error_004`), `skillDone` (`jingles_PIZZI05`), `skillPerfect` (`jingles_STEEL05`); 7 new strings, 1 removed, 1
+    reworded (198 per table).
+- **Tested:** 294 / 294 Edit Mode tests (+39: `SkillCheckSeriesTests` 8, `SkillTokenScheduleTests` 10,
+  `SkillMultiplierTests` 9, `LevelModelTests` +5, `ChallengeModelTests` +3, `ContentTests` +3, `FreezeChargeTests` +1;
+  −4 perfect-drop tests). Play Mode (§A10): the token, the paused game, the rounds, 3/5 and 2/5 results, "+14 ×1.4",
+  Challenge 5/5 (+5 s, Malay), the meter at 3/5, ready and running, three tokens in Level 1 when set in the Sandbox,
+  the Leaderboard text in both languages. PlayerPrefs backed up at the start; identical at the end.
+- **Issues found:**
+  - The first frame after the tap could carry a long real-time step and push the needle past round 1's zone (a
+    test made it a miss). Fixed: a frame moves the needle at most 0.05 s (defect 22).
+  - Starting the tests with an unsaved scene opened Unity's "Scene(s) Have Been Modified" dialog and stopped the Editor
+    until the developer answered it (a tooling note, not a game defect).
+- **Next:** the developer tests the skill check by hand (mouse, finger, Space) and listens to its sounds.
+
+#### Iteration 17: Windows build of v1.6 for the lecturer (2026-10-31)
+- **Goal:** the developer's request: "Can you build an .exe file for this game? I want to send it to my lecturer for him
+  to test it", and to bring the logs up to date so a new session understands the context at once.
+- **Built:**
+  - `Builds/Windows_v1.6/Recreo.exe` (Windows 64-bit, all 8 scenes, version 1.6): **Succeeded**, 136.4 MB, 0 errors,
+    0 warnings, 76 s, through `BuildPipeline.BuildPlayer` (started from the Editor after the scenes were checked saved).
+  - `Builds/Recreo_v1.6_Windows.zip` (52.7 MB): the whole build in one `Recreo_v1.6` folder, without
+    `Recreo_BurstDebugInformation_DoNotShip`; the archive checked as complete.
+  - `GAME_SYSTEMS.md` §10.6: how to make a Windows build and what to tell a tester.
+- **Tested:** the build started in a 1280 × 720 window: the main menu in Malay with "v1.6", Main → the mode choice →
+  Kembara → Level 1 with its 3D items, bins and the Freeze button (screenshots). The player log has no game errors;
+  Unity's analytics servers couldn't be reached (harmless offline). Mouse clicks reached the buttons. The developer
+  then said they would test it themselves ("no need to test the game, I'll test it myself, I dont report anything that
+  mean it's good"), so testing stopped there. The build's own saved progress (registry
+  `HKCU\Software\DefaultCompany\Recreo`, separate from the Editor's) was backed up before the run and restored
+  after (identical).
+- **Note for testers:** the game is not signed, so Windows SmartScreen may say "Windows protected your PC": click
+  **More info → Run anyway**. Unzip the whole folder first (the .exe needs `Recreo_Data`, `UnityPlayer.dll` and the rest
+  beside it). Progress is saved per Windows user on that PC.
+- **Next:** the developer sends the zip to the lecturer and tests it themselves; feedback comes through the developer.
+
 <!-- Template for new entries:
 #### Iteration N: <title> (YYYY-MM-DD)
 - **Goal:**
@@ -760,9 +1075,9 @@ Loosely coupled layering; full rules in `UNITY_ARCHITECTURE.md`.
 
 | Layer | Role in Recreo |
 |---|---|
-| Data (ScriptableObjects) | Waste items and the item catalog, levels (incl. time limit, setting and fact), scoring, Challenge rules, bin colours, achievement order, the two string tables |
-| Model (plain C#) | Score, level rules, the items on screen (spawning, lifetimes, misses) and where they appear, streak, timer, results, star rating, contamination rate, guide message, Challenge rules, shuffle bag, achievement and Recycling Guide unlock rules, language lookup |
-| View (MonoBehaviours) | Bins (with their own feedback), item cards and the area they appear in, setting background, HUD (incl. timer and streak), countdown, hint / results / pause, Recycling Guide cards and detail, achievement rows and toast, settings |
+| Data (ScriptableObjects) | Waste items (with their 3D model and picture) and the item catalog, levels (incl. time limit, setting and fact), scoring, Challenge rules, bin colours, 3D models and pictures, achievement order, the two string tables |
+| Model (plain C#) | Score, level rules, the items on screen (spawning, lifetimes, misses) and where they appear, streak, timer, results, star rating, the timer outline's colour, guide message, Challenge rules, shuffle bag, achievement and Recycling Guide unlock rules, language lookup |
+| View (MonoBehaviours) | Bins (with their own feedback and 3D lid), item cards (3D models with the timer outline) and the area they appear in, the 3D model stage, setting background, HUD (incl. timer and streak), countdown, hint / results / pause, Recycling Guide cards and detail, achievement rows and toast, settings |
 | Controller | Sorting, the item field on screen, level flow, Challenge run, timer, pause, score, menus, Recycling Guide, settings, achievements, toast queue |
 | Installer | One per scene, plus `SystemsInstaller` on the persistent prefab |
 | Services (Core) | Audio, scene loading, localization; the achievement, Recycling Guide, Challenge best-score, personal-best, leaderboard and player-profile stores are registered by `SystemsInstaller` |
@@ -783,7 +1098,7 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `Services` | Core | — | Registry for long-lived services (`Get`, `TryGet`); only Installers and `LocalizedText` read it | — | ✅ |
 | `Bootstrap` | Core | — | Spawns `Resources/Systems.prefab` before the first scene, so Play works from any scene | — | ✅ |
 | `SceneLoader` / `ISceneLoader` | Core | — | Loads scenes by name; since v1.4 fades the screen out, loads the scene in the background (`LoadSceneAsync`) and fades back in, blocking clicks and ignoring a second request meanwhile (D37); with Reduce animations a cut instead of a fade | `Services`, `Ease`, `MotionPreference` | ✅ 2026-10-25 |
-| `MotionSettingsService` / `IMotionSettings` / `MotionPreference` ➕ | Core | — | The Reduce animations setting (D37): saved in PlayerPrefs `settings.reduceMotion`, raises `Changed`; on the Systems prefab; `MotionPreference.Reduced` is the quick read used by `UiTween` and the scene fade | `Services` | ✅ 2026-10-25 |
+| `MotionSettingsService` / `IMotionSettings` / `MotionPreference` ➕ | Core | — | The Reduce animations setting (D37; since v1.5 also no item spin and instant lids): saved in PlayerPrefs `settings.reduceMotion`, raises `Changed`; on the Systems prefab; `MotionPreference.Reduced` is the quick read used by `UiTween` and the scene fade | `Services` | ✅ 2026-10-25 |
 | `Ease` ➕ | Core | — | Easing curves (Linear, OutQuad, OutCubic, InCubic, OutBack) shared by `UiTween`, `PopupPanel` and the scene fade (D37) | — | ✅ 2026-10-22 |
 | `AudioService` / `IAudioService` | Core | — | Looping music and one-shot sound effects; empty clips are skipped; since v1.4 the player's music and sound-effects volumes (0–1) scale the mix and are saved half a second after the last change (D44) | `Services` | ✅ 2026-10-22 |
 | `References` ➕ | Core | — | Installer safety check: logs every unassigned Inspector reference by name | — | ✅ |
@@ -793,47 +1108,61 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `SceneNames` | Data | — | Single source of scene names (now 8, with `Leaderboard` since v1.4) | — | ✅ 2026-10-25 |
 | `TextKeys` ➕ | Data | — | Every text key used from code, plus the naming rules for item, category and achievement keys | — | ✅ 2026-10-25 |
 | `WasteCategory` 🔁 | Data | Gameplay | Enum: Paper, PlasticMetal, Glass, General (was Organic, Inorganic, Scheduled) | — | ✅ 2026-10-11 |
-| `WasteItemData` 🔁 | Data | Gameplay | One item: id (for its text keys), optional icon, category, `isTricky` | `WasteCategory` | ✅ 2026-10-11 |
-| `LevelData` 🔁 | Data | Gameplay | Level number, bins in play, items, time limit, items at once, item lifetime and gap (D27), real-life setting (name key and background picture), fact key and source | `WasteItemData` | ✅ 2026-10-17 |
-| `ScoringConfig` 🔁 | Data | Gameplay | Points by attempt (10 / 5 / 2), time bonus per second (1), star thresholds (90 / 70 / 50 %) | — | ✅ 2026-10-11 |
-| `CategoryCatalog` 🔁 | Data | Gameplay | Bin colour per category (names and sentences moved to the string tables) | `WasteCategory` | ✅ 2026-10-11 |
+| `WasteItemData` 🔁 | Data | Gameplay | One item: id (for its text keys), icon (the Blender render), 3D model (since v1.5, D48), category, `isTricky` | `WasteCategory` | ✅ 2026-10-29 |
+| `LevelData` 🔁 | Data | Gameplay | Level number, bins in play, items, time limit, items at once, item lifetime and gap (D27), real-life setting (name key and background picture), fact key and source; since v1.6 how many skill check tokens appear, when and for how long (D56; set per level in the Sandbox) | `WasteItemData` | ✅ 2026-10-31 |
+| `ScoringConfig` 🔁 | Data | Gameplay | Points by attempt (10 / 5 / 2), time bonus per second (1), star thresholds (90 / 70 / 50 %); since v1.6 the skill check reward (×1.2 … ×2 for 5 sorts; D56), mystery items (from Level 2, 1 in 8, +5; D52) and a rescued item's share (0.5; D54) | — | ✅ 2026-10-31 |
+| `CategoryCatalog` 🔁 | Data | Gameplay | Per category: the bin colour, and since v1.5 its 3D model and still picture (D48); names and sentences are in the string tables | `WasteCategory` | ✅ 2026-10-29 |
 | `AchievementCatalog` ➕ | Data | Achievements | Display order of the 10 achievement ids | — | ✅ 2026-10-11 |
 | `RankConfig` ➕ | Data | Progress | Rank title tiers (minimum best stars → title key) and the most stars (9) (D38) | — | ✅ 2026-10-22 |
 | `PersonalBests` / `LevelBest` / `PersonalBestResult` / `PersonalBestFormat` ➕ ⭐ | Model | Progress | Each level's best total and best stars, never lowered and kept separately; whether a result is a new best; the star total; the saved text format (D38) | `IPersonalBestStore` | ✅ 2026-10-22 |
 | `IPersonalBestStore` / `PlayerPrefsPersonalBestStore` ➕ | Model | Progress | The bests in one PlayerPrefs value; cleared by Reset progress | `PersonalBestFormat` | ✅ 2026-10-22 |
 | `RankTitle` ➕ | Model | Progress | The rank title (and its position) for a star total (D38) | `RankConfig` | ✅ 2026-10-22 |
 | `WasteItemCatalog` ➕ | Data | Recycling Guide, Challenge | All 36 items in level order: the Guide's card order and Challenge mode's item pool | `WasteItemData` | ✅ 2026-10-11 |
-| `ChallengeConfig` ➕ | Data | Challenge | Start time (60 s), +2 s and +10 points per first-try sort, 3 lives, the difficulty steps (D29), end-of-run facts; the combo (after 5, +15) and golden items (after 5 sorts, 1 in 12, × 2, +3 s) (D40) | — | ✅ 2026-10-24 |
-| `AudioConfig` | Data | Audio | Every sound in the game, one slot each (27: 3 music, 24 effects, incl. the combo and golden-item slots of D40 and the star, new-best and rank-up slots of D37) in five groups with tooltips (D35); filled with Kenney CC0 sounds and the MintoDog music, some left empty on purpose (D33) | — | ✅ 2026-10-25 |
+| `ChallengeConfig` ➕ | Data | Challenge | Start time (60 s), +2 s and +10 points per first-try sort, 3 lives, the difficulty steps (D29), end-of-run facts; the combo (after 5, +15) and golden items (after 5 sorts, 1 in 12, × 2, +3 s; since v1.5 they last 60 % of the time, `goldenLifetimeFactor`) (D40); since v1.6 the skill check tokens (after 8 sorts, 1 in 4, 20 s apart, a limit, 5 s each) and reward (the multiplier table and sorts, +1 s per hit; D56), mystery items (after 5 sorts, 1 in 8, +1 s) and a rescued item's share (0.5) | — | ✅ 2026-10-31 |
+| `AudioConfig` | Data | Audio | Every sound in the game, one slot each (36 since v1.6: 3 music, 33 effects, incl. the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54), and the combo and golden-item slots of D40 and the star, new-best and rank-up slots of D37) in five groups with tooltips (D35); filled with Kenney CC0 sounds and the MintoDog music, some left empty on purpose (D33) | — | ✅ 2026-10-31 |
 | `ScoreModel` | Model | Gameplay | Holds the level's items score; raises `Changed` | — | ✅ |
-| `SortResult` ➕ | Model | Gameplay | Outcome of one drop: correct?, attempt number, points, show guide? | `WasteItemData` | ✅ |
-| `LevelModel` ⭐ | Model | Gameplay | Shuffled order items appear in (`TakeNext`), points by attempt per item, guide rule (D7a), missed items (D27), completion (all sorted or missed), first-try accuracy, `GuideShown`, `AllFirstTry`, wrong drops and the contamination rate (M1), each bin's own rate (`PerBin`, D39) | `LevelData`, `ScoringConfig`, `ScoreModel`, `FieldItem`, `BinContamination` | ✅ 2026-10-24 |
+| `SortResult` ➕ | Model | Gameplay | Outcome of one drop: correct?, attempt number, points, show guide?; since v1.6 `MysteryBonus` (D52) and `Multiplier` (D56; `Perfect`, D51, was removed) | `WasteItemData` | ✅ 2026-10-31 |
+| `LevelModel` ⭐ | Model | Gameplay | Shuffled order items appear in (`TakeNext`), points by attempt per item, guide rule (D7a), missed items (D27), completion (all sorted or missed), first-try accuracy, `GuideShown`, `AllFirstTry`. The drop counts and contamination rate were removed in v1.5 (D47). Since v1.6: `EndEarly` / `EndedEarly` (D49), `TryMakeMystery(item, roll)` and the mystery bonus (D52), a rescued item's half points and no first-try credit (D54), `ApplySkillReward` and the multiplier (D56) | `LevelData`, `ScoringConfig`, `ScoreModel`, `FieldItem` | ✅ 2026-10-31 |
 | `LevelTimer` ➕ ⭐ | Model | Gameplay | Countdown: tick, pause, stop, time-up (raised once), time bonus, m:ss display, extra time for Challenge mode (`AddSeconds`) | — | ✅ 2026-10-11 |
-| `LevelResult` ➕ | Model | Gameplay | A finished level: items score, time bonus, total, stars, perfect?, guide shown?, time left, wrong drops and all drops (contamination), missed items | `LevelModel`, `LevelTimer`, `ScoringConfig` | ✅ 2026-10-17 |
-| `Contamination` ➕ ⭐ | Model | Gameplay | Wrong drops ÷ all drops, and as a rounded percentage (M1) | — | ✅ 2026-10-11 |
-| `BinContamination` ➕ | Model | Gameplay | Each bin's own contamination rate (wrong drops into it ÷ all drops into it), for the bin meters (D39) | `Contamination` | ✅ 2026-10-24 |
+| `LevelResult` ➕ | Model | Gameplay | A finished level: items score, time bonus, total, stars, perfect?, guide shown?, time left, missed items (the drop counts went in v1.5, D47); since v1.6 `EndedEarly` (no time bonus, D49) | `LevelModel`, `LevelTimer`, `ScoringConfig` | ✅ 2026-10-31 |
+| `Contamination` ➕ | Model | Gameplay | Wrong drops ÷ all drops, and as a rounded percentage (M1) | — | ❌ Archived 2026-10-29 (D47), in `Archive/2026-10-29_contamination/` |
+| `BinContamination` ➕ | Model | Gameplay | Each bin's own contamination rate, for the bin meters (D39) | `Contamination` | ❌ Archived 2026-10-29 (D47) |
+| `LifetimeColour` ➕ ⭐ | Model | Gameplay | The timer outline's colour for the share of time an item has left: white above 55 %, yellow at 50 %, orange at 30 %, red from 15 %, blended between (D48); since 30 Oct the stops and colours come from `PlayFieldConfig` (`For(fraction, config)`) | — | ✅ 2026-10-30 |
 | `ShuffleBag<T>` ➕ | Model | Gameplay | Hands out every item once per round in random order, never the same item twice in a row | — | ✅ 2026-10-11 |
-| `ItemField` ➕ ⭐ | Model | Gameplay | The items on screen (D27): spawns one when there is room and the gap has passed, counts down each item's life (not while dragged), reports the ones that run out | `FieldItem` | ✅ 2026-10-17 |
-| `FieldItem` ➕ | Model | Gameplay | One item on screen: its data, lifetime, time left, wrong drops so far, held?, golden? (D40) | `WasteItemData` | ✅ 2026-10-24 |
+| `ItemField` ➕ ⭐ | Model | Gameplay | The items on screen (D27): spawns one when there is room and the gap has passed, counts down each item's life (not while dragged), reports the ones that run out; since v1.6 `Frozen` (no countdown moves, D53) and `Return(item, lifetime)` for a rescued item (D54) | `FieldItem` | ✅ 2026-10-31 |
+| `FieldItem` ➕ | Model | Gameplay | One item on screen: its data, lifetime, time left, wrong drops so far, held?, golden? (D40); since v1.5 the lifetime can be shortened inside the game assembly (a golden item); since v1.6 `IsMystery` (D52) and `Rescued` (D54) | `WasteItemData` | ✅ 2026-10-31 |
+| `SkillCheck` ➕ ⭐ | Model | Gameplay | One skill check round: a needle sweeping from 12 o'clock and a green zone placed at random; `IsInZone`; the random roll is passed in, so it is tested. Was the Perfect drop on the bins (D51); since D56 run by `SkillCheckSeries` | — | ✅ 2026-10-31 |
+| `SkillCheckSeries` / `SkillCheckSettings` ➕ ⭐ | Model | Gameplay | The skill check quick-time event (D56): 5 rounds, each faster with a smaller zone (eased from the first to the last), a press in the zone is a hit, outside or none is a miss; every round played, the hits counted; the zone always ends before 12 o'clock | `SkillCheck` | ✅ 2026-10-31 |
+| `SkillTokenSchedule` ➕ | Model | Gameplay, Challenge | When a skill check token is due (D56): a level's count spread over its window (one random moment per part); Challenge after N sorts, by chance, a cooldown, a limit per run | — | ✅ 2026-10-31 |
+| `SkillMultiplier` ➕ | Model | Gameplay, Challenge | The skill check reward (D56): the multiplier for a number of hits from a table, for the next sorts that earn points, rounded | — | ✅ 2026-10-31 |
+| `FreezeCharge` ➕ | Model | Gameplay | The Freeze rules (D53): first-try sorts in a row charge it (up to a limit), `Use` starts it, `Tick` counts down on game time; since D57 `Progress` for the meter, `Off`, `Seconds` | — | ✅ 2026-10-31 |
 | `SpawnPositions` ➕ ⭐ | Model | Gameplay | A random free spot for a new item: inside the area, outside the banner, away from other items | — | ✅ 2026-10-17 |
 | `StreakCounter` ➕ | Model | Gameplay | First-try sorts in a row, for the streak message (D32) | — | ✅ 2026-10-17 |
 | `StarRating` ⭐ | Model | Gameplay | First-try accuracy → 0–3 stars | `ScoringConfig` | ✅ |
 | `GuideMessage` 🔁 ⭐ | Model | Gameplay | Builds the guide text in the current language: correct bin + bin's sentence + item hint | `ILocalizationService`, `TextKeys` | ✅ 2026-10-11 |
+| `SkillTokenAppeared`, `SkillCheckRoundEnded`, `SkillCheckFinished`, `MysteryItemAppeared`, `FreezeCharged`, `FreezeUsed`, `ItemRescued` ➕ | Event | Gameplay | v1.6's messages, for their sounds (D52–D54, D56; `PerfectDropped`, D51, was removed) | — | ✅ 2026-10-31 |
 | `PlayStarted`, `ItemSorted`, `ItemMissed`, `CountdownTicked`, `LevelCompleted` 🔁 | Event | Gameplay | EventBus messages; carry the attempt, tricky flag, item id and the `LevelResult`, so Audio, Achievements and the Recycling Guide can react without gameplay knowing about them. `ItemMissed` and `CountdownTicked` added 2026-10-17; `ItemAppeared`, `ItemPickedUp`, `ItemWarned`, `StreakReached`, `ClockLow`, `TimeUp` added 2026-10-18 for their sounds (D35); `ResultStarShown`, `PersonalBestShown`, `RankUpShown` added 2026-10-25 for the results reveal's sounds (D37) | — | ✅ 2026-10-25 |
 | `AchievementIds` ➕ | Model | Achievements | The 10 ids | — | ✅ 2026-10-11 |
 | `IAchievementStore` / `PlayerPrefsAchievementStore` ➕ | Model | Achievements | Unlocked ids saved on the device (through `PlayerPrefsIdSet`); `ResetAll` for Settings | — | ✅ 2026-10-11 |
-| `AchievementTracker` ➕ ⭐ | Model | Achievements | All 10 unlock rules; listens to `PlayStarted`, `ItemSorted`, `ItemMissed` (breaks the streak), `LevelCompleted`, `GuideCardUnlocked`, `ChallengeFinished`; finished and 3-star levels kept by level number, so a retried level counts once (D34) | `IAchievementStore`, `EventBus` | ✅ 2026-10-18 |
-| `DraggableItemView` ⭐ | View | Gameplay | The item card: drag (mouse or touch), name bubble on hover or tap (D31), red blink before it vanishes, glide back home, shrink into the bin, the missed-item note and flight (D32); the golden look: gold frame, pulsing glow, sparkle (D40) | `UiTween` | ✅ 2026-10-24 |
-| `BinView` ⭐ | View | Gameplay | Labelled bin: reports which card was dropped, grows on hover, pulses when highlighted by the guide, shows "+10" / "Salah" / "Terlepas!" above itself with a bounce or shake (D30); its contamination meter (bar and percentage, hidden until the first drop, D39); with Reduce animations the text fades without rising (D37) | `UiTween` | ✅ 2026-10-25 |
-| `HudView` 🔁 | View | Gameplay | Score, level and setting name, countdown (warning colour), time-up message, pause button; receives ready-made text; since v1.4 the score counts up, the lives shake and flash red when one is lost (`ShowLifeLost`), and the clock pulses each second in its last 10 s (D37) | `UiTween` | ✅ 2026-10-25 |
+| `AchievementTracker` ➕ ⭐ | Model | Achievements | All 10 unlock rules; listens to `PlayStarted`, `ItemSorted`, `ItemMissed` (breaks the streak), `LevelCompleted`, `GuideCardUnlocked`, `ChallengeFinished`; finished and 3-star levels kept by level number, so a retried level counts once (D34); since v1.6 an ended level (D49) unlocks no finish achievement | `IAchievementStore`, `EventBus` | ✅ 2026-10-31 |
+| `DraggableItemView` ⭐ | View | Gameplay | The item: since v1.5 its spinning 3D model from the model stage (or the picture without one) and the timer outline (`SetTimeLeft`), no card, frame or blink (D48); drag (mouse or touch), name bubble on hover or tap (D31), glide back home, shrink into the bin, the missed-item note and flight (D32); the golden look: pulsing glow and sparkle (D40); since 30 Oct `SetSize` (Item Size, overhang), `SetOutlineStyle` and `SetTimeLeft(fraction, colour)`, pushed by the presenter from `PlayFieldConfig`; since v1.6 the mystery silhouette and `Reveal` (D52), and the rescue tap while a missed item holds and flies, `Rescue` (D54) | `UiTween`, `ModelStage`, `LifetimeColour` | ✅ 2026-10-31 |
+| `BinView` ⭐ | View | Gameplay | Labelled bin: since v1.5 the 3D bin from the model stage, whose lid opens while an item is dragged over it and while one goes in (D48), or its still picture without one; reports which card was dropped, grows on hover, pulses when highlighted by the guide, shows "+10" / "Salah" / "Terlepas!" above itself with a bounce or shake (D30); with Reduce animations the text fades without rising (D37). The v1.4 meter was removed (D47); since 30 Oct its 3D size and lid timing come from the stage's `PlayFieldConfig`. The v1.6 Perfect drop ring and drag events (D51) were removed again on 31 Oct (D56) | `UiTween`, `ModelStage` | ✅ 2026-10-31 |
+| `SkillRingView` ➕ | View | Gameplay | The skill check's ring in the overlay (D56): green zone (a radial-filled ring) and needle; draws only. (Until D56 it sat on each bin's lid, D51) | — | ✅ 2026-10-31 |
+| `SkillTokenView` ➕ | View | Gameplay | The skill check token on the field (D56): a gold coin with a star, a ring that drains with its time, a gentle pulse on game time; reports the tap | — | ✅ 2026-10-31 |
+| `SkillCheckPanelView` ➕ | View | Gameplay | The skill check overlay (D56): dim layer, title, ring, 5 round pips, hint, result; Space (Input System) or a pointer down anywhere is a press; pops in through `PopupPanel` (real time) | `SkillRingView`, `PopupPanel` | ✅ 2026-10-31 |
+| `ModelStage` / `ModelSlot` ➕ ⭐ | View (helper) | Gameplay | The off-screen 3D studio (D48): one orthographic camera and render texture per item and bin on the `Models3D` layer, drawn with the 3D renderer; rents and pools item slots, frames items for their spin and bins with the lid open, hides the bins' English title, spins items on game time (still with Reduce animations), finds the lid hinge; since 30 Oct every number it uses is in `PlayFieldConfig` (its own Inspector slot), read live; a pooled slot whose texture size no longer matches is replaced | URP (`UniversalAdditionalCameraData`), `UiTween` | ✅ 2026-10-30 |
+| `PlayFieldConfig` ➕ | Data | Gameplay, Challenge | The play field's look and feel in one asset (30 Oct): item size and overhang, spacing, warning time; the 3D items and bins; the timer outline and its colours; the lid; rendering; the clock's red time and the pause before the results; since v1.6 the skill check's rounds, timings and token look (D56), the mystery silhouette, Freeze and Rescue timings (D52–D54). Read while the game runs; tooltips, ranges, defaults = shipped values (`UNITY_ARCHITECTURE.md` §9) | — | ✅ 2026-10-31 |
+| `SandboxWindow` ➕ | Editor tool | — | Recreo → Sandbox (tuning): one window showing the Inspectors of `PlayFieldConfig`, the three levels, `ChallengeConfig`, `ScoringConfig` and the item and bin prefabs; Save; Reset to defaults for `PlayFieldConfig` (assembly `Recreo.Editor`, never in a build) | the tuning assets | ✅ 2026-10-30 |
+| `ItemOutline` (shader) and `M_ItemOutline` ➕ | Shader | Gameplay | The timer outline drawn by the item's RawImage: outline from the render's alpha, clockwise drain from 12 o'clock (`_Fill`), colour (`_OutlineColor`), a soft dark edge (D48); since v1.6 the mystery silhouette (`_Silhouette`, `_SilhouetteColor`, D52) | — | ✅ 2026-10-31 |
+| `HudView` 🔁 | View | Gameplay | Score, level and setting name, countdown (warning colour), time-up message, pause button; receives ready-made text; since v1.4 the score counts up, the lives shake and flash red when one is lost (`ShowLifeLost`), and the clock pulses each second in its last 10 s (D37); since v1.6 the Freeze button with its countdown and the F key (`FreezeClicked`, D53), its meter ring (`ShowFreeze(FreezeMeter)`, D57), the skill check multiplier line (`ShowMultiplier`) and `SetPauseEnabled` (D56) | `UiTween`, Input System | ✅ 2026-10-31 |
 | `FeedbackView` | View | Gameplay | Correct / Incorrect popup; closes itself after 1.5 s and raises `Hidden` | `UiTween` | ❌ Not used since 2026-10-17 (D30); kept, to be archived |
 | `HintView` ➕ | View | Gameplay | Guide banner (right side since 2026-10-17) that stays up until that item is sorted or missed | — | ✅ |
-| `ResultsView` 🔁 | View | Gameplay | Items score, time bonus, total, missed items, contamination rate, stars (can be hidden), fact, Menu / Retry Level (D34) / Next Level (in that order since D43); "Finish" after Level 3; reused for the end of a Challenge run (no Retry); pops in and out through `PopupPanel` (D37); the level's best, "New best!" and "Rank up!" badges that pop in beside the stars (D38); in Challenge the golden-items line (D40) and the leaderboard line (D41); the reveal (D37): the total counts up, the stars and badges pop in one by one (raising `StarShown`, `NewBestShown`, `RankUpShown`), the buttons fade in; a tap skips to the end | `PopupPanel`, `UiTween` | ✅ 2026-10-25 |
+| `ResultsView` 🔁 | View | Gameplay | Items score, time bonus, total, missed items (the contamination rate went in v1.5, D47), stars (can be hidden), fact, Menu / Retry Level (D34) / Next Level (in that order since D43); "Finish" after Level 3; reused for the end of a Challenge run (no Retry); pops in and out through `PopupPanel` (D37); the level's best, "New best!" and "Rank up!" badges that pop in beside the stars (D38); in Challenge the golden-items line (D40) and the leaderboard line (D41; `SetLeaderboardLine` since v1.6, D50); "Level Ended" as the title of an ended level (D49); the reveal (D37): the total counts up, the stars and badges pop in one by one (raising `StarShown`, `NewBestShown`, `RankUpShown`), the buttons fade in; a tap skips to the end | `PopupPanel`, `UiTween` | ✅ 2026-10-25 |
 | `SceneryView` ➕ | View | Gameplay | The level's setting picture: fills the screen without stretching, under a light tint (M4) | — | ✅ 2026-10-11 |
-| `Bins` ➕ | View helper | Gameplay | Gives every bin its name (current language) and colour; used by levels and Challenge mode | `CategoryCatalog` | ✅ 2026-10-11 |
-| `PauseView` | View | Gameplay | Resume / Restart / Settings / Menu (D42); swaps to the settings card with the volume sliders and Back; pops in and out through `PopupPanel` (D37) | `PopupPanel` | ✅ 2026-10-22 |
+| `Bins` ➕ | View helper | Gameplay | Gives every bin its name (current language), colour, 3D model and picture (v1.5); used by levels and Challenge mode | `CategoryCatalog` | ✅ 2026-10-29 |
+| `PauseView` | View | Gameplay | Resume / Restart / Settings (D42) / End Game (D49, was Menu; `endButton` keeps the old reference through `FormerlySerializedAs`); swaps to the settings card with the volume sliders and Back; pops in and out through `PopupPanel` (D37) | `PopupPanel` | ✅ 2026-10-31 |
 | `AudioSettingsView` / `AudioSettingsController` ➕ | V / C | Common | The Music and Sound-effects sliders with their percentages (`UI_AudioSettings.prefab`), on the Settings screen and the pause card; a slider move sets the volume through `IAudioService` (D44) | `IAudioService`, `ILocalizationService` | ✅ 2026-10-22 |
-| `ItemLayerView` ➕ | View | Gameplay | The area items appear in; creates the cards; the spawn area and the keep-clear areas (the banner) | — | ✅ 2026-10-17 |
+| `ItemLayerView` ➕ | View | Gameplay | The area items appear in; creates the cards and hands them the model stage (v1.5); the spawn area and the keep-clear areas (the banner); since 30 Oct no item size of its own: `SpawnArea(size)` and `Blocked(size)` take Item Size from the presenter | `ModelStage` | ✅ 2026-10-30 |
 | `StreakView` ➕ | View | Gameplay | "x3 berturut-turut!" for a moment (D32); "Kombo!" under it in Challenge while the combo is on (D40) | `UiTween` | ✅ 2026-10-24 |
 | `CountdownView` ➕ | View | Gameplay | "3, 2, 1, Mula!" before a level or a run; game time, so pause stops it (D32); each step punches in from 140 % and the numbers fade out (D37) | `UiTween` | ✅ 2026-10-25 |
 | `UiTween` | Common | — | Small coroutine animations, all through one `Run` routine with an easing curve and a game-time or real-time clock (D37): `Fade`, `ScaleTo`, `CountUp`, pop-in, glide, shake, pulse; real-time glide for overlays; with Reduce animations every tween jumps to its end and the pulses hold still (`Reduced`) | `Ease`, `MotionPreference` | ✅ 2026-10-25 |
@@ -845,37 +1174,39 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `HoverFeedback` ➕ | Common | — | Grows a button while the pointer is over it (real time, so it works while paused); can show a tooltip; resets when the button is hidden. On every button in the game (D25). Publishes `UiHovered` for the hover sound (D35). Since v1.4 a press squashes it to 95 % and the release springs back; `Pulse()` for the Play button; keeps its size with Reduce animations (D37) | `EventBus`, `UiTween` | ✅ 2026-10-25 |
 | `IResettableProgress` / `PlayerPrefsIdSet` ➕ | Common | — | What Reset progress clears; a set of ids saved in one PlayerPrefs value, shared by the achievement and Recycling Guide stores | — | ✅ 2026-10-11 |
 | `ScoreController` | Controller | Gameplay | Keeps the HUD score in step with `ScoreModel` (passes the number and its text, so the HUD can count up) | `ScoreModel`, `HudView`, `ILocalizationService` | ✅ 2026-10-25 |
-| `SortingController` ⭐ | Controller | Gameplay | A level's rules on the item field: drop → `LevelModel.Sort` → accept or reject (with the guide); time out → miss; streak; raises `AllItemsDone` and, after the last animation, `LevelFinished`; `Abort` stops a level and clears its items for Restart (D42) | `LevelModel`, `ItemField`, `ItemFieldPresenter`, `StreakView` | ✅ 2026-10-22 |
-| `ItemFieldPresenter` ➕ | Controller | Gameplay | Shows an `ItemField` as cards, for the levels and Challenge mode: places new cards, tracks card ↔ item, reports drops and misses, plays accept / reject / miss, the blink and the guide; publishes `ItemAppeared`, `ItemPickedUp`, `ItemWarned` for their sounds; `MarkGolden` and the points style (normal, bonus, golden) for Challenge (D40) | `ItemLayerView`, `BinView`, `HintView`, `SpawnPositions` | ✅ 2026-10-24 |
-| `TimerController` ➕ | Controller | Gameplay | Ticks the level timer, updates the HUD only when the shown second changes, shows the time-up message (not in Challenge mode, where time-up ends the run); publishes `ClockLow` and `TimeUp` for their sounds | `LevelTimer`, `HudView` | ✅ 2026-10-18 |
-| `LevelFlowController` 🔁 | Controller | Gameplay | Sets up each level (bins, setting name and picture, HUD, timer), plays the 3-2-1, ticks the clock and the items only while the level runs, stops the timer when every item is done, builds the results (incl. contamination and missed items, the level's personal best and any rank-up, D38), publishes `PlayStarted` / `CountdownTicked` / `LevelCompleted`; `Restart` from the pause menu (D42); the final level's result marks Journey as finished, and Finish opens the nickname pop-up before the menu (D41); passes the total for the count-up and turns the results reveal's events into `ResultStarShown`, `PersonalBestShown`, `RankUpShown` (D37) | `LevelModel`, `TimerController`, `SortingController`, `CountdownView`, `ResultsView`, `ISceneLoader`, `PersonalBests`, `RankConfig`, `IPlayerProfileStore`, `NicknamePrompt` | ✅ 2026-10-25 |
-| `PauseController` | Controller | Gameplay | Pause freezes game time and the timer; Resume / Restart (raises `RestartRequested`, D42) / Settings card / Menu (Menu keeps the game frozen under the scene fade; `Dispose` restores time) | `HudView`, `PauseView`, `ISceneLoader` | ✅ 2026-10-22 |
-| `GameplayInstaller` | Installer | Gameplay | Wires the Gameplay scene and forwards `Update` to the level flow (clock and items); connects Restart to the level flow and the pause card's sliders to the audio service; creates the nickname prompt (D41) | All of the above | ✅ 2026-10-25 |
+| `SortingController` ⭐ | Controller | Gameplay | A level's rules on the item field: drop → `LevelModel.Sort` → accept or reject (with the guide); time out → miss; streak; raises `AllItemsDone` and, after the last animation, `LevelFinished`; `Abort` stops a level and clears its items for Restart (D42); since 30 Oct the pause before the results comes from `PlayFieldConfig` through the presenter (was 1.3 s in code). Rewritten in v1.6: `EndEarly` (D49), mystery items on spawn (D52), Freeze progress (D53), and the rescue window: a miss counts only when it lands (`OnMissed`, `OnRescued`, `CountMiss`, D54); the level's skill check tokens and reward (`OfferSkillCheck`, `OnSkillCompleted`, D56) | `LevelModel`, `ItemField`, `ItemFieldPresenter`, `StreakView`, `FreezeController`, `SkillCheckController`, `SkillTokenSchedule` | ✅ 2026-10-31 |
+| `ItemFieldPresenter` ➕ | Controller | Gameplay | Shows an `ItemField` as cards, for the levels and Challenge mode: places new cards (with the item's model and picture), tracks card ↔ item, reports drops and misses, plays accept / reject / miss and the guide; feeds every card's timer outline each frame and closes the bin lids when a drag ends (v1.5, D48); publishes `ItemAppeared`, `ItemPickedUp`, `ItemWarned` for their sounds; `MarkGolden` and the points style (normal, bonus, golden) for Challenge (D40); since 30 Oct takes `PlayFieldConfig` (item size, spacing, warning time, outline style and colours, results delay); since v1.6 `FreeSpot` for the skill check token (D56; the Perfect drop check, D51, was removed), `MarkMystery` (D52), `SetFrozen` (D53), `ShowMissed` with rescue and landing callbacks and `Rescue` (D54) | `ItemLayerView`, `BinView`, `HintView`, `SpawnPositions` | ✅ 2026-10-31 |
+| `FreezeController` ➕ | Controller | Gameplay, Challenge | The Freeze power-up (D53): records each judged sort and miss, shows the HUD button and its meter (D57), uses a charge on click or F, holds the field and tints the outlines while it runs; reset each level or run | `FreezeCharge`, `HudView`, `ItemFieldPresenter`, `ItemField` | ✅ 2026-10-31 |
+| `SkillCheckController` ➕ | Controller | Gameplay, Challenge | The skill check (D56): puts the token on a free spot and counts its life (game time); a tap pauses the game (`Time.timeScale` 0, pause button off), opens the overlay and runs the rounds on real time (at most 0.05 s a frame); raises `Completed(hits, rounds)` for the mode's reward; holds the result, then resumes; `Reset` at the end of a level or run | `SkillCheckSeries`, `SkillTokenView`, `SkillCheckPanelView`, `HudView`, `ItemFieldPresenter` | ✅ 2026-10-31 |
+| `TimerController` ➕ | Controller | Gameplay | Ticks the level timer, updates the HUD only when the shown second changes, shows the time-up message (not in Challenge mode, where time-up ends the run); publishes `ClockLow` and `TimeUp` for their sounds; since 30 Oct the clock turns red at `PlayFieldConfig.ClockWarningSeconds` (was a constant 10) | `LevelTimer`, `HudView` | ✅ 2026-10-30 |
+| `LevelFlowController` 🔁 | Controller | Gameplay | Sets up each level (bins, setting name and picture, HUD, timer), plays the 3-2-1, ticks the clock and the items only while the level runs, stops the timer when every item is done, builds the results (incl. missed items, the level's personal best and any rank-up, D38), publishes `PlayStarted` / `CountdownTicked` / `LevelCompleted`; `Restart` from the pause menu (D42); the final level's result marks Journey as finished, and Finish opens the nickname pop-up before the menu (D41); passes the total for the count-up and turns the results reveal's events into `ResultStarShown`, `PersonalBestShown`, `RankUpShown` (D37); since v1.6 `EndLevel` (End Game, D49: no best, rank-up or Journey mark; Finish after an ended Level 3 goes to the menu) | `LevelModel`, `TimerController`, `SortingController`, `CountdownView`, `ResultsView`, `ISceneLoader`, `PersonalBests`, `RankConfig`, `IPlayerProfileStore`, `NicknamePrompt` | ✅ 2026-10-25 |
+| `PauseController` | Controller | Gameplay | Pause freezes game time and the timer; Resume / Restart (raises `RestartRequested`, D42) / Settings card / End Game (resumes, then raises `EndRequested`, D49; since v1.6 it loads no scene); `Dispose` restores time | `HudView`, `PauseView` | ✅ 2026-10-31 |
+| `GameplayInstaller` | Installer | Gameplay | Wires the Gameplay scene and forwards `Update` to the level flow (clock and items); connects Restart and (v1.6) End Game to the level flow and the pause card's sliders to the audio service; creates the nickname prompt (D41), the `FreezeController` (D53) and the `SkillCheckController` (D56; Skill Token and Skill Panel slots, and `Update` passes it real time); since 30 Oct a Play Field slot (`PlayFieldConfig`), passed to the timer and presenter | All of the above | ✅ 2026-10-31 |
 | `MainMenuView` / `MainMenuController` / `MainMenuInstaller` | V / C / I | MainMenu | Play opens the mode choice, which pops in (Kembara → Gameplay, Cabaran → Challenge, X closes it; D37 since 2026-10-22); How to Play; icon buttons for Recycling Guide, Achievements, Leaderboard (D41) and Settings; Quit as an X (hidden in the web build); version label | `ISceneLoader`, `ILocalizationService` | ✅ 2026-10-25 |
 | `MenuIdleMotion` ➕ | View (motion) | MainMenu | The title floats, a decorative bin wiggles every 3–5 s, the Play button pulses every 4 s until pressed; real time; still with Reduce animations (D37) | `HoverFeedback`, `UiTween` | ✅ 2026-10-25 |
-| `CategoryCardView` | View | HowToPlay | One example bin with its name and teaching sentence | — | ✅ |
-| `HowToPlayView` / `HowToPlayController` / `HowToPlayInstaller` | V / C / I | HowToPlay | Fills the 4 category cards in the current language; Back | `ISceneLoader`, `ILocalizationService` | ✅ 2026-10-11 |
+| `CategoryCardView` | View | HowToPlay | One example bin with its name and teaching sentence; since v1.5 the 3D bin's still picture | — | ✅ 2026-10-29 |
+| `HowToPlayView` / `HowToPlayController` / `HowToPlayInstaller` | V / C / I | HowToPlay | Fills the 4 category cards in the current language (with the bin pictures since v1.5); Back | `ISceneLoader`, `ILocalizationService`, `CategoryCatalog` | ✅ 2026-10-29 |
 | `AchievementsView` / `AchievementRowView` / `AchievementsController` / `AchievementsInstaller` ➕ | V / C / I | Achievements | Count, the rank title and best stars (D38), and one row per achievement, locked or unlocked; Back | `IAchievementStore`, `AchievementCatalog`, `PersonalBests`, `RankConfig` | ✅ 2026-10-22 |
 | `AchievementToastView` / `AchievementToastController` ➕ | V / C | Achievements | Queued "Achievement unlocked!" pop-ups that work on every screen and while paused; publishes `AchievementShown` as each one appears, for its sound | `ILocalizationService` | ✅ 2026-10-18 |
 | `SettingsView` / `SettingsController` / `SettingsInstaller` ➕ | V / C / I | Settings | Language buttons, the sound sliders (D44), the Reduce animations checkbox (a `Toggle`, D37, `IMotionSettings`), Reset progress and Clear leaderboard (D41) sharing one confirmation that pops in (its question set from code); Reset clears every `IResettableProgress` (now including the personal bests and the player profile) and keeps the leaderboard; Back | `ILocalizationService`, `IAudioService`, the five resettable stores, `ILeaderboardStore` | ✅ 2026-10-25 |
 | `SystemsInstaller` ➕ | Installer | Systems | Persistent prefab: registers the achievement, Recycling Guide, Challenge best-score and (since v1.4) personal-best, leaderboard and player-profile stores, attaches the achievement and Recycling Guide trackers, runs the toast queue | `WasteItemCatalog` | ✅ 2026-10-25 |
-| `ChallengeModel` / `ChallengeSortResult` ➕ ⭐ | Model | Challenge | One run's rules: shuffled items, +10 and +2 s per first-try sort, a life lost per wrong drop or missed item, the guide at once, 0 points after a mistake, more items and shorter lifetimes every 5 sorts (M3, D29); each bin's own rate (`PerBin`, D39); the combo and golden items (`FirstTryRun`, `ComboActive`, `TryMakeGolden`, golden counts; D40) | `ShuffleBag`, `ChallengeConfig`, `ScoreModel`, `FieldItem`, `BinContamination` | ✅ 2026-10-24 |
+| `ChallengeModel` / `ChallengeSortResult` ➕ ⭐ | Model | Challenge | One run's rules: shuffled items, +10 and +2 s per first-try sort, a life lost per wrong drop or missed item, the guide at once, 0 points after a mistake, more items and shorter lifetimes every 5 sorts (M3, D29); the combo and golden items (`FirstTryRun`, `ComboActive`, `TryMakeGolden`, golden counts; D40); since v1.5 a golden item's lifetime × 0.6; since v1.6 `TryMakeMystery` and +1 s (D52), a rescued item's 5 points, no time, combo ended (D54), `ApplySkillReward` (the multiplier and +1 s per hit, D56) | `ShuffleBag`, `ChallengeConfig`, `ScoreModel`, `FieldItem` | ✅ 2026-10-31 |
 | `IChallengeBestStore` / `PlayerPrefsChallengeBestStore` ➕ | Model | Challenge | Best score on the device; `Submit` says whether a score is a new best | — | ✅ 2026-10-11 |
 | `ChallengeFinished` ➕ | Event | Challenge | Score and new-best flag, for achievements | — | ✅ 2026-10-11 |
 | `ComboStarted`, `GoldenItemAppeared` ➕ | Event | Challenge | The combo turned on; a golden item appeared; for their sounds (D40) | — | ✅ 2026-10-24 |
-| `ChallengeController` / `ChallengeInstaller` ➕ | C / I | Challenge | The run on the gameplay views: 3-2-1, the item field, drops and misses (the HUD's life-lost flash, D37), difficulty steps; ends on 0 lives or 0:00 after the last animation; end-of-run screen with the leaderboard line (D41) and the score counting up; Play Again; the installer connects the pause card's Restart to `Begin` (D42) | Challenge model, `ItemFieldPresenter`, gameplay views, `TimerController`, `LeaderboardSubmission` | ✅ 2026-10-25 |
+| `ChallengeController` / `ChallengeInstaller` ➕ | C / I | Challenge | The run on the gameplay views: 3-2-1, the item field, drops and misses (the HUD's life-lost flash, D37), difficulty steps; ends on 0 lives or 0:00 after the last animation; end-of-run screen with the leaderboard line (D41) and the score counting up; Play Again; the installer connects the pause card's Restart to `Begin` (D42); since 30 Oct the pause before the end card comes from `PlayFieldConfig`, and the installer has a Play Field slot. Since v1.6: `EndNow` for End Game (D49); the nickname prompt over the end card for a player with no nickname, then the score entered (D50; a Nickname Panel slot); mystery items after the golden roll (D52); Freeze (D53); the rescue window, so a life is lost only when a missed item lands (D54); skill check tokens and the reward, with the installer's Skill Token and Skill Panel slots (D56) | Challenge model, `ItemFieldPresenter`, gameplay views, `TimerController`, `LeaderboardSubmission`, `NicknamePrompt`, `FreezeController`, `SkillCheckController` | ✅ 2026-10-31 |
 | `NicknameRules` ➕ | Model | Leaderboard | What counts as a nickname: 3–12 characters after trimming, letters, numbers and spaces only (D41) | — | ✅ 2026-10-25 |
 | `LeaderboardModel` / `LeaderboardEntry` / `LeaderboardJson` ➕ ⭐ | Model | Leaderboard | The leaderboard rules: top 10, one row per nickname (case ignored, keeping its best), highest first, older first on a tie, 0 not entered; `Submit` returns the rank or 0; the entries written to and read from JSON (a damaged value reads as empty) (D41) | `NicknameRules` | ✅ 2026-10-25 |
 | `LeaderboardSubmission` / `LeaderboardOutcome` ➕ | Model | Leaderboard | Offers a Challenge score to the leaderboard: needs Journey finished, then a nickname; saves a placed score; says which of the four end-card lines applies (D41) | `IPlayerProfileStore`, `ILeaderboardStore`, `LeaderboardModel` | ✅ 2026-10-25 |
 | `ILeaderboardStore` / `PlayerPrefsLeaderboardStore` ➕ | Model | Leaderboard | The leaderboard as JSON in one PlayerPrefs value; **not** cleared by Reset progress, only by its own `Clear` (the developer's choice) (D41) | `LeaderboardJson` | ✅ 2026-10-25 |
 | `IPlayerProfileStore` / `PlayerPrefsPlayerProfileStore` ➕ | Model | Leaderboard | The nickname and whether Journey has been finished on this device; cleared by Reset progress (D41) | `NicknameRules` | ✅ 2026-10-25 |
-| `NicknamePanelView` / `NicknamePrompt` ➕ | V / C | Leaderboard | The nickname pop-up (`UI_NicknamePanel`): title, message, text box, rules, Save (off until valid) and Skip; the prompt fills in the saved nickname, saves the cleaned one and tells its caller whether it was saved. Used after Level 3 and on the Leaderboard screen (D41) | `IPlayerProfileStore`, `ILocalizationService`, `PopupPanel` | ✅ 2026-10-25 |
-| `LeaderboardView` / `LeaderboardRowView` / `LeaderboardController` / `LeaderboardInstaller` ➕ | V / C / I | Leaderboard | The Leaderboard screen: up to 10 rows (`UI_LeaderboardRow`: rank circle in gold, silver or bronze for the top 3, nickname, score, date), the player's row highlighted, the empty state, Change nickname (once Journey is finished), Back (D41) | `ILeaderboardStore`, `IPlayerProfileStore`, `NicknamePrompt`, `ISceneLoader` | ✅ 2026-10-25 |
+| `NicknamePanelView` / `NicknamePrompt` ➕ | V / C | Leaderboard | The nickname pop-up (`UI_NicknamePanel`): title, message, text box, rules, Save (off until valid) and Skip; the prompt fills in the saved nickname, saves the cleaned one and tells its caller whether it was saved. Used after Level 3 and, since v1.6, on the Challenge end card ("Join the leaderboard", D50); no longer on the Leaderboard screen | `IPlayerProfileStore`, `ILocalizationService`, `PopupPanel` | ✅ 2026-10-25 |
+| `LeaderboardView` / `LeaderboardRowView` / `LeaderboardController` / `LeaderboardInstaller` ➕ | V / C / I | Leaderboard | The Leaderboard screen: up to 10 rows (`UI_LeaderboardRow`: rank circle in gold, silver or bronze for the top 3, nickname, score, date), the player's row highlighted, the empty state, Back (D41); Change nickname removed in v1.6 (D50) | `ILeaderboardStore`, `IPlayerProfileStore`, `ISceneLoader` | ✅ 2026-10-31 |
 | `IRecyclingGuideStore` / `PlayerPrefsRecyclingGuideStore` ➕ | Model | Recycling Guide | Unlocked cards saved on the device (M2) | `PlayerPrefsIdSet` | ✅ 2026-10-11 |
 | `RecyclingGuideTracker` / `GuideCardUnlocked` ➕ ⭐ | Model / Event | Recycling Guide | Unlocks an item's card on its first first-try sort, in a level or a Challenge run; publishes the new count | `EventBus` | ✅ 2026-10-11 |
 | `GuideCardView` / `RecyclingGuideView` / `RecyclingGuideController` / `RecyclingGuideInstaller` ➕ | V / C / I | Recycling Guide | Grid of 36 cards (locked or unlocked) and the detail panel, which fades in on each pick (D37); Back | `WasteItemCatalog`, `CategoryCatalog`, `IRecyclingGuideStore` | ✅ 2026-10-25 |
-| `GameAudio` | Feature | Audio | One `AudioConfig` slot per EventBus message: clicks, hover, items (appear, pick up, sort, guide, warning, miss, streak), countdown, clock low, time up, level complete, Challenge over or new record, achievement, Recycling Guide card, combo start and golden item (D40), the results reveal's star, new best and rank up (D37); menu, gameplay and Challenge music | `EventBus`, `AudioService`, `AudioConfig` | ✅ 2026-10-25 |
-| Test classes ➕ | Tests | — | 226 Edit Mode test cases (see A10); `TestData` has in-memory versions of every store, the leaderboard and player profile included | — | ✅ 226/226 pass (2026-10-25) |
+| `GameAudio` | Feature | Audio | One `AudioConfig` slot per EventBus message: clicks, hover, items (appear, pick up, sort, guide, warning, miss, streak), countdown, clock low, time up, level complete, Challenge over or new record, achievement, Recycling Guide card, combo start and golden item (D40), the results reveal's star, new best and rank up (D37), and since v1.6 the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54); menu, gameplay and Challenge music | `EventBus`, `AudioService`, `AudioConfig` | ✅ 2026-10-31 |
+| Test classes ➕ | Tests | — | 294 Edit Mode test cases (see A10); `TestData` has in-memory versions of every store, the leaderboard and player profile included | — | ✅ 294/294 pass (2026-10-31) |
 
 #### Script details
 
@@ -896,7 +1227,8 @@ Each entry becomes one script figure and its explanatory paragraph.
 - **Excerpt for report:** the whole function (four lines), to show the 90 / 70 / 50 % thresholds.
 
 ##### `GuideMessage` (Model, Gameplay) ⭐
-- **Purpose:** Turns a mistake into a teaching moment (cognitive outcome of the IPO model), in the current language.
+- **Purpose:** Turns a mistake into a teaching moment (ARCS Confidence: learning requirements, §A9), in the current
+  language.
 - **Key members:** `Build(WasteItemData item, ILocalizationService text)`.
 - **Excerpt for report:** the whole function: "Item ini dimasukkan ke tong **X**." + the bin's sentence + the
   item's hint when it has one.
@@ -920,38 +1252,59 @@ Each entry becomes one script figure and its explanatory paragraph.
 - **Excerpt for report:** `TryGet` and `Get`, to explain why a missing Malay string never shows a blank.
 
 ##### `DraggableItemView` (View, Gameplay) ⭐
-- **Purpose:** Drag-and-drop (storyboard A1), the name bubble (D31) and the vanishing warning (D27). Only moves and
-  shows the card; never decides if a drop is right.
-- **Key members:** `OnBeginDrag` / `OnDrag` / `OnEndDrag`, `OnPointerEnter` / `Exit` / `Click`, `SetWarning`,
-  `ReturnHome()`, `AcceptInto(bin)`, `VanishInto(bin, note)`, `Show(name, icon)`.
+- **Purpose:** Drag-and-drop (storyboard A1), the name bubble (D31), and since v1.5 the item's spinning 3D model with
+  its timer outline (D48). Only moves and shows the item; never decides if a drop is right.
+- **Key members:** `OnBeginDrag` / `OnDrag` / `OnEndDrag`, `OnPointerEnter` / `Exit` / `Click`, `UseStage(stage)`,
+  `Show(name, model, picture)`, `SetTimeLeft(fraction)`, `ReturnHome()`, `AcceptInto(bin)`, `VanishInto(bin, note)`.
 - **Excerpt for report:** `OnBeginDrag` (turns off its own raycast blocking so the bin underneath receives the drop)
   and `OnDrag` (moves with the pointer, corrected for screen scaling).
 
 ##### `BinView` (View, Gameplay) ⭐
 - **Purpose:** The drop target. Reports `ItemDropped(this, card)`; grows on hover; pulses when the guide
-  highlights it; shows the feedback above itself (D30).
+  highlights it; shows the feedback above itself (D30); since v1.5 shows the 3D bin and opens its lid (D48).
+- **Key members:** `Setup(name, colour, model, picture)`, `SetLidOpen(open)`, `CloseLidIfIdle()`, `OnPointerEnter` /
+  `OnPointerExit` / `OnDrop`, `ShowFeedback`, `SetHighlighted`.
 - **Excerpt for report:** `OnDrop`, to show that the view only reports and leaves the judging to the controller;
-  `ShowFeedback` for the feedback that replaced the popup.
+  `ShowFeedback` for the feedback that replaced the popup; `ApplyLid` (the hinge turned by a fraction of −110°).
+
+##### `ModelStage` (View helper, Gameplay) ⭐
+- **Purpose:** Shows live 3D models inside a 2D UI (D48): each model gets an orthographic camera that draws only the
+  `Models3D` layer with the 3D renderer into a render texture, which a `RawImage` shows.
+- **Key members:** `RentItem(prefab)` / `RentBin(prefab)` → `ModelSlot` (`Texture`, `Spinning`, `FindPart`);
+  `Return(slot)`; `Update` (the spin); `FrameItem` / `FrameBin`.
+- **Excerpt for report:** `CreateSlot` (camera, renderer index, culling mask, render texture) and `FrameItem` (the
+  footprint radius, so a spinning item never leaves its picture).
 
 ##### `SortingController` (Controller, Gameplay) ⭐
-- **Purpose:** The IPO "Process" loop in code: user judgement → behaviour (drop) → system feedback.
-- **Key members:** `Begin(LevelModel)`, `Tick(seconds)`, `OnDropped(item, bin)`, `OnMissed(item)`, events
-  `AllItemsDone` and `LevelFinished`.
+- **Purpose:** The core play loop in code: the player's choice → the drop → feedback, plus v1.6's extras (mystery
+  items, Freeze progress, the rescue window, the skill check tokens and their reward).
+- **Key members:** `Begin(LevelModel)`, `Tick(seconds)`, `EndEarly()`, `OnDropped(item, bin)`, `OnMissed(item)`,
+  `OnRescued(item)`, `CountMiss(item)`, `OfferSkillCheck()`, `OnSkillCompleted(hits, rounds)`, events `AllItemsDone`
+  and `LevelFinished`.
 - **Collaborates with:** `LevelModel`, `ItemField`, `ItemFieldPresenter`, `StreakView`; publishes `ItemSorted` and
   `ItemMissed`.
-- **Excerpt for report:** `OnDropped`, the clearest single view of the game's core loop, and `OnMissed`.
+- **Excerpt for report:** `OnDropped`, the clearest single view of the game's core loop, and `OnMissed` with its
+  two outcomes (rescued, or counted when it lands).
 
-##### `Contamination` (Model, Gameplay) ⭐
-- **Purpose:** The contamination rate (M1) as one pure function, shared by the levels and Challenge mode.
-- **Key members:** `Rate(wrongDrops, totalDrops)`, `Percent(wrongDrops, totalDrops)`.
-- **Excerpt for report:** both functions (two lines each), with the link to real-life contamination in the
-  report's problem statement.
+##### `SkillCheckSeries` and `SkillCheck` (Model, Gameplay) ⭐
+- **Purpose:** The skill check quick-time event's rules (D56) in plain C#, so they are unit tested with a fixed roll:
+  5 rounds, each harder, hits counted. `SkillCheck` is one round (the needle and the zone).
+- **Key members:** `SkillCheckSeries.Begin()`, `Tick(seconds)`, `Press()`, `Difficulty(round)`, events
+  `RoundStarted`, `RoundEnded`, `Completed`; `SkillCheck.Start(...)`, `IsInZone`.
+- **Excerpt for report:** `Difficulty` (the straight-line easing from the first round to the last) and `IsInZone`,
+  the one line that decides a hit: `(NeedleDegrees − ZoneStartDegrees + 360) % 360 <= ZoneDegrees`.
+
+##### `LifetimeColour` (Model, Gameplay) ⭐
+- **Purpose:** The timer outline's colour (D48) as one pure function, so the developer's colour rule is unit tested.
+  (It replaces `Contamination` as a report figure; the contamination rate was removed in v1.5, D47.)
+- **Key members:** `For(fractionLeft)`; the stops `WhiteUntil` 0.55, `YellowAt` 0.5, `OrangeAt` 0.3, `RedAt` 0.15.
+- **Excerpt for report:** the whole function (five lines), next to the shader's drain test (`turn >= 1 - _Fill`).
 
 ##### `ChallengeModel` (Model, Challenge) ⭐
 - **Purpose:** The rules of one Challenge run (M3), in plain C# so they are unit tested.
 - **Key members:** `TakeNext()`, `Sort(FieldItem, WasteCategory)` → `ChallengeSortResult` (the `SortResult`, seconds
   added, lives left); `Miss(item)`; `MaxOnScreen`, `LifetimeSeconds` (the difficulty steps, D29); `LivesLeft`,
-  `IsOutOfLives`, `FirstTryCount`, `WrongDropCount`, `MissedCount`, `DropCount`.
+  `IsOutOfLives`, `FirstTryCount`, `MissedCount`; `TryMakeGolden(item)` (D40, a golden item's lifetime × 0.6 since v1.5).
 - **Excerpt for report:** `Sort` (first try: +10 and +2 s; after a mistake: 0 points; wrong: a life lost and the
   guide at once) and the two difficulty properties.
 
@@ -1006,8 +1359,8 @@ Flow as implemented and verified in Play Mode (2026-10-11):
 
 - **Main menu (Malay by default, since 2026-10-17):** Main (Play) → "Pilih Mod": Kembara → Gameplay,
   Cabaran → Challenge, X → back to the menu. Cara Bermain (How to Play) → Back. Icons at the top right:
-  ? (Recycling Guide) → Back; trophy (Achievements) → Back; podium (Leaderboard, since v1.4) → Change nickname
-  (once Journey is finished), Back; gear (Settings) → language, sound sliders, Reset progress and Clear leaderboard
+  ? (Recycling Guide) → Back; trophy (Achievements) → Back; podium (Leaderboard, since v1.4) → Back (Change nickname
+  removed in v1.6, D50); gear (Settings) → language, sound sliders, Reset progress and Clear leaderboard
   (each with a confirmation) → Back. X at the bottom right (Quit) closes the Windows build (not shown in the web build).
 - **Level start:** the setting (campus, kitchen, gotong-royong) with its picture, the bins for that level
   (2 / 3 / 4) and the timer (45 / 60 / 80 s) appear, then "3, 2, 1, Mula!" (since 2026-10-17).
@@ -1016,21 +1369,33 @@ Flow as implemented and verified in Play Mode (2026-10-11):
   - **Yes:** points for this item's attempt (+10 / +5 / +2) rise over the bin, which bounces; the item is gone.
   - **No:** "Salah" over the bin, which shakes; no points; the item goes back to its spot (with the guide on the
     mistake that leaves only the correct bin).
-  - **Not sorted in time** (10 / 8 / 6 s; it blinks red for the last 2 s): the item shows its correct bin, flies
-    into it, and is missed (no points, not right first time).
+  - **Not sorted in time** (10 / 8 / 6 s; since v1.5 its outline drains and turns yellow, orange, red): the item
+    shows its correct bin, flies into it, and is missed (no points, not right first time).
+    Since v1.6 a tap on it while it flies rescues it (D54): it comes back for 3 s, earns half, and is missed for good
+    if it runs out again; otherwise the miss counts when it lands.
+  - **Since v1.6 (D52, D53, D56):** a gold skill check token appears once per level (by default, at a random point
+    between 30 % and 70 % of the items); tapping it pauses the game for 5 skill check rounds (Space or tap in the green,
+    each harder); the hits set a points multiplier for the next 5 sorts. From Level 2 some items appear as silhouettes
+    (mystery items, +5 on a first try). Five first-try sorts in a row earn a Freeze (button or F: every item's
+    countdown stops for 3 s; a ring around the button shows the progress, D57).
   - **Timer:** runs throughout, stops on pause. At 0:00 it shows "Masa tamat, teruskan!" and the level
     carries on with no time bonus.
 - **End of level:** every item sorted or missed → the timer stops → results (items score + time bonus = total,
-  missed items, contamination rate, stars, recycling fact) → Menu, Retry Level, or Next Level. After Level 3 (which
+  missed items, stars, recycling fact) → Menu, Retry Level, or Next Level. After Level 3 (which
   marks Journey as finished): Finish → the nickname pop-up (Save or Skip) → main menu (since v1.4, D41).
 - **Challenge:** "3, 2, 1, Mula!" → items appear as in the levels → correct first try: +10 and +2 s; wrong: a life
   lost, the guide shows, the item goes back (0 points if sorted later); missed: a life lost. Every 5 sorts, one
   more item at once and a shorter lifetime. The run ends at 0 lives or 0:00 → end screen (since v1.4 with the
-  leaderboard line: the place, or how to join) → Play Again, or Menu.
+  leaderboard line: the place, or how to join; since v1.6 a player who finished Journey but has no nickname is asked
+  for one there, and the score is entered on Save, D50) → Play Again, or Menu. The v1.6 extras work the same in
+  Challenge (skill check tokens after 8 sorts by chance, +1 s per hit as well as the multiplier; mystery +1 s) and a
+  life is lost only when a missed item lands.
 - **Recycling Guide:** cards unlock during levels and Challenge runs, on first-try correct sorts. On the
   screen: pick a card → its bin, reason and hint (or how to unlock it) → Back.
 - **Achievements:** a toast appears on any screen when one unlocks.
-- **Pause:** Resume, Restart, Settings (the sound sliders), or Menu (Restart and Settings since v1.4, D42).
+- **Pause:** Resume, Restart, Settings (the sound sliders), or End Game (Restart and Settings since v1.4, D42; End
+  Game since v1.6, D49, replacing Menu): a level ends with its results ("Level Ended", items left missed, no bonus,
+  not a finish), a Challenge run ends as at 0:00; the end card then offers Menu, Retry or Next as usual.
 
 | Item | Status |
 |---|---|
@@ -1044,7 +1409,10 @@ Record every place where the build differs from, or fills a gap in, the Chapter 
 The overhauled report is complete: Chapter 1 v5.4, Chapter 2 v1.6 and Chapter 3 v1.3 (rewritten 11–19 October 2026).
 It already describes the game as of v1.3 (rows 1–24 and decisions up to D35), as checked in Iteration 11
 (`GAME_UPDATE_2026-10-19.md`). Where the game and the refined chapters differed, the game was changed to match (D36).
-So Chapter 4 only needs to explain changes made **after** the overhaul. From now on, "Chapter 3 says" means the
+So Chapter 4 only needs to explain changes made **after** the overhaul. **Since 31 Oct 2026 the baseline is
+`FYP_Report_v11_REFINED_v2.pdf`**, whose Chapter 3 describes the game as of v1.3 (items blink for their last 2 s, the
+items and bins as 2D sprites rendered from 3D, pause offers resume or menu); every decision from D37 on is a
+Chapter 4 design change. From now on, "Chapter 3 says" means the
 refined Chapter 3 v1.3, and each new difference gets a row or decision here with its date. If the supervisor asks
 for changes, the developer passes them on in a markdown file (like `GAME_UPDATE_2026-10-19.md`); record the changes
 they cause here, and in `REPORT_CHANGES.md` if the report's text must change.
@@ -1072,10 +1440,11 @@ they cause here, and in `REPORT_CHANGES.md` if the report's text must change.
 | 18 | Windows desktop application (§1.4, §3.2.5) | ⬜ **Windows, Web and Android** from one Unity project. No native Apple build; iPhone, iPad and Mac users play the Web version in a browser. Windows done; Web and Android need their build modules | Reaches more players, and lets beta testers play from a link. Apple builds need a Mac, Xcode and a paid developer account (D16) | 2026-10-11 |
 | 19 | Motivation of children; Smileyometer and Fun Toolkit; parental consent (§3.2.4) | **Motivation only**, measured with RIMMS (Loorbach et al., 2015; 12 items on Keller's ARCS dimensions, 5-point scale), and informed consent. The supervisor reviews it with the overhauled report | Supervisor: one evaluation objective keeps the questionnaire phase manageable (D17) | 2026-10-11 |
 | 20 | Score, levels, stars and feedback are the only motivation features | ✅ Mechanics for adult players M1–M4 below, plus harder levels, built in v1.2; M5 deferred | Adults need more challenge and goals to stay motivated (D18) | 2026-10-11 |
-| 21 | Canva graphics in a child-friendly style (Table 3.3, Table 3.5) | **AI-generated art** in a clean, flat style. Until then, generated placeholder shapes, and free-licensed photos (source and licence recorded in A8) as placeholder backgrounds and, since 2026-10-17, item pictures (D33) | Faster to produce a consistent set of 36+ items; the AI tool is disclosed in the report (D19) | 2026-10-11 |
+| 21 | Canva graphics in a child-friendly style (Table 3.3, Table 3.5) | **AI-generated art** in a clean, flat style. Until then, generated placeholder shapes, and free-licensed photos (source and licence recorded in A8) as placeholder backgrounds and, from 2026-10-17 to 2026-10-29, item pictures (D33). 🔁 **Changed 2026-10-29 for the items and bins:** the developer's own Blender 3D models (D46), shown live in 3D in play (D48) | Faster to produce a consistent set of 36+ items; the AI tool is disclosed in the report (D19) | 2026-10-11, 2026-10-29 |
 | 22 | One item at a time; the flowchart's loop is "show item → drag → feedback → next item" | Items **appear at random spots, several at once**, and **disappear** if not sorted in time (they blink first). A missed item counts as not right first time and is listed on the results; Challenge mode works the same, and a miss costs a life. Harder levels: more items at once, shorter lifetimes | Developer's request: more pace and attention for adult players (D27–D29) | 2026-10-17 |
 | 23 | Scenes 4 and 5 are popups (Correct, Incorrect) | No popups: the points or "Salah" appear over the bin, which bounces or shakes; the guide banner stays on the right | With several items on screen, a popup would block play (D30) | 2026-10-17 |
 | 24 | Items show a picture only | Hovering over an item (or tapping it) grows it and shows its name in a small bubble; a missed item shows its correct bin; a streak message; "3, 2, 1" before each level; sound effects | Developer's request and approved extras (D31, D32) | 2026-10-17 |
+| 25 | (Refined Ch3 v1.3–v1.7) 2D item and bin graphics; items blink before they vanish; the item list with milk carton, aerosol can, receipt, broken mirror, broken ceramic plate, chip packet | Since v1.5: **live 3D items and bins** (the developer's Blender models): each item spins slowly and a white outline around it drains clockwise like a clock, turning yellow, orange and red (no card, no blink); the bin's lid opens while an item is dragged over it; six items replaced by source-backed ones | The developer's request after modelling every item and bin (D46, D48); the supervisor's content check (D45) | 2026-10-29 |
 
 Achievements (D12):
 
@@ -1096,7 +1465,7 @@ same four parts (D17). A = Attention, R = Relevance, C = Confidence, S = Satisfa
 
 | Code | Mechanic | What the player sees | ARCS | Effort | Status |
 |---|---|---|---|---|---|
-| M1 | **Contamination rate** | Results screen: "Kadar pencemaran / Contamination rate: x %" = wrong drops ÷ all drops in the level, with a one-line explanation that one wrong item can spoil a whole load of recyclables | R, S | Low: the level already counts wrong attempts | ✅ v1.2 |
+| M1 | **Contamination rate** | Results screen: "Kadar pencemaran / Contamination rate: x %" = wrong drops ÷ all drops in the level, with a one-line explanation that one wrong item can spoil a whole load of recyclables | R, S | Low: the level already counts wrong attempts | ✅ v1.2; ❌ **removed in v1.5** (D47, 2026-10-29): it measured mistakes in the game, not real contamination |
 | M2 | **Recycling Guide** ("Panduan Kitar Semula") | A menu screen of item cards. A card unlocks when that item is first sorted correctly, and shows the item, its bin, the reason and the hint. Saved on the device. New achievement "Panduan Lengkap / Guide Complete" for all cards | C, S | Low–medium: one screen, a saved set of item ids | ✅ v1.2; unlocks on a first-try sort (D21) |
 | M3 | **Challenge mode** ("Mod Cabaran") | From the menu: endless sorting with all four bins and items from the whole pool; the run ends after 3 mistakes (wrong drops or, since 2026-10-17, missed items) or at 0:00; best score saved on the device. New achievement "Juara Cabaran / Challenge Champion" for a set score | A, S | Medium: a separate rule set reusing the sorting views | ✅ v1.2; rules in D22, D29 |
 | M4 | **Real-life settings** | Each level takes place somewhere familiar, e.g. Level 1 home kitchen, Level 2 office or campus, Level 3 food court or pasar malam. A background per level, and items that fit the place | A, R | Low code; mostly art and choosing items | ✅ v1.2 with placeholder photos; settings in D20 |
@@ -1135,9 +1504,9 @@ Decided where Chapter 3 is silent:
 | D23 | Version numbers: v1.0 first prototype, v1.1 the 11 October changes, v1.2 the adult mechanics, v1.3 the 17 October changes (menu, lower bins, items that appear and disappear); shown bottom-left on the main menu, read from Player Settings (how to change it: `GAME_SYSTEMS.md` §10.6) | 2026-10-11, v1.3 on 2026-10-17 |
 | — | ~~Main menu buttons in two columns; Quit in the bottom-right corner~~ Replaced by D24 | 2026-10-11 |
 | D24 | Main menu redesigned (developer's request): one Play button that opens a mode choice, **Kembara** (Journey; the three levels, named for travelling campus → kitchen → gotong-royong) or **Cabaran** (Challenge); How to Play under Play; Recycling Guide (?), Achievements and Settings as icons at the top right; Quit as an X at the bottom right | 2026-10-17 |
-| D26 | No green ground strip in the play screens; bins anchored low so the bottom quarter of each can is off-screen; the bin's name sits on a white tag in the middle of the can until the final bin art (with its own logo at the centre) replaces it | 2026-10-17 |
+| D26 | No green ground strip in the play screens; bins anchored low so the bottom quarter of each can is off-screen; the bin's name sits on a white tag in the middle of the can until the final bin art (with its own logo at the centre) replaces it. 🔁 Since v1.5 the cans are the developer's 3D bins; their English title is hidden and the **tag stays**, on the label panel, in the player's language (the developer's choice, D48) | 2026-10-17, 2026-10-29 |
 | D25 | Every button grows slightly under the pointer (on touch: while pressed). Icon-only buttons also show their name while hovered, so the ? is not mistaken for help | 2026-10-17 |
-| D27 | Items appear at random free spots (never under the guide banner, spread out when there is room), several at once: 2 / 3 / 4 in Levels 1 / 2 / 3, with a 0.8 / 0.7 / 0.6 s gap. Each lasts 10 / 8 / 6 s and blinks red for its last 2 s; dragging pauses its countdown. A wrong drop sends it back to its spot (D1 still applies while it lasts). An item not sorted in time is **missed for good**: no points, not right first time (it lowers the stars like a mistake), shown as "Terlepas: N" on the results, and **not** counted as contamination (nothing went into a wrong bin) | 2026-10-17 |
+| D27 | Items appear at random free spots (never under the guide banner, spread out when there is room), several at once: 2 / 3 / 4 in Levels 1 / 2 / 3, with a 0.8 / 0.7 / 0.6 s gap. Each lasts 10 / 8 / 6 s and blinks red for its last 2 s (🔁 since v1.5 a draining timer outline instead, D48); dragging pauses its countdown. A wrong drop sends it back to its spot (D1 still applies while it lasts). An item not sorted in time is **missed for good**: no points, not right first time (it lowers the stars like a mistake), shown as "Terlepas: N" on the results, and **not** counted as contamination (nothing went into a wrong bin) | 2026-10-17 |
 | D28 | The level clock and time bonus stay. A new item appears whenever there is room; the level ends when every item has been sorted or missed | 2026-10-17 |
 | D29 | Challenge mode uses the same item field. A missed item costs a life. It starts with 2 items at once lasting 9 s; every 5 sorted items add one more (up to 5) and take 0.5 s off (down to 4 s); 0.7 s gap | 2026-10-17 |
 | D30 | No Correct / Incorrect popup: "+10" (or +5, +2) rises over the bin as it bounces; "Salah" (in Challenge, "Nyawa tinggal: N") as it shakes; "Terlepas!" when a missed item lands. The guide banner moved to the right side | 2026-10-17 |
@@ -1145,15 +1514,28 @@ Decided where Chapter 3 is silent:
 | D32 | Extras approved by the developer: a missed item shows "Sepatutnya: [bin]" and flies into its correct bin; a streak message from 2 first-try sorts in a row (display only, no points); "3, 2, 1, Mula!" before each level and Challenge run (the clock waits); free sound effects | 2026-10-17 |
 | D34 | Retry Level: every level's results card has "Ulang Tahap" (Retry Level) between Next and Menu; it restarts the same level from scratch (score 0, full clock, countdown, reshuffled items). It is not a new play, so "in one play" achievements carry on and count each level once, by its number. Challenge keeps its "Main Lagi" (Play Again) instead | 2026-10-18 |
 | D35 | Every sound has its own slot in `AudioConfig` (22: menu, gameplay and Challenge music; click, hover; item appears, pick up, correct, wrong, guide, item warning, missed, streak; countdown, "go", clock low, time up, level complete, Challenge over, new record; achievement, Recycling Guide card). Slots may be left empty for silence | 2026-10-18 |
-| D33 | Placeholder item pictures: free-licence photos from Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA), cropped square, recorded in A8 until the AI art replaces them. Sound effects: Kenney's CC0 packs. Music still to choose | 2026-10-17 |
+| D33 | Placeholder item pictures: free-licence photos from Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA), cropped square, recorded in A8 until the AI art replaces them (🔁 replaced by the developer's Blender renders on 2026-10-29, D46; the photos are archived). Sound effects: Kenney's CC0 packs. Music still to choose | 2026-10-17 |
 | D37 | **UI animation and polish** (v1.4, `GAME_UPDATE_2026-10-22.md` §2; ARCS: **Attention**). Short (0.15–0.35 s), eased animations that feel quick, never childish: scene fade, pop-up panels, button press, menu idle motion, countdown punch, score count-up, lives and timer feedback, an animated results card, list stagger, Recycling Guide cross-fade, and a Reduce animations setting (the developer's choice). Gameplay animations use game time (they freeze on pause); menus, panels and overlays use real time. All built (Iteration 12 steps 1 and 6). **Reduce animations** (the developer's choice): every UI tween jumps to its end, a scene change is a cut, idle motion and pulses stay still; information (points, red lives and clock, the blink) still shows and gameplay timings don't change; a skipped results reveal plays no star or badge sounds. New sounds for the results reveal (star, new best, rank up) | 2026-10-22, completed 2026-10-25 |
-| D40 | **Challenge combo and golden item** (v1.4, `GAME_UPDATE_2026-10-22.md` §5; ARCS: **Attention, Satisfaction**). Challenge only, every number in `ChallengeConfig`. Combo: from 5 first-try sorts in a row, each further first-try sort scores +15 instead of +10 (time bonus unchanged); a wrong drop, a miss or a sort after a mistake ends it; "Combo!" shows with the streak. Golden item: after 5 sorts, a new item has a 1-in-12 chance of being golden (never two at once); first try double points (+20, +30 in a combo) and +3 s; mistakes cost one life as usual; the end card shows "Golden items: N of M". The base Challenge rules and Challenge Champion (200 points) don't change, so the achievement is easier to reach | 2026-10-24 |
-| D39 | **Contamination meter on each bin** (v1.4, `GAME_UPDATE_2026-10-22.md` §4; ARCS: **Relevance**). Each bin shows its own contamination rate during play (wrong drops into it ÷ all drops into it) as a bar from green to red with the percentage, animated with the bin's bounce or shake, hidden until the first drop into it, and reset every level, retry, restart and Challenge run. Placed **above** the name tag rather than under it, because the bins' lower quarter is off-screen (D26) and under the tag is too close to the screen edge on a phone | 2026-10-24 |
+| D40 | **Challenge combo and golden item** (v1.4, `GAME_UPDATE_2026-10-22.md` §5; ARCS: **Attention, Satisfaction**). Challenge only, every number in `ChallengeConfig`. Combo: from 5 first-try sorts in a row, each further first-try sort scores +15 instead of +10 (time bonus unchanged); a wrong drop, a miss or a sort after a mistake ends it; "Combo!" shows with the streak. Golden item: after 5 sorts, a new item has a 1-in-12 chance of being golden (never two at once); first try double points (+20, +30 in a combo) and +3 s; mistakes cost one life as usual; the end card shows "Golden items: N of M". The base Challenge rules and Challenge Champion (200 points) don't change, so the achievement is easier to reach. 🔁 **Changed 2026-10-29 (the developer's request):** a golden item lasts 60 % of a normal item's time (`goldenLifetimeFactor`), because it is rare, so its timer outline drains faster | 2026-10-24, 2026-10-29 |
+| D39 | ❌ **Removed in v1.5 (D47, 2026-10-29).** **Contamination meter on each bin** (v1.4, `GAME_UPDATE_2026-10-22.md` §4; ARCS: **Relevance**). Each bin shows its own contamination rate during play (wrong drops into it ÷ all drops into it) as a bar from green to red with the percentage, animated with the bin's bounce or shake, hidden until the first drop into it, and reset every level, retry, restart and Challenge run. Placed **above** the name tag rather than under it, because the bins' lower quarter is off-screen (D26) and under the tag is too close to the screen edge on a phone | 2026-10-24 |
 | D38 | **Personal bests and rank titles** (v1.4, `GAME_UPDATE_2026-10-22.md` §3; ARCS: **Confidence, Satisfaction**). Each Journey level keeps its best total and best stars on the device; the results card shows "Best", a "New best!" badge and a "Rank up!" badge; ranks from the summed best stars (0–2 Recycling Rookie, 3–5 Smart Sorter, 6–8 Recycling Expert, 9 Waste Warrior; thresholds and titles in `RankConfig`); the Achievements screen shows the rank. A first finish with points counts as a new best. Reset progress clears the bests | 2026-10-22 |
 | D41 | **Nickname and device-only Challenge leaderboard** (v1.4, `GAME_UPDATE_2026-10-22.md` §6; ARCS: **Satisfaction, Attention**). A player who has finished all three Journey levels on the device can choose a nickname (3–12 letters, numbers or spaces); the pop-up opens on Finish after every completed Journey and asks for a nickname, not a real name. Challenge scores then go on a top-10 leaderboard kept **only on the device** (no accounts, no network, no personal data): one row per nickname, highest first, older first on a tie. The end card shows the place, or how to join (finish Journey; or, a case the update doesn't cover, choose a nickname on the Leaderboard screen). New Leaderboard screen and main-menu icon. **Reset progress keeps the leaderboard** and clears the nickname and the Journey mark; a separate "Clear leaderboard" button in Settings empties it (the developer's choice, 22 Oct, so scores build up across testers on a shared beta laptop; this changes the update's §1 and §6). The online leaderboard stays future work (§C3) | 2026-10-25 |
 | D42 | **Pause menu: Restart and Settings** (the developer's request, 22 Oct; not in the update). The pause card has Resume, Restart, Settings and Menu. Restart starts the level again from 0 with the countdown (not a new play, like Retry Level) or, in Challenge, a fresh run. Settings opens a small settings card over the paused game with the sound sliders; language and Reset progress stay on the Settings screen | 2026-10-22 |
 | D43 | **Results buttons reordered** (the developer's request, 22 Oct): Menu, Retry Level, Next Level, so the button that moves on is on the right where players expect it (Challenge: Menu, Play Again) | 2026-10-22 |
 | D44 | **Sound settings** (the developer's request, 22 Oct): Music and Sound-effects volume sliders (0–100 %) on the Settings screen and the pause menu's settings card; saved on the device; Reset progress keeps them, like the language | 2026-10-22 |
+| D45 | **Six items replaced after the supervisor's content check** (`GAME_UPDATE_2026-10-24.md` §1, its "D42"), each named in a source: milk carton → plastic milk bottle (now Plastic & Metal), aerosol can → clear plastic fruit tray, receipt → used paper towel, broken mirror → dirty food container, broken ceramic plate → disposable diaper, chip packet → disposable plastic spoon and fork. Same levels and slots; tricky items stay 0 / 3 / 7 (the fruit tray is now tricky, the diaper isn't). Sources: Teh (2020), Luo et al. (2019), Razali et al. (2019). The Glass guide sentence no longer mentions mirrors and plates | 2026-10-24, built 2026-10-29 |
+| D46 | **The items and bins are 3D models made in Blender 4.4.3** (the update's "D43", extended to the bins). 🔁 **Corrected 2026-10-31** (this row and earlier notes said the developer made every model): the **36 item models were generated with Claude's help through a Blender add-on and checked by the developer**; the **4 bins were modelled by the developer** (report v11 §3.2.2, p. 52). Rendered as 2D sprites for the item pictures (Recycling Guide, How to Play) and used as live 3D models in play (D48). Replaces the AI-generated images planned in D19 for the 36 items and the 4 bins; backgrounds, buttons and icons are still 2D. The placeholder item photos were removed (archived). The report's AI-use disclosure must cover the item models | 2026-10-24, built 2026-10-29, corrected 2026-10-31 |
+| D47 | **Contamination rate removed** (the update's "D44"): the results line and its note, the Challenge end screen's line, and the v1.4 bin meters (D39), after the supervisor's review and the developer's decision. It measured mistakes in the game, not real contamination. The report (Chapters 1–3, 24 Oct) no longer mentions it. M1 and D39 removed | 2026-10-24, built 2026-10-29 |
+| D48 | **Live 3D presentation** (the developer's request, 29 Oct; ARCS: **Attention**). Items and bins drawn live in 3D through render textures. Each item turns slowly (60° a second) while on screen, stops while dragged or paused, and stays still with Reduce animations. No card, frame or blink: a white **timer outline** follows the item's shape and drains clockwise from 12 o'clock like a fill bar (after Roblox's ProximityPrompt), white until about half the time is left, then yellow (50 %), orange (30 %), red (15 % to empty); it still drains with Reduce animations because it is information. A bin's **lid** opens while an item is dragged over it, closes when it leaves, and stays open a moment while an item goes in; the bins' English title is hidden and the game's name tag stays. Golden items keep their glow and sparkle (and last 60 % of the time, D40). Still pictures of the 3D bins on the main menu and in How to Play | 2026-10-29 |
+| D49 | **End Game replaces Menu in the pause menu** (the developer's request, 31 Oct, after seeing results appear behind Menu; not reproduced, A10 defect 20). "Tamatkan Permainan" / "End Game". **Journey: results, not a finish** (the developer's choice): items not yet sorted count as missed, no time bonus, the card says "Level Ended" with Menu / Retry / Next; no personal best, rank-up, finish achievement or Journey mark, and an ended Level 3 asks for no nickname. **Challenge: like time running out**: the usual end card, and the best score, leaderboard and Challenge Champion count it. ARCS: Confidence (personal control) | 2026-10-31 |
+| D50 | **Change nickname removed; the nickname asked on the Challenge end card** (the developer's request: the button only moved the highlight, old rows kept the old name). A player who finished Journey but has no nickname is asked ("Join the leaderboard") when a Challenge run with points ends; Save enters that run's score. Existing rows keep their names. Changes D41's "choose a nickname on the Leaderboard screen" | 2026-10-31 |
+| D51 | ❌ **Replaced the same day by D56** (the developer, after playing it: players had no time for it, and the ring was small and hidden by the dragged item). **Perfect drop skill check** (the developer's idea, after Dead by Daylight; both modes; ARCS: Attention, Satisfaction). While an item is held over a bin (any bin, so it never gives the answer away), a ring on the lid shows a needle sweeping from 12 o'clock (one turn per 1.2 s, game time) and a 45° green zone placed at random. Letting go in the zone on the right bin: +3 points in a level, +2 s in Challenge, "Tepat!"; a wrong bin gets nothing extra and no penalty. The needle moves with Reduce animations (it is the mechanic). Chosen over a "bonus clock" ring (C3) | 2026-10-31 |
+| D52 | **Mystery item** (the developer's choice from the brainstorm; both modes; ARCS: Attention, inquiry arousal). A new item may appear as a dark silhouette (from Level 2; in Challenge after 5 sorts; 1 in 8; one at a time; never golden) and reveals itself when pointed at, tapped or picked up. Sorted right on the first try: +5 points or +1 s | 2026-10-31 |
+| D53 | **Freeze power-up** (the developer's choice; both modes; ARCS: Confidence, personal control; Satisfaction). 5 first-try sorts in a row earn a Freeze (at most 1 saved); a snowflake button under Pause (or F) stops every item's countdown for 3 s, outlines turning icy blue; the level clock and new items carry on | 2026-10-31 |
+| D54 | **Rescue a missed item** (the developer's choice; both modes; ARCS: Confidence, success opportunities and personal control). While a missed item holds with its note and flies to its bin (1.1 s, game time, the same with Reduce animations), a tap brings it back for 3 s. It earns half its points (no time in Challenge), never counts as a first try, and a second miss is final. The miss, and in Challenge the life, count only when it lands | 2026-10-31 |
+| D55 | **ARCS is the project's framework; the IPO model is dropped from the report** (the developer's decision, 31 Oct). Chapter 4 explains the features through Keller's ARCS model and its twelve subcategories (§A9), the same model the RIMMS questionnaire measures. The developer removes IPO from Chapters 1–3 (`REPORT_CHANGES.md` §8 lists where it appears) | 2026-10-31 |
+| D56 | **Skill check quick-time event** (the developer's request after playing v1.6, 31 Oct; replaces D51; both modes; ARCS: Attention, Satisfaction). A gold token appears on the field; tapping it pauses the game (`Time.timeScale` 0, pause button off) for **5 skill check rounds**: Space or a tap/click while the needle is in the green, each round faster with a smaller zone (1.6 s / 70° to 0.8 s / 30°). All rounds are played and the hits counted (the developer's choice). Reward (the developer's choice): a points multiplier for the next 5 sorts that earn points, ×1.2 / 1.4 / 1.6 / 1.8 / 2 for 1–5 hits, and in Challenge +1 s per hit; 0 hits nothing. Sounds for the token, each hit and miss, and the result (a bigger one for 5/5). **When:** Journey once per level by default, at a random moment between 30 % and 70 % of its items; Challenge after 8 sorts, 1 in 4 per correct sort, at least 20 s apart (the developer's choice). Every number is in the Sandbox, and **each level's token count (0–5), window and token lifetime are set per level** (the developer's request) | 2026-10-31 |
+| D57 | **Freeze meter** (the developer's request after playing v1.6; changes D53; ARCS: Confidence, personal control; Relevance, goal orientation). The snowflake button shows all through a level or run with a ring that fills one fifth per first-try sort (a mistake or miss empties it), greyed until full; full = bright, pulsing and usable; while a Freeze runs the ring drains over its 3 s | 2026-10-31 |
 | D36 | The Level 2 results fact is now "an estimated 38,427 tonnes of solid waste a day, about 1.17 kg per person" (MIDA, 2021), to match Chapter 2 §2.1.2 of the refined report. It replaces the 11 October "about 39,000 tonnes" (Zainal, 2024). The Levels 1 and 3 facts already match the report | 2026-10-22 |
 
 No open design decisions. The item counts and time limits (6 / 12 / 18, 45 / 60 / 80 s), and the items at once
@@ -1172,7 +1554,7 @@ so each scene's screenshot can be labelled directly.
 | Scene | Code | Element (Table 3.1) | Implemented as | Status |
 |---|---|---|---|---|
 | 1 Main Menu | T1 | Game title | `MainMenuCanvas/Title` ("RECREO") | ✅ |
-| | G1 | Background | `Background`, `Ground`, 4 decorative bins in the Malaysian bin colours (placeholder) | ✅ |
+| | G1 | Background | `Background`, `Ground`, 4 decorative bins: since v1.5 still pictures of the developer's 3D bins (`Art/Bins/`, 240 × 240) | ✅ |
 | | B1 | Play button (opens the mode choice, D24) | `MenuButtons/PlayButton` ("Main" / "Play"), centre | ✅ |
 | | B2 | How-to-play button | `MenuButtons/HowToPlayButton` ("Cara Bermain"), under Play | ✅ |
 | | ➕ B4 | Achievements button (D12) | `IconButtons/AchievementsButton` (trophy icon, top right) | ✅ |
@@ -1187,24 +1569,31 @@ so each scene's screenshot can be labelled directly.
 | | B1 | Journey | `ModePanel/Card/JourneyButton` ("Kembara" + description) → Gameplay | ✅ |
 | | B2 | Challenge (M3) | `ModePanel/Card/ChallengeButton` ("Cabaran" + description) → Challenge | ✅ |
 | | B3 | Close | `ModePanel/Card/CloseButton` (X icon) | ✅ |
-| | ➕ T2 | Version (D23) | `VersionLabel`, bottom-left ("v1.3") | ✅ |
+| | ➕ T2 | Version (D23) | `VersionLabel`, bottom-left ("v1.6") | ✅ |
 | | S1 | Background music | `GameAudio` → `AudioConfig.MenuMusic` (slot ready, no clip yet) | 🟨 |
 | 2 How to Play | T1 | Instruction text | `Title` + `Instructions` (4 steps: items appear and vanish, drag to the right bin, point or tap for the name, first try and time bonus) + the bin cards' sentences | ✅ |
-| | G1 | Example bins and items | 4 `UI_CategoryCard`s (Paper, Plastic & Metal, Glass, General Waste) + draggable `ExampleItem` with the newspaper photo, caption under it (A6 #9) | ✅ |
+| | G1 | Example bins and items | 4 `UI_CategoryCard`s (Paper, Plastic & Metal, Glass, General Waste) with the 3D bins' still pictures (v1.5) + draggable `ExampleItem` with the newspaper's Blender render, caption under it (A6 #9) | ✅ |
 | | B1 | Back button | `BackButton` | ✅ |
 | | S1 | Background music | `GameAudio` → `AudioConfig.MenuMusic` (slot ready, no clip yet) | 🟨 |
 | 3 Gameplay | T1 | Score | `HUD/ScoreLabel` ("Skor: 0") | ✅ |
 | | T2 | Level indicator | `HUD/LevelLabel` ("Tahap 1") | ✅ |
 | | ➕ T3 | Timer (D11) | `HUD/TimerLabel` (m:ss, red in the last 10 s) | ✅ |
 | | ➕ T4 | Time-up message (D11) | `HUD/TimeUpLabel` ("Masa tamat, teruskan!") | ✅ |
-| | G1 | Labelled bins | `PlayArea/Bins`: 4 × `UI_Bin` (colour **and** name on a tag in the middle of the can; bottom quarter off-screen, D26); 2 / 3 / 4 shown by level | ✅ |
-| | G2 | Waste items (D27) | Item cards (`UI_ItemCard`: photo, D33) created in `PlayArea/ItemLayer` at random spots, 2 / 3 / 4 at once | ✅ |
+| | G1 | Labelled bins | `PlayArea/Bins`: 4 × `UI_Bin`: since v1.5 the developer's 3D bins (`Body/Model`, from the `ModelStage`) in their colours, **and** the name on a tag on the label panel; bottom quarter off-screen, D26; 2 / 3 / 4 shown by level | ✅ |
+| | G2 | Waste items (D27) | Items (`UI_ItemCard`: since v1.5 the item's live 3D model, D48) created in `PlayArea/ItemLayer` at random spots, 2 / 3 / 4 at once | ✅ |
+| | ➕ A6 | Spinning 3D items (D48) | `ModelStage` turns each item 60° a second; still while dragged, paused or with Reduce animations | ✅ |
+| | ➕ A7 | Timer outline (D48) | The item's `Body/Model` RawImage with the `Recreo/UI/ItemOutline` shader: white outline draining clockwise from 12 o'clock, turning yellow, orange, red | ✅ |
+| | ➕ A8 | Bin lid (D48) | `BinView.SetLidOpen`: the 3D bin's `LidHinge` turns −110° while an item is dragged over the bin | ✅ |
 | | B1 | Pause button | `HUD/PauseButton` | ✅ |
+| | ➕ B2 | Freeze button (D53) | `HUD/FreezeButton` (snowflake `PH_Snowflake`, under Pause; since D57 shown all through play with a filling ring (`Meter`), greyed until full; counts down 3, 2, 1 while it runs; key F) | ✅ |
+| | ➕ A9 | Skill check (D56; replaced the Perfect drop ring, D51) | `PlayArea/ItemLayer/SkillToken` (gold coin, star, draining ring) → `SkillCheckPanel` ("Ujian Kemahiran!", ring with green zone and needle, 5 pips, hint, result "3/5 · ×1.6 untuk 5 isihan seterusnya"); `HUD/MultiplierLabel` ("×1.6 · 5 lagi"); "+16 ×1.6" over the bin | ✅ |
+| | ➕ A10 | Mystery item (D52) | The item's 3D model as a dark silhouette (`_Silhouette` in the outline shader) until pointed at; "+15 Misteri!" | ✅ |
+| | ➕ A11 | Rescue (D54) | The missed item's bubble: "Sepatutnya: … / Ketik untuk selamatkan!"; a tap glides it home | ✅ |
 | | A1 | Drag-and-drop animation | `DraggableItemView`: grows while dragged (mouse or touch), glides back, shrinks into the bin; bins grow on hover | ✅ |
 | | ➕ A3 | Item name on hover or tap (D31) | The card's `Bubble` (name, fades in) | ✅ |
-| | ➕ A4 | Vanishing warning and missed item (D27, D32) | Red frame and blink for the last 2 s; "Sepatutnya: …" in the bubble, then the card flies into its bin; the bin shows "Terlepas!" | ✅ |
+| | ➕ A4 | Vanishing warning and missed item (D27, D32) | Since v1.5 the timer outline (A7) instead of the red frame and blink; "Sepatutnya: …" in the bubble, then the item flies into its bin; the bin shows "Terlepas!" | ✅ |
 | | ➕ T6 | Streak (D32) | `HUD/StreakLabel` ("x3 berturut-turut!") | ✅ |
-| | ➕ T7 | Bin contamination meter (D39) | Each `UI_Bin`'s `Meter`: a white pill above the name tag with a green-to-red bar and "33%"; hidden until the first drop into that bin | ✅ |
+| | ➕ T7 | Bin contamination meter (D39) | ❌ Removed in v1.5 (D47) | — |
 | | ➕ G4 | Countdown (D32) | `Countdown` ("3", "2", "1", "Mula!"); each step punches in and the numbers fade out (D37) | ✅ |
 | | ➕ A5 | HUD feedback (D37) | The score counts up; the clock pulses each second in its last 10 s; in Challenge the lives shake and flash red when one is lost | ✅ |
 | | S1 | Correct sound | `GameAudio` → `AudioConfig.Correct` (`confirmation_001`, Kenney CC0) | ✅ (not yet listened to) |
@@ -1220,7 +1609,7 @@ so each scene's screenshot can be labelled directly.
 | | A1 | Error feedback animation | The bin shakes (`UiTween.Shake`) | ✅ |
 | | ➕ A2 | Correct-bin highlight (A6 #7) | `UI_Bin/Highlight` pulsing behind the correct bin | ✅ |
 | | S1 | Error sound | as Scene 3 S2 | ✅ |
-| 6 Level Complete | T1 | Level score | `ResultsPanel/Card`: `Title`, `ItemsScore`, `TimeBonus`, `Total` (D11) | ✅ |
+| 6 Level Complete | T1 | Level score | `ResultsPanel/Card`: `Title` ("Tahap Ditamatkan" after End Game, D49), `ItemsScore`, `TimeBonus`, `Total` (D11) | ✅ |
 | | G1 | Star or result graphic | `ResultsPanel/Card/Stars` (3 stars, gold or grey) | ✅ |
 | | ➕ T2 | Recycling fact (D14) | `ResultsPanel/Card/FactPanel` ("Tahukah anda?" + fact) | ✅ |
 | | B1 | Next level button | `.../NextButton` ("Tahap Seterusnya"; "Selesai" after Level 3, which opens the nickname pop-up, D41); on the right since D43 | ✅ |
@@ -1236,7 +1625,7 @@ so each scene's screenshot can be labelled directly.
 | | B1 | Resume button | `PausePanel/Card/ResumeButton` ("Sambung") | ✅ |
 | | ➕ B3 | Restart (D42) | `PausePanel/Card/RestartButton` ("Mula Semula", soft green) | ✅ |
 | | ➕ B4 | Settings (D42) | `PausePanel/Card/SettingsButton` ("Tetapan") → `PausePanel/SettingsCard` (title, the sound sliders, "Kembali") | ✅ |
-| | B2 | Menu button | `PausePanel/Card/MenuButton` | ✅ |
+| | B2 | Menu button → 🔁 **End Game** (D49) | `PausePanel/Card/EndButton` ("Tamatkan Permainan"; was `MenuButton` until v1.6) | ✅ |
 | ➕ 8 Achievements (D12) | T1 | Title | `AchievementsCanvas/Title` ("Pencapaian") | ✅ |
 | | T2 | Count | `CountLabel` ("4 daripada 10 dibuka") | ✅ |
 | | ➕ T3 | Rank title (D38) | `RankLabel` ("Pengasing Bijak · 3 daripada 9 bintang") | ✅ |
@@ -1254,7 +1643,7 @@ so each scene's screenshot can be labelled directly.
 | | ➕ G3 | Scene fade (D37) | `Systems/Overlay/SceneFade` (dark navy layer; fades out and in on every scene change) | ✅ |
 | 3 Gameplay | ➕ G3 | Real-life setting background (M4) | `Scenery` (`SceneryView`: photo from `LevelData.background`, filled without stretching, 45 % white tint) | ✅ |
 | | ➕ T5 | Setting name (M4) | `HUD/SettingLabel` ("Kampus universiti", "Dapur rumah", "Gotong-royong") | ✅ |
-| 6 Level Complete | ➕ T3 | Contamination rate (M1) | `ResultsPanel/Card/Contamination` + `ContaminationNote` | ✅ |
+| 6 Level Complete | ➕ T3 | Contamination rate (M1) | ❌ Removed in v1.5 (D47); the card closed up to 1100 × 940 | — |
 | ➕ 10 Recycling Guide (M2) | T1 | Title | `RecyclingGuideCanvas/Title` ("Panduan Kitar Semula") | ✅ |
 | | T2 | Count | `CountLabel` ("1 daripada 36 kad dibuka") | ✅ |
 | | G1 | Card grid | `Cards`: 36 × `UI_GuideCard` in a 6 × 6 grid (bin-colour strip when unlocked, lock when locked) | ✅ |
@@ -1265,18 +1654,20 @@ so each scene's screenshot can be labelled directly.
 | | T3 | Countdown | `HUD/TimerLabel` (starts at 1:00; +2 s per first-try sort) | ✅ |
 | | T4 | Rules | `HUD/RulesLabel` | ✅ |
 | | G1 | Bins and items | As Scene 3 (items appear and vanish; more at once as the run goes on, D29), always all four bins; warmer background | ✅ |
-| | G2 | End-of-run screen | `ResultsPanel` reused: "Cabaran Tamat!" or "Rekod Baharu!", first-try count, best score, score, missed items, contamination, "Item emas: N daripada M" (D40), the leaderboard line (`Card/LeaderboardLabel`, D41), fact; no stars | ✅ |
+| | G2 | End-of-run screen | `ResultsPanel` reused: "Cabaran Tamat!" or "Rekod Baharu!", first-try count, best score, score, missed items, "Item emas: N daripada M" (D40), the leaderboard line (`Card/LeaderboardLabel`, D41), fact; no stars | ✅ |
 | | ➕ T5 | Combo (D40) | `HUD/StreakLabel/ComboLabel` ("Kombo!", under the streak message) and bigger points text over the bin | ✅ |
-| | ➕ G3 | Golden item (D40) | A card with a gold frame, an orange glow (`Glow`, `PH_Glow`) and a sparkle (`Sparkle`, 4 stars); gold "+20" / "+30" over the bin | ✅ |
+| | ➕ G3 | Golden item (D40) | An orange glow behind the item (`Glow`, `PH_Glow`) and a sparkle (`Sparkle`, 4 stars); its timer outline drains faster (60 % of the time, v1.5); gold "+20" / "+30" over the bin. The gold card frame went with the card in v1.5 | ✅ |
 | | B1 / B2 | Play Again / Menu | `NextButton` ("Main Lagi"), `MenuButton` | ✅ |
 | | B3 | Pause | As Scene 7 | ✅ |
+| | ➕ G4 | Nickname pop-up on the end card (D50) | The Challenge scene's `NicknamePanel` ("Sertai papan pendahulu"), for a player who finished Journey without a nickname | ✅ |
+| | ➕ B4 | Freeze; the v1.6 extras | As Scene 3 (B2, A9–A11); the skill check adds +1 s per hit as well | ✅ |
 | ➕ 12 Leaderboard (D41) | T1 | Title | `LeaderboardCanvas/Title` ("Papan Pendahulu") | ✅ |
 | | T2 | Subtitle | `Subtitle` ("Cabaran · skor pada peranti ini") | ✅ |
 | | G1 | Score list | `Rows`: up to 10 × `UI_LeaderboardRow` (rank circle, gold / silver / bronze for the top 3; nickname; score; date); the player's row highlighted | ✅ |
 | | T3 | Empty state | `EmptyLabel` ("Belum ada skor. …") | ✅ |
-| | B1 | Change nickname | `ChangeNicknameButton` ("Tukar nama samaran"; only once Journey is finished) → `NicknamePanel` | ✅ |
+| | B1 | Change nickname | ❌ Removed in v1.6 (D50); the nickname is asked on the Challenge end card instead | — |
 | | B2 | Back button | `BackButton` | ✅ |
-| ➕ 13 Nickname pop-up (D41) | T1 | Title | `NicknamePanel/Card/Title` ("Kembara selesai!" after Level 3; "Tukar nama samaran anda" from the Leaderboard screen) | ✅ |
+| ➕ 13 Nickname pop-up (D41) | T1 | Title | `NicknamePanel/Card/Title` ("Kembara selesai!" after Level 3; since v1.6 "Sertai papan pendahulu" on the Challenge end card, D50; the Leaderboard screen's "Tukar nama samaran anda" went with the button) | ✅ |
 | | T2 | Message and rules | `Card/Message`, `Card/Rules` ("3–12 huruf, nombor atau ruang. Gunakan nama samaran, bukan nama sebenar.") | ✅ |
 | | G1 | Text box | `Card/Input` (`TMP_InputField`, the saved nickname filled in) | ✅ |
 | | B1 / B2 | Save / Skip | `Card/SaveButton` ("Simpan", off until the nickname is valid), `Card/SkipButton` ("Langkau") | ✅ |
@@ -1286,9 +1677,10 @@ assigned and the sound was seen to start, but nobody has heard it yet.
 
 #### Waste item list
 
-**Status: DRAFT (the 11 October 2026 list, regrouped into the three settings in v1.2, D20), in the game and
-awaiting the developer's review of the
-Malay text and the ⚠ classifications** (check against SWCorp or recycler guidance before the beta test).
+**Status: DRAFT (the 11 October 2026 list, regrouped into the three settings in v1.2, D20, with six items replaced
+after the supervisor's content check on 24 October, D45), in the game and awaiting the developer's review of the
+Malay text and the ⚠ classifications** (check against SWCorp or recycler guidance before the beta test). Each item
+also has the developer's 3D model and Blender render (D46).
 Each item is a data asset in `Assets/_Project/Data/Items/`; its names and hint are in the two string tables
 (`item.<id>`, `item.<id>.hint`). ★ = `isTricky` (counts towards Sharp Eye).
 
@@ -1302,7 +1694,7 @@ Each item is a data asset in `Assets/_Project/Data/Items/`; its names and hint a
 | 1 | 6 | `yoghurt_cup` | Yoghurt cup | Cawan yogurt | Plastic & Metal | Rinse it first. |
 | 2 | 7 | `cereal_box` | Cereal box | Kotak bijirin | Paper | |
 | 2 | 8 | `egg_tray` ★ | Egg tray | Bekas telur kertas | Paper | Made from paper pulp. |
-| 2 | 9 | `milk_carton` ★ ⚠ | Milk carton | Kotak susu | Paper | Mostly paper, with thin layers inside. |
+| 2 | 9 | `plastic_milk_bottle` ★ | Plastic milk bottle | Botol susu plastik | Plastic & Metal | It's a plastic bottle, not a paper carton. Rinse it first. |
 | 2 | 10 | `cardboard_box` | Cardboard box | Kotak kadbod | Paper | |
 | 2 | 11 | `sardine_tin` | Sardine tin | Tin sardin | Plastic & Metal | Rinse it first. |
 | 2 | 12 | `biscuit_tin` | Biscuit tin | Tin biskut | Plastic & Metal | |
@@ -1316,7 +1708,7 @@ Each item is a data asset in `Assets/_Project/Data/Items/`; its names and hint a
 | 3 | 20 | `paper_bag` | Paper bag | Beg kertas | Paper | |
 | 3 | 21 | `toilet_roll_tube` | Toilet roll tube | Tiub tisu tandas | Paper | |
 | 3 | 22 | `plastic_food_container` | Plastic food container (rinsed) | Bekas makanan plastik (dibilas) | Plastic & Metal | Rinsed containers can be recycled. |
-| 3 | 23 | `aerosol_can` ⚠ | Empty aerosol can | Tin aerosol kosong | Plastic & Metal | Only when it is completely empty. |
+| 3 | 23 | `fruit_tray` ★ | Clear plastic fruit tray | Dulang buah plastik | Plastic & Metal | Clear plastic food trays can be recycled. |
 | 3 | 24 | `shampoo_bottle` | Shampoo bottle | Botol syampu | Plastic & Metal | Rinse it first. |
 | 3 | 25 | `glass_bottle` | Glass bottle | Botol kaca | Glass | |
 | 3 | 26 | `glass_juice_bottle` | Glass juice bottle | Botol jus kaca | Glass | |
@@ -1324,16 +1716,20 @@ Each item is a data asset in `Assets/_Project/Data/Items/`; its names and hint a
 | 3 | 28 | `leftover_rice` | Leftover rice | Sisa nasi | General Waste | |
 | 3 | 29 | `used_tissue` | Used tissue | Tisu terpakai | General Waste | Dirty paper can't be recycled. |
 | 3 | 30 | `greasy_pizza_box` ★ | Greasy pizza box | Kotak piza berminyak | General Waste | Oil and food stop paper from being recycled. |
-| 3 | 31 | `receipt` ★ ⚠ | Receipt | Resit | General Waste | Shiny receipt paper is not recyclable. |
+| 3 | 31 | `used_paper_towel` ★ | Used paper towel | Tuala kertas terpakai | General Waste | Dirty, wet paper can't be recycled. |
 | 3 | 32 | `paper_coffee_cup` ★ ⚠ | Paper coffee cup | Cawan kopi kertas | General Waste | It has a plastic lining inside. |
-| 3 | 33 | `broken_mirror` ★ | Broken mirror | Cermin pecah | General Waste | A mirror isn't bottle glass. |
-| 3 | 34 | `broken_ceramic_plate` ★ | Broken ceramic plate | Pinggan seramik pecah | General Waste | Ceramic isn't glass. |
+| 3 | 33 | `dirty_food_container` ★ | Dirty food container | Bekas makanan kotor | General Waste | Food left inside stops it from being recycled. |
+| 3 | 34 | `disposable_diaper` | Disposable diaper | Lampin pakai buang | General Waste | Used diapers are general waste. |
 | 3 | 35 | `styrofoam_box` ★ ⚠ | Styrofoam food box | Bekas makanan polistirena | General Waste | Usually not accepted for recycling in Malaysia. |
-| 3 | 36 | `chip_packet` ★ | Chip packet | Paket kerepek | General Waste | Mixed plastic and foil layers. |
+| 3 | 36 | `plastic_cutlery` ★ | Disposable plastic spoon and fork | Sudu dan garpu plastik | General Waste | Disposable cutlery is usually not recycled. |
 
-Level 3 look-alike pairs: paper bag and magazine vs greasy pizza box and receipt; glass bottle vs broken
-mirror; plastic food container vs styrofoam box. Since v1.2, cereal box (Level 2) vs greasy pizza box and
-vinegar bottle (Level 2) vs broken mirror are in different levels; Challenge mode mixes all 36.
+Replaced on 24 Oct (D45; sources in the update): milk carton (was Paper, ⚠), empty aerosol can (⚠), receipt (⚠),
+broken mirror, broken ceramic plate, chip packet. The Malay names and hints of the six new items are the update's
+drafts. Level 2's bins now hold Paper 3, Plastic & Metal 5 and Glass 4 items.
+
+Level 3 look-alike pairs: plastic food container (rinsed) vs dirty food container vs styrofoam box; used paper towel
+vs paper bag and magazine (and the greasy pizza box); plastic cutlery and the fruit tray vs the other plastics. Since
+v1.2, cereal box (Level 2) vs greasy pizza box are in different levels; Challenge mode mixes all 36.
 
 Removed (D15): AA battery, button battery, old mobile phone, phone charger, broken earphones, printer ink
 cartridge, fluorescent tube, leftover paint can, insect spray can.
@@ -1345,7 +1741,7 @@ Guide message format, as implemented in `GuideMessage`: "Item ini dimasukkan ke 
 |---|---|---|---|
 | Kertas / Paper | Blue | Kertas dan kotak yang bersih dan kering boleh dikitar semula. | Clean, dry paper and cardboard can be recycled. |
 | Plastik & Logam / Plastic & Metal | Orange | Botol plastik, bekas plastik dan tin yang sudah dibilas boleh dikitar semula. | Rinsed plastic bottles, plastic containers and cans can be recycled. |
-| Kaca / Glass | Brown | Botol dan balang kaca boleh dikitar semula. Cermin dan pinggan pecah tidak boleh. | Glass bottles and jars can be recycled. Broken mirrors and plates cannot. |
+| Kaca / Glass | Brown | Botol dan balang kaca yang kosong boleh dikitar semula. (Until 2026-10-29: "… Cermin dan pinggan pecah tidak boleh.", D45) | Empty glass bottles and jars can be recycled. |
 | Sisa Am / General Waste | Neutral dark grey | Sisa makanan dan barang kotor atau bercampur yang tidak boleh dikitar semula dibuang di sini. | Food waste and dirty or mixed items that cannot be recycled go here. |
 
 Results facts (D14; the source is stored in each `LevelData`, not shown in the game):
@@ -1367,25 +1763,29 @@ while making the real assets.
 |---|---|---|---|---|---|
 | Backgrounds (menu, Challenge, Recycling Guide and other screens) | Sprite | AI image tool | Placeholder (flat colours) | ⬜ | 🟨 |
 | Setting backgrounds ×3 (M4: campus, home kitchen, gotong-royong) | Sprite | AI image tool | Placeholder CC0 photos (table below) | ⬜ | 🟨 |
-| Bin sprites (×4: Paper, Plastic & Metal, Glass, General Waste) | Sprite | AI image tool | Placeholder (`PH_Bin`, tinted per bin; label below each) | ⬜ | 🟨 |
-| Waste item sprites (×36) | Sprite | AI image tool | Placeholder free-licence photos, square-cropped (table below, D33) | ⬜ | 🟨 |
-| 3D models for the items (×36) and a bin (General) | FBX, Blender files, renders, textures | Blender (the developer) | Made by the developer, in `Assets/_Project/Recreo3DAsset` (notes in its `BLENDER_ASSET_LOG.md`); **not used by the game yet**. To replace the placeholder item photos and bin sprites later (noted 2026-10-24); the art decision (D19, AI-generated art) will need updating then | — | 🟨 |
-| Buttons and icons | Sprite | AI image tool or image editor | Placeholder (`PH_RoundedRect`, `PH_Circle`, `PH_Pause`, `PH_Lock`, and since 2026-10-17 `PH_Trophy`, `PH_Gear`, `PH_Question` for the menu icons; since 2026-10-25 `PH_Podium`, the Leaderboard icon, generated with Python like the others) | ⬜ | 🟨 |
+| Bins (×4: Paper, Plastic & Metal, Glass, General Waste) | 3D model (FBX) + still picture (PNG) | Blender 4.4.3 (modelled by the developer; `recreo_bins_v2.blend`, `FBX/Bins_v2/`); stills rendered in Unity | **Final** (D46): live 3D in play with an opening lid (`Art/Models/Bins/`, D48); still pictures `Art/Bins/Bin_<category>.png` (512 × 512, lid shut, no English title) for the menu and How to Play. Until 2026-10-29: `PH_Bin`, tinted per bin | ⬜ (Blender screenshots) | ✅ |
+| Waste items (×36) | 3D model (FBX, textures) + render (PNG) | Blender 4.4.3 (generated with Claude's help through a Blender add-on, checked by the developer; D46 corrected 31 Oct) | **Final** (D46): live 3D in play (`Art/Models/Items/`, 38 textures, D48); the developer's 512 × 512 renders in `Art/Items/` for the Recycling Guide and How to Play. Placeholder free-licence photos until 2026-10-29 (D33; archived, see below) | ⬜ (Blender screenshots) | ✅ |
+| 3D materials (×109) | Material | Unity (extracted from the FBX files as URP Lit) | 8 set to transparent by hand (the PET water bottle, glass, the rinsed and dirty containers, the fruit tray, the vinegar liquid); may need tuning by eye | — | 🟨 |
+| Timer outline shader (D48) | Shader + material | Unity (written by hand, `Art/Shaders/ItemOutline.shader`, `M_ItemOutline.mat`) | Final | — | ✅ |
+| 3D renderer (D48) | URP renderer asset | Unity (`Assets/Settings/Renderer3D.asset`, renderer index 1; layer `Models3D`) | Final | — | ✅ |
+| The developer's Blender working folder | .blend files, renders, FBX exports, `BLENDER_ASSET_LOG.md` | Blender | Kept as the developer's working copy in `Assets/_Project/Recreo3DAsset/`; the game uses the copies above | — | — |
+| Buttons and icons | Sprite | AI image tool or image editor | Placeholder (`PH_RoundedRect`, `PH_Circle`, `PH_Pause`, `PH_Lock`, and since 2026-10-17 `PH_Trophy`, `PH_Gear`, `PH_Question` for the menu icons; since 2026-10-25 `PH_Podium`, the Leaderboard icon, generated with Python like the others; since 2026-10-31 `PH_Ring` (the skill check ring, the token's timer and the Freeze meter) and `PH_Snowflake`, the Freeze button, D53, D56, D57; the token is `PH_Circle` + `PH_Star`) | ⬜ | 🟨 |
 | Feedback icons (correct, error), stars, achievement star | Sprite | AI image tool or image editor | Placeholder (`PH_Star`; `PH_Check` and `PH_Cross` were only used by the popup, removed in D30) | ⬜ | 🟨 |
 | Golden item glow (D40) | Sprite | Python (Pillow), generated | Placeholder `PH_Glow` (a soft white round glow, tinted orange-gold in Unity; added 2026-10-24) | — | 🟨 |
 | Background music (menu, gameplay, Challenge) | Audio | CC0 music loops (OpenGameArt) | Three MintoDog CC0 loops, chosen by the developer on 2026-10-22 from the Iteration 11 candidates (table below); not yet listened to | — | 🟨 |
-| SFX: one slot per event (24 since v1.4, D35), e.g. click, pick up, correct, wrong, guide, missed, streak, combo, golden item, countdown, clock low, time up, level complete, Challenge over, new record, achievement, star, new best, rank up | Audio | Kenney CC0 packs (Audacity if edited) | Kenney sounds in 21 slots (table below); hover, item appears and item warning empty on purpose; to be listened to and possibly swapped | ⬜ | 🟨 |
+| SFX: one slot per event (33 since v1.6, D35), e.g. click, pick up, correct, wrong, guide, missed, streak, combo, golden item, countdown, clock low, time up, level complete, Challenge over, new record, achievement, star, new best, rank up, the skill check token, hit, miss, done and perfect, mystery item, Freeze earned and used, rescue | Audio | Kenney CC0 packs (Audacity if edited) | Kenney sounds in 30 slots (table below); hover, item appears and item warning empty on purpose; to be listened to and possibly swapped | ⬜ | 🟨 |
 | Fonts (display, body) | Font | — | Default TMP (LiberationSans) | — | 🟨 |
-| String tables (BM, EN), 170 entries each (14 added in v1.4 so far) | Data | Unity | Draft; BM to be reviewed | — | 🟨 |
+| String tables (BM, EN), 198 entries each (v1.5: 12 item keys swapped, 3 contamination keys removed, the Glass sentence changed; v1.6: +6 for End Game, the end-card nickname, Perfect drop, Mystery and Rescue, −2 for Change nickname, and one reworded; then for the skill check +7, −1 (`feedback.perfect`), and `leaderboard.empty` reworded) | Data | Unity | Draft; BM to be reviewed | — | 🟨 |
 | Scenes: MainMenu, HowToPlay, Gameplay, Challenge, RecyclingGuide, Achievements, Settings, and since v1.4 Leaderboard | Scene | Unity | — | — | ✅ |
-| UI prefabs (13, incl. `UI_GuideCard` and, since v1.4, `UI_AudioSettings`, `UI_NicknamePanel` and `UI_LeaderboardRow`) | Prefab | Unity | — | — | ✅ |
+| UI prefabs (15 since v1.6 with `UI_SkillToken` and `UI_SkillCheckPanel`; incl. `UI_GuideCard` and, since v1.4, `UI_AudioSettings`, `UI_NicknamePanel` and `UI_LeaderboardRow`) | Prefab | Unity | — | — | ✅ |
 | `RankConfig` (rank titles, D38) | Data | Unity | — | — | ✅ |
 | `Systems` (incl. overlay canvas) | Prefab (Resources) | Unity | — | — | ✅ |
 
 Art direction for the real assets: the players are adults, so a clean, flat, modern style with clear icons
 rather than a children's style. The four bins must differ by colour **and** label.
 
-AI art plan (D19):
+AI art plan (D19; since D46 only for the backgrounds, buttons and icons: the items and bins are the developer's Blender
+models):
 - Choose one AI image tool and check that its terms allow use in an academic project. Record its name and
   version in A1.
 - Write one fixed **style prompt** and reuse it for every asset so the set looks consistent. Item sprites:
@@ -1411,52 +1811,11 @@ CC0 needs no credit, but the sources are listed so the report can show where the
 campus photo shows a real Malaysian university (no name or logo in view); the final AI art should be a generic
 campus.
 
-Placeholder item pictures (D33), added 2026-10-17. Found with the Wikimedia Commons search, keeping only public
-domain, CC0, CC BY and CC BY-SA files; downloaded at 500 px, cropped square around the object (vinegar bottle:
-padded with white instead), saved at most 512 px. Licences: 14 CC BY-SA 4.0, 5 CC BY-SA 3.0 (one is the Spanish 3.0 port), 2 CC BY-SA 2.0,
-3 CC BY 4.0, 2 CC BY 2.0, 4 CC0, 6 public domain. **CC BY and CC BY-SA require a credit** (author, licence, link)
-wherever the game is shared; cropping makes the CC BY-SA ones adaptations under the same licence. If any of these
-photos are still in the build given to beta testers, add a credits screen (or a credits file with the build)
-first. Some photos show brand packaging (cereal, detergent, shampoo, vinegar); the AI art removes this.
-
-| File (`Art/Placeholder/Items/`) | Source (Wikimedia Commons file page) | Author | Licence | Added |
-|---|---|---|---|---|
-| `Item_aerosol_can.jpg` | https://commons.wikimedia.org/wiki/File:Spray_on_deodorant.jpg | Malinaccier | Public domain | 2026-10-17 |
-| `Item_aluminium_tray.jpg` | https://commons.wikimedia.org/wiki/File:Aluminium_take-out_tray.jpg | SKopp | CC BY-SA 3.0 | 2026-10-17 |
-| `Item_banana_peel.jpg` | https://commons.wikimedia.org/wiki/File:Banane-A-05_cropped.jpg | Priwo | Public domain | 2026-10-17 |
-| `Item_biscuit_tin.jpg` | https://commons.wikimedia.org/wiki/File:Biscuit_tin_with_pictures_of_old_sports,_ca_1930,_pic1.JPG | Alf van Beem | CC0 | 2026-10-17 |
-| `Item_broken_ceramic_plate.jpg` | https://commons.wikimedia.org/wiki/File:Broken_Plate.jpg | ProjectManhattan | CC BY-SA 3.0 | 2026-10-17 |
-| `Item_broken_mirror.jpg` | https://commons.wikimedia.org/wiki/File:001_2012_02_03_Spiegel.jpg | Friedrich Haag | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_cardboard_box.jpg` | https://commons.wikimedia.org/wiki/File:Open_cardboard_box_husky.png | Husky | Public domain | 2026-10-17 |
-| `Item_cereal_box.jpg` | https://commons.wikimedia.org/wiki/File:Three_boxes_of_breakfast_cereal_atop_fridge.jpg | Infrogmation | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_chip_packet.jpg` | https://commons.wikimedia.org/wiki/File:Opened_bag_of_Ruffles_All_Dressed_potato_chips_(cropped).jpg | Ser Amantio di Nicolao | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_coffee_jar.jpg` | https://commons.wikimedia.org/wiki/File:Instant_Coffee_Grains_Inside_Jar.jpeg | SAM31416 | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_detergent_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Liquid_detergent.JPG | Mk2010 | CC BY-SA 3.0 | 2026-10-17 |
-| `Item_drink_can.jpg` | https://commons.wikimedia.org/wiki/File:Drinking_can_ring-pull_tab.jpg | Marcos André | CC BY 2.0 | 2026-10-17 |
-| `Item_egg_tray.jpg` | https://commons.wikimedia.org/wiki/File:Empty_cardboard_egg_crate.jpg | ChimaBee | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_envelope.jpg` | https://commons.wikimedia.org/wiki/File:1942_-_American_Paper_Box_Co_-_Envelope_-_Allentown_PA.jpg | Self Scanned | Public domain | 2026-10-17 |
-| `Item_glass_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Clear_empty_glass_bottle.jpg | Santeri Viinamäki | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_glass_juice_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Frucade_glass_bottle.JPG | KF (English Wikipedia) | Public domain | 2026-10-17 |
-| `Item_greasy_pizza_box.jpg` | https://commons.wikimedia.org/wiki/File:PizzaLeah_-_2021-10-23_-_Sarah_Stierch_07.jpg | Missvain | CC BY 4.0 | 2026-10-17 |
-| `Item_jam_jar.jpg` | https://commons.wikimedia.org/wiki/File:Jam_jar,_Kazakhstan.jpg | Nurken | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_leftover_rice.jpg` | https://commons.wikimedia.org/wiki/File:A_bowl_of_rice.jpg | Douglas Perkins | CC0 | 2026-10-17 |
-| `Item_magazine.jpg` | https://commons.wikimedia.org/wiki/File:Cycling_magazines_-_bike_magazines.jpg | Alextredz | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_milk_carton.jpg` | https://commons.wikimedia.org/wiki/File:1969_-_Freemans_Milk_Carton_Ad_-_Dorney_Park_-_Allentown_PA.jpg | unknown | Public domain | 2026-10-17 |
-| `Item_newspaper.jpg` | https://commons.wikimedia.org/wiki/File:Vecteezy_stack-of-newspaper_1961329.jpg | Bernerlover | CC BY 4.0 | 2026-10-17 |
-| `Item_office_paper.jpg` | https://commons.wikimedia.org/wiki/File:Nominet-2021-egm-members-list-on-paper-575-pages.jpg | Simon Blackler (Krystal Hosting t/a PublicBenefit.uk) | CC BY 4.0 | 2026-10-17 |
-| `Item_paper_bag.jpg` | https://commons.wikimedia.org/wiki/File:Brown_Bag_(with_staple).jpg | Jeffrey Beall | CC BY-SA 2.0 | 2026-10-17 |
-| `Item_paper_coffee_cup.jpg` | https://commons.wikimedia.org/wiki/File:Hot_Stopper_in_the_lid_of_a_paper_coffee_cup_with_a_cardboard_sleeve.jpeg | Supuhstar | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_plastic_food_container.jpg` | https://commons.wikimedia.org/wiki/File:Tupperware-PP.jpg | Serg!o | CC BY-SA 3.0 es | 2026-10-17 (replaced a darker photo the same day) |
-| `Item_plastic_water_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Bottle_of_Water.jpg | Jiafei Slay Queen | CC0 | 2026-10-17 |
-| `Item_receipt.jpg` | https://commons.wikimedia.org/wiki/File:Tower_records_Dublin_receipt_2016.jpg | Joehawkins | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_sardine_tin.jpg` | https://commons.wikimedia.org/wiki/File:Sardines_in_a_can.jpg | jules | CC BY 2.0 | 2026-10-17 |
-| `Item_shampoo_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Care_peach_shampoo_(2019)_05.jpg | Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons.… | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_soy_sauce_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Lee_Kum_Kee_soy_sauce.jpg | 2003 LN6 | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_styrofoam_box.jpg` | https://commons.wikimedia.org/wiki/File:Hefty_square_styrofoam_food_container_open.JPG | BrokenSphere | CC BY-SA 3.0 | 2026-10-17 |
-| `Item_toilet_roll_tube.jpg` | https://commons.wikimedia.org/wiki/File:How_We_Roll_-_52_Stories_-_Pt_1_(3164059182).jpg | GorillaSushi from Aurora, IL, US | CC BY-SA 2.0 | 2026-10-17 |
-| `Item_used_tissue.jpg` | https://commons.wikimedia.org/wiki/File:Crumpled_tissue_paper.jpg | Uraniumneptuniumplutonium929394 | CC0 | 2026-10-17 |
-| `Item_vinegar_bottle.jpg` | https://commons.wikimedia.org/wiki/File:Chinkiang-vinegar-5.jpg | Groogle | CC BY-SA 4.0 | 2026-10-17 |
-| `Item_yoghurt_cup.jpg` | https://commons.wikimedia.org/wiki/File:Yogurt_vainilla_soja.jpg | Urci dream | CC BY-SA 4.0 | 2026-10-17 |
+Placeholder item pictures (D33), 2026-10-17 to 2026-10-29: 36 free-licence photos from Wikimedia Commons (public
+domain, CC0, CC BY, CC BY-SA), cropped square. They were replaced by the developer's Blender renders (D46) and moved,
+with their `.meta` files, to `Archive/2026-10-24_item_photos/` at the project root; their sources, authors and licences
+are in the Git history of this file (commit `aa737ee`) if the report needs them. Since no photo is in the game any
+more, the CC BY and CC BY-SA credit requirement no longer applies to the items.
 
 Sound effects (D33), added 2026-10-17: Kenney (kenney.nl), packs *Interface Sounds*, *Digital Audio* and
 *Music Jingles*, all CC0 1.0 (no credit required; the pack licence is kept in `Audio/SFX/Kenney_License.txt`).
@@ -1485,6 +1844,15 @@ Chosen by name and length, **not yet listened to**.
 | `powerUp7.ogg` | "Rank up!" badge (added 2026-10-25) | Digital Audio | 0.52 s |
 | `phaserUp3.ogg` | Challenge combo starts (added 2026-10-25, D40) | Digital Audio | 0.52 s |
 | `maximize_004.ogg` | A golden item appears (added 2026-10-25, D40) | Interface Sounds | 0.42 s |
+| `confirmation_003.ogg` | A skill check hit (added 2026-10-31 for the Perfect drop, D51; the slot became `skillHit`, D56) | Interface Sounds | 0.32 s |
+| `maximize_008.ogg` | A skill check token appears (added 2026-10-31, D56) | Interface Sounds | 0.23 s |
+| `error_004.ogg` | A skill check miss (added 2026-10-31, D56) | Interface Sounds | 0.10 s |
+| `jingles_PIZZI05.ogg` | A skill check ends with 1–4 hits (added 2026-10-31, D56) | Music Jingles | 0.54 s |
+| `jingles_STEEL05.ogg` | A skill check ends 5/5 (added 2026-10-31, D56) | Music Jingles | 0.94 s |
+| `question_002.ogg` | A mystery item appears (added 2026-10-31, D52) | Interface Sounds | 0.33 s |
+| `powerUp2.ogg` | A Freeze is earned (added 2026-10-31, D53) | Digital Audio | 0.47 s |
+| `glass_005.ogg` | A Freeze starts (added 2026-10-31, D53) | Interface Sounds | 0.11 s |
+| `pepSound1.ogg` | A missed item is rescued (added 2026-10-31, D54) | Digital Audio | 0.52 s |
 
 Background music, added 2026-10-22 (the developer chose the MintoDog set from the Iteration 11 candidates). All from
 MintoDog's "For Puzzle Game" collection on OpenGameArt, **CC0** (no credit required), downloaded as OGG and imported
@@ -1499,25 +1867,50 @@ with Load Type *Streaming* and Vorbis compression. Not yet listened to by the de
 To swap in real art: assign the sprite to the item's `WasteItemData.icon`, or to the Image in the prefab.
 Once `Art/Placeholder/` can be deleted without "Missing" references appearing, all placeholders are gone.
 
-### A9. Implementation of the IPO model → Report 4.5
+### A9. Implementation of the ARCS model → Report 4.5
 
-The sample report maps each component of its learning model to a game screenshot with a paragraph.
-For Recreo, map each part of the IPO model (Figure 2.3) to the feature that realises it.
+The sample report maps each component of its learning model to a game screenshot with a paragraph. Recreo's
+framework is **Keller's ARCS model** (D55, 31 Oct 2026; report v11 §2.3.5, Table 2.2 and Figure 2.5), which replaces
+the IPO model the earlier notes used. ARCS has four parts, each with three subcategories (Keller, 2010). The tables
+below map every feature to the subcategory it serves, so each row can become a screenshot with a paragraph. The same
+four parts are what the RIMMS questionnaire measures (3 items each; report Table 3.11 in v11, check the numbering in the
+final report), so Chapter 5's results (Part B) can be read against these features.
 
-| IPO component | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
+**Attention: catching and keeping the player's interest**
+
+| Subcategory | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
 |---|---|---|---|---|
-| Input: Instructional content | The **four Malaysian recycling bins** (Paper, Plastic & Metal, Glass, General Waste) and their sentences; 36 everyday items; one recycling fact per level; How to Play screen | `WasteItemData`, `LevelData`, `CategoryCatalog`, string tables, HowToPlay scene | ⬜ | ✅ |
-| Input: Game characteristics | 2D visuals, drag-and-drop, 3 levels (2 → 3 → 4 bins), **items that appear and disappear** (more at once and shorter-lived in harder levels), **timer and time bonus**, **achievements**, score, sound, Malay / English | `DraggableItemView`, `BinView`, `ItemField`, `LevelData` ×3, `LevelTimer`, `AchievementTracker`, `HudView`, `LocalizationService` | ⬜ | ✅ |
-| Process: User judgement | Player sees several items appear and the labelled bins, and decides which to sort first and where; pointing at an item shows its name | Gameplay scene, `DraggableItemView` (name bubble) | ⬜ | ✅ |
-| Process: User behaviour | Player drags each item into a bin before it disappears | `DraggableItemView`, `BinView`, `SortingController` | ⬜ | ✅ |
-| Process: System feedback | Points or "Salah" at the bin, the bin's contamination meter (D39), the guide, a missed item flying into its correct bin, the streak, score update, the 3-2-1 and the clock, achievement toasts, sounds; on the results, the personal best and rank (D38) | `BinView`, `BinContamination`, `HintView` + `GuideMessage`, `ItemFieldPresenter`, `StreakView`, `CountdownView`, `TimerController`, `AchievementToastView`, `GameAudio`, `ScoreModel`, `PersonalBests` | ⬜ | ✅ |
-| Outcome: Skill-based | Sorting accuracy shown as a 0–3 star rating | `LevelModel.FirstTryAccuracy`, `StarRating`, `ResultsView` | ⬜ | ✅ |
-| Outcome: Cognitive | Bins introduced progressively across levels; the guide explains each mistake; look-alike items in Level 3; facts on the results screen | `LevelData` ×3, `GuideMessage` | ⬜ | ✅ |
-| Outcome: Affective | Motivation, the **only outcome evaluated** (D17), measured by the beta questionnaire | Part B | — | ⬜ |
-| Input: Game characteristics, new (D18) | Contamination rate (M1), Recycling Guide (M2), Challenge mode (M3), real-life settings (M4), harder levels; in v1.4 the bin meters (D39), the Challenge combo and golden items (D40), personal bests and ranks (D38), the nickname and device-only leaderboard (D41) | `Contamination`, `BinContamination`, `RecyclingGuideTracker`, `ChallengeModel`, `SceneryView`, `LevelData` ×3, `PersonalBests`, `LeaderboardModel` | ⬜ | ✅ |
+| A1 Perceptual arousal (surprise, sensory change) | Live 3D items that spin, bin lids that open on drag-over and the draining timer outline (D48); points, "Salah" and "Terlepas!" bursting over the bins (D30); the golden item's glow and sparkle (D40); UI animation (D37); the skill check's sudden pause and its overlay (D56); sound effects and music | `ModelStage`, `DraggableItemView`, `BinView`, `ItemOutline` shader, `UiTween`, `GameAudio`, `AudioConfig` | ⬜ | ✅ |
+| A2 Inquiry arousal (curiosity, a problem to solve) | **Mystery items** (silhouettes, D52); look-alike "tricky" items; the skill check token: what does it give? (D56); locked Recycling Guide cards; "Tahukah anda?" facts on the results | `LevelModel.TryMakeMystery`, `SkillCheck`, `RecyclingGuideView`, `LevelData` (facts) | ⬜ | ✅ |
+| A3 Variability (changing pace and format) | Items appear at random spots and vanish (D27); three real-life settings (M4); two modes, Journey and Challenge (M3); Challenge's difficulty steps, combo and golden items (D29, D40); the skill check, Freeze and Rescue change the rhythm (D53, D54, D56) | `ItemField`, `SpawnPositions`, `SceneryView`, `ChallengeModel`, `FreezeController`, `SkillCheckController` | ⬜ | ✅ |
 
-The skill-based and cognitive outcomes are built into the game but not formally measured (D17). The report
-should present them as design features, not as results.
+**Relevance: connecting the game to what the player knows and wants**
+
+| Subcategory | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
+|---|---|---|---|---|
+| R1 Goal orientation (clear goals and their use) | Each level's goal (sort every item, stars for first-try accuracy); achievements; personal bests and rank titles (D38); completing the Recycling Guide; the Freeze meter shows the next goal (D57) | `StarRating`, `AchievementTracker`, `PersonalBests`, `RankTitle`, `RecyclingGuideTracker` | ⬜ | ✅ |
+| R2 Motive matching (fits adults' motives) | A choice of play style: Journey (learn the bins) or Challenge (score attack); a device leaderboard with a nickname (D41, D50); optional skill (the skill check, D56) and strategy (when to Freeze) for players who want more | `MainMenuController` (mode choice), `ChallengeController`, `LeaderboardModel`, `NicknamePrompt` | ⬜ | ✅ |
+| R3 Familiarity (links to everyday experience) | Malaysia's four recycling bins and their colours (D10); 36 everyday household items; campus, home kitchen and gotong-royong settings (M4); Malay by default (D13); Malaysian recycling facts (D14) | `CategoryCatalog`, `WasteItemData`, `LevelData`, string tables | ⬜ | ✅ |
+
+**Confidence: helping the player expect to succeed, and feel in control**
+
+| Subcategory | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
+|---|---|---|---|---|
+| C1 Learning requirements (what success looks like) | How to Play (the four bins and their sentences, a drag to try); "3, 2, 1, Mula!"; the Challenge rules line; the guide explaining each repeated mistake (D7) | HowToPlay scene, `CountdownView`, `GuideMessage`, `HintView` | ⬜ | ✅ |
+| C2 Success opportunities (challenge that grows) | Bins introduced 2 → 3 → 4 across the levels, Level 1 as a warm-up; partial points on a retry (+5, +2, D8); the guide before elimination; a missed item can be rescued (D54) | `LevelData` ×3, `LevelModel`, `ItemFieldPresenter` | ⬜ | ✅ |
+| C3 Personal control (success comes from the player's choices) | Sort the items in any order; Freeze when the player chooses, with its meter showing how close it is (D53, D57); whether to take the skill check (D56); the rescue tap (D54); pause, Restart, Retry Level and End Game (D34, D42, D49); Reduce animations, sound sliders and language | `DraggableItemView`, `FreezeController`, `PauseController`, `SettingsController` | ⬜ | ✅ |
+
+**Satisfaction: making success feel rewarding and fair**
+
+| Subcategory | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
+|---|---|---|---|---|
+| S1 Intrinsic reinforcement (enjoying the success itself) | Recycling Guide cards unlocked by the player's own first-try sorts (M2); the streak message; the green pips of a skill check; the results reveal | `RecyclingGuideTracker`, `StreakView`, `BinView`, `ResultsView` | ⬜ | ✅ |
+| S2 Extrinsic rewards (points, badges) | Points, time bonus and stars; achievements and their toasts; "New best!" and "Rank up!" badges (D38); combo and golden items (D40); the skill check multiplier (D56) and the mystery bonus (D52); the leaderboard place | `ScoreModel`, `LevelResult`, `AchievementToastView`, `ResultsView`, `ChallengeModel` | ⬜ | ✅ |
+| S3 Equity (consistent, fair rules) | The same rules and numbers for every player (10 / 5 / 2 points, stars from first-try accuracy, the guide rule), shown in How to Play and the Challenge rules line; a rescued item earns only half; an ended level isn't a finish (D49); every value in one place (the Sandbox) | `ScoringConfig`, `ChallengeConfig`, `LevelModel`, `ChallengeModel` | ⬜ | ✅ |
+
+Motivation through these four parts is the **only outcome evaluated** (D17), with RIMMS in the beta test (Part B).
+Sorting accuracy (stars) and the guide's explanations are built in but not formally measured, so the report should
+present them as design features, not as results.
 
 Screenshots stay ⬜ until the real art is in; placeholder screenshots are not suitable for the report.
 
@@ -1786,12 +2179,89 @@ Editor's PlayerPrefs restored afterwards (checked identical). Nobody watched the
 | The five new sounds heard by a person | Not yet listened to | — | — |
 | The animations watched by eye, and on a phone | Not yet tested | Step 7 | — |
 
+Checks for v1.5 (Iteration 13: the 3D items and bins, D45–D48), Play Mode in English and Malay. Method: test scripts
+sent pointer events (drag start, enter, exit, drop) to the views from code and read the values back; screenshots of
+frozen moments (time scale 0); a Game view at 2340 × 1080 for the phone shape; the Editor's PlayerPrefs backed up and
+restored afterwards (checked identical). Nobody dragged with a real mouse or watched by eye.
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| Items render as 3D models with their textures, facing front; the clear bottle see-through | Pass | Level 1 and 3 screenshots (after defects 15 and 16) | 2026-10-29 |
+| The timer outline hugs the item, drains clockwise from 12 o'clock, white → yellow → red | Pass | Screenshots: a full white outline (yoghurt cup), a yellow half outline on the right side gone (envelope), short red arcs at 11 o'clock (drink can, milk bottle) | 2026-10-29 |
+| Spin speed, and still while paused | Pass | Running: 125° → 155° in 0.5 s (60°/s); paused: 125° → 125° | 2026-10-29 |
+| A held item stops spinning and its outline holds; both resume on release | Pass | Held: 220° and fill 0.439 for 0.6 s; released: 244°, fill 0.394 | 2026-10-29 |
+| Reduce animations: no spin, instant lid | Pass | Items at 200° and still; lid 1.00 at once on enter, 0.00 at once on exit; the setting restored | 2026-10-29 |
+| Lid: open on drag-over, closed when dragged away, open while an item goes in, closed after | Pass | Lid amount 1.00 → 0.00 → 1.00 (0.15 s after the drop) → 0.00 (0.75 s after); Level 1 screenshot: the Paper lid opens backwards on its hinge | 2026-10-29 |
+| A missed item: no outline, the "Belongs in" bubble, flight to its bin | Pass | Challenge screenshot frozen 0.18 s after an item ran out | 2026-10-29 |
+| Golden glow behind a 3D item | Pass | Challenge screenshot (the glow turned on by the test) | 2026-10-29 |
+| Golden item lasts 60 % of the time | Pass (unit tests) | `ChallengeComboGoldenTests` | 2026-10-29 |
+| No contamination line, no gap: Challenge end card | Pass | Screenshots at 16:9 and 2340 × 1080 | 2026-10-29 |
+| The four 3D bins at 19.5:9, name tags on the label panels, Malay labels | Pass | Screenshots (2340 × 1080; Malay: Kertas, Plastik & Logam, Kaca, Sisa Am) | 2026-10-29 |
+| Level 3 with the new items and four 3D bins | Pass | Screenshot | 2026-10-29 |
+| Main menu decorative bins, How to Play bin cards and newspaper, Recycling Guide grid show the new pictures | Pass | Screenshots (the Guide: 23 of 36 unlocked on the Editor's save, the six new items locked) | 2026-10-29 |
+| The invisible bin body still receives a real pointer; the space above the can doesn't | Pass | EventSystem raycast: `Bin_Paper/Body` hit over the can; nothing 90 px above it | 2026-10-29 |
+| The Editor shows the bins outside Play Mode | Pass (after defect 19) | Scene view screenshot | 2026-10-29 |
+| Frame time with 2 items and 4 bins (Editor) | Measured | 5.31 ms CPU, 1.31 ms GPU (30-frame average) | 2026-10-29 |
+| Level 2 since the item swap; a real mouse or touch drag; the 3D frame time in a browser and on a phone | Not yet tested | — | — |
+
+Checks for the sandbox (Iteration 14), Play Mode, Challenge scene. Method: values set on the asset from code (as the
+Inspector would) during a run, then read back; the asset set back afterwards and compared with a fresh instance.
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| Item Size changed during play reaches the next item | Pass | Item Size 190 → 260: the next new item was 260 px, its 3D picture 310 px (screenshot: a bigger sardine tin) | 2026-10-30 |
+| Spin changed during play applies at once | Pass | Spin 60 → 0: item angles 302.5° and 260.4° unchanged over the next item's arrival | 2026-10-30 |
+| The asset back to its defaults | Pass | Every field equal to a fresh `PlayFieldConfig` | 2026-10-30 |
+| The Sandbox window | Pass | Items & 3D, Levels and Feel tabs drawn (screenshots); minimum size so no field is cut off | 2026-10-30 |
+| Reset to defaults and Save clicked by a person | Not yet tested | — | — |
+
+Checks for v1.6 (Iteration 15), Play Mode, 31 Oct 2026. Method: pointer events (enter, click, drop) sent from code
+through the views, as in earlier checks; a mystery item and a run-out forced from code; time frozen for screenshots;
+PlayerPrefs backed up at the start and compared after (identical).
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| End Game in Level 1 | Pass | "Level Ended", total 10, bonus 0, missed 5; best 98 unchanged | 2026-10-31 |
+| End Game in Level 3 during the 3-2-1 | Pass | Missed 18; Finish → main menu; no nickname pop-up, no Journey mark | 2026-10-31 |
+| End Game in Challenge | Pass | The end card; with no nickname, the "Join the leaderboard" pop-up; Save → "#3 on the leaderboard!" | 2026-10-31 |
+| "Tamatkan Permainan" fits on one line | Pass | 39.2 pt (screenshot, Malay) | 2026-10-31 |
+| Perfect drop in and out of the zone (D51; replaced by the skill check, D56, the same day) | Pass | "+13 Perfect!" when let go in the zone, "+10" outside; the ring drawn over the lid above the held item (screenshot) | 2026-10-31 |
+| Mystery item in Level 2 | Pass | Silhouette (screenshot); pointed at → silhouette 0 and the name back; Plastic & Metal → "+15 Mystery!", score 0 → 15; Malay "+15 Misteri!" | 2026-10-31 |
+| Freeze in Level 2 | Pass | Button after 5 first-try sorts; pressed → item times 7.29 s and 7.99 s unchanged after 1.2 s, a new item appeared, clock 0:58 → 0:57, icy outlines, countdown 3 → 2; after 3 s the button hid and the field ran again (screenshots) | 2026-10-31 |
+| Freeze button in Challenge | Pass | Under the pause button, clear of the Lives label (screenshot) | 2026-10-31 |
+| Rescue in Level 2 | Pass | Note "Belongs in: Plastic & Metal / Tap to rescue!" on two lines; missed 0 during the window; tapped → back with 3 s; sorted → "+5", score 15 → 20, first tries unchanged | 2026-10-31 |
+| A missed item that lands; a second run-out | Pass | Untapped: missed 0 in the window, +1 when it landed; a rescued item running out again: +1 at once, plain note, a tap does nothing | 2026-10-31 |
+| Rescue in Challenge | Pass | Lives 3 in the window and after the tap; 3 → 2 when an untapped item landed | 2026-10-31 |
+| Malay rescue note | Pass | "Sepatutnya: Kaca / Ketik untuk selamatkan!" on two lines (screenshot) | 2026-10-31 |
+| No Console errors from the game | Pass | Only an error from a test script of mine (a null lookup), none from the game | 2026-10-31 |
+| The F key | Not tested | The simulated key didn't reach the unfocused Game view (the Input System sends keys only to a focused Game view in the Editor) | — |
+| A real mouse drag and a finger; Mystery in Challenge; mystery at its natural chance; the new sounds by ear | Not yet tested | — | — |
+
+Checks for Iteration 16 (the skill check, the Freeze meter, the leaderboard text), Play Mode, 31 Oct 2026. Method: as
+above; presses sent through `SkillCheckPanelView.OnPointerDown` when the needle was (or wasn't) in the zone; tokens
+forced from code with `Offer`; the result held on screen for screenshots; PlayerPrefs backed up and compared (identical).
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| The token appears on the field | Pass | Level 1: a gold coin with a star and a draining ring at a free spot (screenshot); Level 1's schedule target: after 2 items | 2026-10-31 |
+| Tapping it pauses the game | Pass | `Time.timeScale` 0, overlay open, pause button off, token gone; the clock stayed at 0:44 through all the rounds | 2026-10-31 |
+| Five rounds, each harder | Pass | 1.60 s / 70°, 1.40 / 60°, 1.20 / 50°, 1.00 / 40°, 0.80 / 30° read back | 2026-10-31 |
+| Hits and misses counted | Pass | Hit, miss, hit, miss, hit → 3/5, ×1.6 for 5 sorts; another run 2/5 → "2/5 · ×1.4 for the next 5 sorts" with red, red, green, red, green pips (screenshot) | 2026-10-31 |
+| The game resumes and the multiplier applies | Pass | timeScale 1, pause on; the next sort "+14 ×1.4", score 0 → 14, HUD "×1.4 · 5 left" → "×1.4 · 4 left" (screenshot) | 2026-10-31 |
+| Challenge reward, Malay | Pass | 5/5 → "5/5 · ×2 untuk 5 isihan seterusnya, +5 s" on two lines (screenshot), clock 59.69 → 64.69 s, HUD "×2 · 5 lagi", lives 3 | 2026-10-31 |
+| Token count per level in the Sandbox | Pass | Level 1 Skill Tokens 3 → targets 2, 3, 4 → three tokens appeared after items 2, 3 and 4 of 6; set back to 1 and read back on all three levels | 2026-10-31 |
+| The skill check's sound messages | Pass | `SkillCheckRoundEnded` ×5 and `SkillCheckFinished` (2/5, 3/5, 5/5) published | 2026-10-31 |
+| Freeze meter | Pass | 3/5 → ring 0.60, button greyed and not pressable; 5/5 → full, bright, pressable; pressed → ring 0.67 after 1 s, "2" (screenshots) | 2026-10-31 |
+| The empty Leaderboard text | Pass | "Belum ada skor. Tamatkan ketiga-tiga tahap Kembara, kemudian main Cabaran. Anda akan memilih nama samaran apabila Cabaran tamat." and the English, three lines at most; no Change nickname button (screenshots) | 2026-10-31 |
+| No Console errors | Pass | none from the game | 2026-10-31 |
+| Space, a real tap, the sounds by ear | Not tested | — | — |
+
 Platform checks (D16; candidate test cases for REPORT_CHANGES U49). Run TC01–TC07 on each platform.
 
 | Check | Windows | Web, computer browser | Web, phone browser | Android APK |
 |---|---|---|---|---|
-| Starts with no errors | ✅ v1.2, 2026-10-11 (headless start-up test) | ⬜ | ⬜ | ⬜ |
-| TC01–TC05 (play, sorting, score, levels) | ⬜ | ⬜ | ⬜ | ⬜ |
+| Starts with no errors | ✅ v1.6, 2026-10-31 (windowed; player log clean apart from Unity's unreachable analytics servers); ✅ v1.2, 2026-10-11 (headless) | ⬜ | ⬜ | ⬜ |
+| TC01–TC05 (play, sorting, score, levels) | TC01 ✅ v1.6, 2026-10-31 (Main → Kembara → Level 1 with its items); TC02–TC05 ⬜ (the developer and their lecturer are testing the v1.6 build) | ⬜ | ⬜ | ⬜ |
 | Drag-and-drop | ⬜ mouse | ⬜ mouse | ⬜ touch | ⬜ touch |
 | TC06 sounds | ⬜ | ⬜ (browsers start sound only after the first click or tap) | ⬜ | ⬜ |
 | TC07 Quit | ⬜ | Not applicable (no Quit button) | Not applicable | ⬜ |
@@ -1816,35 +2286,51 @@ Defects found during alpha testing:
 | 12 | — (layout) | Leaderboard: the scores showed at 26 pt, smaller than the names (a size limit copied from the achievement row), and the tenth row nearly touched the bottom buttons (2026-10-25) | Scores fixed at 36 pt, dates at 26 pt; row gap 4 px and the list moved up | Pass (screenshot) |
 | 13 | — (layout) | Nickname pop-up: the Malay title "Tukar nama samaran anda" wrapped onto two lines (2026-10-25) | Title on one line, shrinking to fit (40–68 pt) | Pass (screenshot) |
 | 14 | — (layout) | Challenge end card: the Malay "join the leaderboard" line wrapped onto two lines and touched the golden-items line (2026-10-25) | The line stays on one line and shrinks to fit (22–32 pt) | Pass (screenshot) |
+| 15 | — (3D) | The 3D items and bins showed their backs: Blender's front faces away from Unity's camera (2026-10-29) | The model stage turns items 200° and bins 180° (`itemRestYaw`, `binYaw`) | Pass (screenshots) |
+| 16 | — (3D) | The models imported without their textures (2026-10-29) | Textures copied next to the models and found by name on import; materials extracted | Pass (screenshots) |
+| 17 | — (3D) | The bin lid didn't open: the hinge is named `PAPER_LidHinge` (one prefix per bin), not `LidHinge` (2026-10-29) | `ModelSlot.FindPart` also matches a name ending in `_LidHinge` | Pass (lid values and screenshot) |
+| 18 | — (layout) | The 3D bins drew at about half the old bins' width, mostly off-screen, with the name tag half off the label panel (2026-10-29) | Bin render area 400 × 500 (texture 320 × 400), points text moved up | Pass (screenshots at 16:9 and 19.5:9) |
+| 19 | — (Editor only) | Outside Play Mode a white rectangle covered the bins: each bin's `Model` RawImage had no texture yet and drew white (found by the developer, 2026-10-29) | `Body/Model` starts switched off; each scene bin's `Body` shows its still picture | Pass (Scene view screenshot) |
+| 21 | — (text) | The empty Leaderboard said "Finish all three Journey levels, choose a nickname, then play Challenge", but since D50 there is nowhere to choose a nickname before playing (found by the developer, 2026-10-31) | `leaderboard.empty` now says the nickname is chosen when the run ends (both languages) | Pass (screenshots in Malay and English) |
+| 22 | — (skill check) | The first frame after the token was tapped could carry a long real-time step, so the needle jumped past round 1's zone and the round counted as a miss (found in testing, 2026-10-31) | One frame moves the needle at most 0.05 s | Pass (hit, miss, hit, miss, hit came out exactly as pressed) |
+| 20 | — (pause) | Pressing Menu in the pause card showed the level results or the Challenge end card (reported by the developer, 2026-10-31). **Not reproduced:** pressing Menu from code loaded the main menu in both modes, and no `LevelCompleted` or `ChallengeFinished` was published | The button became End Game (D49), which shows the end card on purpose; the Menu path no longer exists | Pass (End Game checks above); the original cause unknown |
 | 10 | — (layout) | Results card: Next Level, Retry Level and Menu sat off-centre to the right and Menu stuck out of the card. The three buttons (1020 px) were wider than their 900 px row, and a layout group only centres children that fit (found by the developer while beta testing, 2026-10-18) | Row widened to 1040 px (the card is 1100 px) | Pass (screenshots 2026-10-22: Level 1 and Level 2 results in English, Level 2 in Malay; all three buttons centred inside the card) |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
-**226 / 226 passed**, 0 failed, 0 skipped, on 2026-10-25 (after Iteration 12 step 5; 197 / 197 after step 4; 185 / 185 after step 3; 179 / 179
+**294 / 294 passed**, 0 failed, 0 skipped, on 2026-10-31 (after Iteration 16: +39 tests, −4 perfect-drop tests); 259 / 259
+earlier that day (after Iteration 15, v1.6: +36 tests); 223 / 223 on 2026-10-30
+(after Iteration 14, the sandbox: +1 colour-defaults test, +1 content check; 221 / 221 on 2026-10-29 after Iteration 13, v1.5: the 16 contamination tests and one
+Challenge drop-count test went, 12 new tests came; 226 / 226 on 2026-10-25 after Iteration 12 step 5; 197 / 197 after step 4; 185 / 185 after step 3; 179 / 179
 after step 2; 159 / 159 after step 1; 155 / 155 after Iteration 11 and on 2026-10-18 after Iteration 10; 152 / 152 on
 2026-10-17; 130 / 130 on 2026-10-11 for v1.2).
 To re-run: Window → General → Test Runner → EditMode → Run All.
 
 | Test class | What it verifies | Tests | Passing | Date |
 |---|---|---|---|---|
-| `LevelModelTests` | Score reset, every item handed out once, +10 / +5 / +2, a wrong drop and retry, guide timing with 2, 3 and 4 bins, mistakes counted per item, `GuideShown`, `AllFirstTry`, completion by sorts and misses, first-try accuracy with misses, no sorting or missing after completion | 15 | 15 / 15 | 2026-10-17 |
-| `ItemFieldTests` | First item at once; items one gap apart up to the maximum; an item expires when its time runs out; a held item doesn't; a removed item frees its place after the gap; empty once every item has come and gone; new settings apply to new items; stop freezes the field | 8 | 8 / 8 | 2026-10-17 |
+| `LevelModelTests` | Score reset, every item handed out once, +10 / +5 / +2, a wrong drop and retry, guide timing with 2, 3 and 4 bins, mistakes counted per item, `GuideShown`, `AllFirstTry`, completion by sorts and misses, first-try accuracy with misses, no sorting or missing after completion; v1.6: ending early misses the rest (3), mystery items (not in Level 1, the chance, one at a time, +5 first try, nothing after a mistake; 5), a rescued item's half points and attempt 2, a rescued mystery item without its bonus (2), the skill check multiplier (next sort, 5 sorts, 0 hits, a wrong drop uses none, replaced; 5) | 30 | 30 / 30 | 2026-10-31 |
+| `ItemFieldTests` | First item at once; items one gap apart up to the maximum; an item expires when its time runs out; a held item doesn't; a removed item frees its place after the gap; empty once every item has come and gone; new settings apply to new items; stop freezes the field; v1.6: a frozen field holds every countdown but still spawns; `Return` brings a missed item back with a new life and no new-item event, and does nothing once stopped | 11 | 11 / 11 | 2026-10-31 |
+| `SkillCheckTests` | Starts at 12 o'clock outside the zone; the needle turns once per sweep and wraps; inside the zone is perfect and just outside isn't; the zone starts within its limits (lowest and highest roll); a stopped check is never perfect (D51) | 6 | 6 / 6 | 2026-10-31 |
+| `FreezeChargeTests` | A Freeze after 5 first-try sorts in a row; a mistake restarts the count; charges stop at the maximum; using one and its game-time countdown; one at a time; 0 charges = off (D53); the meter's progress (D57) | 7 | 7 / 7 | 2026-10-31 |
+| `SkillCheckSeriesTests` | The first round is the easiest; each round faster with a smaller zone; a press in the zone hits, outside misses; no press past the zone misses; presses between rounds ignored and the next round after the gap; every round played, the hits counted; the zone ends before 12 o'clock (D56) | 8 | 8 / 8 | 2026-10-31 |
+| `SkillTokenScheduleTests` | A level: none for 0, one in the window's middle, still due until it appears, three spread out (2 rolls), never more than items − 1; Challenge: after 8 sorts and by chance, the cooldown, the limit per run, never at 0 chance (D56) | 10 | 10 / 10 | 2026-10-31 |
+| `SkillMultiplierTests` | The multiplier for 0, 1, 3, 5, 9 hits; an empty table; 0-point sorts use no sort; rounding; 1 or no sorts clears it (D56) | 9 | 9 / 9 | 2026-10-31 |
 | `SpawnPositionsTests` | Inside the area; outside blocked areas; far enough from other items when there is room; still inside the area when crowded | 4 | 4 / 4 | 2026-10-17 |
 | `StreakCounterTests` | Grows on first tries; restarts on a later try or a reset | 2 | 2 / 2 | 2026-10-17 |
 | `ScoringTests` | Points table, time bonus default, star thresholds (incl. exact 90 / 70 / 50 %), `ScoreModel` | 16 | 16 / 16 | 2026-10-17 |
 | `LevelTimerTests` | Countdown, never below 0, pause / resume, stop, time-up raised once, bonus, no bonus after time-up, m:ss format, extra time (and none after time-up) | 18 | 18 / 18 | 2026-10-17 |
-| `LevelResultTests` | Total = items + bonus; no bonus after time-out; stars ignore time; missed items counted and costing stars | 4 | 4 / 4 | 2026-10-17 |
-| `AchievementTrackerTests` | Every rule for all 10 achievements, including the cases that must not unlock; unlock once; reset; a missed item breaks the streak; a retried level counts once (with 3 stars on a retry, or not finished at all) | 26 | 26 / 26 | 2026-10-18 |
+| `LevelResultTests` | Total = items + bonus; no bonus after time-out; stars ignore time; missed items counted and costing stars; an ended level has no bonus (D49) | 5 | 5 / 5 | 2026-10-31 |
+| `AchievementTrackerTests` | Every rule for all 10 achievements, including the cases that must not unlock; unlock once; reset; a missed item breaks the streak; a retried level counts once (with 3 stars on a retry, or not finished at all); an ended level unlocks no finish achievement (2, D49) | 28 | 28 / 28 | 2026-10-31 |
 | `LocalizerTests` | Current language, switch + event, unknown language, fallback to English, empty text falls back, missing key returns the key (reported once), `TryGet`, `Format` | 9 | 9 / 9 | 2026-10-17 |
 | `GuideMessageTests` | Bin name and sentence in the message; hint added only when it exists | 3 | 3 / 3 | 2026-10-17 |
 | `EventBusTests` | Publish reaches subscribers; unsubscribe stops delivery | 2 | 2 / 2 | 2026-10-17 |
 | `EaseTests` | Every easing curve starts at 0 and ends at 1; out-curves start fast and `InCubic` slow; `OutBack` overshoots a little (between 5 and 15 %) | 4 | 4 / 4 | 2026-10-22 |
-| `ContentTests` | Both string tables: same keys, no duplicates, no empty text; every code key, item, category, achievement and fact has text; the 10 tricky items; levels 2 / 3 / 4 bins, 6 / 12 / 18 items, 45 / 60 / 80 s, setting name and picture; every item in exactly one level; the item catalog in level order; Challenge config and its facts; every `LocalizedText` key in scenes and prefabs exists; each level's items at once and lifetime (longer than the 2 s warning); every item has a picture; the rank titles (`RankConfig` starts at 0, goes up, every title has text, 9 stars at most) | 20 | 20 / 20 | 2026-10-22 |
+| `ContentTests` | (26 since 31 Oct: each level's skill check settings work, 3 levels; 23 since 30 Oct: `PlayFieldConfig` exists with working values; 22 since v1.5: every item has a 3D model; every bin has a model and a picture; the tricky ids updated for D45) Both string tables: same keys, no duplicates, no empty text; every code key, item, category, achievement and fact has text; the 10 tricky items; levels 2 / 3 / 4 bins, 6 / 12 / 18 items, 45 / 60 / 80 s, setting name and picture; every item in exactly one level; the item catalog in level order; Challenge config and its facts; every `LocalizedText` key in scenes and prefabs exists; each level's items at once and lifetime (longer than the 2 s warning); every item has a picture; the rank titles (`RankConfig` starts at 0, goes up, every title has text, 9 stars at most) | 26 | 26 / 26 | 2026-10-31 |
 | `RankTitleTests` | The rank title at every boundary (0, 2/3, 5/6, 8/9); the rank position goes up with each title; 9 stars at most | 9 | 9 / 9 | 2026-10-22 |
 | `PersonalBestsTests` | A first finish with points is a new best (without points it isn't, but is saved); a worse result never lowers a best; total and stars kept separately; an equal total isn't new; nothing saved when nothing changes; the star total; reset; the saved text written and read back, damaged parts skipped | 10 | 10 / 10 | 2026-10-22 |
-| `ContaminationTests` | Percentage and rounding (0, 20, 33, 67, 13, 100 %), no drops = 0 %, wrong and total drops counted in a level, carried into `LevelResult` | 10 | 10 / 10 | 2026-10-17 |
-| `BinContaminationTests` | An empty bin is at 0 with no drops; each bin counts only its own drops (33 % and 100 % cases); a wrong drop counts against the bin it went into; a missed item is not a drop; Challenge records per bin; a new level starts clean | 6 | 6 / 6 | 2026-10-24 |
-| `ChallengeModelTests` | Start state (incl. 2 items, 9 s); first try +10 and +2 s; wrong drop costs a life and shows the guide; 0 points after a mistake; a missed item costs a life; 3 mistakes or misses end the run; harder every 5 sorts up to the limits; drop counts; no repeats within a round | 9 | 9 / 9 | 2026-10-17 |
-| `ChallengeComboGoldenTests` | The combo from the 6th first-try sort (points 10 ×5, 15, 15; total 80); active after 5 with the time bonus unchanged; ended by a wrong drop, a miss or a later-try sort; no golden item before 5 sorts; the chance decides; never two at once; a golden item stays after a wrong drop and leaves when missed; golden +20 and +3 s; +30 in a combo; its mistakes cost one life and earn nothing later | 12 | 12 / 12 | 2026-10-24 |
+| `ContaminationTests`, `BinContaminationTests` | (archived with the contamination rate, D47) | 0 (was 10 + 6) | — | 2026-10-29 |
+| `LifetimeColourTests` | The timer outline's colour (since 30 Oct from a `PlayFieldConfig` made in the test, whose defaults must be the developer's stops): white at 100, 80 and 55 % left; yellow, orange and red at their stops; a blend between; red at 10 % and 0; out-of-range values clamped | 9 | 9 / 9 | 2026-10-30 |
+| `ChallengeModelTests` | Start state (incl. 2 items, 9 s); first try +10 and +2 s; wrong drop costs a life and shows the guide; 0 points after a mistake; a missed item costs a life; 3 mistakes or misses end the run; harder every 5 sorts up to the limits; no repeats within a round (the drop-count test went with D47); v1.6: mystery items only after 5 sorts, +1 s (2); a rescued item's 5 points, no time, combo ended, no life lost; the skill check reward (+1 s per hit and ×1.6, a 0-point sort uses none, 0 hits; 3) | 14 | 14 / 14 | 2026-10-31 |
+| `ChallengeComboGoldenTests` | The combo from the 6th first-try sort (points 10 ×5, 15, 15; total 80); active after 5 with the time bonus unchanged; ended by a wrong drop, a miss or a later-try sort; no golden item before 5 sorts; the chance decides; never two at once; a golden item stays after a wrong drop and leaves when missed; golden +20 and +3 s; +30 in a combo; its mistakes cost one life and earn nothing later; a golden item lasts 60 % of a normal item, a normal item keeps its time (v1.5); a golden item is never a mystery item (v1.6) | 15 | 15 / 15 | 2026-10-31 |
 | `NicknameRulesTests` | Valid nicknames (3 and 12 characters, a space, digits); wrong lengths, empty and spaces only rejected; symbols, underscores and tags rejected; spaces at the ends trimmed before the length check | 14 | 14 / 14 | 2026-10-25 |
 | `LeaderboardTests` | Highest first with the rank returned; top 10 only (a low score not entered, the lowest dropped); one row per nickname ignoring case, a better score replaces it; a worse or equal score doesn't; ties: older first, then the first entered; 0 not entered; JSON round trip; a damaged save reads as empty (3 cases); joining: Journey not finished, no nickname, placed and saved with its rank, not placed and not saved | 15 | 15 / 15 | 2026-10-25 |
 | `ShuffleBagTests` | Every item once per round, reshuffles, never the same item twice in a row, empty pool rejected | 4 | 4 / 4 | 2026-10-17 |
@@ -2010,6 +2496,24 @@ Record these as they are discovered. Do not wait until the end.
 - A fixed set of 36 items; the order is shuffled, but the items are the same on every play.
 - Progress (achievements, Recycling Guide cards, Challenge best score) is saved per device and browser; there
   are no accounts, so it doesn't follow the player to another device.
+- The live 3D items and bins (D48) need one small camera each (up to 9 at once in Challenge). Light in the Editor
+  (about 5 ms a frame), but not yet measured in a browser or on a phone; if they are slow there, the texture sizes can
+  be lowered or the bins shown as their still pictures.
+- Flat items (envelope, newspaper, egg tray) look thin when the spin shows them edge-on.
+- The bins' still pictures (menu, How to Play) were rendered once; if a bin model changes they must be rendered again.
+- A golden item late in a Challenge run lasts only 2.4 s (60 % of 4 s), which may be hard for slow players.
+- The skill check's last rounds are hard on purpose (a 30° zone in a 0.8 s turn is open for about 0.07 s); players
+  with slower reactions earn a smaller multiplier. Space needs a keyboard; on a phone the tap is the way. The check
+  pauses the game, which also pauses Challenge's clock, so a 5-round check (about 7 s) costs no time.
+- Below 20 frames a second the skill check's needle runs slower than set (a frame moves it at most 0.05 s, so a hitch
+  can't skip a zone).
+- The rescue window (1.1 s, D54) is short; a player who drags slowly may not notice it in time.
+- The Freeze's F key needs a keyboard; on phones the button is the only way. Nothing in How to Play explains the
+  snowflake and its meter, the skill check token, the silhouettes or the rescue tap yet.
+- A mystery item reveals itself as soon as it is pointed at (D52), so with a mouse the "???" name is rarely seen; the
+  curiosity comes from the silhouette alone.
+- Ending a level early (D49) still lets achievements earned by the sorts made before it unlock (first sort, a
+  5-streak, Sharp Eye); only the finish achievements are skipped.
 
 ### C3. Future work → Report 6.3
 
@@ -2034,16 +2538,25 @@ recorded as a Chapter 4 change (§A6).
 
 | # | Idea | ARCS | Effort |
 |---|---|---|---|
-| 1 | **Mistakes review** on the results screen: the items put in a wrong bin or missed, each with its photo and its correct bin | C, R | L–M |
+| 1 | **Mistakes review** on the results screen: the items put in a wrong bin or missed, each with its picture and its correct bin | C, R | L–M |
 | 2 | **Level intro card** before the countdown, e.g. "Tahap 2 · Dapur rumah · New bin: Kaca" with that bin's rule | C | L |
-| 3 | **Contamination meter** on each bin that fills red with wrong drops, so M1 is visible during play. ✅ Built in v1.4 (D39, 2026-10-24) | R | M |
+| 3 | **Contamination meter** on each bin that fills red with wrong drops, so M1 is visible during play. ✅ Built in v1.4 (D39, 2026-10-24); ❌ removed with the contamination rate in v1.5 (D47) | R | M |
 | 4 | **Animated results:** the total counts up and the stars pop in one by one, each with a sound. ✅ Built in v1.4 (D37, 2026-10-25) | S | L |
-| 5 | **Livelier drag:** the item tilts while carried; the bin lid opens on hover (the real lid needs the AI bin art) | A | L |
+| 5 | **Livelier drag:** the item tilts while carried; the bin lid opens on hover. The lid ✅ built in v1.5 with the developer's 3D bins (D48); the tilt not built | A | L |
 | 6 | **Background music** from CC0 loops for the three empty music slots (also asked for by `GAME_UPDATE_2026-10-19.md`; candidates listed in A3, Iteration 11, 2026-10-22) | A | L |
 | 7 | **Golden item** in Challenge: rare, glowing, double points and +3 s. ✅ Built in v1.4 (D40, 2026-10-24) | A | M |
 | 8 | **Combo bonus** in Challenge only: from 5 in a row, +15 per sort until a mistake (level scoring unchanged). ✅ Built in v1.4 (D40, 2026-10-24) | S, A | L |
 | 9 | **Restart** in the pause menu, to retry mid-level. ✅ Built in v1.4 at the developer's request (D42, 2026-10-22) | C | L |
 | 10 | **Relaxed mode** in Settings: items last 50 % longer (same as the accessibility idea above) | C | L–M |
+
+**Ideas from the 31 Oct brainstorm that weren't chosen** (the developer picked Perfect drop, Mystery item, Freeze and
+Rescue, D51–D54; the Perfect drop then became the skill check quick-time event, D56):
+
+| # | Idea | ARCS | Effort |
+|---|---|---|---|
+| 11 | **Bonus-clock skill check:** a ring that appears now and then on the HUD; tapping it in the zone adds time to the clock. Not chosen; the skill check token (D56) later took a similar shape, but pauses the game and gives a multiplier | A, S | M |
+| 12 | **Bin shuffle:** in later levels or Challenge the bins swap places now and then, so the player must read the labels, not remember positions | A, C | M |
+| 13 | **Introduce the v1.6 extras in How to Play** (the ring, the silhouette, the snowflake, the rescue tap), or with a one-time tip the first time each appears | C | L |
 
 ---
 
@@ -2053,12 +2566,13 @@ recorded as a Chapter 4 change (§A6).
 |---|---|---|---|
 | 4.2.2 | Unity Editor interface | | ⬜ |
 | 4.2.2 | Visual Studio interface | | ⬜ |
+| 4.2.2 | Blender interface (the item and bin models, D46) | | ⬜ |
 | 4.2.2 | AI image tool interface (and the image editor, if used) | | ⬜ |
 | 4.2.2 | Audacity interface | | ⬜ |
 | 4.3 | Script excerpts (⭐ scripts in A4) | | ⬜ |
 | 4.3.1 | GDLC overall process figure | | ⬜ |
 | 4.3.2 | Final flowchart | | ⬜ |
 | 4.3.3 | One labelled screenshot per screen (9: menu, how to play, gameplay, correct, incorrect + hint, results, pause, achievements, settings, Recycling Guide, Challenge mode) plus the toast | | ⬜ |
-| 4.4 | Asset design process (AI prompts and outputs, clean-up, Audacity) | | ⬜ |
+| 4.4 | Asset design process (Blender modelling and rendering of the items and bins; AI prompts and outputs for the rest, clean-up, Audacity) | | ⬜ |
 | 4.6 | The game running on each platform (Windows, Web in a browser, Android phone) | | ⬜ |
-| 4.5 | IPO component screenshots (A9) | | ⬜ |
+| 4.5 | ARCS screenshots: one per subcategory or feature group (A9), e.g. the spinning items and lids (A1), a mystery item (A2), the skill check token and overlay (A1, A2), the Freeze button and its meter and icy outlines (C3), a rescue note (C2), the results badges (S2) | | ⬜ |

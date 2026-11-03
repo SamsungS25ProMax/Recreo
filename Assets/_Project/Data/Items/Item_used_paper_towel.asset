@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5967497f2c46be94bbfc81abedef78f0, type: 3}
+  m_Name: Item_used_paper_towel
+  m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
+  id: used_paper_towel
+  icon: {fileID: 412244413379331479, guid: df4fe2866e377b14d88d9ba9dc2ea3a3, type: 3}
+  model: {fileID: 919132149155446097, guid: e7f71015bdb9b5c468c712513f87240c, type: 3}
+  category: 3
+  isTricky: 1

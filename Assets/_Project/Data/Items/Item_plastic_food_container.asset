@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_plastic_food_container
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: plastic_food_container
-  icon: {fileID: 21300000, guid: 0383fce7357cfea4eba8d1c67f2c54b4, type: 3}
+  icon: {fileID: 1419664491324870503, guid: 5d6131d8ab00bf74fa383e96eeecee6c, type: 3}
+  model: {fileID: 919132149155446097, guid: edd4e5ddd6cea814a9729535b8e9690f, type: 3}
   category: 1
   isTricky: 0

@@ -38,6 +38,13 @@ namespace Recreo.Tests
         FieldItem Next(ChallengeModel run) => new(nextId++, run.TakeNext(), run.LifetimeSeconds);
         static WasteCategory Wrong(FieldItem item) => (WasteCategory)(((int)item.Data.Category + 1) % 4);
 
+        /// Marks an item as rescued the way the game does (D54): a missed item put back on a field.
+        static FieldItem Rescued(FieldItem item)
+        {
+            new ItemField(() => null, 1, 10f, 1f).Return(item, 3f);
+            return item;
+        }
+
         [Test]
         public void NewRun_StartsWithFullLivesAndNoScore()
         {
@@ -140,19 +147,6 @@ namespace Recreo.Tests
         }
 
         [Test]
-        public void Drops_AreCountedForTheContaminationRate()
-        {
-            var run = NewRun();
-            var a = Next(run); run.Sort(a, a.Data.Category);
-            var b = Next(run); run.Sort(b, Wrong(b));
-            run.Sort(b, b.Data.Category);
-
-            Assert.AreEqual(1, run.WrongDropCount);
-            Assert.AreEqual(3, run.DropCount);
-            Assert.AreEqual(33, Contamination.Percent(run.WrongDropCount, run.DropCount));
-        }
-
-        [Test]
         public void Items_DoNotRepeatUntilTheWholePoolHasBeenSeen()
         {
             var run = NewRun(itemCount: 6);
@@ -161,6 +155,106 @@ namespace Recreo.Tests
             for (var i = 0; i < 6; i++) seen.Add(run.TakeNext());
 
             Assert.AreEqual(6, seen.Distinct().Count());
+        }
+
+        // Skill check reward (D56): a second per hit, and the multiplier on the next sorts that earn points.
+        [Test]
+        public void SkillReward_AddsASecondPerHit_AndMultipliesPoints()
+        {
+            var run = NewRun();
+
+            var seconds = run.ApplySkillReward(3);
+            var item = Next(run);
+            var result = run.Sort(item, item.Data.Category);
+
+            Assert.AreEqual(3f, seconds, 1e-4f);
+            Assert.AreEqual(16, result.Sort.Points, "10 × 1.6");
+            Assert.AreEqual(2f, result.SecondsAdded, 1e-4f, "the first-try time isn't multiplied");
+            Assert.AreEqual(4, run.Multiplier.SortsLeft);
+        }
+
+        [Test]
+        public void SkillReward_ASortWorthNoPoints_DoesNotUseASort()
+        {
+            var run = NewRun();
+            run.ApplySkillReward(2);
+            var item = Next(run);
+
+            run.Sort(item, Wrong(item));
+            var result = run.Sort(item, item.Data.Category);
+
+            Assert.AreEqual(0, result.Sort.Points);
+            Assert.AreEqual(5, run.Multiplier.SortsLeft);
+        }
+
+        [Test]
+        public void SkillReward_ZeroHits_GivesNothing()
+        {
+            var run = NewRun();
+
+            var seconds = run.ApplySkillReward(0);
+
+            Assert.AreEqual(0f, seconds);
+            Assert.IsFalse(run.Multiplier.Active);
+        }
+
+        // Mystery item (D52): after 5 sorts, 1 in 8, one at a time; +1 s on a first-try sort.
+
+        [Test]
+        public void Mystery_OnlyAfterFiveSorts()
+        {
+            var run = NewRun();
+            Assert.IsFalse(run.TryMakeMystery(Next(run), 0.0));
+
+            for (var i = 0; i < 5; i++)
+            {
+                var item = Next(run);
+                run.Sort(item, item.Data.Category);
+            }
+
+            Assert.IsFalse(run.TryMakeMystery(Next(run), 0.2), "roll over 1 in 8");
+            Assert.IsTrue(run.TryMakeMystery(Next(run), 0.1));
+        }
+
+        [Test]
+        public void MysteryFirstTry_AddsASecond()
+        {
+            var run = NewRun();
+            for (var i = 0; i < 5; i++)
+            {
+                var sorted = Next(run);
+                run.Sort(sorted, sorted.Data.Category);
+            }
+            var item = Next(run);
+            run.TryMakeMystery(item, 0.0);
+
+            var result = run.Sort(item, item.Data.Category);
+
+            Assert.IsTrue(result.Sort.MysteryBonus);
+            Assert.AreEqual(3f, result.SecondsAdded, 1e-4f, "2 s for the first try + 1 s for the mystery");
+        }
+
+        // Rescue (D54): half the first-try points, no time, the combo ends, and no life is lost.
+
+        [Test]
+        public void RescuedItem_EarnsHalfThePoints_NoTime_AndEndsTheRun()
+        {
+            var run = NewRun();
+            for (var i = 0; i < 3; i++)
+            {
+                var sorted = Next(run);
+                run.Sort(sorted, sorted.Data.Category);
+            }
+            var item = Rescued(Next(run));
+
+            var result = run.Sort(item, item.Data.Category);
+
+            Assert.AreEqual(5, result.Sort.Points);
+            Assert.AreEqual(0f, result.SecondsAdded);
+            Assert.AreEqual(2, result.Sort.Attempt);
+            Assert.AreEqual(0, run.FirstTryRun);
+            Assert.AreEqual(3, run.LivesLeft);
+            Assert.AreEqual(3, run.FirstTryCount);
         }
     }
 }

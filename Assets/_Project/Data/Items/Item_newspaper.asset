@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_newspaper
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: newspaper
-  icon: {fileID: 21300000, guid: 2010af35a1e783d4d93691c8c78eb2af, type: 3}
+  icon: {fileID: 3821109602569586505, guid: 2b4a5f522500e49478e705428c498fab, type: 3}
+  model: {fileID: 919132149155446097, guid: db0eb0800608b0d4abdce852097c6c9e, type: 3}
   category: 0
   isTricky: 0

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_soy_sauce_bottle
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: soy_sauce_bottle
-  icon: {fileID: 21300000, guid: fb8158ac7f85c91468bfc7cda720702e, type: 3}
+  icon: {fileID: 4498367123277924832, guid: 1c289f62a8cdee74eaf02a8081c745da, type: 3}
+  model: {fileID: 919132149155446097, guid: ce5e722d3fbcdc34596dd52ff08af92a, type: 3}
   category: 2
   isTricky: 0

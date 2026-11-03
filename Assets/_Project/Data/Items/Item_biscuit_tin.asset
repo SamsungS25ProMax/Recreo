@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_biscuit_tin
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: biscuit_tin
-  icon: {fileID: 21300000, guid: c5bf231e3fc29fe449f42fa82986eb83, type: 3}
+  icon: {fileID: 4170019990147088176, guid: 26fee34bcd824744aafebfabed50545c, type: 3}
+  model: {fileID: 919132149155446097, guid: 7e9daee96ecba244fb4d8384c5198a73, type: 3}
   category: 1
   isTricky: 0

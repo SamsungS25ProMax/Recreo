@@ -16,7 +16,7 @@ namespace Recreo.Tests
         public void SetUp()
         {
             store = new InMemoryRecyclingGuideStore();
-            tracker = new RecyclingGuideTracker(store, new[] { "newspaper", "jam_jar", "receipt" });
+            tracker = new RecyclingGuideTracker(store, new[] { "newspaper", "jam_jar", "used_paper_towel" });
             published = new List<GuideCardUnlocked>();
             EventBus<GuideCardUnlocked>.Subscribe(published.Add);
         }
@@ -70,8 +70,8 @@ namespace Recreo.Tests
         [Test]
         public void AnUnlockedCard_IsNotAnnouncedAgain()
         {
-            tracker.OnItemSorted(FirstTry("receipt"));
-            tracker.OnItemSorted(FirstTry("receipt"));
+            tracker.OnItemSorted(FirstTry("used_paper_towel"));
+            tracker.OnItemSorted(FirstTry("used_paper_towel"));
 
             Assert.AreEqual(1, published.Count);
             Assert.AreEqual(1, tracker.UnlockedCount);
@@ -82,7 +82,7 @@ namespace Recreo.Tests
         {
             tracker.OnItemSorted(FirstTry("newspaper"));
             tracker.OnItemSorted(FirstTry("jam_jar"));
-            tracker.OnItemSorted(FirstTry("receipt"));
+            tracker.OnItemSorted(FirstTry("used_paper_towel"));
 
             Assert.AreEqual(3, published.Count);
             Assert.IsTrue(published[2].IsComplete);

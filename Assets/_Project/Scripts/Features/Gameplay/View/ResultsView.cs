@@ -26,8 +26,6 @@ namespace Recreo.Gameplay
         public bool IsNewBest;
         /// "Rank up! [title]" when this result raised the rank (D38). Empty hides the badge.
         public string RankUp;
-        /// Contamination rate line (M1).
-        public string Contamination;
         /// Items that disappeared before they were sorted (D27).
         public string Missed;
         public int Stars;
@@ -56,7 +54,6 @@ namespace Recreo.Gameplay
         [SerializeField] TMP_Text timeBonusLabel;
         [SerializeField] TMP_Text totalLabel;
         [SerializeField] TMP_Text bestLabel;
-        [SerializeField] TMP_Text contaminationLabel;
         [SerializeField] TMP_Text missedLabel;
         [Tooltip("Challenge only: the golden-items line, in the space the stars use in a level (D40).")]
         [SerializeField] TMP_Text goldenLabel;
@@ -105,6 +102,13 @@ namespace Recreo.Gameplay
             retryButton.onClick.AddListener(() => RetryClicked?.Invoke());
         }
 
+        /// Challenge only: changes the leaderboard line on an open card, e.g. once a nickname has been chosen (D50).
+        public void SetLeaderboardLine(string line)
+        {
+            leaderboardLabel.text = line;
+            leaderboardLabel.gameObject.SetActive(!string.IsNullOrEmpty(line));
+        }
+
         public void Show(ResultsDisplay display)
         {
             shown = display;
@@ -113,12 +117,10 @@ namespace Recreo.Gameplay
             timeBonusLabel.text = display.TimeBonus;
             bestLabel.text = display.Best;
             bestLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Best));
-            contaminationLabel.text = display.Contamination;
             missedLabel.text = display.Missed;
             goldenLabel.text = display.Golden;
             goldenLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Golden));
-            leaderboardLabel.text = display.Leaderboard;
-            leaderboardLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Leaderboard));
+            SetLeaderboardLine(display.Leaderboard);
             starsGroup.SetActive(!display.HideStars);
             for (var i = 0; i < stars.Length; i++) stars[i].color = i < display.Stars ? starOnColor : starOffColor;
             factLabel.text = display.Fact;

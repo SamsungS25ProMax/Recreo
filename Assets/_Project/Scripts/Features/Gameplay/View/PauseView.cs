@@ -2,18 +2,22 @@ using System;
 using Recreo.Common;
 using Recreo.Core;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Recreo.Gameplay
 {
-    /// The pause menu: Resume, Restart, Settings and Menu on the main card; Settings swaps it for a settings card
-    /// (the volume sliders) with a Back button. Animates in real time, so it moves while the game is paused (D37).
+    /// The pause menu: Resume, Restart, Settings and End game on the main card (End game was Menu until D49); Settings
+    /// swaps it for a settings card (the volume sliders) with a Back button. Animates in real time, so it moves while
+    /// the game is paused (D37).
     public class PauseView : MonoBehaviour
     {
         [SerializeField] Button resumeButton;
         [SerializeField] Button restartButton;
         [SerializeField] Button settingsButton;
-        [SerializeField] Button menuButton;
+        [Tooltip("Ends the level or the Challenge run and shows its end card (D49).")]
+        [FormerlySerializedAs("menuButton")]
+        [SerializeField] Button endButton;
 
         [Header("Settings card")]
         [SerializeField] RectTransform mainCard;
@@ -27,7 +31,7 @@ namespace Recreo.Gameplay
         public event Action RestartClicked;
         public event Action SettingsClicked;
         public event Action SettingsBackClicked;
-        public event Action MenuClicked;
+        public event Action EndClicked;
 
         void Awake()
         {
@@ -35,7 +39,7 @@ namespace Recreo.Gameplay
             restartButton.onClick.AddListener(() => RestartClicked?.Invoke());
             settingsButton.onClick.AddListener(() => SettingsClicked?.Invoke());
             settingsBackButton.onClick.AddListener(() => SettingsBackClicked?.Invoke());
-            menuButton.onClick.AddListener(() => MenuClicked?.Invoke());
+            endButton.onClick.AddListener(() => EndClicked?.Invoke());
         }
 
         /// Opens on the main card.

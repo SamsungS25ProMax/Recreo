@@ -3,12 +3,16 @@
 > Chapters 1 to 3 were rewritten on 11 to 19 Oct 2026: Chapter 1 v5.4, Chapter 2 v1.6, Chapter 3 v1.3. From now on,
 > most game changes go into Chapter 4, except changes to the numbers or features that Chapters 1 to 3 name (the
 > feature register in `FYPMemoryLog.md` lists where).
+>
+> **Now (31 Oct 2026):** the current report file is `FYP_Report_v11_REFINED_v2.pdf` (its Chapter 3 describes the game
+> as of v1.3). Sections 0–6 below are the completed overhaul checklist. **The open rows are in §7 (v1.5, U59–U66) and
+> §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**; §8 U69 lists every page where IPO appears.
 
 Your supervisor approved a **full overhaul of Chapters 1–3** on 11 October 2026, due **within a week**.
 Chapters 1–3 should now describe the **final design** (not the original proposal), so this file lists, chapter
 by chapter, everything the rewritten report must say. Tick each row off as you write it.
 
-Decision codes (D1–D44) and mechanic codes (M1–M5) are explained, with reasons and dates, in
+Decision codes (D1–D57) and mechanic codes (M1–M5) are explained, with reasons and dates, in
 `DEVELOPMENT_LOG.md` §A6. Row codes (E…, U…) stay the same across versions of this file, so they can be
 cited in notes and messages.
 
@@ -192,6 +196,7 @@ Removed: **U1** (inorganic wording), replaced by U19.
   - D38 (personal bests and rank titles; Confidence, Satisfaction): best per level, "New best!" and "Rank up!" badges,
     the rank on the Achievements screen.
   - D39 (contamination meter on each bin; Relevance): each bin shows its own rate during play, above its name tag.
+    ❌ Removed again in v1.5 with the contamination rate (D47, §7 below).
   - D40 (Challenge combo and golden item; Attention, Satisfaction): +15 from the 6th first-try sort in a row; rare golden
     items worth double points and +3 s; "Golden items: N of M" on the end card. Challenge Champion stays at 200 points.
   - D41 (nickname and device-only Challenge leaderboard; Satisfaction, Attention): after finishing all three Journey
@@ -209,3 +214,42 @@ Removed: **U1** (inorganic wording), replaced by U19.
   Leaderboard and the nickname pop-up; the flowchart (Fig 3.3: Level 3 → nickname → menu; menu → Leaderboard);
   Chapter 2 Table 2.2 (ARCS mapping); the saved-data and privacy wording (a nickname, kept on the device).
   The full list is added when v1.4 is finished.
+
+---
+
+## 7. v1.5 (29 Oct 2026): the 10-24 update, 3D items and bins, shorter golden items
+
+`GAME_UPDATE_2026-10-24.md` (its decisions D42–D44 became **D45–D47** here, because D42–D44 were taken) and the
+developer's 3D models (**D46**, **D48**). Built in Iteration 13 (`DEVELOPMENT_LOG.md` §A3). After the overhaul, most
+game changes belong in Chapter 4; the rows marked "Chapter 1–3" change text those chapters already contain.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U59 | Chapter 1 §1.2; Chapter 3 level and scoring design (§3.2.2, look-alike items) and asset list (Table 3.3) | The broken mirror as a look-alike example (glass bottle vs broken mirror) | The broken mirror is gone from the game. Use the **rinsed vs dirty food container** instead (a rinsed plastic container goes in Plastic & Metal; a dirty one in General Waste). Chapter 3's game concept: its example items still exist | D45 | ⬜ |
+| U60 | Chapters 1–3 (and rows U40, U42, U44, U46, U53, U56 and §0 above, which describe the earlier version) | The contamination rate (M1) on the results screen and the Challenge end screen | Removed from the game (D47) and, according to the update, already from Chapters 1–3 (Chapter 1 v5.7, Chapter 2 v1.7, Chapter 3 v1.7, 24 Oct). Check no mention is left (problem statement, objectives, IPO input, Table 3.6). Chapter 4: the bin meter (D39) was built in v1.4 and removed in v1.5 | D47 | ✅ in the report per the update; ⬜ check |
+| U61 | Anywhere the report lists the items (Chapter 3 tables or appendix, if any) | Milk carton (Paper), empty aerosol can, receipt, broken mirror, broken ceramic plate, chip packet | Plastic milk bottle (**Plastic & Metal**), clear plastic fruit tray, used paper towel, dirty food container, disposable diaper, disposable plastic spoon and fork. Same levels; tricky items still 0 / 3 / 7 (the fruit tray is now tricky, the diaper isn't); Level 2's bins hold Paper 3, Plastic & Metal 5, Glass 4. Sources: Teh (2020), Luo et al. (2019), Razali et al. (2019). The Glass bin's sentence is now "Empty glass bottles and jars can be recycled." | D45 | ⬜ |
+| U62 | Chapter 3 asset list (Table 3.3), asset design (§3.2.3), and §0 "Art" above | Art is AI-generated in a clean, flat style (D19), with placeholders during development | The **36 items and 4 bins are the developer's own 3D models, made in Blender 4.4.3**: shown live in 3D in play, and as renders for the item pictures (Recycling Guide, How to Play) and stills of the bins (main menu, How to Play). Any AI-generated art is now only for the remaining 2D assets (backgrounds, buttons, icons). The placeholder item photos (and their credit requirement) are gone | D46 | ⬜ |
+| U63 | Chapter 3 Table 3.5 Software (and Chapter 4 §4.2.2) | No 3D tool | Add **Blender 4.4.3** (3D modelling, texturing and rendering of the items and bins) | D46 | ⬜ |
+| U64 | Chapter 3 storyboard (Table 3.1): Scene 3 Gameplay, Scene 11 Challenge; Scene 1 Main Menu and Scene 2 How to Play | Items as pictures that blink red before they disappear (U55); flat bin sprites | Each item is a **3D model that turns slowly**; a **white outline** around it works as its timer: it drains clockwise from 12 o'clock and turns yellow, orange and red before the item disappears (no card, no blink). A bin's **lid opens** while an item is dragged over it and closes when it leaves. The bins are 3D, with the bin's name on a tag. Scenes 1 and 2 show still pictures of the 3D bins. If Chapter 3 keeps the earlier design, describe this in Chapter 4 instead (the developer's choice) | D48 | ⬜ |
+| U65 | Chapter 3 Table 3.6 (the 17 Oct checks, U57) | "An item blinks before it disappears" | "An item's timer outline drains and changes colour before it disappears"; add "a bin's lid opens while an item is dragged over it". Results: `DEVELOPMENT_LOG.md` §A10 (v1.5 checks) | D48 | ⬜ |
+| U66 | Chapter 4 (design refinements, §4.3) | — | v1.5 changes to explain: the six item swaps after the supervisor's content check (D45); the Blender 3D art (D46); the contamination rate and the bin meters removed (D47); the live 3D presentation with the timer outline and the lids (D48, ARCS Attention); a **golden item now lasts 60 % of a normal item's time**, so its outline drains faster, because it is rare (D40 changed, the developer's request). Figures: a spinning item with its outline at a few moments; a bin with its lid open | D40, D45–D48 | ⬜ (Chapter 4) |
+
+---
+
+## 8. v1.6 (31 Oct 2026): End Game, the nickname on the end card, four play-field extras, ARCS as the framework
+
+The current report file is `FYP_Report_v11_REFINED_v2.pdf`. Its Chapter 3 describes the game as of **v1.3** (items
+blink red for their last 2 s; the items and bins as 2D sprites rendered from Blender; pause offers resume or menu), so
+v1.4, v1.5 and v1.6 are explained in **Chapter 4** as design changes (`DEVELOPMENT_LOG.md` §A6). U64 and U65 above
+(the blink and the 2D sprites) still apply, as Chapter 4 changes unless Chapter 3 is updated. Built in Iteration 15
+(`DEVELOPMENT_LOG.md` §A3).
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U67 | Chapter 3 storyboard Scene 7 Pause (Table 3.1) and the flowchart (Fig 3.3) | Pause offers resume or going back to the menu | The pause card has Resume, Restart, Settings and **End Game** ("Tamatkan Permainan"). End Game in a level shows that level's results ("Level Ended": items not yet sorted count as missed, no time bonus, not a finish: no personal best, no finish achievements); in Challenge it ends the run as if time ran out. From the end card the player picks Menu, Retry or Next. If Chapter 3 keeps the v1.3 design, explain this in Chapter 4 instead (the developer's choice) | D42, D49 | ⬜ |
+| U68 | Chapter 4 (design refinements, §4.3) | — | v1.6 changes to explain, each with its ARCS subcategory (log §A9): **End Game** (D49; Confidence, personal control); **Change nickname removed, the nickname asked on the Challenge end card** (D50); a **skill check quick-time event** after Dead by Daylight's skill checks (D56; Attention, Satisfaction: a token on the field pauses the game for 5 rounds, each harder, and the hits give a points multiplier; it replaced a first version on the bins, D51, that left players no time and was hidden by the dragged item, a design change worth explaining); **Mystery item** (D52; Attention, inquiry arousal); **Freeze** power-up with its meter (D53, D57; Confidence, personal control); **Rescue a missed item** (D54; Confidence). Figures: the skill check token and overlay with its result, a silhouetted item, the Freeze button with its meter and icy outlines, a rescue note. If the Leaderboard screen is drawn anywhere, it no longer has Change nickname | D49–D54, D56, D57 | ⬜ (Chapter 4) |
+| U69 | Chapters 1–3, everywhere the **IPO model** appears: pages 24–30, 34–35, 37, 38, 41–42, 44 and 72 of v11, and Table 2.3 / Figure 2.3 (read on 31 Oct; page numbers move as the report is edited). §0 above also lists "IPO model" under "Kept unchanged" | The IPO model (input, process, outcome) as the game's framework | **The developer removes it** (D55). ARCS (§2.3.5, Table 2.2, Figure 2.5) is the framework; where a passage used IPO to justify a feature, point to the ARCS part instead (log §A9 has the mapping). Check the objectives, the conceptual framework figure and any table that cites IPO | D55 | ⬜ (the developer) |
+| U70 | Chapter 4 §4.5 | (planned as "Implementation of the IPO model") | **"Implementation of the ARCS model"**: one screenshot and paragraph per subcategory or feature group, from `DEVELOPMENT_LOG.md` §A9 (Attention, Relevance, Confidence, Satisfaction, three subcategories each, Keller 2010), linked to the RIMMS items (Table 3.11 in v11) | D55 | ⬜ (Chapter 4) |
+| U71 | Chapter 3 §3.2.2 and the AI-use disclosure | The item models were generated with Claude's help through a Blender add-on; the bins were modelled by the developer (p. 52) | **No change needed**: the report is right. The log said the developer made every model and was corrected (D46, 31 Oct). Check that the AI-use disclosure covers the item models and Claude Code (scripting and testing) | D46 | ✅ (report); ⬜ check the disclosure |
+| U72 | Chapter 3 Table 3.6 / Chapter 4 alpha testing | The test cases for v1.3 | Add the v1.6 checks if Chapter 4 lists them: End Game in a level and in Challenge; a skill check (the token pauses the game; hits and misses; the multiplier and Challenge's seconds); a mystery item revealed and its bonus; Freeze held the items' time and its meter fills; a rescue tap and its half points; the per-level token count. Results: `DEVELOPMENT_LOG.md` §A10 (v1.6 checks) | D49–D54 | ⬜ (Chapter 4) |
+| U73 | Chapter 6 limitations and future work | — | New limitations (log §C2): the skill check's hard last rounds and Space only with a keyboard, the short rescue window, the F key only with a keyboard, the extras not yet explained in How to Play. Future work (§C3): the bonus-clock skill check and bin shuffle (not chosen), introducing the extras in How to Play | D52–D54, D56 | ⬜ (Chapter 6) |

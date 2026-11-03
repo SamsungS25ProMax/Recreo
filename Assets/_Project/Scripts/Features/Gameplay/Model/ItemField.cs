@@ -38,6 +38,8 @@ namespace Recreo.Gameplay
         public bool SourceEmpty { get; private set; }
         public bool IsEmpty => SourceEmpty && active.Count == 0;
         public bool IsStopped { get; private set; }
+        /// While true (the Freeze power-up, D53), no item's countdown moves; new items still appear.
+        public bool Frozen { get; set; }
 
         public void Tick(float deltaSeconds)
         {
@@ -46,7 +48,7 @@ namespace Recreo.Gameplay
             for (var i = active.Count - 1; i >= 0; i--)
             {
                 var item = active[i];
-                if (item.Held) continue;
+                if (item.Held || Frozen) continue;
 
                 item.TimeLeft = Math.Max(0f, item.TimeLeft - deltaSeconds);
                 if (item.TimeLeft > 0f) continue;
@@ -80,6 +82,19 @@ namespace Recreo.Gameplay
         }
 
         public void SetHeld(FieldItem item, bool held) => item.Held = held;
+
+        /// A missed item that was rescued (D54) comes back with a new, short lifetime. It doesn't count as a new
+        /// item (no Spawned), and it is marked Rescued, so a second miss is final.
+        public void Return(FieldItem item, float lifetimeSeconds)
+        {
+            if (item == null || IsStopped || active.Contains(item)) return;
+
+            item.Rescued = true;
+            item.Held = false;
+            item.LifetimeSeconds = lifetimeSeconds;
+            item.TimeLeft = lifetimeSeconds;
+            active.Add(item);
+        }
 
         /// No more ticking, spawning or expiring (end of a level or a run).
         public void Stop() => IsStopped = true;

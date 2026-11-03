@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_styrofoam_box
   m_EditorClassIdentifier: Recreo::Recreo.Data.WasteItemData
   id: styrofoam_box
-  icon: {fileID: 21300000, guid: 83754cd385e0b48489dc1b21b1cb5792, type: 3}
+  icon: {fileID: -7158070079380647608, guid: 923277b27559ca7429dca7c7c68ab203, type: 3}
+  model: {fileID: 919132149155446097, guid: 9df9b9724f97dcb47aab14287f0f5538, type: 3}
   category: 3
   isTricky: 1
