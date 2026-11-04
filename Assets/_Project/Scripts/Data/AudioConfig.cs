@@ -62,6 +62,10 @@ namespace Recreo.Data
         [SerializeField] AudioClip freezeUsed;
         [Tooltip("The player catches a missed item for a second chance (D54).")]
         [SerializeField] AudioClip itemRescued;
+        [Tooltip("D64: a bin becomes full.")]
+        [SerializeField] AudioClip binFull;
+        [Tooltip("D64: a full bin is emptied.")]
+        [SerializeField] AudioClip binEmptied;
 
         [Header("Clock and rounds")]
         [Tooltip("\"3\", \"2\" and \"1\" of the countdown.")]
@@ -117,6 +121,8 @@ namespace Recreo.Data
         public AudioClip FreezeCharged => freezeCharged;
         public AudioClip FreezeUsed => freezeUsed;
         public AudioClip ItemRescued => itemRescued;
+        public AudioClip BinFull => binFull;
+        public AudioClip BinEmptied => binEmptied;
 
         public AudioClip Countdown => countdown;
         public AudioClip CountdownGo => countdownGo;

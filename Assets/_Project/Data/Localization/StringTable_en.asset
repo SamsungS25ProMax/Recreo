@@ -429,3 +429,13 @@ MonoBehaviour:
     value: "{0}/{1} \xB7 No bonus this time"
   - key: hud.multiplier
     value: "\xD7{0} \xB7 {1} left"
+  - key: bin.fullTag
+    value: Full! Hold to empty
+  - key: bin.emptyTitle
+    value: Empty the bin!
+  - key: bin.emptied
+    value: Bin emptied!
+  - key: bin.stillFull
+    value: Still full. Hold it again
+  - key: feedback.binFull
+    value: Full!

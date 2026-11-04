@@ -1267,6 +1267,7 @@ MonoBehaviour:
   - {fileID: 8669303409713934929}
   hint: {fileID: 284360004135014180}
   resultLabel: {fileID: 795527847527960988}
+  titleLabel: {fileID: 1568754606971388840}
   pipWaiting: {r: 0.8, g: 0.82, b: 0.85, a: 1}
   pipHit: {r: 0.2, g: 0.7, b: 0.35, a: 1}
   pipMiss: {r: 0.86, g: 0.26, b: 0.21, a: 1}

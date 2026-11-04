@@ -31,6 +31,8 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 1f)] float skillTokenTo = 0.7f;
         [Tooltip("Seconds a token stays before it disappears if nobody taps it (game time).")]
         [SerializeField, Range(1f, 15f)] float skillTokenSeconds = 5f;
+        [Tooltip("D64: how many items fill a bin in this level, so it must be emptied (hold it, then a skill check). 0 = bins never fill (Level 1).")]
+        [SerializeField, Range(0, 20)] int binCapacity;
 
         [Header("Real-life setting (M4)")]
         [Tooltip("String table key of the setting's name, shown under the level number.")]
@@ -55,6 +57,7 @@ namespace Recreo.Data
         public float SkillTokenFrom => skillTokenFrom;
         public float SkillTokenTo => skillTokenTo;
         public float SkillTokenSeconds => skillTokenSeconds;
+        public int BinCapacity => binCapacity;
         public string SettingKey => settingKey;
         public Sprite Background => background;
         public string FactKey => factKey;

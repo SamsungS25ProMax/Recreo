@@ -9,7 +9,10 @@ and the report checklist in `REPORT_CHANGES.md`.
   check replaced the first Perfect drop on the same day, D56). v1.5 (29 Oct: the 3D items and bins, the
   timer outline, the six new items, no contamination rate) and v1.6 were committed on 3 Nov 2026 as "Recreo v1.6".
   v1.4 is Git commit `aa737ee` ("Recreo v1.4", with the v1.3 work); v1.2 is `17e1edc`. The change log at the end of this file lists
-  everything since.
+  everything since. **v1.6 was pushed to GitHub on 3 Nov 2026.** **Since 3 Nov 2026 (not committed):** visual effects
+  for the 3D items and bins (D58, section 5.24), the menu look (D59, section 10.10), and on 4 Nov (D60) a toon style
+  dropdown with five shaders to test (section 5.24.1), the main menu visible in Edit Mode (permanent bin rigs, section
+  10.10) and tidy asset folders (section 1.2).
 - **Engine:** Unity 6.3 (6000.3.25f1), 2D URP, uGUI with TextMeshPro, new Input System.
 - **Builds:** Windows v1.6 in `Builds/Windows_v1.6/` (zip `Builds/Recreo_v1.6_Windows.zip`, 31 Oct 2026, for the
   developer's lecturer); how to build: section 10.6.
@@ -20,7 +23,7 @@ and the report checklist in `REPORT_CHANGES.md`.
 | Mark | Meaning |
 |---|---|
 | ✅ | Seen working in Unity Play Mode (date given) |
-| 🧪 | Covered by automatic unit tests (294 Edit Mode tests, all passing on 31 Oct 2026) |
+| 🧪 | Covered by automatic unit tests (312 Edit Mode tests, all passing on 4 Nov 2026) |
 | ⚠️ | **Not tested yet.** The code exists, but nobody has watched it work |
 
 **Keeping this file accurate.** Every time a mechanic is added or changed:
@@ -70,13 +73,19 @@ Assets/_Project/
   Art/Models/                 the 3D models: Items/ (36 FBX, Textures/; generated with Claude through a Blender
                               add-on and checked by the developer, D46), Bins/ (4 FBX, the developer's), Materials/
                               (the extracted URP Lit materials) (section 5.9)
-  Art/Shaders/                ItemOutline.shader and M_ItemOutline.mat, the items' timer outline (section 5.9)
+  Art/Shaders/                shaders only: ItemOutline (the timer outline, 5.9); Toon, ToonCelInk, SoftShadow (5.24);
+                              UiShadowed, Backdrop (10.10)
+  Art/Materials/              materials (since 4 Nov 2026, D60): M_ItemOutline, M_SoftShadow, M_UiShadowed, M_Backdrop;
+                              ToonStyles/ (one template per toon style, 5.24.1); Fonts/ (title-shadow presets)
+  Art/RenderTextures/         RT_MenuBin_<Category>: the main menu bin rigs' saved render textures (10.10)
+  Art/PostProcessing/         MenuPostProfile, the menus' URP Volume profile (10.10)
   Art/Placeholder/            generated placeholder sprites and icons; Backgrounds/ has 3 CC0 photos
   Audio/SFX/                  16 CC0 sound effects by Kenney (section 3.5)
   Audio/Music/                3 CC0 music loops by MintoDog (section 3.5)
   Data/                       ScriptableObject assets (items, levels, config, string tables)
-  Recreo3DAsset/              the developer's Blender working folder (.blend files, renders, FBX exports); the game
-                              uses copies in Art/Models and Art/Items, not these files
+  (moved 4 Nov 2026) the developer's Blender working folder is now BlenderSource/ at the project root, outside
+                              Assets (Unity no longer imports it; the game uses the copies in Art/Models and Art/Items),
+                              and the items retired on 7 Oct are in Archive/2026-10-07_retired_items/
   Prefabs/UI/                 reusable UI pieces (button, bin, item card, panels, cards, rows)
   Resources/Systems.prefab    the persistent "Systems" object (services, saved progress, overlay)
   Scenes/                     8 scenes (see 1.6)
@@ -365,6 +374,60 @@ already multiplied by their alpha (a half-covered red pixel is stored as dark re
 blended with `One OneMinusSrcAlpha`, not the usual `SrcAlpha OneMinusSrcAlpha`, or its edges look dark. The outline
 shader does this; the bin pictures were un-multiplied before being saved as PNG.
 
+**Shaders, toon shading and global shader values (D58).** A *shader* is a small program the graphics card runs for
+every pixel of a model to decide its colour; a *material* is a shader plus its settings (texture, colour, smoothness).
+URP Lit, the models' own shader, shades smoothly from light to dark. *Toon shading* (also called cel shading, after
+cartoon animation cels) cuts that gradient into a few flat bands, which makes simple, low-poly shapes look drawn on
+purpose. Most shader values belong to one material, but a *global* value (`Shader.SetGlobalFloat`) is shared by every
+material that reads it, which is how one Sandbox slider changes every model at once. `new Material(shader)` and
+`CopyPropertiesFromMaterial` make a copy at run time that uses another shader but keeps the values whose names match;
+Unity's `??` must not be used on such objects (an unassigned Unity object is "fake null").
+
+**Rim light and the view direction.** N·V (the dot product of the surface's normal and the direction to the camera)
+is 1 where a surface faces the camera and 0 where it turns away, at the model's edges. A shader can add light where
+it is low: a *rim light*, the thin bright edge photographers get from a light behind the subject.
+
+**Cubemaps and reflections.** A *cubemap* is six square pictures, one for each direction (left, right, up, down,
+front, back), like the inside of a box around a point. A shiny material looks up the colour in the direction its
+reflection points. `RenderSettings.customReflectionTexture` gives a scene its own reflection cubemap; Recreo makes a
+simple studio one in code (`StudioReflection`), so no image file is needed.
+
+**Overlay or camera canvases, and post-processing (D59).** A canvas set to *Screen Space – Overlay* is drawn last,
+straight onto the screen, after every camera, so post-processing never touches it. *Screen Space – Camera* makes a
+camera draw the canvas, so whatever that camera does afterwards (its post-processing) applies to the UI too. The menus
+use the camera mode; the levels and Challenge keep Overlay. URP's post-processing is set up with a **Volume** (a
+component) that points to a **Volume profile** (an asset listing the effects, such as Color Adjustments and Bloom, each
+with its own checkbox); a *global* Volume affects every camera that has Post Processing ticked.
+
+**Prefabs, packages and third-party code (D60).** Code you didn't write goes outside `Assets/_Project`. A **package**
+(Window → Package Manager, listed in `Packages/manifest.json`) lives in `Library/PackageCache` and isn't part of
+`Assets` at all: Unity's Toon Shader and the DELTation shader came that way. Files copied from the internet go in
+`Assets/ThirdParty/<Name>/` with their licence and a `SOURCE.md` (where, which version, when).
+
+**Render texture assets and Edit Mode (D60).** A render texture made in code exists only while the game runs. Saved
+as an asset (`.renderTexture`) it can be assigned in the Inspector, so a RawImage shows it in Edit Mode too. Its
+picture isn't saved, though: a camera has to draw into it after the Editor starts. `[ExecuteAlways]` makes a script run
+in Edit Mode as well as in Play.
+
+**Inverted hull outline (D60).** A cheap cartoon outline: the model is drawn a second time, pushed out a little along
+its normals, showing only its back faces, in one dark colour. The front of the model covers the middle, so only a rim
+of the second copy shows: an ink line. Recreo Cel + Ink pushes by a fixed number of pixels, so small and large items
+get the same line. Hard edges (a box's corners) can show small gaps.
+
+**PropertyDrawer (D60).** An Editor-only class that draws one kind of field differently in the Inspector. The toon style
+is an `int` with a `[ToonStylePopup]` attribute, and `ToonStylePopupDrawer` draws it as a dropdown of the style names.
+
+**Mesh effects and signed distances (D59).** Unity builds each UI element as a small mesh (two triangles for a simple
+picture, more for a sliced one). A *mesh effect* (`BaseMeshEffect`) gets that mesh before it is drawn and may add to it,
+which is how Unity's own Shadow and Outline components work, and how `UiSoftShadow` adds its shadow quad. A *signed
+distance* is how far a point is from a shape's edge: negative inside, positive outside. A shader that knows it can
+draw a perfectly soft edge at any size, with no picture.
+
+**Supersampling and mipmaps.** Drawing a picture at twice the size it is shown and then shrinking it averages four
+pixels into one, which smooths edges and keeps small details (*supersampling*). *Mipmaps* are smaller copies of a
+texture (½, ¼, …) made in advance; when the picture is shown smaller than its size, the graphics card reads the
+copy that fits (*trilinear filtering* blends between two), instead of skipping pixels, which would shimmer.
+
 **FBX import, materials and transparency.** An FBX file from Blender carries meshes, a hierarchy of named parts
 (such as `PAPER_LidHinge`) and material descriptions. Unity turns it into a model prefab; its materials were
 *extracted* into `Art/Models/Materials/` so they can be edited. Glass and clear plastic need their material's
@@ -425,6 +488,26 @@ random number from outside: `SkillCheck` gets a `Func<float>` (a small function 
 its constructor, and `TryMakeMystery(item, roll)` gets the number as an argument. The game passes a real random
 number; a test passes 0 ("always lucky") or 0.99 ("never").
 
+**Posterize (a limited palette, D61).** Rounding each colour channel to a few steps: with 7 levels, red can only be
+0, 1/6, 2/6 … 1. `round(c * (levels − 1)) / (levels − 1)` does it. Smooth gradients become a few flat bands, like
+pixel art drawn with a small set of colours.
+
+**Point sampling and coarse pixels (D61).** A shader reads a texture at a coordinate (UV). Rounding the coordinate down
+to a grid first, `floor(uv * size / block) * block / size`, makes every screen pixel in one block read the same texel,
+so the picture shows big square pixels. The project's UI shaders use `tex2Dgrad` with the original UV's slopes, so the
+graphics card still picks the right mip level and the blocks have no seams. The block size comes from a *global*
+shader value (`Shader.SetGlobalFloat("_RecreoPixelSize", …)`), which every material that declares it can read.
+
+**Press and hold (`IPointerDownHandler`, `IPointerUpHandler`, D64).** The EventSystem calls `OnPointerDown` when a
+mouse button or finger goes down on a UI element and `OnPointerUp` when it comes up (even if it moved away). A "hold"
+is a timer started in `OnPointerDown`, counted in `Update`, and cancelled by `OnPointerUp` or `OnPointerExit`; when it
+reaches the hold time, the view raises an event. `eventData.dragging` tells a drag apart from a press.
+
+**A ring from a signed distance (D61).** The signed distance (see *Mesh effects and signed distances* above) is 0 on a
+shape's edge, negative inside and positive outside. A ring of width *w* around the edge is the pixels where it is
+between 0 and *w*: `1 − smoothstep(w − 0.75, w + 0.75, d)` (and outside the shape), with the 0.75-pixel smoothstep
+giving it a crisp but not jagged edge.
+
 **Editor windows and Editor-only code.** Code in an assembly whose platform is **Editor** only (here
 `Assets/_Project/Editor/`, `Recreo.Editor.asmdef`) runs inside the Unity Editor and is left out of every build. An
 `EditorWindow` is a panel like the Inspector or the Console; `[MenuItem("Recreo/Sandbox (tuning)")]` adds it to the
@@ -456,7 +539,8 @@ Folder: `Assets/_Project/Scripts/Core/` (assembly `Recreo.Core`), plus `Features
 - **`SystemsInstaller`** (Inspector: `toast`, `items` = `WasteItemCatalog.asset`, and the PlayerPrefs keys, all
   listed in section 13).
   - `Awake()`: creates and registers `IAchievementStore`, `IRecyclingGuideStore`, `IChallengeBestStore`, and since
-    v1.4 `IPersonalBestStore`, `ILeaderboardStore` and `IPlayerProfileStore`; creates and attaches
+    v1.4 `IPersonalBestStore`, `ILeaderboardStore` and `IPlayerProfileStore`, and since 3 Nov 2026 the `UiLookConfig`
+    asset itself (its **Ui Look** slot; the menus' effects read it, section 10.10); creates and attaches
     `AchievementTracker` and `RecyclingGuideTracker`.
     These are in `Awake` so scene installers can use them in their `Start`.
   - `Start()`: creates `AchievementToastController`.
@@ -476,7 +560,8 @@ what they need through their constructor. This makes the dependencies visible an
 
 Registered services: `ISceneLoader`, `IAudioService`, `ILocalizationService`, `IAchievementStore`,
 `IRecyclingGuideStore`, `IChallengeBestStore`, and since v1.4 `IPersonalBestStore`, `ILeaderboardStore`,
-`IPlayerProfileStore` and `IMotionSettings`.
+`IPlayerProfileStore`, `IMotionSettings` and (D59) `UiLookConfig`, registered by its class (no interface: it is
+only read).
 
 ### 3.3 EventBus (cross-feature messages)
 
@@ -507,6 +592,7 @@ has its own list of listeners. All lists are emptied when Play starts.
 | `MysteryItemAppeared` | `SortingController`, `ChallengeController`, when a new item becomes a mystery item (D52) | `GameAudio` | — |
 | `FreezeCharged`, `FreezeUsed` | `FreezeController`: a Freeze was earned; one was used (D53) | `GameAudio` | — |
 | `ItemRescued` | `SortingController`, `ChallengeController`, when a missed item is tapped back (D54) | `GameAudio` | — |
+| `BinFilled`, `BinEmptied` | `BinFillController`: a bin became full; a full bin was emptied by a hit (D64) | `GameAudio` | the bin's category |
 
 End Game (D49) adds no message either: the pause controller raises a C# event that the installer connects to the
 level flow or the Challenge controller (section 5.19), and the ended level's `LevelCompleted` carries `EndedEarly`.
@@ -851,15 +937,17 @@ key present in both languages. If you change a level on purpose, update `Content
 
 **Every number that changes how the game looks or plays can be changed in the Inspector, without code** (the
 developer's request, 30 Oct 2026; the rule for new code is in `UNITY_ARCHITECTURE.md` §9). To see them all in one
-place, open **Recreo → Sandbox (tuning)** in Unity's menu bar. The window has five tabs; each draws the normal
+place, open **Recreo → Sandbox (tuning)** in Unity's menu bar. The window has seven tabs; each draws the normal
 Inspector of the assets below, so editing there is the same as selecting the asset and editing it in the Inspector.
 
 | Tab | Asset(s) | What you can change |
 |---|---|---|
 | Items & 3D | `Data/Config/PlayFieldConfig.asset` | Item size, how far the 3D picture reaches past it (room for the outline), spacing between items, the warning time; the 3D items' picture size, camera angle, padding (lower = bigger model), spin speed and resting angle; the timer outline's width, dark edge, colour stops and colours; the bins' size on screen, picture width, camera angle, padding, turn, lid angle, lid speed and hold time; renderer, layer, anti-aliasing, ambient light; when the clock turns red; the pause before the results; since v1.6 the skill check (rounds, the first and last round's sweep time and zone width, where a zone may start, the pause between rounds, how long the result stays, the token's size and pulse), the mystery silhouette (colour, reveal time), Freeze (sorts in a row to earn one, how many can be saved, how long, the icy colour) and Rescue (how long a missed item can be tapped, how long it then stays) |
+| Visual Effects (since 3 Nov 2026, D58) | `Data/Config/VisualEffectsConfig.asset` | How the 3D items and bins look, each effect with its own switch (section 5.24): **Toon Shading** (bands, band softness, highlight, rim strength, width and colour), **Studio Lighting** (back light brightness, colour and angle, reflection strength, the studio's ceiling, wall and floor colours, soft box brightness), **Sharper Pictures** (picture scale), **Soft Shadows** (item and bin offset, softness, strength, colour) |
 | Levels | `Data/Levels/Level_1..3.asset` | Bins, items, time limit, items at once, **how long each item lasts before it disappears (Item Lifetime Seconds)**, the gap between items, setting, fact; since v1.6 **how many skill check tokens appear in the level (Skill Tokens, 0–5)**, the part of the level they appear in (Skill Token From / To) and how long each stays (Skill Token Seconds) |
 | Challenge | `Data/Config/ChallengeConfig.asset` | Start time, lives, points, extra time, how long items last at the start and at the hardest, the difficulty steps, the combo, golden items and their shorter life; since v1.6 the skill check tokens (after how many sorts, the chance, the cooldown, the most per run, how long each stays) and reward (the multiplier for each number of hits, for how many sorts, seconds per hit), mystery items (after how many sorts, the chance, the extra second) and a rescued item's share of the points |
 | Scoring | `Data/Config/ScoringConfig.asset` | Points by attempt, time bonus, star thresholds; since v1.6 the levels' skill check reward (the multiplier for each number of hits, for how many sorts), mystery items (from which level, the chance, the bonus) and a rescued item's share of the points |
+| Menu Look (since 3 Nov 2026, D59) | `Data/Config/UiLookConfig.asset` and `Art/PostProcessing/MenuPostProfile.asset` (moved there 4 Nov) | The menu screens' look, each with its own switch (section 10.10): **Ui Shadows** (offset, softness, spread, strength, colour), **Text Shadows** (offset, softness, strength), **Vignette** (strength, start, softness, colour), **Gradient** (top and bottom colours), **Menu 3D Bins** (size, how long a lid pops), **Post Processing**; under it the profile: Color Adjustments, Bloom, Vignette, each with a checkbox |
 | Feel | `Prefabs/UI/UI_ItemCard.prefab` (`DraggableItemView`), `Prefabs/UI/UI_Bin.prefab` (`BinView`) | Hover and drag growth, glide back, shrink into the bin, a missed item's pause and flight, the name bubble, the golden sparkle; the bin's hover size and its points text |
 
 **How it behaves**
@@ -868,8 +956,18 @@ Inspector of the assets below, so editing there is the same as selecting the ass
 - During Play Mode: the spin, the outline colours, the lids and the clock change at once; the item size, spacing
   and outline width apply to the next item; texture sizes and the bins' framing apply when the scene starts again.
   A level's settings (lifetime, items at once) apply when that level starts.
-- **Reset to defaults** (Items & 3D tab only) puts `PlayFieldConfig` back to the values the game shipped with, after
-  asking. The other assets have no such button, because a level's "defaults" would empty its item list.
+- **Reset to defaults** (Items & 3D, Visual Effects and Menu Look tabs) puts `PlayFieldConfig`, `VisualEffectsConfig`
+  or `UiLookConfig` back to the values the game shipped with, after asking (the toon shader and post profile slots are
+  kept; the profile's own values have no reset). The other assets have no such
+  button, because a level's "defaults" would empty its item list.
+- Visual Effects: every switch and value applies at once during Play Mode, except Picture Scale (the next item; the
+  bins when the scene starts again).
+- Since 4 Nov 2026: Items & 3D also has *Freeze meter look (D62)*, *Bin feedback (D63)* and *Full bins (D64)*
+  (sections 5.26–5.28); Visual Effects → Styles has each style's **Pixel Size** (D61, section 5.25); Menu Look has *UI
+  ink outlines*; Levels and Challenge have **Bin Capacity** (0 = bins never fill).
+- Since later on 4 Nov 2026: Visual Effects starts with *Selected style settings*, the picked style's Pixel Size and
+  every value of its shader (its template material's Inspector), live in Play Mode (section 5.25); Items & 3D → Full
+  bins has **Misses Fill Bins** (section 5.28).
 - The **Levels** and **Challenge** values are the report's numbers (Chapter 3, Table 3.2): `ContentTests` checks them,
   so changing one on purpose means updating `ContentTests` and recording it in `DEVELOPMENT_LOG.md` (§A6).
 - Not in the sandbox: each screen's layout (positions and sizes of buttons, labels and cards are in the scenes and
@@ -890,6 +988,8 @@ config itself, in its own Inspector slot); `BinView` reads the bin size and the 
 | The outline colours come from the config; its defaults are the developer's stops | 🧪 (`LifetimeColourTests`) |
 | Item Size changed to 260 during a Challenge run: the next item appeared at 260 px (its 3D picture 310 px); Spin set to 0: the items stopped turning; both set back afterwards (checked equal to the defaults) | ✅ 30 Oct 2026 |
 | The Sandbox window: the five tabs draw their Inspectors (screenshots of Items & 3D, Levels and Feel) | ✅ 30 Oct 2026 |
+| The Visual Effects tab (the sixth) draws `VisualEffectsConfig` | ✅ 3 Nov 2026 (screenshot) |
+| The Menu Look tab (the seventh) draws `UiLookConfig` and the profile | ⚠️ (built; not looked at) |
 | Reset to defaults, and Save, clicked by a person | ⚠️ |
 
 ---
@@ -1160,6 +1260,7 @@ dragging, dropping, hover, the guide and every animation work exactly as before.
 | Part | Where | What it does |
 |---|---|---|
 | `Renderer3D.asset` | `Assets/Settings/`, renderer **index 1** of `UniversalRP.asset` | A URP Universal (Forward) renderer, no post-processing, so the stage cameras can light 3D models. The 2D renderer (index 0) stays the default for the main camera |
+| Visual effects (D58) | `VisualEffectsConfig`, `BackLight`, the toon and soft shadow shaders | Since 3 Nov 2026 the stage also applies toon shading, studio lighting, sharper pictures and the values for soft shadows: section 5.24 |
 | Layer `Models3D` | layer 8 (Project Settings → Tags and Layers) | Everything in the stage is on it; the stage cameras draw and the stage lights light only this layer; the main camera's culling mask leaves it out |
 | `ModelStage` | GameObject `ModelStage` in `Gameplay` and `Challenge`, at (5000, 0, 0), children `KeyLight` and `FillLight` (directional, no shadows, culling mask `Models3D`) | Rents a **slot** per item and per bin; spins the items; sets a flat ambient light in `Awake` |
 | `ModelSlot` | made by the stage at run time: `ItemSlot` / `BinSlot` → `Pivot` (holds the model) + `Camera` | `Texture` (what the UI shows), `Spinning`, `FindPart(name)` |
@@ -1440,7 +1541,7 @@ restores `timeScale = 1` when the scene closes.
 | `GameplayCanvas/ResultsPanel` | `ResultsView`, `CanvasGroup`, `PopupPanel` card = `Card` (from `UI_ResultsPanel.prefab`, 1100 × 940) | title, itemsScore, timeBonus, total, bestLabel (`Card/BestLabel`), missedLabel, starsGroup, 3 stars, fact, next button and label, menu button, retryButton (`Card/Buttons/RetryButton`, label `LocalizedText` key `results.retry`); newBestBadge (`Card/NewBestBadge`, gold, label key `results.newBest`), rankUpBadge (`Card/RankUpBadge`, teal, 290 × 100) and rankUpLabel; buttonsGroup = `Card/Buttons` (`CanvasGroup`); startDelaySeconds 0.2, countSeconds 0.6, stepSeconds 0.15, popSeconds 0.3, buttonsFadeSeconds 0.2 |
 | `GameplayCanvas/PausePanel` | `PauseView`, `CanvasGroup`, `PopupPanel` (from `UI_PausePanel.prefab`) | resume, restart, settings, endButton = `Card/EndButton` (label key `pause.end`; was `menuButton` / `MenuButton` until v1.6) (all on `Card`, 720 × 800); mainCard = `Card`; settingsCard = `SettingsCard` (1000 × 600, off by default); settingsBackButton = `SettingsCard/BackButton`; swapSeconds 0.2; PopupPanel card = `Card` |
 | `PausePanel/SettingsCard/AudioSettings` | `AudioSettingsView` (from `UI_AudioSettings.prefab`) | musicSlider, musicValueLabel, sfxSlider, sfxValueLabel (section 9) |
-| `ModelStage` (scene root, at 5000, 0, 0; layer `Models3D`) | `ModelStage`, children `KeyLight`, `FillLight` (directional lights) | config = `PlayFieldConfig`, keyLight, fillLight. The main camera's culling mask leaves out `Models3D` |
+| `ModelStage` (scene root, at 5000, 0, 0; layer `Models3D`) | `ModelStage`, children `KeyLight`, `FillLight`, `BackLight` (D58) (directional lights) | config = `PlayFieldConfig`, effects = `VisualEffectsConfig` (D58), keyLight, fillLight, backLight. The main camera's culling mask leaves out `Models3D` |
 | `GameplayCanvas/NicknamePanel` (off by default) | `NicknamePanelView`, `CanvasGroup`, `PopupPanel` (from `UI_NicknamePanel.prefab`) | placed right after `ResultsPanel` so it draws above it; section 6.10 |
 | `PlayArea/ItemLayer/SkillToken` (off) | `SkillTokenView`, `Button`, `UiClickSound` (from `UI_SkillToken.prefab`, 110 × 110, centre anchors like an item) | button = itself (target `Body/Coin`); timeRing = `TimeRing` (`PH_Ring`, gold, Filled, Radial 360, top, clockwise, 18 px outside); body = `Body` (`Coin` = `PH_Circle` gold, `Star` = `PH_Star` white) |
 | `GameplayCanvas/SkillCheckPanel` (off; the last child, so it draws above everything) | `SkillCheckPanelView`, `CanvasGroup`, `PopupPanel` card = `Card` (from `UI_SkillCheckPanel.prefab`) | `Scrim` (black 55 %, catches the taps); `Card` 760 × 820: `Title` (`LocalizedText` `skill.title`), ring = `Card/Ring` (`SkillRingView`, 360 px: `Track` pale, `Zone` green Filled, `Needle` 12 × 168 navy, `Hub`), pips = `Card/Pips/Pip1..5` (`PH_Circle` 44 px), hint = `Card/Hint` (`skill.hint`), resultLabel = `Card/Result` (40 pt bold orange, off) |
@@ -1773,8 +1874,9 @@ dropped without a hover (a very fast drag) shows its colours as it goes in.
 (or **F**) and every item's countdown stops for **3 seconds**: their outlines turn icy blue and the button counts down
 3, 2, 1. The level clock keeps running and new items still appear.
 
-**The meter (D57, the developer's request after playing v1.6).** The button is visible all the time a level or run is
-played. A blue ring around it fills one fifth per first-try sort, over a pale track; until it is full the button is
+**The meter (D57, the developer's request after playing v1.6; since 4 Nov a liquid fill instead of the ring, D62,
+section 5.26).** The button is visible all the time a level or run is
+played. A blue ring around it filled one fifth per first-try sort, over a pale track (now the liquid rises a fifth); until it is full the button is
 greyed and can't be pressed. Full: the button is bright, its ring pulses gently, and it can be used. While a Freeze runs
 the ring drains over its 3 s. Between levels (and on the results card) the button is hidden.
 
@@ -1856,7 +1958,454 @@ Sound `itemRescued`.
 | Malay note "Sepatutnya: Kaca / Ketik untuk selamatkan!" on two lines | ✅ 31 Oct 2026 |
 | A real tap on a phone; with Reduce animations on | ⚠️ |
 
+### 5.24 Visual effects for the 3D items and bins (D58)
+
+**Purpose.** The developer asked (3 Nov 2026) for effects that hide how low-poly the 3D items and bins are and make
+them look finished, each one switchable in the Sandbox so they can be compared. Ordinary full-screen post-processing
+(a URP *Volume* with bloom or colour grading on the main camera) can't do this in Recreo: the models are drawn by the
+stage's small cameras into render textures (section 5.9), and the UI canvases are *Screen Space – Overlay*, which
+Unity draws after any post-processing. So the four effects work where the models are drawn:
+
+| Effect | What you see | How it works | Where |
+|---|---|---|---|
+| **Toon shading** | Each model is lit in a few flat bands (light, mid, dark) with a soft step between them, a thin rim of light along its edges and a crisp highlight on shiny materials, instead of URP Lit's smooth gradient. Low-poly faces then look like a drawing style, not like cheap 3D | `ModelStage` swaps every model's URP Lit materials for copies that use the `Recreo/3D/Toon` shader | `Art/Shaders/Toon.shader`, `ModelStage` |
+| **Studio lighting** | A third light from behind (upper right, opposite the key light) catches the models' edges; cans, tins, glass and glossy paper reflect a soft "photo studio" (a light ceiling with a soft box, grey walls, a dark floor) | A `BackLight` (directional) under `ModelStage`; a cubemap made in code (`StudioReflection`) set as the scene's reflection | `ModelStage`, `StudioReflection.cs`, `BackLight` in both scenes |
+| **Sharper pictures** | Cleaner edges and sharper labels, most on screens bigger than 1080p | Each render texture is made Picture Scale (2) times wider and taller, with mipmaps, and the UI scales it down | `ModelStage` (`CreateSlot`) |
+| **Soft shadows** | A soft dark copy of each item's and bin's shape behind it, down and to the right (away from the key light), so they stand off the background photo | A second `RawImage` (`Body/Shadow`) shows the same render texture through the `Recreo/UI/SoftShadow` shader | `ModelShadowView.cs`, `SoftShadow.shader`, `M_SoftShadow.mat`, `UI_ItemCard`, `UI_Bin` |
+
+All four are **on** by default. Every switch and value is in `Data/Config/VisualEffectsConfig.asset`, shown in the
+Sandbox's **Visual Effects** tab (section 4.1). Only the play field (Gameplay, Challenge) has 3D, so the menus, How to
+Play and the Recycling Guide (which show the Blender renders and bin stills, section 5.11) don't change.
+
+**Scripts and assets**
+
+| File | Layer | Responsibility |
+|---|---|---|
+| `Data/VisualEffectsConfig.cs` (+ `Data/Config/VisualEffectsConfig.asset`) | Data | The four switches and their values, with tooltips and ranges; `PictureScale` (Picture Scale with Sharper pictures on, else 1); `ToonShading` is false if the toon shader slot is empty, so the models keep their own materials instead of breaking. Holds the toon shader so builds include it |
+| `Gameplay/View/ModelStage.cs` | View helper | Since D58 also: holds `effects` and `backLight` (Inspector slots); `ApplyLook()` in `Awake` and every `Update`; `ToonCopy()` makes one toon copy per material and keeps it; `ApplyMaterials(slot)` puts the toon copies or the model's own materials on a slot; `Scaled(size)` multiplies texture sizes; `Effects` for the shadows |
+| `ModelSlot` (in `ModelStage.cs`) | — | New: `PixelScale` (how much bigger the picture is drawn), and the model's renderers and their own materials (to switch back) |
+| `Gameplay/View/StudioReflection.cs` | View helper (static) | `ColourFor(direction, config)`: the studio's colour in one direction (pure maths, tested); `Create(config)`: a 64 × 64-per-face cubemap with mipmaps |
+| `Gameplay/View/ModelShadowView.cs` | View | On `Body/Shadow`: every `LateUpdate` shows or hides itself, copies the model `RawImage`'s texture, size and place, adds the offset, and sets the blur, strength and colour on its own material copy |
+| `Art/Shaders/Toon.shader` (`Recreo/3D/Toon`) | Shader | The banded lighting, highlight, rim and reflection (below) |
+| `Art/Shaders/SoftShadow.shader` (`Recreo/UI/SoftShadow`) + `M_SoftShadow.mat` | UI shader | Averages the picture's alpha over a disc (21 samples) and paints it in the shadow colour |
+| `DraggableItemView`, `BinView` | View | New optional `shadow` slot; they hand it the stage (`UseStage`). `DraggableItemView` keeps its outline widths and multiplies them by the slot's `PixelScale` (`ApplyOutlineStyle`) |
+
+**Execution flow**
+
+```
+Scene starts → ModelStage.Awake
+  remember the scene's reflection settings; ApplyLook(force)
+Every frame → ModelStage.Update → ApplyLook
+  Shader.SetGlobalFloat/Color: _RecreoToonBands, _RecreoBandSoftness, _RecreoHighlight, _RecreoRim, _RecreoRimWidth,
+                               _RecreoRimColor, _RecreoReflection (0 with Studio lighting off)
+  Toon shading switched?  → ApplyMaterials on every live slot (toon copies, or the models' own materials)
+  BackLight: on/off with Studio lighting; intensity, colour and angle from the config
+  Studio lighting on: (re)make the cubemap if its colours changed; RenderSettings.defaultReflectionMode = Custom,
+                      customReflectionTexture = the cubemap, reflectionIntensity = Reflection Strength
+  Studio lighting off: the scene's own reflection settings put back
+RentItem / RentBin
+  texture size × PictureScale (at most 2048); mipmaps + trilinear filtering when > 1
+  Place: remember each renderer's materials, ApplyMaterials (toon if on)
+DraggableItemView.Show → ApplyOutlineStyle: outline width × slot.PixelScale (same thickness on screen)
+ModelShadowView.LateUpdate (each item and bin)
+  show only if Soft shadows is on and the model RawImage is showing a texture
+  copy the model's anchors, size and position + Item / Bin Shadow Offset
+  _Radius = Shadow Softness ÷ the model's width (so the blur is the same on screen at any texture size)
+ModelStage.OnDestroy → the scene's reflection put back; the cubemap and the toon copies destroyed
+```
+
+**The toon shader, step by step** (`Recreo/3D/Toon`, one pass, `UniversalForward`)
+1. Colour = the material's texture × colour (same names as URP Lit: `_BaseMap`, `_BaseColor`), so the copy looks like
+   the original before lighting.
+2. Light = the ambient light (`SampleSH`, the flat ambient `ModelStage` sets) + for each directional light (key,
+   fill, back) its colour × `Band(N·L)`. `Band` cuts the 0–1 brightness into `_RecreoToonBands` steps; each step's edge
+   is softened by `_RecreoBandSoftness`.
+3. See-through materials keep their own blend settings (`_SrcBlend`, `_DstBlend`, `_ZWrite`, copied from URP Lit).
+   URP's "preserve specular" blend multiplies only the colour by alpha, and the shader does the same.
+4. Highlight: a crisp spot where the surface faces halfway between the key light and the camera, sized by the
+   material's smoothness, `_RecreoHighlight` strong.
+5. Rim: where the surface turns away from the camera (`1 − N·V` above `1 − _RecreoRimWidth`), `_RecreoRim` strong.
+6. Reflection: the studio cubemap (`GlossyEnvironmentReflection`), stronger on smoother materials and at grazing
+   angles, `_RecreoReflection` strong (0 with Studio lighting off).
+7. Opaque models write alpha 1, so the render texture stays transparent around them (the timer outline needs that).
+
+**Required objects and Inspector references**
+- `ModelStage` (Gameplay and Challenge): **Effects** = `VisualEffectsConfig.asset`, **Back Light** = its child
+  `BackLight` (directional light, layer `Models3D`, culling mask `Models3D`, no shadows; its angle in the scene is only
+  a starting value, the stage sets it from the config).
+- `UI_ItemCard` → `Body/Shadow` (RawImage, raycast off, before `Body/Model`) with `ModelShadowView`: source =
+  `Body/Model`, Shadow Material = `M_SoftShadow`, Is Bin off; `DraggableItemView` → Shadow = it.
+- `UI_Bin` → `Body/Shadow` the same, Is Bin **on**; `BinView` → Shadow = it.
+- `VisualEffectsConfig` → Toon Shader = `Recreo/3D/Toon`.
+
+**Design decisions and limits**
+- **Effects on the models, not on the screen.** Full-screen post-processing would need the canvases moved to *Screen
+  Space – Camera* (a big change for drag and drop and the layering), and it would also change the background photos
+  and UI, which are placeholders. Effects that touch the screen (blurring the background, a vignette, colour grading,
+  particle effects) wait for the final 2D art (D58).
+- **Material copies at run time, not new material files.** The 109 extracted URP Lit materials stay as they are, so
+  turning toon shading off gives back exactly the v1.6 look, and the developer can still tune a material in one place.
+- **The shader's values are global,** so the Sandbox changes every model at once without touching any material.
+- **The shadow is a UI layer, not part of the render texture.** The timer outline paints around every non-empty
+  pixel of the picture, so a shadow inside it would be outlined too.
+- **A bin's shadow falls to the right,** because each bin is drawn after the one on its left: a shadow to the left
+  would be drawn over the neighbouring bin.
+- **Tuned after the first look (3 Nov):** with the back light 27° above level and a rim 0.3 wide, the bins' lid tops
+  (which the camera sees from slightly above) caught both and washed out; 12° and 0.22 fixed it.
+- **Cost:** Sharper pictures at 2 draws 4 × the pixels: about 1 MB per item and 2 MB per bin colour buffer, times 4
+  with anti-aliasing (roughly 100 MB of video memory in Challenge, with 5 items and 4 bins). Fine on the PC; **not yet
+  measured on a phone or in the Web build**. If it is slow there: Picture Scale 1.5, or Anti Aliasing 2 in
+  `PlayFieldConfig`.
+- **The item pictures elsewhere don't match.** The Recycling Guide and How to Play use the Blender renders, the menu
+  the bin stills (section 5.11). Once the developer settles on the look, they can be rendered again with the toon
+  shader.
+- **Failure cases:** an empty Toon Shader slot leaves the models on URP Lit (ContentTests catches it); an empty Effects
+  slot logs an error and uses defaults without a toon shader; an empty Back Light slot just means no back light; a
+  material whose properties don't use URP Lit's names would draw white with toon shading on.
+
+**How to test**
+1. Play a level or Challenge and open **Recreo → Sandbox → Visual Effects**.
+2. Switch **Toon Shading** off and on: the models change at once between smooth shading and flat bands.
+3. Switch **Studio Lighting** off: the edges lose their back light and shiny items lose their reflection.
+4. Switch **Soft Shadows** off: the soft shapes behind items and bins disappear.
+5. Switch **Sharper Pictures** off: the next item that appears uses a 256 px picture (select `ModelStage` → an
+   `ItemSlot` → `Camera` and look at its Target Texture). The bins change when the scene starts again.
+6. Press **Reset to defaults** to go back to the shipped values (the toon shader slot is kept).
+
+**Debugging**
+- *Models are white or pink with toon shading on:* the shader failed to compile (Console) or a material doesn't use
+  URP Lit's property names. Switch toon shading off to compare.
+- *Nothing changes when a switch is flipped:* is the scene's `ModelStage` → Effects the same asset the Sandbox shows?
+- *No shadows:* the prefab's `Body/Shadow` needs its source and material (ContentTests checks both), and the scene
+  needs a model stage.
+- *The outline looks thinner or thicker than before:* `DraggableItemView` multiplies its widths by the slot's
+  `PixelScale`; check that the presenter's `SetOutlineStyle` still runs after `Show`.
+
+| Check | Status |
+|---|---|
+| The config's picture scale with Sharper pictures on and off; toon shading off without a shader; the studio's colours (ceiling brighter than floor, the set colours without soft boxes, white in the top soft box, opaque) | 🧪 (`VisualEffectsTests`, 6) |
+| The asset exists with the toon shader; picture sizes stay under 2048; both prefabs' shadows have a source and a material | 🧪 (`ContentTests`) |
+| Toon shading on items and bins: flat bands, rim, highlight; every model on `Recreo/3D/Toon` | ✅ 3 Nov 2026 (Level 3 and Challenge, screenshots; shaders read back) |
+| Soft shadows behind items (down right) and bins (right); 8 of 8 showing | ✅ 3 Nov 2026 (Level 3 and Challenge, screenshots) |
+| Toon shading, studio lighting and soft shadows switched off during play: the models back on URP Lit, no shadows; switched on again | ✅ 3 Nov 2026 (Level 3, screenshots) |
+| Studio lighting changes the models' colours with URP Lit and with toon shading (mean change 1.5 % and 1.3 %); the reflection set to the studio cubemap | ✅ 3 Nov 2026 (measured from the render textures) |
+| Sharper pictures: items 512 × 512, bins 640 × 800, mipmaps, trilinear; the timer outline the same thickness on screen | ✅ 3 Nov 2026 (values read; screenshot) |
+| No errors or warnings in the Console with all four on | ✅ 3 Nov 2026 |
+| The Visual Effects tab in the Sandbox | ✅ 3 Nov 2026 (screenshot) |
+| Sharper pictures switched off live (the next item at 256 px) | ⚠️ |
+| A mystery silhouette, a golden item, a missed item's flight and a held item with its shadow | ⚠️ |
+| Each of the 36 models by eye with toon shading, especially the glass and clear plastic | ⚠️ |
+| Reset to defaults clicked by a person | ⚠️ |
+| Frame time and memory on a phone and in the Web build | ⚠️ (with the builds) |
+
+#### 5.24.1 Toon styles: the dropdown (D60, 4 Nov 2026)
+
+The developer asked for a more cartoonish look that can be picked from a list ("like a spinner in Android Studio"), with
+downloadable shaders to try. **Recreo → Sandbox → Visual Effects → Selected Style** is now a dropdown. It changes every
+3D item and bin, in play and on the main menu, at once (also during Play Mode).
+
+| Style | Shader | Where it comes from | Look | See-through glass and plastic |
+|---|---|---|---|---|
+| **Recreo Toon** (the default) | `Recreo/3D/Toon` | this project (D58) | 3 soft bands of light, rim, highlight; its values are the Toon shading fields | yes |
+| **Recreo Cel + Ink** | `Recreo/3D/Cel Ink` (`Art/Shaders/ToonCelInk.shader`) | this project (D60) | two tones (light, shade) and a black **ink outline**, the most cartoon-like | yes (no ink on them) |
+| **Unity Toon Shader** | `Toon/Toon` | Unity's official package `com.unity.toonshader` 0.16.1-preview (Unity Companion License) | anime-style cel shading with a soft second shade | drawn with Recreo Toon |
+| **NiloCat Toon Lit** | `SimpleURPToonLitExample(With Outline)` | ColinLeung-NiloCat, MIT, copied to `Assets/ThirdParty/NiloCatToonLit/` | soft cel shading (its template was toned down: it was washed out under the stage's four lights) | drawn with Recreo Toon |
+| **DELTation Toon** | `DELTation/Toon Shader` | Delt06/urp-toon-shader 0.4.8, MIT, git package | ramp shading, warm colours; **no outline** (its outline needs a renderer feature that wasn't added) | drawn with Recreo Toon |
+| **None** | the models' own URP Lit | — | as in v1.6 | — |
+
+**How a style is applied.** Each style in `VisualEffectsConfig` → Styles has:
+- a **template material** in `Art/Materials/ToonStyles/` (`TS_*.mat`): its shader and its own look. Change a
+  downloaded style's look by editing its template, for example NiloCat's brightness or Unity Toon Shader's shade
+  colours;
+- **Copy All Properties** for the two Recreo styles: every same-named value is copied from the model's own material,
+  including its see-through settings;
+- for the downloaded shaders, only the model's picture and colour, into the slots named in **Texture Properties** and
+  **Color Properties**. Unity Toon Shader takes its picture from `_MainTex` and its shade maps, not `_BaseMap`.
+
+`ModelStage.ToonCopy` makes one copy per style and material and keeps it, so switching styles back and forth is
+instant. A see-through material on a style that can't draw one uses Recreo Toon. Cel + Ink switches its ink pass off
+on see-through materials, which would otherwise show the ink through the glass as a dark fill.
+
+**The dropdown** is an ordinary `int` (`selectedStyle`) with a `[ToonStylePopup]` attribute. `ToonStylePopupDrawer`
+(Editor only) draws it as a list of the style names (section 2, PropertyDrawer). An index outside the list is kept
+inside it (`SelectedStyleIndex`).
+
+| Check | Status |
+|---|---|
+| All five style shaders compile in Unity 6.3 (no errors) | ✅ 4 Nov 2026 (shader messages read) |
+| Each style picked during Level 3: every item and bin changes at once; the look per style (comparison screenshots) | ✅ 4 Nov 2026 |
+| The main menu's bins take the picked style in Play (Cel + Ink: ink outlines on the bins) | ✅ 4 Nov 2026 (screenshot; every rig renderer on `Recreo/3D/Cel Ink`) |
+| No Console errors while switching | ✅ 4 Nov 2026 |
+| The style list (a working shader per template, the pick inside the list); an out-of-range pick | 🧪 (`ContentTests`, `VisualEffectsTests`) |
+| Cel + Ink on glass and clear plastic without the dark fill (the fix) | ⚠️ (the ink pass is switched off for them in code; not seen since) |
+| NiloCat after toning its template down | ⚠️ (not seen since) |
+| DELTation's outline (needs a renderer feature) | not set up |
+
 ---
+
+### 5.25 Recreo Pixel Cel and UI ink (D61, 4 Nov 2026)
+
+**Purpose.** The developer liked Recreo Cel + Ink and asked for it on the whole game, refined, with an intentional
+low-resolution look. Two parts: a new default toon style for every 3D item and bin, and matching ink outlines on the
+UI of every screen (ARCS **Attention**, perceptual arousal). There is no full-screen filter: text and the UI stay sharp,
+only the 3D models are drawn in coarse pixels.
+
+**Part 1: the Recreo Pixel Cel style.** `Art/Shaders/ToonPixelCel.shader` (`Recreo/3D/Pixel Cel`), with its template
+`Art/Materials/ToonStyles/TS_RecreoPixelCel.mat`, is the first style in `VisualEffectsConfig` → Styles and the one
+selected. It works like Cel + Ink (section 5.24.1: URP Lit property names, so `ModelStage.ToonCopy` copies each
+model's picture and colour into it), with:
+- **three tones** instead of two: lit, mid (`_MidColor`) and a coloured shade (`_ShadeColor`), split at
+  `_LitThreshold` (0.45) and `_ShadeThreshold` (0), softened by `_CelSoftness` (0.02);
+- **a limited palette**: each colour channel is rounded to `_PaletteLevels` steps (7); see *posterize* in section 2;
+- a crisp **rim** band (`_RimColor`, `_RimStrength` 0.35, `_RimWidth` 0.18) and a highlight (`_Highlight` 0.4);
+- an **ink outline** (`_OutlineWidth` 5 px, `_OutlineColor`), the inverted-hull pass (`SRPDefaultUnlit`); see-through
+  copies switch that pass off, as in Cel + Ink.
+
+**The low-resolution look.** Each `ToonStyle` now has a **Pixel Size** (1 to 12; Pixel Cel **2** since the
+developer's first test on 4 Nov, "too pixelated" at 4; the others 1 = off). `ModelStage.ApplyLook` sends it to every
+shader as the global `_RecreoPixelSize`; with toon shading off, or the None style, it is 1. It also sends the size of
+one texel of a *normal-size* item picture (`_RecreoItemTexel`, from Item Texture Size) and bin picture
+(`_RecreoBinTexel`, from Bin Texture Width/Height). A block is Pixel Size of those texels, so it is the same size on
+screen whatever size the render texture really is. Two UI shaders read them and sample the 3D picture on a coarse
+grid, so each block of pixels shows one colour (see *point sampling* in section 2):
+- `Recreo/UI/ItemOutline` (every item; the timer outline becomes pixel-art too);
+- `Recreo/UI/PixelSample` (`Art/Materials/M_PixelSample.mat`), new, on the bins' `Body/Model` RawImage in `UI_Bin` and
+  on the main menu's four bins.
+`OnDestroy` puts the global back to 1, so the menu and the play screens don't keep each other's value.
+
+**Sharper pictures with the pixel look (fixed 4 Nov 2026).** The developer found that switching Sharper pictures on
+made the models *more* blurry. Two causes, both fixed:
+- The block size used to be Pixel Size × the *current* Picture Scale, sent to every picture at once. A picture keeps
+  the size it was made with (an item's until it is returned, a bin's until the scene starts again), so switching
+  Sharper pictures on during play doubled the blocks on every picture made before the switch. The blocks are now
+  measured in normal-size texels (above), so every picture shows the same block size.
+- The ink outline (Pixel Cel and Cel + Ink) was measured in pixels of the render texture, so in a 2× picture it was
+  half as thick on screen and broke up inside the blocks. `ModelStage` now listens to
+  `RenderPipelineManager.beginCameraRendering` and, just before each of *its own* cameras draws, sets the global
+  `_RecreoPictureScale` to that camera's picture scale (`cameraScales`, filled in `CreateSlot` and `AdoptRig`); the two
+  shaders multiply the ink width by it. Other cameras leave the value alone.
+
+**Selected style settings (4 Nov 2026).** The developer asked for a setting for each shader. At the top of
+**Sandbox → Visual Effects** there is now a *Selected style settings* section for the style picked in Selected Style:
+its **Pixel Size** and every value of its shader, drawn by the template material's own Inspector (for Pixel Cel:
+tones, thresholds, palette levels, rim, highlight, ink width and colour; a downloaded shader lists its own values).
+The values are drawn as a plain list with `MaterialEditor.ShaderProperty` (the material's full Inspector, with its
+header and preview, didn't draw inside the window's scroll view). Values each model puts in its own copy are hidden,
+because changing them would do nothing: the style's picture and colour slots, and for this project's shaders the URP Lit
+ones (base map and colour, smoothness, the see-through and blend settings). Pick another style to see its settings. A
+change shows at once in Play Mode: `SandboxWindow.DrawStyleSettings` calls `ModelStage.RefreshStyles()`, which raises a
+static version number; every stage's `ApplyLook` sees it, destroys its toon copies and makes fresh ones from the
+template.
+
+**A bug this found (fixed 4 Nov 2026).** For this project's shaders (Copy All Properties), `ToonCopy` makes the copy
+from the template and then calls `CopyPropertiesFromMaterial(own)` to take the model's picture, colour and see-through
+settings. That call also resets every value the model's material doesn't have (the tones, palette, rim, ink) to the
+shader's defaults, so the template's own values never reached the models. It didn't show before because both Recreo
+templates still had the default values (checked). `ModelStage.KeepStyleValues` now puts those values back from the
+template after the copy. The values are saved in the template material
+(`Art/Materials/ToonStyles/TS_*.mat`), like every Sandbox change. Recreo Toon's values stay under *Toon shading*, because
+they are global. An Undo (Ctrl+Z) of a template value changes the asset but reaches the models only on the next change
+or style switch.
+
+**Part 2: UI ink.** `UiLookConfig` → *UI ink outlines (D61)*: **Ui Ink** (on), **Ink Width** (2.5 px), **Ink Color**
+(a dark plum, 90 %), **Title Ink** (on), **Title Ink Width** (0.12).
+- `UiSoftShadow` adds a second quad to the element's mesh (after the shadow, before the element), drawn by
+  `Recreo/UI/Shadowed` as **mark 3** (a crisp ring around a rounded rectangle, from its signed distance; section 2) or
+  **mark 4** (a ring around a sprite's shape, from its alpha grown outwards by 16 samples).
+- `UiTextShadow` switches on TextMeshPro's outline on titles (keyword, width, colour from the config); the title-shadow
+  preset materials (`Art/Materials/Fonts/`) have it too, so Edit Mode shows it.
+- `UiSoftShadow` is now on the `UI_Button` prefab, so every button in the game has the shadow and ink (the menu scenes'
+  own added copies were reverted first, so none has two).
+- **Recreo → Tools → Apply UI decor to open scene (play screens)** (`MenuLookTool.ApplyDecorOnly`) does the UI part of
+  the menu look for Gameplay and Challenge: the canvases' extra texture channels, `UiSoftShadow` + `M_UiShadowed` on
+  every button's picture and every `Card`, and `UiTextShadow` on every `Title`. No backdrop, camera canvas or
+  post-processing. It was run on both scenes (7 shadows each, the titles) and saves the scene.
+
+**Where to tune it.** Sandbox → Visual Effects → *Selected style settings* (Pixel Size and the template's palette
+levels, tones, rim and ink width, saved on `TS_RecreoPixelCel.mat`), and Sandbox → Menu Look → UI ink outlines.
+
+**Limits.** The pixel look is applied when the picture is shown, not rendered at low resolution, so the 3D cameras
+still cost the same. Pixel Size is in picture pixels: on a very small screen the blocks are smaller. The Recycling
+Guide and How to Play still show the Blender renders (no pixel look). Edit Mode shows the models' own materials
+(section 5.24.1), so the pixel look appears in Play only; the UI ink shows in Edit Mode.
+
+**Debugging.** No pixels: check that toon shading is on, the picked style has a template and Pixel Size above 1, and
+that the RawImage uses `M_PixelSample` (bins) or `M_ItemOutline` (items). Blurry blocks: the RawImage's material isn't
+the pixel one. Blocks of different sizes on items and bins: `_RecreoItemTexel` / `_RecreoBinTexel` aren't set (no
+`ModelStage` in the scene, or a shader without them). Thin or broken ink with Sharper pictures: the camera isn't in the
+stage's `cameraScales`. A Sandbox style change that doesn't show: the stage didn't see `RefreshStyles` (a new style
+needs Play Mode). No ink on a button: the canvas needs the extra texture channels (run the decor tool) and the graphic
+needs `M_UiShadowed`.
+
+| Check | Status |
+|---|---|
+| The shaders compile (Pixel Cel, PixelSample, ItemOutline, UiShadowed) | ✅ 4 Nov 2026 (no messages) |
+| Pixel Cel is in the list with a working template and a pixel size; M_PixelSample works | ✅ 4 Nov 2026 (`ContentTests`) |
+| The developer's own test: the pixel look looked good but too pixelated at 4 (now 2); Sharper pictures made it blurrier (fixed, above) | Reported by the developer, 4 Nov 2026 |
+| The pixel look on items and bins in Play (Level 2, Pixel Size 2), with Sharper pictures off and on | ✅ 4 Nov 2026 (screenshots) |
+| The menu bins in the pixel look; switching styles back and forth | ⚠️ (the developer has played it; not seen by Claude) |
+| Selected style settings: the section draws (screenshot) and a template change reaches every model in Play (Palette Levels 7 → 3 → 7 on 80 copies) | ✅ 4 Nov 2026 |
+| UI ink on buttons, cards and titles in Edit Mode and Play, on menus and the play screens | ⚠️ (not seen yet) |
+
+### 5.26 Freeze liquid meter (D62, 4 Nov 2026)
+
+**Purpose.** The developer wanted the Freeze button round, filling "like a meter" and glowing when ready, instead of a
+ring filling around it. The rule doesn't change (section 5.22: 5 first-try sorts in a row); only the look does (ARCS
+**Confidence**, personal control: the player sees how close the power-up is).
+
+**What the player sees.** A dark round button under Pause. As first-try sorts build up, icy liquid rises inside it
+from the bottom, with a gentle wave and a bright line on its surface. When full (ready): a soft halo behind it pulses,
+a shine sweeps across the snowflake and a small sparkle bursts once. While a Freeze runs the liquid drains over its
+3 s. With Reduce animations: no wave, pulse, shine or sparkle; the liquid and a steady halo stay.
+
+**Objects (Gameplay and Challenge, `HUD`):**
+- `FreezeButton`: `PH_Circle`, colour (0.12, 0.2, 0.28, 0.55); children `Liquid` (an Image with `M_LiquidFill`,
+  6 px inside the edge), `Icon` (the snowflake, with a UIEffect component set to the Shiny transition and a disabled
+  `UIEffectTweener` that plays the sweep), `Sparkle` (a `UI_SparkleBurst` instance).
+- `FreezeGlow`: a `PH_Glow` image just before the button (so it's drawn behind it), saved inactive.
+- The old `Meter` ring and its track were deleted; `HudView` → Freeze Meter is empty (the code still supports a ring
+  for a scene without the liquid).
+
+**Code.** `Art/Shaders/LiquidFill.shader` (`Recreo/UI/Liquid Fill`): `_Fill` 0–1, `_LiquidColor`, `_SurfaceColor`,
+`_WaveHeight`, `_SurfaceWidth`; the liquid is cut to the sprite's own shape (its alpha), so it stays inside the circle.
+`HudView`:
+- `Awake` gives the liquid its own copy of the material (so changing it doesn't change the asset) and hides the ring;
+- `ShowFreeze(FreezeMeter)` sets `_Fill`, shows the halo and enables the shine when ready, and plays the sparkle on the
+  frame it becomes ready;
+- `Update` pulses the halo (alpha and scale);
+- `SetFreezeLook(liquid, surface, wave, glow)` is called by `FreezeController.Apply` with `PlayFieldConfig` →
+  *Freeze meter look (D62)*: Freeze Liquid Color, Freeze Surface Color, Freeze Wave Height (0.025), Freeze Ready Glow
+  Color. Change them in Sandbox → Items & 3D.
+- `OnDestroy` destroys the material copy.
+
+`UI_SparkleBurst` (`Prefabs/UI/`): a `UIParticle` (the UI Particle package, so particles draw inside a UI canvas) with
+a child ParticleSystem: a burst of 16 stars (`M_UiSparkle`, `PH_Star`), unscaled time, not playing on awake.
+
+**Limits.** The shine and sparkle come from packages (UIEffect, UI Particle); a Unity upgrade could need new versions.
+The halo is the same placeholder glow sprite as elsewhere.
+
+| Check | Status |
+|---|---|
+| The shader compiles; the objects are wired in both scenes | ✅ 4 Nov 2026 (no messages; read back) |
+| The liquid's level matches the meter, the halo, shine and sparkle when ready, draining while running | ⚠️ (not seen yet) |
+| Reduce animations: a flat, still liquid and a steady halo | ⚠️ |
+
+### 5.27 Bin glows instead of the yellow rectangle (D63, 4 Nov 2026)
+
+**Purpose.** The developer found "an ugly rectangle yellow highlight" when an item went into the wrong bin. That
+rectangle was actually the **guide's hint on the correct bin** (`BinView.SetHighlighted`, shown after repeated
+mistakes). Now (ARCS **Confidence**, learning requirements: clear feedback):
+- a **wrong drop** flashes a **red glow** around the bin it was dropped on, fading over 0.55 s;
+- the **guide's hint** is a soft **green glow** that pulses on the correct bin until the item is sorted.
+The glow follows the 3D bin's own outline (it isn't a box).
+
+**How it works.** `ModelGlowView` (new, View) on `UI_Bin` → `Body/Glow` (a RawImage, the first child of Body, so it is
+drawn behind Shadow and Model; saved off, so nothing shows in Edit Mode). In `LateUpdate` it uses the same render
+texture as the bin's model and draws it through its own copy of the soft shadow material (`Recreo/UI/SoftShadow`,
+section 5.24) in a colour, with no offset, a little larger (Glow Spread, kept centred whatever the pivot), blurred
+(Glow Softness). `FlashWrong()` starts the red flash; `SetHint(bool)` turns the green pulse on or off. Both run on
+real time, so the hint keeps pulsing when the game is paused. `BinView` calls them: `ShowFeedback(Wrong)` →
+`FlashWrong`; `SetHighlighted(on)` → `SetHint(on)` when the bin is 3D. The flat `highlight` Image is now only the
+fallback for a bin without a 3D model. `BinView.Setup` passes the stage (`glow.UseStage`).
+
+**Settings.** `PlayFieldConfig` → *Bin feedback (D63)*: Wrong Glow Color (red), Hint Glow Color (green), Glow Spread
+(16 px), Glow Softness (18), Glow Strength (0.85), Wrong Flash Seconds (0.55), Hint Pulse Seconds (0.9). With Reduce
+animations the hint is steady.
+
+**Debugging.** No glow: `UI_Bin` → BinView → Glow empty, the glow material empty, or the bin has no 3D model (then the
+old highlight shows). A box-shaped glow: the source RawImage isn't the bin's `Body/Model`.
+
+| Check | Status |
+|---|---|
+| `UI_Bin`'s glow is wired | 🧪 (`ContentTests`, not run yet) |
+| Red flash on a wrong drop; green pulse on the guide's hint; nothing in Edit Mode | ⚠️ (not seen yet) |
+
+### 5.28 Full bins (D64, 4 Nov 2026)
+
+**Purpose.** A new mechanic the developer asked for: bins get dirty and fill up; a full bin takes no more items until
+the player holds it and passes a skill check (ARCS **Attention**, variability; **Confidence**, personal control). In
+Levels 2 and 3 and in Challenge; Level 1 stays a warm-up.
+
+**Rules.**
+- Every item the player sorts into a bin adds one. A wrong drop doesn't (the item comes back), and since 4 Nov a
+  missed item flying into its bin doesn't either (`PlayFieldConfig` → **Misses Fill Bins**, off; switch it on to count
+  them again).
+- After **Bin Capacity** items the bin is **full**: Level 1 0 (never), Level 2 **4**, Level 3 **6**, Challenge **8**
+  (`LevelData` → Bin Capacity, `ChallengeConfig` → Bin Capacity; 0 turns it off). The first values (4 / 3 / 4, with
+  misses counting) filled bins too quickly in the developer's test; the levels' items per bin decided the new ones:
+  Level 2 has Paper 3, Plastic & Metal 5, Glass 4, so at 4 Plastic & Metal fills once (and Glass on its last item);
+  Level 3 has Paper 3, Plastic & Metal 3, Glass 2, General Waste 10, so at 6 only General Waste fills, once.
+- A full bin shows a pulsing tag, "Penuh! Tahan untuk kosongkan" ("Full! Hold to empty"), and **refuses drops**: the
+  item glides back with "Penuh!" over the bin. The drop isn't judged: no attempt, no penalty, no change to the streak
+  or the Freeze meter. Only that bin is blocked.
+- **Hold** the full bin (mouse button or finger down on it) for **0.5 s** (a ring fills while you hold; letting go or
+  leaving the bin cancels). Then the game **pauses** and the skill check panel opens with **one round** titled "Kosongkan
+  tong!" ("Empty the bin!"): press Space or tap when the needle is in the green. **Hit:** the bin is emptied (sparkle,
+  a bounce, a sound, "Tong dikosongkan!"). **Miss:** it stays full ("Masih penuh. Tahan sekali lagi"); hold it again.
+- Not while paused or during the token's skill check (the hold is ignored while `Time.timeScale` is 0). The bins are
+  emptied when a level or run ends, restarts or begins, so the next level's 3-2-1 and the results never show the
+  last level's dirt and "Full!" tags (fixed 4 Nov 2026: the developer saw the fill carry over between levels, because
+  `Reset` used to leave the bins as they were until the next level's "Go").
+- **Dirt.** Until the developer's dirty and full bin models exist, the 3D bin is tinted towards a dirt colour as it
+  fills (up to Max Dirt, 45 %). When the models exist, put them in `CategoryCatalog` → the category's **Bin Model
+  Dirty** and **Bin Model Full**: the bin then swaps to the dirty model from half full (Dirty Model From, 0.5) and the
+  full model when full, with no code change (`ModelStage.SwapModel`; the lid hinge is found again on the new model).
+
+**Scripts.**
+- `BinFill` (Model, plain C#, tested): `Capacity`, `Count`, `IsFull`, `Fullness` (0–1), `Add()` (true on the item that
+  makes it full; nothing when off or already full), `Empty()`, `Reset(capacity)`.
+- `BinFillController` (Controller, made by both installers, like `FreezeController`): one `BinFill` per bin;
+  `Begin(capacity)`, `IsFull(category)`, `Add(category)` (a sort; publishes `BinFilled` when it becomes full),
+  `AddMissed(category)` (a missed item: calls `Add` only with Misses Fill Bins on),
+  `TickUnscaled(dt)` (the check's needle, then its result; called from the installer's `Update` with real time),
+  `Reset()` (closes any check and empties every bin), `IsOpen`. It listens to each bin's `HoldCompleted` and the panel's `Pressed`. On a hold it makes a
+  one-round `SkillCheckSeries` (sweep Empty Sweep Seconds 1.3, zone Empty Zone Degrees 55°, the zone placed between
+  Skill Zone Earliest and Latest), sets `Time.timeScale` to 0, switches the pause button off and opens the panel with
+  its own title. On completion: hit → `Empty`, `BinView.ShowFill`, `PlayEmptied`, `BinEmptied`; then the result for
+  Skill Result Seconds, and `Close` restores time and the pause button.
+- `SortingController` / `ChallengeController`: `binFill.Begin(capacity)` at the start; before judging a drop,
+  `if (binFill.IsFull(bin.Category)) presenter.Refuse(...)`; `binFill.Add` on a correct sort and `binFill.AddMissed`
+  when a missed item lands; `binFill.Reset()` when the level or run ends or restarts.
+- `ItemFieldPresenter.Refuse(item, bin, text)`: the item goes home and the bin shows the text (as a Missed feedback).
+- `BinView`: now also `IPointerDownHandler` and `IPointerUpHandler` (see *press and hold* in section 2); fields
+  **Full Tag** (TMP text at (0, 260), saved off), **Hold Ring** (`Body/HoldRing`, `PH_Ring` filled radial, saved off),
+  **Emptied Burst** (`Body/EmptiedBurst`, a sparkle instance); `event HoldCompleted`; `SetVariants(dirty, full)` (from
+  `Bins`); `ShowFill(fullness, isFull, tagText, look)`; `PlayEmptied()`.
+- `SkillCheckPanelView.Open(rounds, title)`: an optional title (the token's check keeps "Ujian Kemahiran!"); its
+  **Title Label** slot is wired in `UI_SkillCheckPanel`.
+- Events `BinFilled`, `BinEmptied` (category) → `GameAudio` → `AudioConfig` **Bin Full** (`lowThreeTone.ogg`) and **Bin
+  Emptied** (`maximize_006.ogg`), Kenney CC0 placeholders.
+- Text keys (`TextKeys`): `bin.fullTag`, `bin.emptyTitle`, `bin.emptied`, `bin.stillFull`, `feedback.binFull` (Malay
+  drafts for the developer to review).
+
+**Settings.** `PlayFieldConfig` → *Full bins (D64)*: Misses Fill Bins (off), Empty Hold Seconds 0.5, Empty Sweep Seconds
+1.3, Empty Zone Degrees 55, Dirt Color, Max Dirt 0.45, Dirty Model From 0.5 (Sandbox → Items & 3D). Capacities:
+**Sandbox → Levels → each level's Bin Capacity** and **Sandbox → Challenge → Bin Capacity** (a lower number fills
+sooner; 0 = never).
+
+**Design decisions and limits.** A refused drop costs nothing, so a full bin slows the player down without punishing
+them. A missed item still flies into a full bin (it just doesn't count). The hold needs a pointer on the bin: a
+keyboard-only player can't empty a bin. The capacities are set from the levels' item lists, so changing a level's
+items changes how often its bins fill. How to Play doesn't explain it yet.
+
+**How to test.** Level 2: sort 4 Plastic & Metal items → the tag shows and the bin is tinted; drop the fifth on it → it
+comes back with "Penuh!"; hold the bin → after the ring fills, the panel opens and the game is paused; miss → still full;
+hold again and hit → emptied, sparkle, normal play. Let items run out: no bin fills. Finish or restart the level: the
+next 3-2-1 shows clean bins. Level 1: no bin fills. Challenge: after 8.
+
+**Debugging.** Nothing fills: the level's Bin Capacity is 0, or the installer's `BinFillController` isn't created. The
+hold does nothing: the bin isn't full, the game is paused, the bin's Image isn't a raycast target, or `HoldCompleted`
+has no listener. The game stays paused: the panel's result never closed (look for an exception in the Console).
+
+| Check | Status |
+|---|---|
+| Filling, full at capacity, no more when full, capacity 0, emptying, a new capacity | ✅ 4 Nov 2026 (`BinFillTests`) |
+| Capacities 0 / 4 / 6 / 8, Misses Fill Bins off, the bin prefab wired, the five text keys | ✅ 4 Nov 2026 (`ContentTests`) |
+| Level 2 in Play (drops through `BinView.OnDrop`, the hold through `OnHoldCompleted`): misses fill nothing; each sort adds one; the next level's 3-2-1 shows empty bins | ✅ 4 Nov 2026 (read back, see below) |
+| Level 2 full bin: full at the 4th Plastic & Metal sort, the tag ("Full! Hold to empty") and tint, the 5th drop refused (the item stays on the field), the check opening with the game paused, a press outside the zone (still full, then time back to 1), a press in the zone (emptied, tag off, tint gone) | ✅ 4 Nov 2026 (read back in Play; the hold itself was started from code, not a real mouse) |
+| The developer's own test: the fill "shared across levels" and filling too fast (both fixed above) | Reported by the developer, 4 Nov 2026 |
+| A real mouse hold and a finger on a phone; Challenge in Play | ⚠️ |
+| A real mouse hold and a finger on a phone | ⚠️ |
 
 ## 6. Challenge mode
 
@@ -1955,8 +2504,8 @@ The scene is a copy of `Gameplay` with these differences:
 - The results card's `Card/GoldenLabel` (`UI_ResultsPanel`, at −425, near where a level's stars are) shows the golden
   line, and `Card/LeaderboardLabel` (at −475, teal, one line that shrinks to fit, 22–32 pt) the leaderboard line (D41).
   Both are hidden in the levels. (Both moved up 55 px in v1.5 when the contamination line went.)
-- `ModelStage` (with its two lights) is set up as in Gameplay (section 5.9); `ItemLayerView` and the four bins point
-  to it.
+- `ModelStage` (with its key, fill and back lights and the `VisualEffectsConfig`, D58) is set up as in Gameplay
+  (sections 5.9 and 5.24); `ItemLayerView` and the four bins point to it.
 
 ### 6.6 Design decisions, limits and failure cases
 
@@ -2474,7 +3023,9 @@ second one: two copies fight over the size and the button jitters.
 
 | GameObject | Component | Inspector references |
 |---|---|---|
-| `MainMenuInstaller` | `MainMenuInstaller` | view = `MainMenuCanvas` |
+| `MainMenuInstaller` | `MainMenuInstaller` | view = `MainMenuCanvas`; since D59 stage = `ModelStage`, categories = `CategoryCatalog`, bins = `BinsDecor/Bin1..4` (section 10.10) |
+| `ModelStage` (D59) | `ModelStage`, children `KeyLight`, `FillLight`, `BackLight` | a copy of the Gameplay stage (config, effects, lights) for the menu's live 3D bins |
+| `PostVolume`, `Main Camera` (D59) | `Volume` (global, `MenuPostProfile`); camera with Post Processing on, `MenuPostView`, culling mask without `Models3D` | section 10.10 |
 | `MainMenuCanvas` | `MenuIdleMotion` (v1.4, D37) | title = `Title`; bins = `BinsDecor/Bin1..4` (pivot at the bottom centre, so they rock on the ground; since v1.5 240 × 240 showing the 3D bin pictures `Art/Bins/Bin_<category>.png`, section 5.9); playButton = `MenuButtons/PlayButton`'s `HoverFeedback`; titleFloatPixels 6, titleFloatSeconds 4, wiggleEverySeconds 3–5, wiggleDegrees 6, wiggleSeconds 0.6, pulseEverySeconds 4 |
 | `MainMenuCanvas` | `MainMenuView` | playButton = `MenuButtons/PlayButton`; howToPlayButton = `MenuButtons/HowToPlayButton`; recyclingGuideButton, achievementsButton, leaderboardButton, settingsButton = `IconButtons/…`; quitButton = `QuitButton`; versionLabel = `VersionLabel`; modePanel = `ModePanel`; journeyButton, challengeButton, modeCloseButton = `ModePanel/Card/…` |
 | `IconButtons` | `RectTransform` | top right, at (−30, −30), 560 × 130. The four icons are 110 × 110, 140 px apart: ? at −485, trophy −345, podium −205, gear −65 |
@@ -2493,6 +3044,10 @@ The main menu shows the game's version at the bottom left ("v1.6"). `MainMenuCon
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
 **Current values (31 Oct 2026, v1.6):** Version **1.6**, Android Bundle Version Code **7**.
+
+**Since 4 Nov 2026 (D60)** the label's text is also saved in the scene ("v1.6"), so Edit Mode shows the right
+version. When you change Player Settings → Version, also change `MainMenuCanvas/VersionLabel`'s text in the
+`MainMenu` scene. `ContentTests` fails until the two match.
 
 | Version | Date | What it contains |
 |---|---|---|
@@ -2582,6 +3137,190 @@ when you typed (Play Mode changes to Project Settings are kept, but check the fi
 | The new menu in Malay (the Editor was set to English during the test) | ⚠️ |
 | Press feedback on a touch screen | ⚠️ |
 
+### 10.10 Menu look: shadows, backdrop, 3D bins, post-processing (D59)
+
+**Purpose.** The developer asked (3 Nov 2026) for the menus to look more polished too, with every effect switchable in
+the Sandbox, and for it not to get in the way of replacing the placeholder UI and backgrounds later. Four effects on
+**every menu screen** (Main menu with its mode choice, How to Play, Recycling Guide, Achievements, Leaderboard,
+Settings), not in the levels or Challenge (their HUD, pause and results cards are unchanged):
+
+| Effect | What you see | How it works |
+|---|---|---|
+| **Soft UI shadows** | A soft shadow under every button, icon button, pop-up card, list row and Recycling Guide card; a soft shadow under every screen title | `UiSoftShadow` adds one extra quad to the element's own mesh, drawn first (behind), which the `Recreo/UI/Shadowed` material draws as a soft rounded rectangle (sliced pictures: buttons, cards, rows) or as a blurred copy of the picture (simple pictures: circles, icons, any irregular art). Titles use TextMeshPro's own underlay (`UiTextShadow`) |
+| **Backdrop** | The screen's corners gently darker (vignette) and a soft light-to-dark gradient, over the background but under the buttons | `BackdropView` on a full-screen `Backdrop` RawImage placed just after the scene's `Background` (and the main menu's `Ground`), drawn with `Recreo/UI/Backdrop` |
+| **Menu 3D bins** | The main menu's four bins are the live 3D bins, with toon shading, studio lighting and a soft shadow (D58); when a bin wiggles its lid pops open | A `ModelStage` in `MainMenu` (a copy of the Gameplay one); `MenuBinView` on each `BinsDecor/Bin1..4` rents its bin; `MenuIdleMotion` calls `PopLid` when it wiggles a bin |
+| **Post-processing** | Slightly more contrast and colour, and a soft bloom on the brightest parts | Each menu canvas is drawn by the scene's camera (*Screen Space – Camera*) so URP post-processing reaches it; a global `PostVolume` uses `Art/PostProcessing/MenuPostProfile.asset` (Color Adjustments: contrast +8, saturation +4; Bloom: threshold 0.95, intensity 0.3; Vignette: present but off, because the backdrop has one); `MenuPostView` on the camera switches it |
+
+All on by default. The switches and values are in `Data/Config/UiLookConfig.asset`, shown in the Sandbox's **Menu Look**
+tab together with the profile (each post-processing effect has its own checkbox there).
+
+**Why it won't get in the way of the final art.** Every effect reads whatever is there while the game runs:
+- the shadows take each element's own picture and size, so a new button sprite gets a matching shadow;
+- the backdrop draws no picture of its own, so any background can go underneath;
+- post-processing works on the finished screen.
+
+Things to know when the final art arrives:
+- if the new art already has shadows or a vignette drawn into it, switch the matching effect off (or remove
+  `UiSoftShadow` from those elements);
+- re-tune Color Adjustments once the final colours exist;
+- after rebuilding a screen (new objects instead of new sprites), run **Recreo → Tools → Apply menu look to open
+  scene** again.
+
+**Scripts and assets**
+
+| File | Layer | Responsibility |
+|---|---|---|
+| `Data/UiLookConfig.cs` (+ `Data/Config/UiLookConfig.asset`) | Data | The switches and values (shadows, text shadows, vignette, gradient, menu 3D bins and their size and lid time, post-processing and its profile), tooltips and ranges, read live |
+| `Systems/SystemsInstaller.cs` | Installer | Since D59 also registers the `UiLookConfig` asset (its **Ui Look** slot) as a service in `Awake` |
+| `Common/UiSoftShadow.cs` | View helper (`BaseMeshEffect`) | Adds the shadow quad to its element's mesh (`ModifyMesh`); checks the config every `LateUpdate` and rebuilds the mesh only when a value changes; switches on the canvas's extra texture channels the shader needs; puts the `M_UiShadowed` material on its element |
+| `Common/UiShadowGeometry.cs` | Pure maths (static) | Which shape (`AutoShape`), the corner radius from a sliced picture's border (`CornerRadius`), the texture coordinates past a picture's edge (`Uv`), the blur in texture units (`UvRadius`); unit tested |
+| `Common/UiTextShadow.cs` | View helper | Turns TextMeshPro's underlay on or off in the text's own material copy and sets its colour, offset and softness |
+| `Common/BackdropView.cs` | View helper | Sets the backdrop material's gradient and vignette values from the config every frame; hides itself when both are off |
+| `Common/MenuPostView.cs` | View helper | On the menu camera: switches its post-processing and the Volume's weight from the config, and gives the Volume the config's profile |
+| `MainMenu/MenuBinView.cs` | View | One decorative bin: since D60 `Show(stage)` hands its permanent rig to the stage (`AdoptRig`); before, `Show(stage, model)` rented the 3D bin; shows it or the still picture by the switch; `PopLid()` opens the lid, holds it (Lid Pop Seconds) and closes it, on real time |
+| `MainMenu/MainMenuInstaller.cs` | Installer | Since D59 also: hands each `MenuBinView` its category's model from `CategoryCatalog` (optional slots **Stage**, **Categories**, **Bins**) |
+| `MainMenu/MenuIdleMotion.cs` | View helper | Since D59: the optional **Bin Views** slot; a wiggling bin also pops its lid |
+| `Art/Shaders/UiShadowed.shader` (`Recreo/UI/Shadowed`) + `M_UiShadowed.mat` | UI shader | Draws the element like Unity's default UI shader, and the shadow quad by its mark: 1 = rounded rectangle (a signed distance, below), 2 = blurred picture (21 samples, nothing outside the picture's own texture rectangle) |
+| `Art/Shaders/Backdrop.shader` (`Recreo/UI/Backdrop`) + `M_Backdrop.mat` | UI shader | The gradient and the vignette in one pass |
+| `Art/PostProcessing/MenuPostProfile.asset` (in `Data/Config` until 4 Nov) | URP Volume profile | Color Adjustments, Bloom, Vignette (off) |
+| `Editor/MenuLookTool.cs` | Editor tool | **Recreo → Tools → Apply menu look to open scene** (canvases to the camera, camera post-processing, `PostVolume`, `MenuPostView`, `Backdrop`, shadows on every button picture and every `Card`, text shadows on every `Title`; adds only what is missing, then saves); **Recreo → Tools → Add menu shadow to selected prefabs** |
+
+**Execution flow**
+
+```
+Game start → Bootstrap → Systems prefab → SystemsInstaller.Awake → Services.Register(UiLookConfig)
+A menu scene loads
+  Canvas (Screen Space – Camera) is drawn by Main Camera, which has post-processing on
+  MenuPostView.LateUpdate: camera post-processing = Post Processing switch; PostVolume weight 1 or 0
+  BackdropView.LateUpdate: gradient colours and vignette from the config (0 strength when switched off)
+  UiSoftShadow.LateUpdate: any shadow value changed? → graphic.SetVerticesDirty()
+    → Unity rebuilds the element's mesh → UiSoftShadow.ModifyMesh:
+       bounds of the element's own vertices → a quad grown by softness + spread, moved by the offset
+       sliced picture (or none): mark 1 + point, half size, corner radius, softness
+       simple picture:           mark 2 + texture coordinates carried past the edges, blur radius, picture rectangle
+       the shadow quad first, then the element → drawn behind it, in one draw call with it
+  UiTextShadow.LateUpdate: underlay on/off and its values when they change
+Main menu only
+  MainMenuInstaller.Start → each MenuBinView.Show(stage, category's BinModel) → ModelStage.RentBin
+  MenuBinView.LateUpdate: 3D bin or still picture by the switch; its size = Bin Size × Menu Bin Scale
+  MenuIdleMotion: picks a bin to wiggle → binViews[i].PopLid()
+```
+
+**The rounded-rectangle shadow (a signed distance).** For each pixel of the shadow quad the shader works out how far it
+is from the edge of a rounded rectangle the size of the element (negative inside, positive outside), and turns that
+distance into darkness with a soft step `Softness` pixels wide. So the edge is equally soft all round and the corners
+are round, whatever the element's size, with no picture needed.
+
+**Required objects and Inspector references (each menu scene, set by the tool)**
+- `Main Camera`: Render Post Processing on; `MenuPostView` → Volume = `PostVolume`.
+- `PostVolume` (scene root): `Volume`, Global, Profile = `MenuPostProfile`.
+- The canvas: Render Mode *Screen Space – Camera*, Render Camera = `Main Camera`, Plane Distance 10.
+- `Backdrop` (canvas child, just after `Background` / `Ground`): `RawImage` (raycast off), `BackdropView` → Backdrop
+  Material = `M_Backdrop`.
+- Every button's picture and every `Card`: `UiSoftShadow` → Shadowed Material = `M_UiShadowed` (Shape Auto, Corner Radius
+  −1 = from the picture, Strength 1). The list-row prefabs `UI_AchievementRow`, `UI_LeaderboardRow`, `UI_CategoryCard`
+  (root) and `UI_GuideCard` (its `Background`) have it on the prefab. `UI_Button` itself does not, because it is also
+  used in the pause and results cards; the menu copies have it as a scene override.
+- Every `Title`: `UiTextShadow`.
+- `MainMenu` only:
+  - `ModelStage` (with `KeyLight`, `FillLight`, `BackLight`, as in Gameplay);
+  - `Main Camera`'s culling mask leaves out `Models3D`;
+  - `BinsDecor/Bin1..4`: `MenuBinView` (Category; Model = child `Model`, RawImage 320 × 400 anchored bottom centre;
+    Shadow = child `Shadow`, `ModelShadowView`, Is Bin on);
+  - `MainMenuInstaller` → Stage, Bins = the four (since D60 each `MenuBinView` has its **Rig**, a permanent
+    `ModelRig` under `ModelStage/MenuBinRigs`; the Categories slot is gone);
+  - `MainMenuCanvas` → `MenuIdleMotion` → Bin Views = the four, in the same order as Bins.
+- `Systems.prefab` → `SystemsInstaller` → Ui Look = `UiLookConfig`.
+
+**Since D60 (4 Nov 2026): what Edit Mode shows.** The developer reported that Edit Mode showed a white screen and
+"v1.5". Two causes:
+- the Backdrop and the menu bins' Model and Shadow were RawImages with no texture, which Unity draws as plain white
+  boxes;
+- the version label was plain scene text that only Play replaced.
+
+Now everything is saved in the scene and its assets:
+- **Backdrop:** each scene's `Backdrop` RawImage has `M_Backdrop` saved on it (its values match `UiLookConfig`'s
+  defaults). `BackdropView` makes its live copy in Play.
+- **Menu bins: permanent rigs.** `ModelStage/MenuBinRigs/BinRig_<Category>` (`ModelRig`) is built by **Recreo → Tools →
+  Rebuild main menu bin rigs**. Each rig is an instance of the bin's FBX (a prefab instance, so a new export with the
+  logos updates it), a `Pivot`, and an orthographic `Camera` drawing into a saved
+  `Art/RenderTextures/RT_MenuBin_<Category>.renderTexture` (640 × 800, 4× MSAA, mipmaps). Each `MenuBinView`'s
+  `Model` and `Shadow` RawImages show that texture. In Play, `MainMenuInstaller` → `MenuBinView.Show(stage)` →
+  `ModelStage.AdoptRig(rig)`, which applies the toon style; nothing is created. The still picture (the bin's `Image`)
+  is saved switched off; it shows only with Menu 3D Bins off.
+- **Lighting:** the main menu scene's own ambient light is set to `PlayFieldConfig.Ambient`, so Edit Mode is lit like
+  Play. Edit Mode shows the models' own materials; the toon style is applied in Play.
+- **Soft UI shadows** also show in Edit Mode. `UiSoftShadow` runs in Edit Mode (`[ExecuteAlways]`) and gets the config
+  from `UiLookSource`: the service in Play, the asset through the Editor in Edit Mode. The canvases' extra texture
+  channels and every shadowed element's `M_UiShadowed` material are saved in the scenes.
+- **Titles** use a saved TextMeshPro material preset with the shadow (`Art/Materials/Fonts/<font> Title Shadow.mat`),
+  which `UiTextShadow` adjusts in Play.
+- **Version text:** saved as "v1.6". `ContentTests` fails if it no longer matches Player Settings → Version (section
+  10.6).
+
+The play field (Gameplay, Challenge) still rents its slots at run time, because its items are spawned at random.
+
+**Lesson (4 Nov):** `ModelRig` draws itself once in Edit Mode so its texture isn't empty after the Editor starts.
+Calling `camera.Render()` directly in `OnEnable` during a script reload ran before URP was ready. That broke URP for
+the whole session: a black Game view and endless "Blitter is already initialized" errors. It now waits
+(`EditorApplication.delayCall`) and draws only if the pipeline is running; a script recompile cleared the broken
+state.
+
+**Design decisions and limits**
+- **The shadow lives in the element's own mesh,** not in a separate object. A separate object would have to sit
+  before the element in the hierarchy, which upsets layout groups, lists and the code that counts their children.
+  This way the shadow scales with a hover, fades with a CanvasGroup and needs no extra draw call.
+- **Two shapes,** because a sliced button stretches its middle: blurring its picture would only blur the corners. A
+  computed rounded rectangle gives an even soft edge; any other picture is blurred as it is.
+- **Screen Space – Camera on the menus only.** Post-processing can't reach an Overlay canvas. The menus have no
+  drag-and-drop except How to Play's practice item, which moves by `delta ÷ scaleFactor` and works the same in camera
+  mode. The levels and Challenge stay Overlay (their 3D works differently, D58). The scene fade and the toasts (the
+  Systems overlay) stay Overlay, so they are drawn on top, unprocessed.
+- **No tonemapping** in the profile, so the UI's colours stay as designed apart from the small grading. **Saturation
+  was lowered from +10 to +4** on the first look (3 Nov), because the 3D bins' yellow label looked neon.
+- **The backdrop sits under the main menu's bins,** so the corner vignette doesn't darken them. It was put after
+  `Ground` (not just after `Background`) so the vignette covers the whole scenery evenly.
+- **Not covered by the tool:** the Recycling Guide's detail panel and other panels not named `Card` (add a
+  `UiSoftShadow` by hand if wanted), Toggles and Sliders (Settings).
+- **Cost:** the menus now draw through post-processing (one extra full-screen pass or two) and the main menu has four
+  bin cameras. Fine on the PC; **not yet measured on a phone or in the Web build.**
+- **Failure cases:**
+  - the Systems prefab's Ui Look slot empty → a warning, and the menus show no effects;
+  - a shadow on an element whose canvas doesn't pass the extra texture channels → `UiSoftShadow` switches them on
+    by itself;
+  - a canvas left on Overlay → no post-processing on it (`ContentTests` catches it);
+  - a material other than `M_UiShadowed` on a shadowed element → the shadow quad draws as a flat coloured box (put
+    `M_UiShadowed` back, or remove the component).
+
+**How to test**
+1. Play from the main menu and open **Recreo → Sandbox → Menu Look**.
+2. Switch each of **Ui Shadows**, **Text Shadows**, **Vignette**, **Gradient**, **Menu 3D Bins** and **Post Processing**
+   off and on: the menu changes at once. Watch a bin wiggle: its lid pops open.
+3. Open the mode choice, then each menu screen: the shadows, backdrop and post-processing are on all of them.
+4. In the profile, untick Bloom or Color Adjustments to see each one alone.
+5. After replacing a menu screen's art, run **Recreo → Tools → Apply menu look to open scene**.
+
+**Debugging**
+- *No effects anywhere:* `Systems.prefab` → `SystemsInstaller` → Ui Look is empty (Console warning), or the switch is off.
+- *A button without a shadow:* it has no `UiSoftShadow`, or its picture's alpha is 0 (the tool skips invisible pictures).
+- *A shadow drawn as a hard box:* the element's material isn't `M_UiShadowed`.
+- *No post-processing on a screen:* its canvas is still Overlay, or the camera has no `MenuPostView`; run the tool.
+- *Flat bins on the main menu:* `MainMenuInstaller` → Stage or Categories empty, or Menu 3D Bins off.
+
+| Check | Status |
+|---|---|
+| The shape choice, corner radius, texture coordinates past the edge, blur radius; the config ships with the effects on and no post-processing without a profile | 🧪 (`UiLookTests`, 6) |
+| The config and its profile; the Systems service slot; every menu scene's camera-drawn canvas, `MenuPostView`, `Backdrop`; four `MenuBinView`s | 🧪 (`ContentTests`) |
+| Main menu with all effects: soft shadows under buttons and icons, the title's shadow, vignette and gradient, live 3D bins, colour grading | ✅ 3 Nov 2026 (screenshots, all on and all off) |
+| The mode choice pop-up: card and button shadows; a bin's lid popping during its wiggle | ✅ 3 Nov 2026 (screenshot) |
+| How to Play, Recycling Guide (card shadows), Achievements, Leaderboard, Settings: titles, buttons, backdrop, post-processing | ✅ 3 Nov 2026 (screenshots) |
+| All six switches off during play, then on again | ✅ 3 Nov 2026 (main menu screenshots) |
+| No Console errors on the menu screens | ✅ 3 Nov 2026 |
+| A real click, hover and the How to Play practice drag with the camera-drawn canvas | ⚠️ |
+| The achievement and leaderboard rows' shadows close up; the Settings confirm pop-up | ⚠️ |
+| Reduce animations (no wiggle, so no lid pop) | ⚠️ |
+| Frame time on a phone and in the Web build | ⚠️ |
+
 ---
 
 ## 11. How to Play
@@ -2652,7 +3391,8 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. 294 tests, all passing on 31 Oct 2026. Save
+Run them from **Window → General → Test Runner → EditMode → Run All**. **323 tests, all passing on 4 Nov 2026** (after
+D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
 
 | Test class | Tests | Covers |
@@ -2663,6 +3403,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `SkillTokenScheduleTests` | 10 | a level: no tokens for 0, one in the window's middle, still due until it appears, three spread out (2 rolls), never more than items − 1; Challenge: after 8 sorts and by chance, a cooldown, the limit per run, never at 0 chance |
 | `SkillMultiplierTests` | 9 | the value for each number of hits (5 cases), an empty table, 0-point sorts don't use a sort, rounding, 1 or no sorts clears it |
 | `SkillCheckTests` | 6 | starts at 12 o'clock outside the zone; one turn per sweep and wrap-around; in the zone and just outside; the zone within its limits (2 rolls); a stopped check is never perfect |
+| `BinFillTests` | 6 | (D64) one item at a time, full at capacity; a full bin takes no more; fullness; capacity 0 never fills; emptying; a new capacity, and a negative one means off |
 | `FreezeChargeTests` | 7 | earning after 5 in a row, a mistake restarts, the maximum, using one and its countdown, one at a time, 0 = off; the meter's progress |
 | `SpawnPositionsTests` | 4 | inside the area, outside blocked areas, distance from other items, crowded fallback |
 | `StreakCounterTests` | 2 | grows on first tries, restarts on a retry or reset |
@@ -2679,7 +3420,9 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `GuideMessageTests` | 3 | the guide sentence |
 | `EventBusTests` | 2 | publish / unsubscribe |
 | `EaseTests` | 4 | every easing curve starts at 0 and ends at 1; out-curves start fast, `InCubic` slow; `OutBack` overshoots a little |
-| `ContentTests` | 26 | the real data (since 30 Oct also `PlayFieldConfig`'s values): text in both languages, items and their pictures and 3D models, bins and their models and pictures, levels and their spawn settings, catalogs, Challenge facts, the rank titles (`RankConfig`: starts at 0, goes up, every title has text, 9 stars at most), keys in scenes; each level's skill check settings (3) |
+| `VisualEffectsTests` | 7 | (D60) no styles = none picked, an out-of-range pick kept inside the list; (D58) the picture scale with Sharper pictures on and off; toon shading off without a shader; the studio reflection's colours (ceiling brighter than floor, the set colours without soft boxes, white in the top soft box, opaque) |
+| `UiLookTests` | 6 | (D59) the shadow's shape choice, the corner radius (border as drawn, at most half the shorter side, 0 without a border), texture coordinates past a picture's edge, the blur in texture units; the config ships with the effects on and has no post-processing without a profile |
+| `ContentTests` | 36 | (D61–D65: Pixel Cel is in the list with its shader and a pixel size above 1, every pixel size at least 1, `M_PixelSample` and `M_LiquidFill` work; each level's bin capacity 0 / 4 / 6 (3 cases); Challenge's 8, Misses Fill Bins off, the full-bin and glow timings, `UI_Bin`'s glow, full tag, hold ring and sparkle wired, the five new text keys) (D60: the style templates work and live in ToonStyles, the pick is in the list; the main menu's four rigs, their render textures and the saved version text; every menu backdrop's saved material; no blank RawImage (a white box in Edit Mode); the folder layout) the real data (since 30 Oct also `PlayFieldConfig`'s values; since 3 Nov `VisualEffectsConfig`, its toon shader and the prefabs' shadows, and the menu look: the config and profile, the Systems slot, every menu scene's camera canvas, `MenuPostView` and `Backdrop`, the four menu bins): text in both languages, items and their pictures and 3D models, bins and their models and pictures, levels and their spawn settings, catalogs, Challenge facts, the rank titles (`RankConfig`: starts at 0, goes up, every title has text, 9 stars at most), keys in scenes; each level's skill check settings (3) |
 | `RankTitleTests` | 9 | the title at every boundary (0, 2/3, 5/6, 8/9), the rank goes up with each title, 9 stars at most |
 | `NicknameRulesTests` | 14 | valid nicknames; wrong lengths, empty and spaces only rejected; symbols rejected; trimming before the length check |
 | `LeaderboardTests` | 15 | order and rank; top 10; one row per nickname ignoring case; a worse or equal score ignored; both tie rules; 0 ignored; JSON round trip; damaged saves; joining (Journey not finished, no nickname, placed and saved, not placed and not saved) |
@@ -2729,6 +3472,12 @@ and anything you can only see. Those need the Play Mode checks in each section.
 | Items are suddenly huge or tiny, don't spin, or the outline looks different | a value in `PlayFieldConfig` was changed (perhaps during Play Mode, where asset changes stay) | Recreo → Sandbox → Items & 3D → Reset to defaults, or set the field back (section 4.1) |
 | Console: `ModelStage: no PlayFieldConfig is assigned` | the scene's `ModelStage` has an empty Config slot (it then uses the defaults) | drag `Data/Config/PlayFieldConfig.asset` into it |
 | Items are flat pictures, or bins flat colours | the scene's `ModelStage` isn't assigned (`ItemLayerView.stage`, each `BinView.stage`), or the item or category has no model | section 5.9 |
+| Models white or pink, no shadows, or a Sandbox switch changes nothing | the toon shader, the prefab's `Body/Shadow`, or the scene `ModelStage`'s Effects slot | section 5.24 |
+| Console: `ModelStage: no VisualEffectsConfig is assigned` | the scene's `ModelStage` has an empty Effects slot | drag `Data/Config/VisualEffectsConfig.asset` into it |
+| Black Game view, endless "Blitter is already initialized" errors | URP failed to start once in this session (4 Nov: a camera drawn during a script reload) | find the first error in Editor.log; fix it, then recompile (or restart Unity) to reset URP |
+| White boxes in Edit Mode | an enabled RawImage with no texture and no material (ContentTests names it) | give it its texture or material, or switch it off in the scene |
+| A toon style looks wrong or pink | its template material in Art/Materials/ToonStyles, or the shader failed in this Unity version | pick another style; check the template's shader in the Inspector |
+| A menu screen without shadows, backdrop or post-processing | `Systems.prefab` → Ui Look empty, a switch off, or the scene not set up | section 10.10; Recreo → Tools → Apply menu look to open scene |
 | A 3D model shows its back, or is pink | the stage's yaw values changed (items 200, bins 180); pink = a material lost its shader (re-extract, URP Lit) | section 5.9 |
 | A big white box over the bins in the Editor | `UI_Bin`'s `Body/Model` was left switched on (it must start off; `BinView.Setup` turns it on) | section 5.9 |
 | A bin's lid never opens | the FBX's hinge isn't named `LidHinge` or `<NAME>_LidHinge`; or Reduce animations is on and you expected motion | section 5.9 |
@@ -2756,6 +3505,12 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-04 | **Version 1.7** (Player Settings 1.7, Android code 8; the main menu's saved version text `v1.7`), committed and pushed as "Recreo v1.7" with D58–D65 | `ProjectSettings`, `MainMenu.unity` | 323 / 323 tests |
+| 2026-11-04 | **D65, after the developer's first test of D61–D64.** (1) **Selected style settings** in the Sandbox's Visual Effects tab: the picked style's Pixel Size and all its shader values, live in Play (`ModelStage.RefreshStyles`). (2) Pixel Cel's **Pixel Size 4 → 2** ("too pixelated"). (3) **Sharper pictures no longer blurs the pixel look:** blocks are measured in normal-size texels (`_RecreoItemTexel`, `_RecreoBinTexel`) instead of Pixel Size × the current Picture Scale, and the ink width is multiplied by each camera's picture scale (`_RecreoPictureScale`, set in `beginCameraRendering`). (4) **Full bins:** the fill no longer carries over to the next level (`BinFillController.Reset` empties the bins); only sorted items fill bins (**Misses Fill Bins**, off); capacities **0 / 4 / 6** and Challenge **8** (were 0 / 4 / 3 and 4). Sections 4.1, 5.25, 5.28, 15 updated | Changed: `ModelStage`, `ItemOutline.shader`, `PixelSample.shader`, `ToonPixelCel.shader`, `ToonCelInk.shader`, `Editor/SandboxWindow.cs`, `BinFillController`, `SortingController`, `ChallengeController`, `PlayFieldConfig`, `ChallengeConfig`, `ContentTests`; assets `VisualEffectsConfig`, `Level_3`, `ChallengeConfig` | 323 / 323 tests. Full bins checked in Play (Level 2, read back); the pixel look with Sharper pictures: switched off and on during Level 2, the item and bin blocks stayed the same size (bins pixel-identical in screenshots); a template change reached all 80 model copies in Play; the Sandbox section seen in a screenshot |
+| 2026-11-04 | **D61–D64** (the developer's requests). **D61:** a new default toon style, **Recreo Pixel Cel** (three tones, a limited palette, a crisp rim, ink), drawn in coarse pixels through the global `_RecreoPixelSize` (the style's new Pixel Size); ink outlines on the UI of every screen (`UiSoftShadow` marks 3–4, TMP outline on titles; `UiSoftShadow` on `UI_Button`; the decor tool run on Gameplay and Challenge). **D62:** the Freeze button is a circle that fills with icy liquid (`Recreo/UI/Liquid Fill`) and glows, shines (UIEffect) and sparkles (UI Particle) when ready; the ring was removed. **D63:** a red glow flashes on a wrong bin and the guide's hint is a green glow (`ModelGlowView`) instead of the yellow rectangle. **D64: full bins**: in Levels 2–3 and Challenge a bin fills after 4 / 3 / 4 items, refuses drops, and is emptied by a 0.5 s hold and one skill check round (game paused); a placeholder dirt tint until the dirty and full models exist. Packages installed: UIEffect, UI Particle, SoftMaskForUGUI, Unity Recorder. New sections 5.25–5.28; sections 2 (posterize, point sampling, press and hold, a ring from a signed distance), 3.3 (`BinFilled`, `BinEmptied`), 4.1, 5.22, 15 updated | New: `ToonPixelCel.shader`, `PixelSample.shader`, `LiquidFill.shader`, `M_PixelSample`, `M_LiquidFill`, `M_UiSparkle`, `TS_RecreoPixelCel`, `UI_SparkleBurst.prefab`, `ModelGlowView`, `BinFill`, `BinFillController`, `BinFillTests`. Changed: `VisualEffectsConfig`, `ModelStage`, `ItemOutline.shader`, `UiShadowed.shader`, `UiSoftShadow`, `UiTextShadow`, `UiLookConfig`, `MenuLookTool`, `HudView`, `FreezeController`, `BinView`, `Bins`, `SkillCheckPanelView`, `ItemFieldPresenter`, `SortingController`, `ChallengeController`, both installers, `LevelData`, `ChallengeConfig`, `PlayFieldConfig`, `CategoryCatalog`, `AudioConfig`, `GameAudio`, `GameplayEvents`, `TextKeys`, `ContentTests`; the string tables, `UI_Bin`, `UI_Button`, `UI_SkillCheckPanel`, Levels 1–3, Gameplay, Challenge, MainMenu | Compiles; **tests and Play checks not done yet** (the Editor closed as the test run started), so every new check is 🧪 or ⚠️. Malay strings are drafts |
+| 2026-11-04 | **D60: toon style dropdown, the main menu visible in Edit Mode, tidy folders** (the developer's request, passed on from a Gemini-written prompt). A **Selected Style** dropdown in the Sandbox's Visual Effects tab: Recreo Toon, the new **Recreo Cel + Ink** (two tones, ink outline), **Unity Toon Shader** (official package), **NiloCat Toon Lit** (MIT, copied to ThirdParty), **DELTation Toon** (MIT package, no outline), None; each from a template material, switched live. The main menu's four 3D bins became **permanent rigs** with saved render textures, so Edit Mode shows them; the backdrops, shadows, title shadows and the version text are saved too (no more white boxes or "v1.5"). Materials moved to Art/Materials, the profile to Art/PostProcessing; the Blender working folder to BlenderSource/ and the retired items to Archive/, both outside Assets. New sections 5.24.1 and the D60 part of 10.10; sections 1.2, 2, 10.6, 15, 16 updated | New: `Gameplay/View/ModelRig.cs`, `Common/UiLookSource.cs`, `Editor/ToonStylePopupDrawer.cs`, `Art/Shaders/ToonCelInk.shader`, `Art/Materials/ToonStyles/TS_*.mat` (5), `Art/RenderTextures/RT_MenuBin_*` (4), `Art/Materials/Fonts/* Title Shadow.mat`, `Assets/ThirdParty/` (NiloCat files, three SOURCE.md). Changed: `VisualEffectsConfig` (`ToonStyle`, styles, `selectedStyle`), `ModelStage` (`ToonCopy` per style, `AdoptRig`, public `FrameBin` and `Bounds`), `MenuBinView`, `MainMenuInstaller`, `UiSoftShadow`, `MenuLookTool` (saved materials, title presets, Rebuild main menu bin rigs), `ContentTests`, `VisualEffectsTests`, `UiLookConfig` (tooltip). Packages: `com.unity.toonshader`, `com.deltation.toon-shader`. Moved: the four `M_*.mat`, `MenuPostProfile`, `Recreo3DAsset`, `_Retired` | Display only. 312 / 312 tests. Every style seen in Level 3 and Cel + Ink on the menu rigs in Play; Edit Mode checked by rendering the camera directly (the Game view doesn't redraw while Unity is in the background). A first version broke URP for the session (see 10.10's lesson) and was fixed |
+| 2026-11-03 | **Menu look (D59)**, the developer's request, on every menu screen, each effect with its own switch in a new **Menu Look** tab of the Sandbox: **soft UI shadows** (a shadow quad added to each button's, card's and row's own mesh, drawn as a soft rounded rectangle or a blurred copy of the picture; TextMeshPro underlay on titles), a **backdrop** (vignette and gradient over the background), **live 3D bins** on the main menu (with D58's effects; the lid pops when a bin wiggles) and **post-processing** (the menu canvases drawn by their camera; a Volume with Color Adjustments and Bloom). All on. A new editor tool applies the look to a scene and can be run again after the art is replaced. v1.6 was pushed to GitHub first. New section 10.10; sections 2, 4.1, 10.5, 15, 16 updated | New: `Data/UiLookConfig.cs` + `UiLookConfig.asset`, `Data/Config/MenuPostProfile.asset`, `Common/UiSoftShadow.cs`, `UiShadowGeometry.cs`, `UiTextShadow.cs`, `BackdropView.cs`, `MenuPostView.cs`, `MainMenu/MenuBinView.cs`, `Art/Shaders/UiShadowed.shader` + `M_UiShadowed.mat`, `Backdrop.shader` + `M_Backdrop.mat`, `Editor/MenuLookTool.cs`, `UiLookTests`. Changed: `SystemsInstaller`, `MainMenuInstaller`, `MenuIdleMotion`, `SandboxWindow`, `Recreo.Editor.asmdef` (UI, TextMeshPro, URP), `ContentTests`. Assets: `Systems.prefab`, the six menu scenes, `UI_AchievementRow`, `UI_LeaderboardRow`, `UI_GuideCard`, `UI_CategoryCard` | Display only; no rule changed. The config is Data registered as a service and read by small cosmetic helpers (UNITY_ARCHITECTURE §14, like `LocalizedText`). 308 / 308 tests. Seen in Play Mode on all six menu screens, on and off; not yet with a real mouse, on a phone or in the Web build |
+| 2026-11-03 | **Visual effects for the 3D items and bins (D58)**, the developer's request, each with its own switch in a new **Visual Effects** tab of the Sandbox: **toon shading** (the models' URP Lit materials swapped at run time for copies on a new `Recreo/3D/Toon` shader: flat bands of light, a rim, a crisp highlight), **studio lighting** (a back light behind the models and a studio reflection made in code), **sharper pictures** (render textures drawn 2 × bigger with mipmaps, the timer outline kept the same thickness) and **soft shadows** (a blurred copy of each item's and bin's shape behind it). All on by default. Screen-wide effects (background blur, vignette, colour grading, particles) wait for the final 2D art. New section 5.24; sections 2 (shaders and toon shading, rim light, cubemaps, supersampling and mipmaps), 4.1, 5.9, 5.14, 6.5, 15, 16 updated. v1.6 had been committed earlier the same day | New: `Data/VisualEffectsConfig.cs` + `Data/Config/VisualEffectsConfig.asset`, `Gameplay/View/ModelShadowView.cs`, `Gameplay/View/StudioReflection.cs`, `Art/Shaders/Toon.shader`, `Art/Shaders/SoftShadow.shader` + `M_SoftShadow.mat`, `VisualEffectsTests`. Changed: `ModelStage` (`ModelSlot.PixelScale`), `DraggableItemView`, `BinView`, `Editor/SandboxWindow.cs`, `ContentTests`. Assets: `UI_ItemCard` and `UI_Bin` (`Body/Shadow`), `Gameplay` and `Challenge` (`ModelStage` → Effects, new `BackLight`) | Views only: no game rule changed. The values are Data read live, as `UNITY_ARCHITECTURE.md` §9 asks; the shadows read the config through the stage (§14's renderer exception). 301 / 301 tests. Seen in Play Mode (Level 3, Challenge) on and off; not yet on a phone or in the Web build |
 | 2026-10-31 | No game change. **Windows build of v1.6** made for the developer's lecturer (`Builds/Windows_v1.6/Recreo.exe`, 136.4 MB; zip `Builds/Recreo_v1.6_Windows.zip`, 52.7 MB). Section 10.6 now explains how to make a Windows build and what to tell a tester | `GAME_SYSTEMS.md`, `DEVELOPMENT_LOG.md` (Iteration 17) | 0 errors, 0 warnings; the build started and reached Level 1; the developer tests the rest |
 | 2026-10-31 | **v1.6, after the developer's first play: the skill check becomes a quick-time event (D56), the Freeze meter (D57), the empty leaderboard text (defect 21).** The Perfect drop ring on the bins is gone (too little time, hidden by the dragged item). Instead a gold token appears now and then (each level's count, window and lifetime in the Sandbox; Challenge by chance with a cooldown); tapping it pauses the game for 5 skill check rounds (Space or tap, each harder); the hits give a points multiplier for the next 5 sorts (×1.2 to ×2) and in Challenge +1 s each; sounds for the token, each hit or miss and the result. The Freeze button is always shown during play with a ring that fills a fifth per first-try sort, greyed until full, pulsing when ready, draining while it runs. The empty Leaderboard no longer says to choose a nickname first. Section 5.20 rewritten; sections 2, 3.3, 3.5, 4.1, 5.2, 5.14, 5.22, 6.2, 6.3, 6.5, 6.10, 10.6, 15, 16 updated | New: `Gameplay/Model/SkillCheckSeries.cs` (`SkillCheckSettings`), `SkillTokenSchedule.cs`, `SkillMultiplier.cs`, `Gameplay/Controller/SkillCheckController.cs`, `Gameplay/View/SkillTokenView.cs`, `SkillCheckPanelView.cs`, `SkillCheckSeriesTests`, `SkillTokenScheduleTests`, `SkillMultiplierTests`, prefabs `UI_SkillToken`, `UI_SkillCheckPanel`, 4 Kenney sounds. Changed: `SkillCheck`, `SkillRingView` (comments), `BinView` (ring and drag events removed), `ItemFieldPresenter` (no bin check; `FreeSpot`), `LevelModel`, `ChallengeModel`, `SortResult`, `FreezeCharge`, `FreezeController`, `HudView` (`FreezeMeter`, `ShowMultiplier`, `SetPauseEnabled`), `SortingController`, `ChallengeController`, both installers, `LevelData`, `ScoringConfig`, `ChallengeConfig`, `PlayFieldConfig`, `AudioConfig`, `GameAudio`, `GameplayEvents`, `TextKeys`, tests. Assets: `UI_Bin` (SkillRing deleted), `Gameplay` and `Challenge` (token, overlay, meter, multiplier label), the levels and configs, `AudioConfig.asset`, both string tables (198 each) | The rules are plain C# (tested); `SkillCheckController` is shared by both modes like `FreezeController`, and each mode decides when a token is due and what the hits are worth. The pause is a real `timeScale` pause; the check runs on real time from the installers' `Update`. 294 / 294 tests. Seen in Play Mode (Level 1 and Challenge, English and Malay) with presses sent from code |
 | 2026-10-31 | **v1.6: End Game, the nickname on the Challenge end card, and four play-field extras** (the developer's requests, D49–D54). The pause card's Menu became **End Game**: a level ends with results ("Level Ended", items left missed, no bonus, not a finish), a Challenge run ends like 0:00. Change nickname left the Leaderboard screen; a player with no nickname is asked when a Challenge run ends. **Perfect drop:** a ring on the hovered bin's lid; letting go in its green zone gives +3 points or +2 s. **Mystery item:** a dark silhouette that reveals itself when pointed at; +5 points or +1 s on a first try. **Freeze:** 5 first-try sorts in a row earn a snowflake button (or F) that stops every item's countdown for 3 s. **Rescue:** a missed item can be tapped while it flies to its bin; it comes back for 3 s and earns half. New sections 5.19–5.23; sections 2, 3.3, 3.5, 4.1, 5.2, 5.13, 5.14, 6.2, 6.3, 6.5, 6.10, 15, 16 updated | New: `Gameplay/Model/SkillCheck.cs`, `FreezeCharge.cs`, `Gameplay/View/SkillRingView.cs`, `Gameplay/Controller/FreezeController.cs`, `SkillCheckTests`, `FreezeChargeTests`, `Art/Placeholder/PH_Ring.png`, `PH_Snowflake.png` (generated), 5 Kenney sounds in `Audio/SFX/`. Changed: `LevelModel`, `LevelResult`, `ChallengeModel`, `SortResult`, `FieldItem`, `ItemField`, `ScoringConfig`, `ChallengeConfig`, `PlayFieldConfig`, `AudioConfig`, `GameAudio`, `GameplayEvents`, `ItemFieldPresenter`, `SortingController` (rewritten), `ChallengeController`, `LevelFlowController`, `PauseController`, `PauseView`, `AchievementTracker`, `BinView`, `DraggableItemView`, `HudView`, `ResultsView`, `LeaderboardView`, `LeaderboardController`, `LeaderboardInstaller`, `GameplayInstaller`, `ChallengeInstaller`, `TextKeys`, `ItemOutline.shader`, `Recreo.asmdef` (Input System), tests. Assets: `UI_PausePanel`, `UI_Bin` (SkillRing), `Gameplay` and `Challenge` (FreezeButton; Challenge also NicknamePanel), `Leaderboard` (button and panel deleted), the three config assets, `AudioConfig.asset`, both string tables (192 each) | The rules are plain C# models (tested with fixed rolls); controllers ask them and tell the views; sounds go through five new EventBus messages; End Game reaches the flow through a `PauseController` event wired by each installer. Every number is in a config asset and shows in the Sandbox. 259 / 259 tests. Seen in Play Mode (End Game, nickname, Perfect drop, Mystery, Freeze, Rescue; English and Malay) with pointer events sent from code; not yet with a real mouse, finger or the F key, and the sounds not heard |

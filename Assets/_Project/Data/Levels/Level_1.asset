@@ -29,6 +29,7 @@ MonoBehaviour:
   skillTokenFrom: 0.3
   skillTokenTo: 0.7
   skillTokenSeconds: 5
+  binCapacity: 0
   settingKey: setting.campus
   background: {fileID: 21300000, guid: 5d6d3d6a86f8784458bda681b6ebb54f, type: 3}
   factKey: fact.level1

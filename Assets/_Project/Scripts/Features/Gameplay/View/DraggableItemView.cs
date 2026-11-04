@@ -30,6 +30,8 @@ namespace Recreo.Gameplay
         [SerializeField] Image icon;
         [Tooltip("The outline shader's material (Recreo/UI/ItemOutline). Each card makes its own copy.")]
         [SerializeField] Material outlineMaterial;
+        [Tooltip("The soft shadow behind the 3D model (Body/Shadow, D58). Optional.")]
+        [SerializeField] ModelShadowView shadow;
         [Tooltip("The name bubble above the item.")]
         [SerializeField] CanvasGroup bubble;
         [SerializeField] TMP_Text nameLabel;
@@ -87,6 +89,9 @@ namespace Recreo.Gameplay
         ModelStage stage;
         ModelSlot slot;
         Material outline;
+        float outlineWidth = -1f;
+        float edgeStrength;
+        float edgeWidth;
 
         public event Action<DraggableItemView> DragStarted;
         public event Action<DraggableItemView> DragEnded;
@@ -130,7 +135,11 @@ namespace Recreo.Gameplay
         }
 
         /// The scene's model stage (set by ItemLayerView). Without one the item shows its flat picture.
-        public void UseStage(ModelStage modelStage) => stage = modelStage;
+        public void UseStage(ModelStage modelStage)
+        {
+            stage = modelStage;
+            if (shadow != null) shadow.UseStage(modelStage);
+        }
 
         public void SetHome(Vector2 anchoredPosition)
         {
@@ -160,6 +169,7 @@ namespace Recreo.Gameplay
                 if (outline == null && outlineMaterial != null) outline = new Material(outlineMaterial);
                 if (outline != null) outline.SetFloat(SilhouetteId, 0f);
                 model.material = outline;
+                ApplyOutlineStyle();
                 shownFill = -1f;
                 SetTimeLeft(1f, Color.white);
             }
@@ -189,11 +199,22 @@ namespace Recreo.Gameplay
         /// The timer outline's thickness and its dark edge (PlayFieldConfig). Does nothing for a flat picture.
         public void SetOutlineStyle(float width, float edgeStrength, float edgeWidth)
         {
-            if (outline == null) return;
+            outlineWidth = width;
+            this.edgeStrength = edgeStrength;
+            this.edgeWidth = edgeWidth;
+            ApplyOutlineStyle();
+        }
 
-            outline.SetFloat(OutlineWidthId, width);
+        // The widths are in texels of a normal-size picture; a picture drawn bigger (Sharper pictures, D58) has more
+        // texels, so they are multiplied by its scale and the outline looks the same on screen.
+        void ApplyOutlineStyle()
+        {
+            if (outline == null || outlineWidth < 0f) return;
+
+            var scale = slot != null ? slot.PixelScale : 1f;
+            outline.SetFloat(OutlineWidthId, outlineWidth * scale);
             outline.SetFloat(EdgeAlphaId, edgeStrength);
-            outline.SetFloat(EdgeWidthId, edgeWidth);
+            outline.SetFloat(EdgeWidthId, edgeWidth * scale);
         }
 
         /// The timer outline (D48): fractionLeft is the item's time left ÷ its lifetime; the outline empties

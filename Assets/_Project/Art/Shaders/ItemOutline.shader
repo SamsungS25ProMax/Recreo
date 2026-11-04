@@ -65,7 +65,7 @@ Shader "Recreo/UI/ItemOutline"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 3.0
 
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
@@ -103,6 +103,30 @@ Shader "Recreo/UI/ItemOutline"
             fixed4 _SilhouetteColor;
             float4 _ClipRect;
 
+            // D61: the intentional low resolution. Global, set by ModelStage from the toon style (1 = off): the
+            // picture is read on a grid of this many texels, so the item shows crisp square pixels, and the timer
+            // outline (worked out from the same reads) is pixel-art too. Gradients are passed in so the mip level
+            // stays right when it is off (Sharper pictures' mipmaps) and level 0 is used when it is on.
+            // _RecreoItemTexel (global, ModelStage) is one texel of a normal-size item picture, so a picture drawn
+            // bigger (Sharper pictures) still shows blocks of the same size; without it, the texture's own texel.
+            float _RecreoPixelSize;
+            float4 _RecreoItemTexel;
+            static float2 gDx;
+            static float2 gDy;
+
+            float2 Snap(float2 uv)
+            {
+                float2 texel = _RecreoItemTexel.x > 0.0 ? _RecreoItemTexel.xy : _MainTex_TexelSize.xy;
+                float2 block = texel * max(_RecreoPixelSize, 1.0);
+                return (floor(uv / block) + 0.5) * block;
+            }
+
+            fixed4 Sample(float2 uv)
+            {
+                bool pixel = _RecreoPixelSize > 1.5;
+                return tex2Dgrad(_MainTex, pixel ? Snap(uv) : uv, pixel ? float2(0, 0) : gDx, pixel ? float2(0, 0) : gDy);
+            }
+
             v2f vert(appdata_t v)
             {
                 v2f o;
@@ -124,26 +148,30 @@ Shader "Recreo/UI/ItemOutline"
                 {
                     float angle = i * 0.39269908; // 2 pi / 16
                     float2 dir = float2(cos(angle), sin(angle));
-                    a = max(a, tex2D(_MainTex, uv + dir * step).a);
-                    if ((i & 1) == 0) a = max(a, tex2D(_MainTex, uv + dir * step * 0.5).a);
+                    a = max(a, Sample(uv + dir * step).a);
+                    if ((i & 1) == 0) a = max(a, Sample(uv + dir * step * 0.5).a);
                 }
                 return a;
             }
 
             fixed4 frag(v2f i) : SV_Target
             {
-                fixed4 tex = tex2D(_MainTex, i.texcoord);
+                gDx = ddx(i.texcoord);
+                gDy = ddy(i.texcoord);
+                // With the low resolution on, every pixel of a block is worked out at the block's centre.
+                float2 uvMain = _RecreoPixelSize > 1.5 ? Snap(i.texcoord) : i.texcoord;
+                fixed4 tex = Sample(uvMain);
                 // A mystery item (D52) is painted as a silhouette; the colour stays premultiplied by its alpha.
                 tex.rgb = lerp(tex.rgb, _SilhouetteColor.rgb * tex.a, _Silhouette);
 
                 // Angle around the centre, clockwise from 12 o'clock, as 0 to 1.
-                float2 d = i.texcoord - 0.5;
+                float2 d = uvMain - 0.5;
                 float turn = frac(atan2(d.x, d.y) / 6.2831853 + 1.0);
                 float shown = step(1.0 - _Fill, turn) * step(0.001, _Fill);
 
-                float inner = saturate(Neighbours(i.texcoord, _OutlineWidth));
+                float inner = saturate(Neighbours(uvMain, _OutlineWidth));
                 float ring = inner * (1.0 - tex.a) * shown * _OutlineColor.a;
-                float outer = _EdgeAlpha > 0 ? saturate(Neighbours(i.texcoord, _OutlineWidth + _EdgeWidth)) : 0;
+                float outer = _EdgeAlpha > 0 ? saturate(Neighbours(uvMain, _OutlineWidth + _EdgeWidth)) : 0;
                 float edge = saturate(outer - inner) * (1.0 - tex.a) * shown * _EdgeAlpha;
 
                 fixed4 c;

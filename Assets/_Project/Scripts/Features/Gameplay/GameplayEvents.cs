@@ -1,3 +1,5 @@
+using Recreo.Data;
+
 namespace Recreo.Gameplay
 {
     /// Published on the EventBus when a play starts (Level 1, or a Challenge run). Achievements reset their
@@ -91,6 +93,20 @@ namespace Recreo.Gameplay
 
     /// Published when the player catches a missed item and gives it a second chance (D54), for its sound.
     public readonly struct ItemRescued { }
+
+    /// Published when a bin becomes full (D64), for its sound.
+    public readonly struct BinFilled
+    {
+        public readonly WasteCategory Category;
+        public BinFilled(WasteCategory category) => Category = category;
+    }
+
+    /// Published when the player empties a full bin with its skill check (D64), for its sound.
+    public readonly struct BinEmptied
+    {
+        public readonly WasteCategory Category;
+        public BinEmptied(WasteCategory category) => Category = category;
+    }
 
     /// Published on the EventBus when the streak message appears (D32).
     public readonly struct StreakReached

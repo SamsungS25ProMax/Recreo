@@ -17,6 +17,8 @@ namespace Recreo.Systems
     {
         [SerializeField] AchievementToastView toast;
         [SerializeField] WasteItemCatalog items;
+        [Tooltip("How the menus look (D59): registered as a service so the menus' shadow, backdrop, 3D bin and post-processing helpers can read it.")]
+        [SerializeField] UiLookConfig uiLook;
         [SerializeField] string achievementsPrefsKey = "achievements.unlocked";
         [SerializeField] string recyclingGuidePrefsKey = "recyclingGuide.unlocked";
         [SerializeField] string challengeBestPrefsKey = "challenge.best";
@@ -40,6 +42,8 @@ namespace Recreo.Systems
             Services.Register<IPersonalBestStore>(new PlayerPrefsPersonalBestStore(personalBestsPrefsKey));
             Services.Register<ILeaderboardStore>(new PlayerPrefsLeaderboardStore(leaderboardPrefsKey));
             Services.Register<IPlayerProfileStore>(new PlayerPrefsPlayerProfileStore(nicknamePrefsKey, journeyFinishedPrefsKey));
+            if (uiLook != null) Services.Register(uiLook);
+            else Debug.LogWarning("SystemsInstaller: 'uiLook' is not assigned in the Inspector; the menus show no visual effects.");
 
             tracker = new AchievementTracker(store);
             tracker.Unlocked += id => toasts?.Enqueue(id);

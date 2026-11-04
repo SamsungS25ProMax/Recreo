@@ -14,7 +14,7 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 ## Project at a glance (read this first)
 
-*Updated 2026-10-31, end of session (after the Windows v1.6 build and a handover check). A self-contained summary for a new chat session, or for reading this file outside the Unity
+*Updated 2026-11-04, end of the evening session (**v1.7 committed and pushed** on 4 Nov as "Recreo v1.7": D58–D65, Iterations 18–22; 323 / 323 unit tests; full bins and the pixel look checked in Play). A self-contained summary for a new chat session, or for reading this file outside the Unity
 project (for example in the report folder). The details are in the sections it points to.*
 
 **What Recreo is.** The developer's UiTM final-year project (BSc Multimedia Computing): a 2D drag-and-drop
@@ -39,7 +39,22 @@ top of **v1.5** (29 Oct, Iteration 13: 3D items and bins, `GAME_UPDATE_2026-10-2
 Iteration 14). **All three were committed on 3 Nov 2026 as "Recreo v1.6"** (the developer's request; they push it themselves). v1.6: End Game in the pause menu (D49), the nickname asked on the
 Challenge end card (D50), and four play-field extras: a Skill check quick-time event (D56, which replaced the first
 version, the Perfect drop, D51, after the developer played it), Mystery items (D52), Freeze with a meter (D53, D57)
-and Rescue (D54). v1.4 was committed and pushed on 29 Oct as "Recreo v1.4" (`aa737ee`, with the v1.3 work). v1.4's step 7
+and Rescue (D54). **v1.7 (3–4 Nov, committed and pushed on 4 Nov 2026 as "Recreo v1.7"; Player Settings 1.7, Android code 8):** visual effects for the 3D items and bins (D58): toon
+shading, studio lighting, sharper pictures and soft shadows, each switchable in the Sandbox's Visual Effects tab, all on
+by default; and the **menu look** (D59): soft shadows under buttons, cards, rows and titles, a vignette and gradient over
+the background, live 3D bins on the main menu and post-processing, on every menu screen, each switchable in the
+Sandbox's Menu Look tab. **4 Nov (D60):** a toon style dropdown with five shaders to test (two of this project's, three
+downloaded), the main menu fully visible in Edit Mode (permanent 3D bin rigs, saved materials, the version text) and
+the asset folders tidied. **Later on 4 Nov (D61–D64):** a new default toon style, **Recreo Pixel Cel** (a refined Cel +
+Ink drawn in coarse, deliberate pixels), with matching ink outlines on the UI of every screen (D61); the Freeze button
+as a circle that fills with icy liquid and glows when ready (D62); a red glow on a wrong bin and a green glow on the
+guide's hint instead of the yellow rectangle (D63); and **full bins** (D64): in Levels 2–3 and Challenge a bin fills
+after 4 / 3 / 4 items, refuses drops, and is emptied by holding it and passing one skill check round. Four free packages
+were installed (UIEffect, UI Particle, SoftMaskForUGUI, Unity Recorder). **Evening of 4 Nov (D65, after the developer
+played D61–D64):** the Sandbox's Visual Effects tab shows the picked style's own settings (Pixel Size and every shader
+value, live); Pixel Cel's Pixel Size 4 → 2 ("too pixelated"); Sharper pictures no longer blurs the pixel look; full
+bins no longer carry over between levels, only sorted items fill them (misses don't), and the capacities are
+**0 / 4 / 6** for the levels and **8** for Challenge. v1.6 was **pushed to GitHub** on 3 Nov, v1.7 on 4 Nov (at the developer's request, pushed by Claude). v1.4 was committed and pushed on 29 Oct as "Recreo v1.4" (`aa737ee`, with the v1.3 work). v1.4's step 7
 (builds and phone checks) and step 8 (final logs) are **on hold** (the developer's choice, 29 Oct).
 
 **The game as built (v1.6).**
@@ -79,25 +94,49 @@ and Rescue (D54). v1.4 was committed and pushed on 29 Oct as "Recreo v1.4" (`aa7
 **Code and quality.** Loosely coupled layers: data (ScriptableObjects), models (plain C#), passive views, controllers,
 and one installer per scene, with an event bus between features (`UNITY_ARCHITECTURE.md`). Every value that changes
 how the game looks or plays can be tuned by hand in the Inspector, all in one window, **Recreo → Sandbox** (30 Oct
-2026; `UNITY_ARCHITECTURE.md` §9). 294 automated unit tests pass (31 Oct 2026), and the features have been checked in Play Mode in the Editor (§A10, which also lists what hasn't:
+2026; `UNITY_ARCHITECTURE.md` §9). 323 automated unit tests pass (4 Nov 2026, after D65), and the features have been checked in Play Mode in the Editor (§A10, which also lists what hasn't:
 a real mouse or touch drag, the F and Space keys, the sounds by ear, anything on a phone, the 3D frame time on Web and Android). **A Windows build of
 v1.6 exists** (31 Oct 2026, `Builds/Windows_v1.6/Recreo.exe`, zipped as `Builds/Recreo_v1.6_Windows.zip`, 52.7 MB),
 made for the developer to send to their lecturer to test; the older Windows v1.2 build is kept. No Web or Android
 build yet.
 
 **What comes next.**
+0. **(3–4 Nov)** The developer looks at the visual effects (D58) and picks a toon style from the dropdown (D60: Recreo →
+   Sandbox → Visual Effects → Selected Style, during a level or Challenge), and the menu look (D59: the Menu Look tab),
+   and says which to keep (v1.7 is committed with everything on; dropping an effect is a later change). Next after that: the **tutorial
+   level** the developer plans (not designed yet: ask what it should teach and how it fits the flowchart before
+   building; it may also answer §C3 idea 13).
 1. The developer tests v1.5 and v1.6 (in the Editor and in the Windows v1.6 build, which they are sending to their
-   lecturer) and says when to commit them (don't commit before). The developer said on 31 Oct: "I'll test it myself,
+   lecturer). v1.6 was committed on 3 Nov at their request. The developer said on 31 Oct: "I'll test it myself,
    I don't report anything that mean it's good": no report from them means no problem was found; don't re-test what
    they are testing unless asked.
 2. The Web and Android builds and the phone checks (v1.4 step 7, on hold; a Windows build of v1.6 was made on 31 Oct
    for the lecturer): the developer's phone (touch, keyboard, layout, Android Back button) and the 3D frame time.
 3. The final logs pass (v1.4 step 8, on hold).
-4. Then the beta test (December) and Chapters 4–6. Next free decision number: D58.
+4. Then the beta test (December) and Chapters 4–6. Next free decision number: D66.
 
-**Open threads (end of the 31 Oct session).**
-- **Nothing is half-built.** The code compiles, 294 / 294 tests pass, every scene and prefab is saved, and the docs
-  describe the game as it is. No Unity object or script is waiting to be wired.
+**Open threads (end of the 3 Nov session).**
+- **D61–D65 (Iterations 21–22) are built and tested, and committed and pushed with the rest of v1.7 on 4 Nov.** The developer played D61–D64 on 4 Nov and
+  reported four things, all fixed in D65 (Iteration 22): Pixel Cel too pixelated, Sharper pictures making it blurrier,
+  the bin fill carrying over between levels, and bins filling too fast; they also asked for a setting for each shader
+  (Sandbox → Visual Effects → *Selected style settings*). 323 / 323 Edit Mode tests pass; full bins (filling, refusal,
+  the check, a miss, a hit, the reset between levels, misses not counting) and the pixel look with Sharper pictures
+  were checked in Play from code. **Not seen by Claude yet:** the red/green bin glows, the Freeze liquid, the UI ink,
+  a real mouse hold (the developer has played them and reported nothing about them). The soft list edges
+  (SoftMaskForUGUI) are planned but not applied. **Next:** the developer's verdict on the new numbers (capacities
+  0 / 4 / 6 / 8, Pixel Size 2); a Windows v1.7 build if the lecturer should see it.
+- **The toon styles (D60).** The dropdown defaults to Recreo Toon. Three styles come from outside (Unity Toon Shader,
+  NiloCat Toon Lit, DELTation Toon), with their licences in `Assets/ThirdParty/*/SOURCE.md`; if the developer drops a
+  style, remove its package or folder and its template too. DELTation has no outline (needs a renderer feature).
+- **The menu look (D59).** On all six menu screens, all on; the developer compares the switches in the Sandbox's Menu
+  Look tab. After the final 2D art replaces a menu screen, run Recreo → Tools → Apply menu look to open scene again.
+  The developer was working in the Editor at the same time on 3 Nov (they raised `PlayFieldConfig` → Outline Width to
+  12.16 and set a new Level 1 best); both were left as they are.
+- **The visual effects (D58).** Built and on by default; the developer compares them in the Sandbox. Screen-wide
+  effects (background blur, vignette, colour grading) and particle effects were deliberately left for after the final
+  2D art (§C3 ideas 14–16). The Recycling Guide and How to Play still show the Blender renders, which don't have the
+  toon look (re-render them once the look is settled, idea 16).
+- **The tutorial level** (the developer's plan, 3 Nov): not designed yet.
 - **The lecturer's test.** The developer is sending `Builds/Recreo_v1.6_Windows.zip` to their lecturer. Feedback will
   come through the developer (perhaps as a `GAME_UPDATE_*.md` file, like the supervisor's). Treat it like supervisor
   feedback: plan it, ask what's unclear, record new decisions from D58, and make a new build with a new version
@@ -110,7 +149,8 @@ build yet.
 - **All `GAME_UPDATE_*.md` files are applied** (10-19 in Iteration 11, 10-22 in Iteration 12, 10-24 in Iteration 13;
   10-11 is historical). A newer one is new work.
 
-**Waiting on the developer:** their lecturer's feedback on the Windows v1.6 build; an answer on explaining the v1.6
+**Waiting on the developer:** which visual effects (D58), menu effects (D59) and toon style (D60, D61) to keep; how full bins (D64) feel and the Blender bins with logos, dirty and full versions (the prompt is in `BlenderSource/PROMPT_bins_v3_logos_dirty_full.md`); and the go-ahead to commit them; the tutorial level's
+design; their lecturer's feedback on the Windows v1.6 build; an answer on explaining the v1.6
 extras in How to Play (§C3 idea 13); testing v1.5 (the 3D items and bins, the timer outline, the lids) and v1.6 (End Game,
 the nickname on the Challenge end card, the skill check, Mystery, Freeze and its meter, Rescue, with a real mouse and
 the F and Space keys) and
@@ -119,7 +159,7 @@ including the six new items) and item classifications; their own beta-test notes
 build.
 
 **Where to look.** Live status and every session's notes: §A3 (*Current status*, then the latest iteration).
-Decisions D1–D57: §A6. ARCS mapping: §A9. Scripts: §A4. Storyboard trace: §A7. Assets and licences: §A8. Tests: §A10. Future work: §C3.
+Decisions D1–D64: §A6. ARCS mapping: §A9. Scripts: §A4. Storyboard trace: §A7. Assets and licences: §A8. Tests: §A10. Future work: §C3.
 In the Unity project also: `GAME_SYSTEMS.md` (how every mechanic works, for the developer), `REPORT_CHANGES.md`,
 `UNITY_ARCHITECTURE.md`, `CLAUDE.md` (rules for AI sessions).
 
@@ -206,22 +246,47 @@ Version numbers, shown bottom-left on the main menu (read from Player Settings �
 | v1.3 | 2026-10-17 | New main menu with a mode choice, lower bins, items that appear and disappear (feedback at the bins, names on hover, countdown, streak), item photos, sound effects; on 18 Oct (before the developer's test and commit) a sound slot for every event and Retry Level; on 22 Oct the Level 2 fact from the refined report (D36). Android version code 4 | 7–11 |
 | v1.4 | 2026-10-29 | Background music; UI animation with a Reduce animations setting (D37); personal bests and rank titles (D38); a contamination meter on each bin (D39); Challenge combo and golden item (D40); nickname and device-only leaderboard (D41); pause menu Restart and Settings (D42); results buttons Menu, Retry, Next (D43); sound sliders (D44). Android version code 5. Committed with the v1.3 work on 29 Oct; builds (step 7) on hold | 12 |
 | v1.5 | 2026-10-29 | 3D items and bins (D46, D48): spinning items, a timer outline instead of the card and blink, bin lids that open on drag-over; six items swapped (D45); the Blender item pictures; the contamination rate and bin meters removed (D47); golden items last 60 % of the time (D40). Android version code 6. Committed with v1.6 on 3 Nov | 13 |
+| v1.7 | 2026-11-04 | Visual effects for the 3D items and bins (D58): toon shading, studio lighting, sharper pictures, soft shadows; the menu look (D59): UI shadows, backdrop, live 3D menu bins, post-processing; each switchable in the Sandbox; on 4 Nov a toon style dropdown, the main menu visible in Edit Mode, tidy folders (D60); later on 4 Nov the Recreo Pixel Cel style and UI ink (D61), the Freeze liquid meter (D62), bin glows (D63) and full bins (D64); in the evening per-style settings in the Sandbox, the Sharper pictures fix and the full-bin fixes (D65). Android version code 8. Committed and pushed on 4 Nov 2026 as "Recreo v1.7". No build yet | 18–22 |
 | v1.6 | 2026-10-31 | End Game in the pause menu (D49); the nickname asked on the Challenge end card, Change nickname removed (D50); a skill check quick-time event (D56, replacing the Perfect drop, D51), Mystery items (D52), Freeze with a meter (D53, D57), Rescue a missed item (D54). Android version code 7. Committed on 3 Nov 2026 as "Recreo v1.6" (with v1.5 and Iteration 14's sandbox). Windows build made on 31 Oct for the lecturer (Iteration 17) | 15–17 |
 
 Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
 
-**As of 2026-10-31, after Iteration 17 (the Windows v1.6 build). v1.4's steps 7–8 (builds, final logs) are on hold.**
+**As of 2026-11-04, after Iteration 22 (v1.7 committed and pushed; D58–D65 tested). v1.4's steps 7–8 (builds, final logs) are on hold.**
 
-- **Version:** v1.6 (Player Settings → Version 1.6, Android version code 7; set 31 Oct 2026). Chapter 3's wireframes
+- **Version:** v1.7 (Player Settings → Version 1.7, Android version code 8; set 4 Nov 2026, with the main menu's saved version text). Chapter 3's wireframes
   come from v1.3 screenshots.
 - **Git:** "Recreo v1.4" (`aa737ee`) committed and pushed on 29 Oct 2026 at the developer's request (Iterations 7–12).
   **"Recreo v1.6" committed on 3 Nov 2026** at the developer's request, with v1.5 (Iteration 13), the sandbox
   (Iteration 14) and v1.6 (Iterations 15–17); the developer pushes it themselves. The `Archive/` folder at the project
   root (outside `Assets`: the archived item assets, photos and contamination scripts) went into that commit as a
-  backup. Don't commit or push later work until the developer says so.
-- **Unit tests:** 294 / 294 Edit Mode tests pass (2026-10-31, after Iteration 16).
+  backup. **Pushed to GitHub on 3 Nov 2026 at the developer's request** (`aa737ee..9b8d1ea`). **"Recreo v1.7" committed
+  and pushed on 4 Nov 2026** at the developer's request (Iterations 18–22, D58–D65, with the folder moves to `Archive/`
+  and `BlenderSource/`; Claude pushed it this time, as asked). Don't commit or push later work until the developer says
+  so.
+- **Unit tests:** **323 / 323** Edit Mode tests passed on 2026-11-04 after Iteration 22 (Iteration 21 added
+  `BinFillTests` (6) and five content cases; Iteration 22 changed two of them for the new capacities and added a check
+  that misses don't fill bins).
+- **Iteration 22 (D65, in v1.7, tested):** Sandbox → Visual Effects → *Selected style settings* (the picked style's
+  Pixel Size and shader values, live in Play); Pixel Cel Pixel Size 2; the pixel blocks and ink keep their size with
+  Sharper pictures; full bins: emptied between levels, only sorts fill them (`PlayFieldConfig` → Misses Fill Bins,
+  off), capacities 0 / 4 / 6 and Challenge 8. `GAME_SYSTEMS.md` §5.25 and §5.28.
+- **Iteration 21 (D61–D64, in v1.7; tested with Iteration 22):** Recreo Pixel Cel is the default toon style (Sandbox → Visual
+  Effects; Pixel Size on the style), UI ink outlines (Sandbox → Menu Look → UI ink), the Freeze liquid meter
+  (`PlayFieldConfig` → Freeze meter look), the bin glows (→ Bin feedback) and full bins (→ Full bins; each level's Bin
+  Capacity, and Challenge's). `GAME_SYSTEMS.md` §5.25–§5.28.
+- **Toon styles (D60, in v1.7):** Recreo → Sandbox → Visual Effects → Selected Style (Recreo Toon, Recreo Cel + Ink,
+  Unity Toon Shader, NiloCat Toon Lit, DELTation Toon, None); templates in `Art/Materials/ToonStyles/`; third-party
+  sources and licences in `Assets/ThirdParty/`. The main menu's 3D bins are permanent rigs (Recreo → Tools → Rebuild main
+  menu bin rigs after a bin FBX changes). `GAME_SYSTEMS.md` §5.24.1 and §10.10.
+- **Visual effects (D58, in v1.7):** toon shading, studio lighting, sharper pictures and soft shadows on the 3D
+  items and bins, all on, each switchable in Recreo → Sandbox → Visual Effects (`VisualEffectsConfig.asset`).
+  `GAME_SYSTEMS.md` §5.24 explains them.
+- **Menu look (D59, in v1.7):** soft UI shadows, a backdrop (vignette and gradient), live 3D menu bins and
+  post-processing on the six menu screens, each switchable in Recreo → Sandbox → Menu Look (`UiLookConfig.asset`, and
+  the `MenuPostProfile` Volume profile). `GAME_SYSTEMS.md` §10.10 explains them; Recreo → Tools → Apply menu look to open
+  scene sets a scene up.
 - **Framework:** ARCS (D55). §A9 maps every feature to Keller's twelve ARCS subcategories; the IPO model is being
   removed from the report by the developer (`REPORT_CHANGES.md` §8 lists where it appears).
 - **Sandbox:** Recreo → Sandbox (tuning) shows every tunable value, including v1.6's (`PlayFieldConfig`,
@@ -245,16 +310,17 @@ Iteration 3 was planning only, so it has no version.
   `Builds/Recreo_v1.6_Windows.zip` (52.7 MB). The developer is sending it to their lecturer to test; any feedback will
   come from the developer (probably as a markdown file, like the supervisor's updates). `Builds/` is ignored by Git, so
   builds are never committed. The Windows v1.2 build (`Builds/Windows_v1.2/`) and an older `Builds/Windows/` are kept.
-  If the game changes before the lecturer's feedback, make a new build with a new version (v1.7) so the two can be told
-  apart; the steps are in `GAME_SYSTEMS.md` §10.6. The developer installed Unity's Web Build
+  The game has changed since (v1.7, committed 4 Nov, Player Settings already 1.7), so a new build will show v1.7 and
+  can be told apart from the lecturer's; the steps are in `GAME_SYSTEMS.md` §10.6. The developer installed Unity's Web Build
   Support and Android Build Support (with OpenJDK and the Android SDK & NDK) on 2026-10-22. The first Web and Android
   builds (v1.4 step 7, on hold) are needed before the alpha platform tests (TC01–TC07 and TC30 on each platform,
   Chapter 3 Table 3.8) and the beta test, and now also to measure the 3D frame time on a phone and in a browser.
 - **Report:** the current file is `FYP_Report_v11_REFINED_v2.pdf`; its Chapter 3 describes v1.3, so v1.4–v1.6 are
   Chapter 4 design changes (§A6). `REPORT_CHANGES.md` §8 lists the v1.6 rows and where the IPO model appears. Any
   changes the supervisor asks for come as a markdown file. Final submission around January 2027.
-- **Next:** the developer's test of v1.5 and v1.6 and the commit when they say so; then the builds and phone checks (on
-  hold). Next free decision number: D58.
+- **Next:** the developer's verdict on the visual effects (D58–D63), full bins (D64) and D65's numbers (capacities
+  0 / 4 / 6 / 8, Pixel Size 2); then the tutorial level (to be designed with the developer); the
+  builds and phone checks stay on hold. Next free decision number: D66.
 - **Good to know:** the Editor's saved language is English (Settings), and Reduce animations is off. The Editor's
   PlayerPrefs hold the developer's own progress (on 31 Oct: bests for Levels 1–2, four achievements, Guide cards, a
   Challenge best of 90; no nickname, Journey mark or leaderboard rows yet). Take a fresh backup at the start of every
@@ -268,7 +334,7 @@ Iteration 3 was planning only, so it has no version.
   `Editor.log`; `GAME_SYSTEMS.md` §10.6 has the steps by hand. Simulated keys (F, Space) don't reach an unfocused Game
   view, so key shortcuts stay ⚠️ for the developer. The Guide cards the developer had unlocked for the six removed items stay saved but are
   ignored. The background photos are CC0 placeholders (§A8). `FeedbackView` and `UI_FeedbackPopup` are unused and can
-  be archived. The 3D models are copies: the developer's working files stay in `Assets/_Project/Recreo3DAsset/`.
+  be archived. The 3D models are copies: the developer's working files are in `BlenderSource/` at the project root (moved out of Assets on 4 Nov 2026). The Game view doesn't redraw while Unity is in the background: to check Edit Mode, render the camera into a picture from code.
 
 #### Iteration 0: Planning and architecture (2026-10-07)
 - **Goal:** Confirm Unity feasibility and set up the code architecture before production.
@@ -1055,6 +1121,238 @@ Iteration 3 was planning only, so it has no version.
   beside it). Progress is saved per Windows user on that PC.
 - **Next:** the developer sends the zip to the lecturer and tests it themselves; feedback comes through the developer.
 
+#### Iteration 18: v1.6 committed; visual effects for the 3D items and bins (2026-11-03, the v1.7 work)
+- **Goal:** the developer asked what post-processing and visual effects would hide the low-poly look and make the game
+  look polished, whether it was a good time to add them (everything except the items and bins is still a placeholder,
+  the bins have no logo yet, and a tutorial level is planned), and if so to make them switchable in the Sandbox. Then,
+  mid-session: "commit v1.6 first".
+- **The answer given:** full-screen post-processing can't reach the models (they are drawn into render textures, and
+  the UI is on overlay canvases drawn after post-processing), so the effects belong where the models are drawn. Effects
+  on the final 3D items and bins are worth doing now (they survive the art swap, and the look should be settled
+  before the December beta); effects that depend on the backgrounds and UI (background blur, vignette, colour grading,
+  particles) should wait for the final 2D art. The developer chose all four model effects, look first, tutorial after.
+- **Committed (the developer's request):** "Recreo v1.6" (`9b8d1ea`, 749 files: v1.5, the sandbox and v1.6, with the
+  `Archive/` folder as a backup); the docs' commit status updated first; no AI attribution. The developer pushes it.
+- **Built (D58):**
+  - `VisualEffectsConfig` (asset in `Data/Config/`), a sixth Sandbox tab, **Visual Effects**, with Reset to defaults.
+  - **Toon shading:** a new URP shader, `Recreo/3D/Toon` (banded light from the key, fill and back lights, a crisp
+    highlight, a rim, the studio reflection; URP Lit's property names, so a run-time copy of each material keeps its
+    texture, colour and see-through settings). `ModelStage` swaps the models' materials for those copies, and back.
+  - **Studio lighting:** a `BackLight` (directional, behind the models on the upper right, opposite the key light)
+    under `ModelStage` in both scenes; a studio reflection cubemap made in code (`StudioReflection`) set as the
+    scene's reflection while it is on.
+  - **Sharper pictures:** render textures × 2 (items 512 × 512, bins 640 × 800) with mipmaps and trilinear filtering;
+    the timer outline's widths are multiplied by the picture's scale so it looks the same.
+  - **Soft shadows:** `Body/Shadow` in `UI_ItemCard` and `UI_Bin` with `ModelShadowView` and a new UI shader,
+    `Recreo/UI/SoftShadow` (a blurred copy of the picture's shape), offset down and right.
+- **Tested:** 301 / 301 Edit Mode tests (+6 `VisualEffectsTests`, +1 content check). Play Mode: Level 3 and Challenge
+  in English with all four on, then toon shading, studio lighting and soft shadows switched off and on during play
+  (screenshots compared); the values read back (textures, mipmaps, materials, reflection, globals, 8 of 8 shadows);
+  studio lighting measured from the render textures (it changes the URP Lit and the toon versions); no Console errors;
+  the Sandbox tab (screenshot). Details in §A10.
+- **Issue found and fixed:** with the back light 27° above level and a 0.3 rim, the bins' lid tops washed out (the
+  camera sees them from slightly above, so they caught both); the back light was lowered to 12° (0.7 bright) and the
+  rim narrowed to 0.22, and those became the defaults.
+- **Two slips during the session, both caught before saving:** a `??` on a Unity object (the rule in `CLAUDE.md`)
+  left a light-less `BackLight` in the open Gameplay scene; and the config asset, loaded before a scene opened, was
+  unloaded with it, so Challenge's slot stayed empty at first. Both redone and read back from the scene files.
+- **Saved data:** the developer's PlayerPrefs were backed up first. The Level 3 test run (its items all missed while a
+  screenshot was taken) unlocked "no_hints"; it was removed and the PlayerPrefs checked identical to the backup.
+- **Not done:** Sharper pictures switched off live; a mystery, golden, missed or held item with its shadow; all 36
+  models by eye; the frame time and memory on a phone or in the Web build; re-rendering the item pictures and bin
+  stills with the new look (waits for the developer's choice). Not committed.
+- **Next:** the developer compares the effects in the Sandbox and says which to keep and when to commit; then the
+  tutorial level, designed with them first.
+
+#### Iteration 19: v1.6 pushed; the menu look (2026-11-03, the v1.7 work)
+- **Goal:** the developer's request: push v1.6 to GitHub; then, since D58 only reaches the 3D items and bins, add
+  post-processing and visual effects to the menus too, switchable, without getting in the way of replacing the
+  placeholder UI and backgrounds later. They also asked whether this log carries dates (it does: iteration headings,
+  decision rows, test rows and the version table; kept that way).
+- **The developer's answers (3 Nov):** all menu screens (not the in-game HUD or cards); all four effects (soft UI
+  shadows, live 3D menu bins, vignette and gradient, real post-processing); switches in the Sandbox only (nothing in
+  the game's Settings); push first.
+- **Pushed:** `git push origin main` (`aa737ee..9b8d1ea`, "Recreo v1.6"). D58 and D59 stay uncommitted.
+- **Built (D59):**
+  - `UiLookConfig` (asset in `Data/Config/`), registered as a service by `SystemsInstaller` (new Ui Look slot on
+    `Systems.prefab`); a seventh Sandbox tab, **Menu Look**, with the config (Reset to defaults) and the Volume profile.
+  - **Soft UI shadows:** `UiSoftShadow` (a mesh effect: one extra quad in the element's own mesh, drawn first) and the
+    `Recreo/UI/Shadowed` shader (`M_UiShadowed`): a soft rounded rectangle for sliced pictures, a blurred copy for
+    simple pictures; `UiShadowGeometry` for the maths. Titles: `UiTextShadow` (TextMeshPro underlay).
+  - **Backdrop:** `BackdropView` + `Recreo/UI/Backdrop` (`M_Backdrop`): a vignette and a gradient over the background.
+  - **Menu 3D bins:** a `ModelStage` in `MainMenu` (copied from Gameplay with its three lights), `MenuBinView` on the
+    four decorative bins, wired by `MainMenuInstaller`; `MenuIdleMotion` pops a bin's lid when it wiggles.
+  - **Post-processing:** the six menu canvases drawn by their camera (Screen Space – Camera); camera post-processing on;
+    a global `PostVolume` with `MenuPostProfile` (Color Adjustments, Bloom; Vignette present but off); `MenuPostView`
+    switches it.
+  - **Recreo → Tools → Apply menu look to open scene** (`MenuLookTool`, idempotent) set up the six scenes; shadows also
+    on the `UI_AchievementRow`, `UI_LeaderboardRow`, `UI_CategoryCard` and `UI_GuideCard` (its Background) prefabs.
+    `UI_Button` was left alone (the pause and results cards use it too); the menu copies have the shadow as overrides.
+- **Tested:** 308 / 308 Edit Mode tests (+6 `UiLookTests`, +1 content check). Play Mode: the main menu with everything
+  on and everything off (screenshots), the mode choice pop-up, How to Play, the Recycling Guide (after its fade-in),
+  Achievements, Leaderboard and Settings (screenshots); a lid popping during a wiggle (seen in a screenshot); no
+  Console errors. Details in §A10.
+- **Issues found and fixed:** the vignette stopped at the main menu's green ground strip (the backdrop was under
+  `Ground`; now above it, under the bins); the 3D menu bins were about 20 % bigger than the pictures (Menu Bin Scale 0.68);
+  the saturation boost made the bins' yellow label neon (+10 → +4); a content check mistook a Light's `m_RenderMode` for
+  a canvas's (it now reads Canvas blocks only). An error "More than one global light" came from opening Gameplay next
+  to MainMenu while copying the stage, not from the game; it didn't come back.
+- **Saved data:** compared with the session's backup: only Unity's test record and the developer's own new Level 1
+  best (102 → 138, they were playing in the Editor at the same time) differ. `PlayFieldConfig` → Outline Width also
+  changed to 12.16 by the developer; left as it is.
+- **Not done:** a real mouse and the How to Play practice drag on the camera-drawn canvases; the Settings confirm pop-up
+  and rows close up; Reduce animations; a phone and the Web build. Not committed.
+- **Next:** the developer compares the menu effects and says which to keep and when to commit; then the tutorial level.
+
+#### Iteration 20: Toon style dropdown, the main menu visible in Edit Mode, tidy folders (2026-11-04, the v1.7 work)
+- **Goal:** the developer's request, passed on from a Gemini-written prompt: the main menu showed a white screen and
+  "v1.5" in Edit Mode; make the 3D background, shader materials, post-processing and version text permanent scene
+  objects and saved assets, visible without Play, with scripts using `[SerializeField]` references; a cartoonish shader
+  chosen from a dropdown, with downloadable shaders to test; and (added mid-session) every asset in its proper folder.
+- **Findings, explained to the developer:** the white screen was my D59 mistake. Empty RawImages (the Backdrop, the
+  menu bins' Model and Shadow) draw as white boxes, the same mistake as on 29 Oct. The version label was plain scene
+  text that only Play replaced. The post-processing Volume and profile were already permanent. The play field's items
+  must stay runtime-created (they are spawned at random); fixed things can be authored.
+- **The developer's answers (4 Nov):** permanent 3D rigs for the menu bins (the toon style applied in Play); all four
+  shaders to test (Unity Toon Shader, NiloCat Toon Lit, a new Recreo Cel + Ink, DELTation Toon); one dropdown
+  everywhere; move the Blender working folder and `Data/_Retired` out of Assets.
+- **Built (D60):**
+  - **Folders:**
+    - the four `M_*.mat` → `Art/Materials/`; `MenuPostProfile` → `Art/PostProcessing/`; new `Art/RenderTextures/`,
+      `Art/Materials/ToonStyles/`, `Art/Materials/Fonts/`, `Assets/ThirdParty/`. Moved with `AssetDatabase.MoveAsset`,
+      so references kept their IDs;
+    - `Assets/_Project/Recreo3DAsset/` → `BlenderSource/` and `Data/_Retired/` → `Archive/2026-10-07_retired_items/`,
+      both by `git mv` (history kept; staged, not committed), after checking that no game asset referenced them;
+    - the empty template folder `Assets/Scenes` removed.
+  - **Toon styles:** `ToonStyle` list and `selectedStyle` in `VisualEffectsConfig`, drawn as a dropdown
+    (`ToonStylePopupDrawer`); `ModelStage.ToonCopy` per style from a template material.
+    - the new `Recreo/3D/Cel Ink` shader (two tones, an inverted-hull ink outline in pixels);
+    - Unity Toon Shader 0.16.1-preview (package), DELTation Toon 0.4.8 (git package);
+    - NiloCat Toon Lit (MIT, files in `Assets/ThirdParty/NiloCatToonLit/`);
+    - a "None" entry.
+  - **Edit Mode:**
+    - `ModelRig` and `ModelStage.AdoptRig`; Recreo → Tools → Rebuild main menu bin rigs built four rigs with saved
+      `RT_MenuBin_*` render textures;
+    - backdrop, shadow and title-preset materials saved in all six menu scenes;
+    - `UiSoftShadow` runs in Edit Mode (`UiLookSource`);
+    - the main menu's ambient light and version text ("v1.6") saved.
+- **Tested:**
+  - 312 / 312 Edit Mode tests (+3 content checks, +1 `VisualEffectsTests`);
+  - the folder moves first: 0 broken references, 28 / 28 content tests;
+  - Edit Mode: the main menu rendered directly from its camera, showing the backdrop, 3D bins, shadows and v1.6 (the
+    Game view itself doesn't redraw while Unity is in the background);
+  - Play: every style picked during Level 3 (comparison screenshots); the main menu rigs on Cel + Ink; Console clean;
+  - PlayerPrefs identical to the session's backup. Details in §A10.
+- **Issues found and fixed:**
+  1. `ModelRig` drew its camera during a script reload, before URP was ready. That broke URP for the session (black
+     Game view, "Blitter is already initialized" thousands of times); it now waits and checks the pipeline, and a
+     recompile reset URP.
+  2. Cel + Ink drew a dark fill through see-through materials; the ink pass is now off for them (not seen since).
+  3. NiloCat was washed out under the stage's four lights; its template was toned down (not seen since).
+- **Not done:** DELTation's outline (needs a renderer feature); the toon style in Edit Mode (Edit Mode shows the models'
+  own materials); a phone and the Web build. Not committed.
+- **Next:** the developer picks a style and the effects to keep; then the commit and the tutorial level.
+
+#### Iteration 21: Pixel Cel, UI ink, the Freeze liquid meter, bin glows, full bins (2026-11-04, the v1.7 work)
+- **Goal:** the developer's requests (4 Nov): keep the Gemini prompt's rules in `CLAUDE.md`; the Cel + Ink look on the
+  whole game; a new shader, a refined Cel + Ink with an intentional low-resolution look; the Freeze button as a circle
+  that fills like a meter and glows when ready; a red, glowing cue on a wrong drop instead of the "ugly rectangle yellow
+  highlight"; a new mechanic where bins get dirty and fill up, and a full bin must be held and emptied with a skill
+  check; useful packages; and a prompt for editing the bins in Blender (logos, more polish, dirty and full versions).
+- **The developer's answers (4 Nov):** the new shader on every 3D item and bin plus matching ink on the UI (no
+  full-screen filter); low resolution on the 3D models only; a liquid fill from the bottom; a red flash on the wrong bin
+  and a green glow on the correct one; only the full bin refuses drops; hold about 0.5 s, then one round with the game
+  paused, a miss lets them hold again; Levels 2–3 and Challenge (4 / 3 / 4 items); UIEffect, UI Particle, Unity
+  Recorder and any other free package that adds polish.
+- **Finding, explained to the developer:** the yellow rectangle wasn't the wrong-drop feedback: it was the guide's hint
+  on the *correct* bin (`BinView.SetHighlighted`), shown after repeated mistakes.
+- **Built:**
+  - **Rules:** a "Unity practice" section in `CLAUDE.md` (permanent things saved in scenes and assets and visible in
+    Edit Mode, `[SerializeField]` references, only spawned things made at run time, assets in their folders, check Edit
+    Mode too), and a memory entry.
+  - **Packages:** UIEffect 5.11.7, ParticleEffectForUGUI (UI Particle) 4.14.2, SoftMaskForUGUI 3.6.5 (all mob-sakai,
+    MIT, git packages) and Unity Recorder 5.1.7; each compiled with a clean Console.
+  - **D61:** the `Recreo/3D/Pixel Cel` shader (`ToonPixelCel.shader`: light, mid and a coloured shade, colours
+    posterized to 7 levels per channel, a crisp rim band, ink in pixels) and its template `TS_RecreoPixelCel`, first in
+    the style list and selected; `ToonStyle.pixelSize` (Pixel Cel 4, others 1), sent to the shaders as
+    `_RecreoPixelSize` by `ModelStage`; `ItemOutline.shader` and a new `Recreo/UI/PixelSample` material
+    (`M_PixelSample`, on the bins' Model RawImages in `UI_Bin` and the main menu) sample the pictures in coarse pixels.
+    UI ink: `UiSoftShadow` draws an ink ring (rounded rectangles and sprites; `UiShadowed.shader` marks 3 and 4),
+    `UiTextShadow` a TextMeshPro outline on titles, set in `UiLookConfig` → UI ink outlines; `UiSoftShadow` added to
+    the `UI_Button` prefab (every button in the game) and Recreo → Tools → Apply UI decor to open scene (play screens)
+    run on Gameplay and Challenge.
+  - **D62:** `Recreo/UI/Liquid Fill` (`LiquidFill.shader`, `M_LiquidFill`): the round Freeze button's `Liquid` fills from
+    the bottom with a gentle wave; when ready a halo (`FreezeGlow`) pulses, a UIEffect shine sweeps the icon and a UI
+    Particle sparkle (`UI_SparkleBurst`) plays once. The ring (`Meter`) was removed. Colours in `PlayFieldConfig`.
+  - **D63:** `ModelGlowView` on `UI_Bin` → `Body/Glow`: a blurred, coloured copy of the 3D bin; red flash on a wrong
+    drop (0.55 s), green pulse on the guide's hint. The flat highlight stays only for a bin without 3D.
+  - **D64:** `BinFill` (model), `BinFillController` (shared by both modes, like `FreezeController`), `BinView` hold
+    (`IPointerDownHandler`, `IPointerUpHandler`), its Full tag, hold ring and sparkle, `ModelStage.SwapModel` and
+    `CategoryCatalog` → dirty and full models (empty until the art exists; meanwhile the bin is tinted towards a dirt
+    colour), `ItemFieldPresenter.Refuse`, `BinFilled` and `BinEmptied` events with two sound slots, five text keys
+    (Malay drafts), `LevelData.binCapacity` (0 / 4 / 3) and `ChallengeConfig.binCapacity` (4).
+  - **Blender prompt:** `BlenderSource/PROMPT_bins_v3_logos_dirty_full.md` (logos, polish, `_Dirty` and `_Full`
+    versions, the names and settings that must not change, and how to bring them into Unity).
+- **Tested:** the code and the shaders compile (no messages). **Not yet:** the Edit Mode tests (the Editor closed as
+  the run started; result unknown), and every Play check. Nothing in this iteration is ✅ yet.
+- **Not done:** the soft list edges with SoftMaskForUGUI; the dirty and full bin models (waiting for the developer's
+  Blender work); phone and Web. Not committed.
+- **Next:** reopen the project, run the tests, check the four changes in Play and Edit Mode, then the developer's verdict.
+- **Update (evening, Iteration 22):** the tests ran (323 / 323) and the checks were done after the developer's own test;
+  see Iteration 22.
+
+#### Iteration 22: per-style settings, the Sharper pictures fix, full-bin fixes (2026-11-04 evening, D65)
+- **Goal:** the developer played D61–D64 and asked (4 Nov, evening): "add a setting to control setting for each shader
+  if possible, the pixel cel shading look good but the asset look too pixelated now. Turning on sharper picture also
+  for some reason make it more blurry. Then, I tested the game and for some reason, the trash filled up meter is shared
+  across level and the trash filled up way too quickly, is there setting to control this in tuning (sandbox) setting?"
+  Also: keep every markdown file up to date so a new chat session can pick up at once and for the report.
+- **The developer's answers:** only sorted items fill bins (misses no longer do; a Sandbox switch can turn them back on);
+  capacities: first "double them" (0 / 8 / 6, Challenge 8), then, after Claude corrected its own advice (at 8 no Level 2
+  bin could ever fill: its fullest bin, Plastic & Metal, gets 5 items), **Level 2 4, Level 3 6, Challenge 8**.
+- **Found:**
+  - *"Shared across levels":* `BinFillController.Reset` (level end, restart) closed the check but left the bins full and
+    dirty until the next level's "Go", so the next level's 3-2-1 (and the results) showed the old "Full!" tags and dirt.
+  - *Too fast:* with misses counting and 4 / 3 / 4, nearly every bin filled. Items per bin: Level 2 Paper 3, Plastic &
+    Metal 5, Glass 4; Level 3 Paper 3, Plastic & Metal 3, Glass 2, General Waste 10.
+  - *Sharper pictures blurrier:* the pixel block size was Pixel Size × the *current* Picture Scale for every picture,
+    but each picture keeps the scale it was made with, so switching Sharper pictures on during play doubled the blocks
+    of the pictures already on screen; and the ink outline was measured in render-texture pixels, so in a 2× picture it
+    was half as thick and broke up inside the blocks.
+  - *While testing the new Sandbox section:* a style's template values never reached the models (`ToonCopy` →
+    `CopyPropertiesFromMaterial(own)` reset them to the shader's defaults); unnoticed because both Recreo templates
+    still had the default values.
+- **Built:**
+  - `BinFillController.Reset` empties every bin; `AddMissed` (counts only with `PlayFieldConfig` → **Misses Fill Bins**,
+    new, off); `SortingController` and `ChallengeController` call it for a landed miss. `Level_3` Bin Capacity 6,
+    `ChallengeConfig` 8 (and its code default); Level 2 stays 4.
+  - `ModelStage`: the globals `_RecreoItemTexel` and `_RecreoBinTexel` (one texel of a normal-size picture) instead of
+    multiplying the pixel size; `_RecreoPictureScale` set before each of its cameras draws
+    (`RenderPipelineManager.beginCameraRendering`, `cameraScales`); `RefreshStyles()` (a static version number; the
+    stage remakes its toon copies); `KeepStyleValues` (puts the template's own values back after copying the model's).
+    `ItemOutline.shader` and `PixelSample.shader` use the texel globals; `ToonPixelCel.shader` and `ToonCelInk.shader`
+    multiply the ink width by the picture scale.
+  - `SandboxWindow.DrawStyleSettings`: *Selected style settings* at the top of the Visual Effects tab (Pixel Size and the
+    template's shader values as a list, hiding the values each model overwrites); a change calls
+    `ModelStage.RefreshStyles()`.
+  - `TS_RecreoPixelCel`'s style: Pixel Size 4 → 2. `ContentTests`: capacities 0 / 4 / 6, Challenge 8, Misses Fill Bins
+    off.
+- **Tested:** 323 / 323 Edit Mode tests (twice, after the last code change too). Play Mode (Gameplay, from code: drops
+  through `BinView.OnDrop`, the hold through `OnHoldCompleted`, presses through `OnPressed`): 11 s with no drops → 2
+  misses, every bin still 0; sorts add one each; the 4th Plastic & Metal sort makes it full ("Full! Hold to empty"
+  shown, tint (0.76, 0.71, 0.65)); a 5th drop is refused and the item stays on the field; the check opens with
+  `timeScale` 0; a press outside the zone leaves it full and time returns to 1 after the result; a press in the zone
+  empties it (tag off, tint white); restarting into Level 3 shows every bin at 0 during the 3-2-1 (capacity 6 after
+  "Go"). Sharper pictures switched off (Level 2 restarted, 1× pictures) and back on mid-level: the item and the bins kept
+  the same block size (bins pixel-identical in the screenshots). A template change (Palette Levels 7 → 3 → 7) reached
+  all 80 model copies at once. The Sandbox section seen in a screenshot. Console clean; the saved data identical to the
+  start-of-session backup (only the Test Runner's own entry differs).
+- **Not seen:** a real mouse or finger hold; Challenge's full bins in Play; how Pixel Size 2 looks to the developer.
+- **Next:** the developer's verdict.
+- **Committed (same evening):** the developer asked to commit and push. v1.6 was already committed, so this is v1.7:
+  Player Settings → Version 1.7, Android version code 8, and the main menu's saved version text `v1.7` (ContentTests
+  checks it; 323 / 323 afterwards); committed as "Recreo v1.7" and pushed to GitHub.
+
 <!-- Template for new entries:
 #### Iteration N: <title> (YYYY-MM-DD)
 - **Goal:**
@@ -1106,20 +1404,20 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `Localizer` ➕ ⭐ | Core | Localization | Lookup with fallback: current language → English → the key itself; reports missing keys once | — | ✅ 2026-10-11 |
 | `LocalizationService` / `ILocalizationService` ➕ | Core | Localization | Loads the tables, remembers the chosen language on the device, raises `LanguageChanged` | `Localizer`, `StringTable` | ✅ 2026-10-11 |
 | `SceneNames` | Data | — | Single source of scene names (now 8, with `Leaderboard` since v1.4) | — | ✅ 2026-10-25 |
-| `TextKeys` ➕ | Data | — | Every text key used from code, plus the naming rules for item, category and achievement keys | — | ✅ 2026-10-25 |
+| `TextKeys` ➕ | Data | — | Every text key used from code, plus the naming rules for item, category and achievement keys Since 4 Nov: the five full-bin keys (`bin.*`, `feedback.binFull`) | — | ✅ 2026-10-25 |
 | `WasteCategory` 🔁 | Data | Gameplay | Enum: Paper, PlasticMetal, Glass, General (was Organic, Inorganic, Scheduled) | — | ✅ 2026-10-11 |
 | `WasteItemData` 🔁 | Data | Gameplay | One item: id (for its text keys), icon (the Blender render), 3D model (since v1.5, D48), category, `isTricky` | `WasteCategory` | ✅ 2026-10-29 |
-| `LevelData` 🔁 | Data | Gameplay | Level number, bins in play, items, time limit, items at once, item lifetime and gap (D27), real-life setting (name key and background picture), fact key and source; since v1.6 how many skill check tokens appear, when and for how long (D56; set per level in the Sandbox) | `WasteItemData` | ✅ 2026-10-31 |
+| `LevelData` 🔁 | Data | Gameplay | Level number, bins in play, items, time limit, items at once, item lifetime and gap (D27), real-life setting (name key and background picture), fact key and source; since v1.6 how many skill check tokens appear, when and for how long (D56; set per level in the Sandbox) Since 4 Nov (D64): Bin Capacity (0 / 4 / 6 since D65; was 0 / 4 / 3) | `WasteItemData` | ✅ 2026-10-31 |
 | `ScoringConfig` 🔁 | Data | Gameplay | Points by attempt (10 / 5 / 2), time bonus per second (1), star thresholds (90 / 70 / 50 %); since v1.6 the skill check reward (×1.2 … ×2 for 5 sorts; D56), mystery items (from Level 2, 1 in 8, +5; D52) and a rescued item's share (0.5; D54) | — | ✅ 2026-10-31 |
-| `CategoryCatalog` 🔁 | Data | Gameplay | Per category: the bin colour, and since v1.5 its 3D model and still picture (D48); names and sentences are in the string tables | `WasteCategory` | ✅ 2026-10-29 |
+| `CategoryCatalog` 🔁 | Data | Gameplay | Per category: the bin colour, and since v1.5 its 3D model and still picture (D48); names and sentences are in the string tables Since 4 Nov (D64): optional dirty and full bin models (empty until the art exists) | `WasteCategory` | ✅ 2026-10-29 |
 | `AchievementCatalog` ➕ | Data | Achievements | Display order of the 10 achievement ids | — | ✅ 2026-10-11 |
 | `RankConfig` ➕ | Data | Progress | Rank title tiers (minimum best stars → title key) and the most stars (9) (D38) | — | ✅ 2026-10-22 |
 | `PersonalBests` / `LevelBest` / `PersonalBestResult` / `PersonalBestFormat` ➕ ⭐ | Model | Progress | Each level's best total and best stars, never lowered and kept separately; whether a result is a new best; the star total; the saved text format (D38) | `IPersonalBestStore` | ✅ 2026-10-22 |
 | `IPersonalBestStore` / `PlayerPrefsPersonalBestStore` ➕ | Model | Progress | The bests in one PlayerPrefs value; cleared by Reset progress | `PersonalBestFormat` | ✅ 2026-10-22 |
 | `RankTitle` ➕ | Model | Progress | The rank title (and its position) for a star total (D38) | `RankConfig` | ✅ 2026-10-22 |
 | `WasteItemCatalog` ➕ | Data | Recycling Guide, Challenge | All 36 items in level order: the Guide's card order and Challenge mode's item pool | `WasteItemData` | ✅ 2026-10-11 |
-| `ChallengeConfig` ➕ | Data | Challenge | Start time (60 s), +2 s and +10 points per first-try sort, 3 lives, the difficulty steps (D29), end-of-run facts; the combo (after 5, +15) and golden items (after 5 sorts, 1 in 12, × 2, +3 s; since v1.5 they last 60 % of the time, `goldenLifetimeFactor`) (D40); since v1.6 the skill check tokens (after 8 sorts, 1 in 4, 20 s apart, a limit, 5 s each) and reward (the multiplier table and sorts, +1 s per hit; D56), mystery items (after 5 sorts, 1 in 8, +1 s) and a rescued item's share (0.5) | — | ✅ 2026-10-31 |
-| `AudioConfig` | Data | Audio | Every sound in the game, one slot each (36 since v1.6: 3 music, 33 effects, incl. the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54), and the combo and golden-item slots of D40 and the star, new-best and rank-up slots of D37) in five groups with tooltips (D35); filled with Kenney CC0 sounds and the MintoDog music, some left empty on purpose (D33) | — | ✅ 2026-10-31 |
+| `ChallengeConfig` ➕ | Data | Challenge | Start time (60 s), +2 s and +10 points per first-try sort, 3 lives, the difficulty steps (D29), end-of-run facts; the combo (after 5, +15) and golden items (after 5 sorts, 1 in 12, × 2, +3 s; since v1.5 they last 60 % of the time, `goldenLifetimeFactor`) (D40); since v1.6 the skill check tokens (after 8 sorts, 1 in 4, 20 s apart, a limit, 5 s each) and reward (the multiplier table and sorts, +1 s per hit; D56), mystery items (after 5 sorts, 1 in 8, +1 s) and a rescued item's share (0.5) Since 4 Nov (D64): Bin Capacity (8 since D65; was 4) | — | ✅ 2026-10-31 |
+| `AudioConfig` | Data | Audio | Every sound in the game, one slot each (36 since v1.6: 3 music, 33 effects, incl. the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54), and the combo and golden-item slots of D40 and the star, new-best and rank-up slots of D37) in five groups with tooltips (D35); filled with Kenney CC0 sounds and the MintoDog music, some left empty on purpose (D33) Since 4 Nov (D64): Bin Full and Bin Emptied | — | ✅ 2026-10-31 |
 | `ScoreModel` | Model | Gameplay | Holds the level's items score; raises `Changed` | — | ✅ |
 | `SortResult` ➕ | Model | Gameplay | Outcome of one drop: correct?, attempt number, points, show guide?; since v1.6 `MysteryBonus` (D52) and `Multiplier` (D56; `Perfect`, D51, was removed) | `WasteItemData` | ✅ 2026-10-31 |
 | `LevelModel` ⭐ | Model | Gameplay | Shuffled order items appear in (`TakeNext`), points by attempt per item, guide rule (D7a), missed items (D27), completion (all sorted or missed), first-try accuracy, `GuideShown`, `AllFirstTry`. The drop counts and contamination rate were removed in v1.5 (D47). Since v1.6: `EndEarly` / `EndedEarly` (D49), `TryMakeMystery(item, roll)` and the mystery bonus (D52), a rescued item's half points and no first-try credit (D54), `ApplySkillReward` and the multiplier (D56) | `LevelData`, `ScoringConfig`, `ScoreModel`, `FieldItem` | ✅ 2026-10-31 |
@@ -1145,21 +1443,44 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `AchievementIds` ➕ | Model | Achievements | The 10 ids | — | ✅ 2026-10-11 |
 | `IAchievementStore` / `PlayerPrefsAchievementStore` ➕ | Model | Achievements | Unlocked ids saved on the device (through `PlayerPrefsIdSet`); `ResetAll` for Settings | — | ✅ 2026-10-11 |
 | `AchievementTracker` ➕ ⭐ | Model | Achievements | All 10 unlock rules; listens to `PlayStarted`, `ItemSorted`, `ItemMissed` (breaks the streak), `LevelCompleted`, `GuideCardUnlocked`, `ChallengeFinished`; finished and 3-star levels kept by level number, so a retried level counts once (D34); since v1.6 an ended level (D49) unlocks no finish achievement | `IAchievementStore`, `EventBus` | ✅ 2026-10-31 |
-| `DraggableItemView` ⭐ | View | Gameplay | The item: since v1.5 its spinning 3D model from the model stage (or the picture without one) and the timer outline (`SetTimeLeft`), no card, frame or blink (D48); drag (mouse or touch), name bubble on hover or tap (D31), glide back home, shrink into the bin, the missed-item note and flight (D32); the golden look: pulsing glow and sparkle (D40); since 30 Oct `SetSize` (Item Size, overhang), `SetOutlineStyle` and `SetTimeLeft(fraction, colour)`, pushed by the presenter from `PlayFieldConfig`; since v1.6 the mystery silhouette and `Reveal` (D52), and the rescue tap while a missed item holds and flies, `Rescue` (D54) | `UiTween`, `ModelStage`, `LifetimeColour` | ✅ 2026-10-31 |
-| `BinView` ⭐ | View | Gameplay | Labelled bin: since v1.5 the 3D bin from the model stage, whose lid opens while an item is dragged over it and while one goes in (D48), or its still picture without one; reports which card was dropped, grows on hover, pulses when highlighted by the guide, shows "+10" / "Salah" / "Terlepas!" above itself with a bounce or shake (D30); with Reduce animations the text fades without rising (D37). The v1.4 meter was removed (D47); since 30 Oct its 3D size and lid timing come from the stage's `PlayFieldConfig`. The v1.6 Perfect drop ring and drag events (D51) were removed again on 31 Oct (D56) | `UiTween`, `ModelStage` | ✅ 2026-10-31 |
+| `DraggableItemView` ⭐ | View | Gameplay | The item (since 3 Nov also a soft shadow slot it hands the stage, and outline widths multiplied by the picture's `PixelScale`, D58): since v1.5 its spinning 3D model from the model stage (or the picture without one) and the timer outline (`SetTimeLeft`), no card, frame or blink (D48); drag (mouse or touch), name bubble on hover or tap (D31), glide back home, shrink into the bin, the missed-item note and flight (D32); the golden look: pulsing glow and sparkle (D40); since 30 Oct `SetSize` (Item Size, overhang), `SetOutlineStyle` and `SetTimeLeft(fraction, colour)`, pushed by the presenter from `PlayFieldConfig`; since v1.6 the mystery silhouette and `Reveal` (D52), and the rescue tap while a missed item holds and flies, `Rescue` (D54) | `UiTween`, `ModelStage`, `LifetimeColour` | ✅ 2026-10-31 |
+| `BinView` ⭐ | View | Gameplay | Labelled bin: since v1.5 the 3D bin from the model stage, whose lid opens while an item is dragged over it and while one goes in (D48), or its still picture without one; reports which card was dropped, grows on hover, pulses when highlighted by the guide, shows "+10" / "Salah" / "Terlepas!" above itself with a bounce or shake (D30); with Reduce animations the text fades without rising (D37). The v1.4 meter was removed (D47); since 30 Oct its 3D size and lid timing come from the stage's `PlayFieldConfig`. The v1.6 Perfect drop ring and drag events (D51) were removed again on 31 Oct (D56). Since 3 Nov a soft shadow slot it hands the stage (D58) Since 4 Nov (D63) a red glow on a wrong drop and a green glow for the guide's hint (`ModelGlowView`), the flat highlight only without 3D; (D64) press and hold a full bin (`IPointerDownHandler`, `IPointerUpHandler`, `HoldCompleted`), the Full tag, hold ring and emptied sparkle, `SetVariants`, `ShowFill` (dirt tint or the dirty / full model), `PlayEmptied` | `UiTween`, `ModelStage` | ✅ 2026-10-31 |
 | `SkillRingView` ➕ | View | Gameplay | The skill check's ring in the overlay (D56): green zone (a radial-filled ring) and needle; draws only. (Until D56 it sat on each bin's lid, D51) | — | ✅ 2026-10-31 |
 | `SkillTokenView` ➕ | View | Gameplay | The skill check token on the field (D56): a gold coin with a star, a ring that drains with its time, a gentle pulse on game time; reports the tap | — | ✅ 2026-10-31 |
-| `SkillCheckPanelView` ➕ | View | Gameplay | The skill check overlay (D56): dim layer, title, ring, 5 round pips, hint, result; Space (Input System) or a pointer down anywhere is a press; pops in through `PopupPanel` (real time) | `SkillRingView`, `PopupPanel` | ✅ 2026-10-31 |
-| `ModelStage` / `ModelSlot` ➕ ⭐ | View (helper) | Gameplay | The off-screen 3D studio (D48): one orthographic camera and render texture per item and bin on the `Models3D` layer, drawn with the 3D renderer; rents and pools item slots, frames items for their spin and bins with the lid open, hides the bins' English title, spins items on game time (still with Reduce animations), finds the lid hinge; since 30 Oct every number it uses is in `PlayFieldConfig` (its own Inspector slot), read live; a pooled slot whose texture size no longer matches is replaced | URP (`UniversalAdditionalCameraData`), `UiTween` | ✅ 2026-10-30 |
-| `PlayFieldConfig` ➕ | Data | Gameplay, Challenge | The play field's look and feel in one asset (30 Oct): item size and overhang, spacing, warning time; the 3D items and bins; the timer outline and its colours; the lid; rendering; the clock's red time and the pause before the results; since v1.6 the skill check's rounds, timings and token look (D56), the mystery silhouette, Freeze and Rescue timings (D52–D54). Read while the game runs; tooltips, ranges, defaults = shipped values (`UNITY_ARCHITECTURE.md` §9) | — | ✅ 2026-10-31 |
-| `SandboxWindow` ➕ | Editor tool | — | Recreo → Sandbox (tuning): one window showing the Inspectors of `PlayFieldConfig`, the three levels, `ChallengeConfig`, `ScoringConfig` and the item and bin prefabs; Save; Reset to defaults for `PlayFieldConfig` (assembly `Recreo.Editor`, never in a build) | the tuning assets | ✅ 2026-10-30 |
-| `ItemOutline` (shader) and `M_ItemOutline` ➕ | Shader | Gameplay | The timer outline drawn by the item's RawImage: outline from the render's alpha, clockwise drain from 12 o'clock (`_Fill`), colour (`_OutlineColor`), a soft dark edge (D48); since v1.6 the mystery silhouette (`_Silhouette`, `_SilhouetteColor`, D52) | — | ✅ 2026-10-31 |
-| `HudView` 🔁 | View | Gameplay | Score, level and setting name, countdown (warning colour), time-up message, pause button; receives ready-made text; since v1.4 the score counts up, the lives shake and flash red when one is lost (`ShowLifeLost`), and the clock pulses each second in its last 10 s (D37); since v1.6 the Freeze button with its countdown and the F key (`FreezeClicked`, D53), its meter ring (`ShowFreeze(FreezeMeter)`, D57), the skill check multiplier line (`ShowMultiplier`) and `SetPauseEnabled` (D56) | `UiTween`, Input System | ✅ 2026-10-31 |
+| `SkillCheckPanelView` ➕ | View | Gameplay | The skill check overlay (D56): dim layer, title, ring, 5 round pips, hint, result; Space (Input System) or a pointer down anywhere is a press; pops in through `PopupPanel` (real time) Since 4 Nov (D64): `Open(rounds, title)` with an optional title (Title Label slot) | `SkillRingView`, `PopupPanel` | ✅ 2026-10-31 |
+| `ModelStage` / `ModelSlot` ➕ ⭐ | View (helper) | Gameplay | The off-screen 3D studio (D48): one orthographic camera and render texture per item and bin on the `Models3D` layer, drawn with the 3D renderer; rents and pools item slots, frames items for their spin and bins with the lid open, hides the bins' English title, spins items on game time (still with Reduce animations), finds the lid hinge; since 30 Oct every number it uses is in `PlayFieldConfig` (its own Inspector slot), read live; a pooled slot whose texture size no longer matches is replaced. Since 3 Nov (D58) it also applies `VisualEffectsConfig` every frame: toon shading (each model's URP Lit materials swapped for `Recreo/3D/Toon` copies, made once and kept; switched back live), studio lighting (its `BackLight` and the studio reflection cubemap, the scene's own reflection put back when off), sharper pictures (texture sizes × Picture Scale with mipmaps; `ModelSlot.PixelScale`) and the shader's global values. Since 4 Nov (D60): `ToonCopy` per toon style (a copy of the style's template; all properties for the Recreo styles, picture and colour for downloaded shaders; Recreo Toon for see-through materials a style can't draw; no ink on them), `AdoptRig` for permanent rigs, public `FrameBin` and `Bounds` for the rig tool, and rig render textures kept on destroy Since 4 Nov (D61): the global `_RecreoPixelSize` from the picked style's Pixel Size; (D64) `SwapModel`; (D65, evening) the texel globals `_RecreoItemTexel` / `_RecreoBinTexel` instead of Pixel Size × Picture Scale, `_RecreoPictureScale` per camera (`beginCameraRendering`, `cameraScales`) for the ink, `RefreshStyles()` and `KeepStyleValues` (template values kept in the copies) | URP (`UniversalAdditionalCameraData`), `UiTween`, `StudioReflection` | ✅ 2026-11-04 |
+| `PlayFieldConfig` ➕ | Data | Gameplay, Challenge | The play field's look and feel in one asset (30 Oct): item size and overhang, spacing, warning time; the 3D items and bins; the timer outline and its colours; the lid; rendering; the clock's red time and the pause before the results; since v1.6 the skill check's rounds, timings and token look (D56), the mystery silhouette, Freeze and Rescue timings (D52–D54). Read while the game runs; tooltips, ranges, defaults = shipped values (`UNITY_ARCHITECTURE.md` §9) Since 4 Nov: Freeze meter look (D62), Bin feedback (D63) and Full bins (D64); (D65) Misses Fill Bins (off) | — | ✅ 2026-10-31 |
+| `VisualEffectsConfig` ➕ | Data | Gameplay, Challenge | (3 Nov 2026, D58) How the 3D items and bins look: the switches and values for toon shading, studio lighting, sharper pictures and soft shadows, with tooltips and ranges; `PictureScale`; holds the toon shader so builds include it. Shown in the Sandbox's Visual Effects tab, read live. Since D60 also the toon styles (`ToonStyle`: name, template, copy-all, texture and colour slots, see-through support) and `selectedStyle` Since 4 Nov (D61): each style's Pixel Size; Recreo Pixel Cel first and selected | — | ✅ 2026-11-03 |
+| `ModelShadowView` ➕ | View | Gameplay | (D58) The soft shadow behind a 3D item or bin (`Body/Shadow` in `UI_ItemCard` and `UI_Bin`): follows the model `RawImage`'s texture, size and place with an offset; blur, strength and colour from the stage's `VisualEffectsConfig`, read every frame | `ModelStage` | ✅ 2026-11-03 |
+| `StudioReflection` ➕ | View (helper, static) | Gameplay | (D58) The studio reflection made in code: `ColourFor(direction)` (ceiling, walls, floor, two soft boxes; pure maths, tested) and `Create()` (a 64 × 64 cubemap with mipmaps) | `VisualEffectsConfig` | ✅ 2026-11-03 |
+| `Toon` (shader `Recreo/3D/Toon`) ➕ | Shader | Gameplay | (D58) Toon shading for the models: URP Lit's property names, banded light from every directional light, a crisp highlight, a rim, the studio reflection; keeps see-through blend settings; global values set by `ModelStage` | — | ✅ 2026-11-03 |
+| `SoftShadow` (shader `Recreo/UI/SoftShadow`) and `M_SoftShadow` ➕ | Shader | Gameplay | (D58) A blurred dark copy of a render texture's shape, for `ModelShadowView`; keeps the UI shader parts (masking, clipping, fades) | — | ✅ 2026-11-03 |
+| `UiLookConfig` ➕ | Data | Menus | (3 Nov 2026, D59) How the menu screens look: the switches and values for soft UI and text shadows, the backdrop (vignette, gradient), the menu 3D bins and post-processing (with its Volume profile); registered as a service by `SystemsInstaller`; shown in the Sandbox's Menu Look tab, read live Since 4 Nov (D61): UI ink outlines | — | ✅ 2026-11-03 |
+| `UiSoftShadow` / `UiShadowGeometry` ➕ | View helper / pure maths | Menus | (D59) A soft shadow under a UI element, added to the element's own mesh (a `BaseMeshEffect`), drawn by `Recreo/UI/Shadowed` as a soft rounded rectangle (sliced pictures) or a blurred copy (simple pictures); rebuilt only when a value changes; since D60 also in Edit Mode (`[ExecuteAlways]`, `UiLookSource`). The maths (shape, corner radius, texture coordinates, blur) is tested Since 4 Nov (D61): an ink ring too (marks 3 and 4 of `Recreo/UI/Shadowed`); on `UI_Button`, so every button | `UiLookConfig` (service) | ✅ 2026-11-03 |
+| `UiTextShadow` ➕ | View helper | Menus | (D59) A soft shadow under a title through TextMeshPro's underlay Since 4 Nov (D61): the TMP outline (title ink) | `UiLookConfig` (service) | ✅ 2026-11-03 |
+| `BackdropView` ➕ | View helper | Menus | (D59) The vignette and gradient over a menu's background, through `Recreo/UI/Backdrop` | `UiLookConfig` (service) | ✅ 2026-11-03 |
+| `MenuPostView` ➕ | View helper | Menus | (D59) On a menu camera: switches its post-processing and the `PostVolume` from the config | `UiLookConfig` (service), URP | ✅ 2026-11-03 |
+| `MenuBinView` ➕ | View | MainMenu | (D59) A decorative bin on the main menu: the live 3D bin (since D60 its permanent `ModelRig`, adopted by the stage; before, rented) or the still picture, its shadow, and `PopLid` | `ModelStage`, `ModelShadowView`, `UiTween` | ✅ 2026-11-03 |
+| `MenuLookTool` ➕ | Editor tool | — | (D59) Recreo → Tools → Apply menu look to open scene (camera canvases, post-processing, Volume, backdrop, shadows; idempotent) and Add menu shadow to selected prefabs; since D60 it also saves the backdrop and shadow materials and the title-shadow presets, and Rebuild main menu bin rigs builds the permanent rigs Since 4 Nov (D61): Apply UI decor to open scene (play screens); title presets with an ink outline | — | ✅ 2026-11-03 |
+| `UiShadowed`, `Backdrop` (shaders) ➕ | Shader | Menus | (D59) The shadow-capable UI material and the backdrop | — | ✅ 2026-11-03 |
+| `ModelRig` ➕ | View | MainMenu | (4 Nov 2026, D60) A permanent 3D model set-up in a scene (model, pivot, orthographic camera, a saved RenderTexture asset), visible in Edit Mode; the stage adopts it in Play. Draws itself once in Edit Mode, after a reload has settled and only with URP running | — | ✅ 2026-11-04 |
+| `UiLookSource` ➕ | Helper (static) | Menus | (D60) Where the menu helpers get `UiLookConfig`: the service in Play, the asset through the Editor in Edit Mode | `Services`, `AssetDatabase` (Editor only) | ✅ 2026-11-04 |
+| `ToonStylePopupDrawer` ➕ | Editor tool | — | (D60) Draws `selectedStyle` as a dropdown of the toon styles' names | — | ✅ 2026-11-04 |
+| `ToonCelInk` (shader `Recreo/3D/Cel Ink`) ➕ | Shader | Gameplay, menus | (D60) Two-tone cel shading and an inverted-hull ink outline in pixels; URP Lit property names Since 4 Nov (D65): ink width × `_RecreoPictureScale` | — | ✅ 2026-11-04 |
+| `ToonPixelCel` (shader `Recreo/3D/Pixel Cel`) ➕ | Shader | Gameplay, menus | (4 Nov 2026, D61) The default toon style: three tones, colours posterized to a limited palette, a crisp rim and highlight, an inverted-hull ink outline in pixels; URP Lit property names Since D65: ink width × `_RecreoPictureScale`; Pixel Size 2 | — | ✅ 2026-11-04 (tests; Play screenshots) |
+| `PixelSample` (shader `Recreo/UI/PixelSample`) and `M_PixelSample` ➕ | Shader | Gameplay, MainMenu | (D61) A UI shader that samples a RawImage's picture in coarse pixels (`_RecreoPixelSize`, `tex2Dgrad`); on the bins' Model RawImages Since D65: blocks in normal-size bin texels (`_RecreoBinTexel`) | — | ✅ 2026-11-04 (Play screenshots) |
+| `LiquidFill` (shader `Recreo/UI/Liquid Fill`) and `M_LiquidFill` ➕ | Shader | Gameplay, Challenge | (D62) Fills a sprite's shape from the bottom with a coloured liquid, a wave and a bright surface line | — | ⚠️ compiles; not seen |
+| `ModelGlowView` ➕ | View | Gameplay, Challenge | (D63) A coloured, blurred copy of the 3D bin behind it (`Body/Glow`): `FlashWrong` (red, 0.55 s), `SetHint` (green pulse); real time; values from `PlayFieldConfig` → Bin feedback | `ModelStage`, `SoftShadow` shader, `UiTween` | ⚠️ |
+| `BinFill` ➕ ⭐ | Model | Gameplay, Challenge | (D64) How full one bin is: capacity (0 = off), count, `IsFull`, `Fullness`, `Add`, `Empty`, `Reset` | — | ✅ 2026-11-04 (`BinFillTests`) |
+| `BinFillController` ➕ ⭐ | Controller | Gameplay, Challenge | (D64) Full bins for both modes: one `BinFill` per bin, refuses drops through `IsFull`, the hold → one-round skill check with the game paused, emptying on a hit; `BinFilled` / `BinEmptied` Since D65: `Reset` empties every bin; `AddMissed` (only with Misses Fill Bins on) | `BinView`, `SkillCheckSeries`, `SkillCheckPanelView`, `SkillCheckController`, `HudView`, `ILocalizationService`, `EventBus` | ✅ 2026-11-04 (Play, from code) |
+| `SandboxWindow` ➕ | Editor tool | — | Recreo → Sandbox (tuning): one window showing the Inspectors of `PlayFieldConfig`, `VisualEffectsConfig` (since 3 Nov, the Visual Effects tab, D58), `UiLookConfig` and its Volume profile (the Menu Look tab, D59), the three levels, `ChallengeConfig`, `ScoringConfig` and the item and bin prefabs; Save; Reset to defaults for `PlayFieldConfig` (assembly `Recreo.Editor`, never in a build); since 4 Nov (D65) *Selected style settings* at the top of Visual Effects (`DrawStyleSettings`: the picked style's Pixel Size and its template's shader values, live through `ModelStage.RefreshStyles`) | the tuning assets | ✅ 2026-11-04 |
+| `ItemOutline` (shader) and `M_ItemOutline` ➕ | Shader | Gameplay | The timer outline drawn by the item's RawImage: outline from the render's alpha, clockwise drain from 12 o'clock (`_Fill`), colour (`_OutlineColor`), a soft dark edge (D48); since v1.6 the mystery silhouette (`_Silhouette`, `_SilhouetteColor`, D52) Since 4 Nov (D61): samples the picture in coarse pixels (`_RecreoPixelSize`); since D65 in normal-size item texels (`_RecreoItemTexel`) | — | ✅ 2026-10-31 |
+| `HudView` 🔁 | View | Gameplay | Score, level and setting name, countdown (warning colour), time-up message, pause button; receives ready-made text; since v1.4 the score counts up, the lives shake and flash red when one is lost (`ShowLifeLost`), and the clock pulses each second in its last 10 s (D37); since v1.6 the Freeze button with its countdown and the F key (`FreezeClicked`, D53), its meter ring (`ShowFreeze(FreezeMeter)`, D57), the skill check multiplier line (`ShowMultiplier`) and `SetPauseEnabled` (D56) Since 4 Nov (D62): the Freeze button's liquid (`_Fill`), ready halo, UIEffect shine and sparkle; `SetFreezeLook` | `UiTween`, Input System | ✅ 2026-10-31 |
 | `FeedbackView` | View | Gameplay | Correct / Incorrect popup; closes itself after 1.5 s and raises `Hidden` | `UiTween` | ❌ Not used since 2026-10-17 (D30); kept, to be archived |
 | `HintView` ➕ | View | Gameplay | Guide banner (right side since 2026-10-17) that stays up until that item is sorted or missed | — | ✅ |
 | `ResultsView` 🔁 | View | Gameplay | Items score, time bonus, total, missed items (the contamination rate went in v1.5, D47), stars (can be hidden), fact, Menu / Retry Level (D34) / Next Level (in that order since D43); "Finish" after Level 3; reused for the end of a Challenge run (no Retry); pops in and out through `PopupPanel` (D37); the level's best, "New best!" and "Rank up!" badges that pop in beside the stars (D38); in Challenge the golden-items line (D40) and the leaderboard line (D41; `SetLeaderboardLine` since v1.6, D50); "Level Ended" as the title of an ended level (D49); the reveal (D37): the total counts up, the stars and badges pop in one by one (raising `StarShown`, `NewBestShown`, `RankUpShown`), the buttons fade in; a tap skips to the end | `PopupPanel`, `UiTween` | ✅ 2026-10-25 |
 | `SceneryView` ➕ | View | Gameplay | The level's setting picture: fills the screen without stretching, under a light tint (M4) | — | ✅ 2026-10-11 |
-| `Bins` ➕ | View helper | Gameplay | Gives every bin its name (current language), colour, 3D model and picture (v1.5); used by levels and Challenge mode | `CategoryCatalog` | ✅ 2026-10-29 |
+| `Bins` ➕ | View helper | Gameplay | Gives every bin its name (current language), colour, 3D model and picture (v1.5); used by levels and Challenge mode Since 4 Nov (D64): also the dirty and full models (`SetVariants`) | `CategoryCatalog` | ✅ 2026-10-29 |
 | `PauseView` | View | Gameplay | Resume / Restart / Settings (D42) / End Game (D49, was Menu; `endButton` keeps the old reference through `FormerlySerializedAs`); swaps to the settings card with the volume sliders and Back; pops in and out through `PopupPanel` (D37) | `PopupPanel` | ✅ 2026-10-31 |
 | `AudioSettingsView` / `AudioSettingsController` ➕ | V / C | Common | The Music and Sound-effects sliders with their percentages (`UI_AudioSettings.prefab`), on the Settings screen and the pause card; a slider move sets the volume through `IAudioService` (D44) | `IAudioService`, `ILocalizationService` | ✅ 2026-10-22 |
 | `ItemLayerView` ➕ | View | Gameplay | The area items appear in; creates the cards and hands them the model stage (v1.5); the spawn area and the keep-clear areas (the banner); since 30 Oct no item size of its own: `SpawnArea(size)` and `Blocked(size)` take Item Size from the presenter | `ModelStage` | ✅ 2026-10-30 |
@@ -1174,27 +1495,27 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `HoverFeedback` ➕ | Common | — | Grows a button while the pointer is over it (real time, so it works while paused); can show a tooltip; resets when the button is hidden. On every button in the game (D25). Publishes `UiHovered` for the hover sound (D35). Since v1.4 a press squashes it to 95 % and the release springs back; `Pulse()` for the Play button; keeps its size with Reduce animations (D37) | `EventBus`, `UiTween` | ✅ 2026-10-25 |
 | `IResettableProgress` / `PlayerPrefsIdSet` ➕ | Common | — | What Reset progress clears; a set of ids saved in one PlayerPrefs value, shared by the achievement and Recycling Guide stores | — | ✅ 2026-10-11 |
 | `ScoreController` | Controller | Gameplay | Keeps the HUD score in step with `ScoreModel` (passes the number and its text, so the HUD can count up) | `ScoreModel`, `HudView`, `ILocalizationService` | ✅ 2026-10-25 |
-| `SortingController` ⭐ | Controller | Gameplay | A level's rules on the item field: drop → `LevelModel.Sort` → accept or reject (with the guide); time out → miss; streak; raises `AllItemsDone` and, after the last animation, `LevelFinished`; `Abort` stops a level and clears its items for Restart (D42); since 30 Oct the pause before the results comes from `PlayFieldConfig` through the presenter (was 1.3 s in code). Rewritten in v1.6: `EndEarly` (D49), mystery items on spawn (D52), Freeze progress (D53), and the rescue window: a miss counts only when it lands (`OnMissed`, `OnRescued`, `CountMiss`, D54); the level's skill check tokens and reward (`OfferSkillCheck`, `OnSkillCompleted`, D56) | `LevelModel`, `ItemField`, `ItemFieldPresenter`, `StreakView`, `FreezeController`, `SkillCheckController`, `SkillTokenSchedule` | ✅ 2026-10-31 |
-| `ItemFieldPresenter` ➕ | Controller | Gameplay | Shows an `ItemField` as cards, for the levels and Challenge mode: places new cards (with the item's model and picture), tracks card ↔ item, reports drops and misses, plays accept / reject / miss and the guide; feeds every card's timer outline each frame and closes the bin lids when a drag ends (v1.5, D48); publishes `ItemAppeared`, `ItemPickedUp`, `ItemWarned` for their sounds; `MarkGolden` and the points style (normal, bonus, golden) for Challenge (D40); since 30 Oct takes `PlayFieldConfig` (item size, spacing, warning time, outline style and colours, results delay); since v1.6 `FreeSpot` for the skill check token (D56; the Perfect drop check, D51, was removed), `MarkMystery` (D52), `SetFrozen` (D53), `ShowMissed` with rescue and landing callbacks and `Rescue` (D54) | `ItemLayerView`, `BinView`, `HintView`, `SpawnPositions` | ✅ 2026-10-31 |
-| `FreezeController` ➕ | Controller | Gameplay, Challenge | The Freeze power-up (D53): records each judged sort and miss, shows the HUD button and its meter (D57), uses a charge on click or F, holds the field and tints the outlines while it runs; reset each level or run | `FreezeCharge`, `HudView`, `ItemFieldPresenter`, `ItemField` | ✅ 2026-10-31 |
+| `SortingController` ⭐ | Controller | Gameplay | A level's rules on the item field: drop → `LevelModel.Sort` → accept or reject (with the guide); time out → miss; streak; raises `AllItemsDone` and, after the last animation, `LevelFinished`; `Abort` stops a level and clears its items for Restart (D42); since 30 Oct the pause before the results comes from `PlayFieldConfig` through the presenter (was 1.3 s in code). Rewritten in v1.6: `EndEarly` (D49), mystery items on spawn (D52), Freeze progress (D53), and the rescue window: a miss counts only when it lands (`OnMissed`, `OnRescued`, `CountMiss`, D54); the level's skill check tokens and reward (`OfferSkillCheck`, `OnSkillCompleted`, D56) Since 4 Nov (D64): full bins refuse drops before judging (`BinFillController.IsFull`, `ItemFieldPresenter.Refuse`); correct sorts fill bins (landed misses only with Misses Fill Bins on, D65) | `LevelModel`, `ItemField`, `ItemFieldPresenter`, `StreakView`, `FreezeController`, `SkillCheckController`, `SkillTokenSchedule` | ✅ 2026-10-31 |
+| `ItemFieldPresenter` ➕ | Controller | Gameplay | Shows an `ItemField` as cards, for the levels and Challenge mode: places new cards (with the item's model and picture), tracks card ↔ item, reports drops and misses, plays accept / reject / miss and the guide; feeds every card's timer outline each frame and closes the bin lids when a drag ends (v1.5, D48); publishes `ItemAppeared`, `ItemPickedUp`, `ItemWarned` for their sounds; `MarkGolden` and the points style (normal, bonus, golden) for Challenge (D40); since 30 Oct takes `PlayFieldConfig` (item size, spacing, warning time, outline style and colours, results delay); since v1.6 `FreeSpot` for the skill check token (D56; the Perfect drop check, D51, was removed), `MarkMystery` (D52), `SetFrozen` (D53), `ShowMissed` with rescue and landing callbacks and `Rescue` (D54) Since 4 Nov (D64): `Refuse` (the item goes home, the bin shows "Penuh!") | `ItemLayerView`, `BinView`, `HintView`, `SpawnPositions` | ✅ 2026-10-31 |
+| `FreezeController` ➕ | Controller | Gameplay, Challenge | The Freeze power-up (D53): records each judged sort and miss, shows the HUD button and its meter (D57), uses a charge on click or F, holds the field and tints the outlines while it runs; reset each level or run Since 4 Nov (D62): passes the liquid's colours and the halo colour to the HUD | `FreezeCharge`, `HudView`, `ItemFieldPresenter`, `ItemField` | ✅ 2026-10-31 |
 | `SkillCheckController` ➕ | Controller | Gameplay, Challenge | The skill check (D56): puts the token on a free spot and counts its life (game time); a tap pauses the game (`Time.timeScale` 0, pause button off), opens the overlay and runs the rounds on real time (at most 0.05 s a frame); raises `Completed(hits, rounds)` for the mode's reward; holds the result, then resumes; `Reset` at the end of a level or run | `SkillCheckSeries`, `SkillTokenView`, `SkillCheckPanelView`, `HudView`, `ItemFieldPresenter` | ✅ 2026-10-31 |
 | `TimerController` ➕ | Controller | Gameplay | Ticks the level timer, updates the HUD only when the shown second changes, shows the time-up message (not in Challenge mode, where time-up ends the run); publishes `ClockLow` and `TimeUp` for their sounds; since 30 Oct the clock turns red at `PlayFieldConfig.ClockWarningSeconds` (was a constant 10) | `LevelTimer`, `HudView` | ✅ 2026-10-30 |
 | `LevelFlowController` 🔁 | Controller | Gameplay | Sets up each level (bins, setting name and picture, HUD, timer), plays the 3-2-1, ticks the clock and the items only while the level runs, stops the timer when every item is done, builds the results (incl. missed items, the level's personal best and any rank-up, D38), publishes `PlayStarted` / `CountdownTicked` / `LevelCompleted`; `Restart` from the pause menu (D42); the final level's result marks Journey as finished, and Finish opens the nickname pop-up before the menu (D41); passes the total for the count-up and turns the results reveal's events into `ResultStarShown`, `PersonalBestShown`, `RankUpShown` (D37); since v1.6 `EndLevel` (End Game, D49: no best, rank-up or Journey mark; Finish after an ended Level 3 goes to the menu) | `LevelModel`, `TimerController`, `SortingController`, `CountdownView`, `ResultsView`, `ISceneLoader`, `PersonalBests`, `RankConfig`, `IPlayerProfileStore`, `NicknamePrompt` | ✅ 2026-10-25 |
 | `PauseController` | Controller | Gameplay | Pause freezes game time and the timer; Resume / Restart (raises `RestartRequested`, D42) / Settings card / End Game (resumes, then raises `EndRequested`, D49; since v1.6 it loads no scene); `Dispose` restores time | `HudView`, `PauseView` | ✅ 2026-10-31 |
-| `GameplayInstaller` | Installer | Gameplay | Wires the Gameplay scene and forwards `Update` to the level flow (clock and items); connects Restart and (v1.6) End Game to the level flow and the pause card's sliders to the audio service; creates the nickname prompt (D41), the `FreezeController` (D53) and the `SkillCheckController` (D56; Skill Token and Skill Panel slots, and `Update` passes it real time); since 30 Oct a Play Field slot (`PlayFieldConfig`), passed to the timer and presenter | All of the above | ✅ 2026-10-31 |
-| `MainMenuView` / `MainMenuController` / `MainMenuInstaller` | V / C / I | MainMenu | Play opens the mode choice, which pops in (Kembara → Gameplay, Cabaran → Challenge, X closes it; D37 since 2026-10-22); How to Play; icon buttons for Recycling Guide, Achievements, Leaderboard (D41) and Settings; Quit as an X (hidden in the web build); version label | `ISceneLoader`, `ILocalizationService` | ✅ 2026-10-25 |
-| `MenuIdleMotion` ➕ | View (motion) | MainMenu | The title floats, a decorative bin wiggles every 3–5 s, the Play button pulses every 4 s until pressed; real time; still with Reduce animations (D37) | `HoverFeedback`, `UiTween` | ✅ 2026-10-25 |
+| `GameplayInstaller` | Installer | Gameplay | Wires the Gameplay scene and forwards `Update` to the level flow (clock and items); connects Restart and (v1.6) End Game to the level flow and the pause card's sliders to the audio service; creates the nickname prompt (D41), the `FreezeController` (D53) and the `SkillCheckController` (D56; Skill Token and Skill Panel slots, and `Update` passes it real time); since 30 Oct a Play Field slot (`PlayFieldConfig`), passed to the timer and presenter Since 4 Nov (D64): makes the `BinFillController`, passes it real time | All of the above | ✅ 2026-10-31 |
+| `MainMenuView` / `MainMenuController` / `MainMenuInstaller` | V / C / I | MainMenu | (Since D59 the installer also hands the four `MenuBinView`s their 3D models.) Play opens the mode choice, which pops in (Kembara → Gameplay, Cabaran → Challenge, X closes it; D37 since 2026-10-22); How to Play; icon buttons for Recycling Guide, Achievements, Leaderboard (D41) and Settings; Quit as an X (hidden in the web build); version label | `ISceneLoader`, `ILocalizationService` | ✅ 2026-10-25 |
+| `MenuIdleMotion` ➕ | View (motion) | MainMenu | (Since D59 a wiggling bin also pops its 3D lid, `MenuBinView.PopLid`.) The title floats, a decorative bin wiggles every 3–5 s, the Play button pulses every 4 s until pressed; real time; still with Reduce animations (D37) | `HoverFeedback`, `UiTween` | ✅ 2026-10-25 |
 | `CategoryCardView` | View | HowToPlay | One example bin with its name and teaching sentence; since v1.5 the 3D bin's still picture | — | ✅ 2026-10-29 |
 | `HowToPlayView` / `HowToPlayController` / `HowToPlayInstaller` | V / C / I | HowToPlay | Fills the 4 category cards in the current language (with the bin pictures since v1.5); Back | `ISceneLoader`, `ILocalizationService`, `CategoryCatalog` | ✅ 2026-10-29 |
 | `AchievementsView` / `AchievementRowView` / `AchievementsController` / `AchievementsInstaller` ➕ | V / C / I | Achievements | Count, the rank title and best stars (D38), and one row per achievement, locked or unlocked; Back | `IAchievementStore`, `AchievementCatalog`, `PersonalBests`, `RankConfig` | ✅ 2026-10-22 |
 | `AchievementToastView` / `AchievementToastController` ➕ | V / C | Achievements | Queued "Achievement unlocked!" pop-ups that work on every screen and while paused; publishes `AchievementShown` as each one appears, for its sound | `ILocalizationService` | ✅ 2026-10-18 |
 | `SettingsView` / `SettingsController` / `SettingsInstaller` ➕ | V / C / I | Settings | Language buttons, the sound sliders (D44), the Reduce animations checkbox (a `Toggle`, D37, `IMotionSettings`), Reset progress and Clear leaderboard (D41) sharing one confirmation that pops in (its question set from code); Reset clears every `IResettableProgress` (now including the personal bests and the player profile) and keeps the leaderboard; Back | `ILocalizationService`, `IAudioService`, the five resettable stores, `ILeaderboardStore` | ✅ 2026-10-25 |
-| `SystemsInstaller` ➕ | Installer | Systems | Persistent prefab: registers the achievement, Recycling Guide, Challenge best-score and (since v1.4) personal-best, leaderboard and player-profile stores, attaches the achievement and Recycling Guide trackers, runs the toast queue | `WasteItemCatalog` | ✅ 2026-10-25 |
+| `SystemsInstaller` ➕ | Installer | Systems | Persistent prefab (since D59 also registers `UiLookConfig` as a service): registers the achievement, Recycling Guide, Challenge best-score and (since v1.4) personal-best, leaderboard and player-profile stores, attaches the achievement and Recycling Guide trackers, runs the toast queue | `WasteItemCatalog` | ✅ 2026-10-25 |
 | `ChallengeModel` / `ChallengeSortResult` ➕ ⭐ | Model | Challenge | One run's rules: shuffled items, +10 and +2 s per first-try sort, a life lost per wrong drop or missed item, the guide at once, 0 points after a mistake, more items and shorter lifetimes every 5 sorts (M3, D29); the combo and golden items (`FirstTryRun`, `ComboActive`, `TryMakeGolden`, golden counts; D40); since v1.5 a golden item's lifetime × 0.6; since v1.6 `TryMakeMystery` and +1 s (D52), a rescued item's 5 points, no time, combo ended (D54), `ApplySkillReward` (the multiplier and +1 s per hit, D56) | `ShuffleBag`, `ChallengeConfig`, `ScoreModel`, `FieldItem` | ✅ 2026-10-31 |
 | `IChallengeBestStore` / `PlayerPrefsChallengeBestStore` ➕ | Model | Challenge | Best score on the device; `Submit` says whether a score is a new best | — | ✅ 2026-10-11 |
 | `ChallengeFinished` ➕ | Event | Challenge | Score and new-best flag, for achievements | — | ✅ 2026-10-11 |
 | `ComboStarted`, `GoldenItemAppeared` ➕ | Event | Challenge | The combo turned on; a golden item appeared; for their sounds (D40) | — | ✅ 2026-10-24 |
-| `ChallengeController` / `ChallengeInstaller` ➕ | C / I | Challenge | The run on the gameplay views: 3-2-1, the item field, drops and misses (the HUD's life-lost flash, D37), difficulty steps; ends on 0 lives or 0:00 after the last animation; end-of-run screen with the leaderboard line (D41) and the score counting up; Play Again; the installer connects the pause card's Restart to `Begin` (D42); since 30 Oct the pause before the end card comes from `PlayFieldConfig`, and the installer has a Play Field slot. Since v1.6: `EndNow` for End Game (D49); the nickname prompt over the end card for a player with no nickname, then the score entered (D50; a Nickname Panel slot); mystery items after the golden roll (D52); Freeze (D53); the rescue window, so a life is lost only when a missed item lands (D54); skill check tokens and the reward, with the installer's Skill Token and Skill Panel slots (D56) | Challenge model, `ItemFieldPresenter`, gameplay views, `TimerController`, `LeaderboardSubmission`, `NicknamePrompt`, `FreezeController`, `SkillCheckController` | ✅ 2026-10-31 |
+| `ChallengeController` / `ChallengeInstaller` ➕ | C / I | Challenge | The run on the gameplay views: 3-2-1, the item field, drops and misses (the HUD's life-lost flash, D37), difficulty steps; ends on 0 lives or 0:00 after the last animation; end-of-run screen with the leaderboard line (D41) and the score counting up; Play Again; the installer connects the pause card's Restart to `Begin` (D42); since 30 Oct the pause before the end card comes from `PlayFieldConfig`, and the installer has a Play Field slot. Since v1.6: `EndNow` for End Game (D49); the nickname prompt over the end card for a player with no nickname, then the score entered (D50; a Nickname Panel slot); mystery items after the golden roll (D52); Freeze (D53); the rescue window, so a life is lost only when a missed item lands (D54); skill check tokens and the reward, with the installer's Skill Token and Skill Panel slots (D56) Since 4 Nov (D64): full bins as in the levels (capacity from `ChallengeConfig`); the installer makes the `BinFillController`; (D65) `AddMissed` for a landed miss | Challenge model, `ItemFieldPresenter`, gameplay views, `TimerController`, `LeaderboardSubmission`, `NicknamePrompt`, `FreezeController`, `SkillCheckController` | ✅ 2026-10-31 |
 | `NicknameRules` ➕ | Model | Leaderboard | What counts as a nickname: 3–12 characters after trimming, letters, numbers and spaces only (D41) | — | ✅ 2026-10-25 |
 | `LeaderboardModel` / `LeaderboardEntry` / `LeaderboardJson` ➕ ⭐ | Model | Leaderboard | The leaderboard rules: top 10, one row per nickname (case ignored, keeping its best), highest first, older first on a tie, 0 not entered; `Submit` returns the rank or 0; the entries written to and read from JSON (a damaged value reads as empty) (D41) | `NicknameRules` | ✅ 2026-10-25 |
 | `LeaderboardSubmission` / `LeaderboardOutcome` ➕ | Model | Leaderboard | Offers a Challenge score to the leaderboard: needs Journey finished, then a nickname; saves a placed score; says which of the four end-card lines applies (D41) | `IPlayerProfileStore`, `ILeaderboardStore`, `LeaderboardModel` | ✅ 2026-10-25 |
@@ -1205,7 +1526,7 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `IRecyclingGuideStore` / `PlayerPrefsRecyclingGuideStore` ➕ | Model | Recycling Guide | Unlocked cards saved on the device (M2) | `PlayerPrefsIdSet` | ✅ 2026-10-11 |
 | `RecyclingGuideTracker` / `GuideCardUnlocked` ➕ ⭐ | Model / Event | Recycling Guide | Unlocks an item's card on its first first-try sort, in a level or a Challenge run; publishes the new count | `EventBus` | ✅ 2026-10-11 |
 | `GuideCardView` / `RecyclingGuideView` / `RecyclingGuideController` / `RecyclingGuideInstaller` ➕ | V / C / I | Recycling Guide | Grid of 36 cards (locked or unlocked) and the detail panel, which fades in on each pick (D37); Back | `WasteItemCatalog`, `CategoryCatalog`, `IRecyclingGuideStore` | ✅ 2026-10-25 |
-| `GameAudio` | Feature | Audio | One `AudioConfig` slot per EventBus message: clicks, hover, items (appear, pick up, sort, guide, warning, miss, streak), countdown, clock low, time up, level complete, Challenge over or new record, achievement, Recycling Guide card, combo start and golden item (D40), the results reveal's star, new best and rank up (D37), and since v1.6 the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54); menu, gameplay and Challenge music | `EventBus`, `AudioService`, `AudioConfig` | ✅ 2026-10-31 |
+| `GameAudio` | Feature | Audio | One `AudioConfig` slot per EventBus message: clicks, hover, items (appear, pick up, sort, guide, warning, miss, streak), countdown, clock low, time up, level complete, Challenge over or new record, achievement, Recycling Guide card, combo start and golden item (D40), the results reveal's star, new best and rank up (D37), and since v1.6 the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54); menu, gameplay and Challenge music Since 4 Nov: `BinFilled`, `BinEmptied` | `EventBus`, `AudioService`, `AudioConfig` | ✅ 2026-10-31 |
 | Test classes ➕ | Tests | — | 294 Edit Mode test cases (see A10); `TestData` has in-memory versions of every store, the leaderboard and player profile included | — | ✅ 294/294 pass (2026-10-31) |
 
 #### Script details
@@ -1445,6 +1766,13 @@ they cause here, and in `REPORT_CHANGES.md` if the report's text must change.
 | 23 | Scenes 4 and 5 are popups (Correct, Incorrect) | No popups: the points or "Salah" appear over the bin, which bounces or shakes; the guide banner stays on the right | With several items on screen, a popup would block play (D30) | 2026-10-17 |
 | 24 | Items show a picture only | Hovering over an item (or tapping it) grows it and shows its name in a small bubble; a missed item shows its correct bin; a streak message; "3, 2, 1" before each level; sound effects | Developer's request and approved extras (D31, D32) | 2026-10-17 |
 | 25 | (Refined Ch3 v1.3–v1.7) 2D item and bin graphics; items blink before they vanish; the item list with milk carton, aerosol can, receipt, broken mirror, broken ceramic plate, chip packet | Since v1.5: **live 3D items and bins** (the developer's Blender models): each item spins slowly and a white outline around it drains clockwise like a clock, turning yellow, orange and red (no card, no blink); the bin's lid opens while an item is dragged over it; six items replaced by source-backed ones | The developer's request after modelling every item and bin (D46, D48); the supervisor's content check (D45) | 2026-10-29 |
+| 26 | (Ch3 asset design) The items and bins as they come from Blender | Since 3 Nov (v1.7 work): the 3D items and bins drawn with **toon shading, studio lighting, sharper pictures and a soft shadow**, each switchable in the Sandbox | Hides the low-poly look and makes the models read better against the background (D58) | 2026-11-03 |
+| 27 | (Ch3 storyboard, every menu scene) Flat 2D menu screens | Since 3 Nov (v1.7 work): soft shadows under buttons, cards, rows and titles, a vignette and gradient over the background, live 3D bins on the main menu, and post-processing, each switchable in the Sandbox | Makes the placeholder menus look finished without changing their layout; works with any later art (D59) | 2026-11-03 |
+| 28 | (Ch3 asset design) The 3D items and bins in one look | Since 4 Nov (v1.7 work): a choice of toon styles in a dropdown (Recreo Toon, Recreo Cel + Ink, Unity Toon Shader, NiloCat Toon Lit, DELTation Toon, None), three of them free third-party shaders | The developer wanted a more cartoonish look and to compare shaders (D60) | 2026-11-04 |
+| 29 | (Ch3 asset design) Smooth 3D items and bins; flat UI | Since 4 Nov (v1.7 work): the default toon style is **Recreo Pixel Cel**, drawn in coarse, deliberate pixels with a limited palette and an ink outline, and the UI on every screen has matching ink outlines | The developer liked Cel + Ink and wanted a polished, consistent look on the whole game (D61) | 2026-11-04 |
+| 30 | (Ch3 storyboard, gameplay scene) The Freeze button with a ring around it (D57) | Since 4 Nov: a round button that fills with icy liquid from the bottom and glows, shines and sparkles when ready | The developer's request (D62) | 2026-11-04 |
+| 31 | (Ch3 storyboard, Incorrect feedback and the guide) A yellow highlight on the correct bin | Since 4 Nov: a red glow flashes on the wrong bin; the guide's hint is a soft green glow on the correct bin | The developer found the rectangle ugly (D63) | 2026-11-04 |
+| 32 | (Ch3 flowchart, the sorting loop) Bins take any number of items | Since 4 Nov, in Levels 2–3 and Challenge: a bin fills after 4 / 6 / 8 sorted items (first 4 / 3 / 4, with misses counting; changed by D65 the same evening) and refuses drops until the player holds it and passes one skill check round | A new mechanic the developer asked for (D64, D65) | 2026-11-04 |
 
 Achievements (D12):
 
@@ -1536,6 +1864,14 @@ Decided where Chapter 3 is silent:
 | D55 | **ARCS is the project's framework; the IPO model is dropped from the report** (the developer's decision, 31 Oct). Chapter 4 explains the features through Keller's ARCS model and its twelve subcategories (§A9), the same model the RIMMS questionnaire measures. The developer removes IPO from Chapters 1–3 (`REPORT_CHANGES.md` §8 lists where it appears) | 2026-10-31 |
 | D56 | **Skill check quick-time event** (the developer's request after playing v1.6, 31 Oct; replaces D51; both modes; ARCS: Attention, Satisfaction). A gold token appears on the field; tapping it pauses the game (`Time.timeScale` 0, pause button off) for **5 skill check rounds**: Space or a tap/click while the needle is in the green, each round faster with a smaller zone (1.6 s / 70° to 0.8 s / 30°). All rounds are played and the hits counted (the developer's choice). Reward (the developer's choice): a points multiplier for the next 5 sorts that earn points, ×1.2 / 1.4 / 1.6 / 1.8 / 2 for 1–5 hits, and in Challenge +1 s per hit; 0 hits nothing. Sounds for the token, each hit and miss, and the result (a bigger one for 5/5). **When:** Journey once per level by default, at a random moment between 30 % and 70 % of its items; Challenge after 8 sorts, 1 in 4 per correct sort, at least 20 s apart (the developer's choice). Every number is in the Sandbox, and **each level's token count (0–5), window and token lifetime are set per level** (the developer's request) | 2026-10-31 |
 | D57 | **Freeze meter** (the developer's request after playing v1.6; changes D53; ARCS: Confidence, personal control; Relevance, goal orientation). The snowflake button shows all through a level or run with a ring that fills one fifth per first-try sort (a mistake or miss empties it), greyed until full; full = bright, pulsing and usable; while a Freeze runs the ring drains over its 3 s | 2026-10-31 |
+| D58 | **Visual effects for the 3D items and bins** (the developer's request, 3 Nov 2026, to hide the low-poly look; ARCS: **Attention**, perceptual arousal). Four effects, each with its own switch in the Sandbox (Visual Effects tab, `VisualEffectsConfig`), all on by default: **toon shading** (flat bands of light, a rim, a crisp highlight; the models' URP Lit materials are swapped at run time for copies on a toon shader), **studio lighting** (a back light and a soft studio reflection on shiny materials), **sharper pictures** (the 3D pictures drawn twice as big and scaled down) and **soft shadows** (a soft copy of each item's and bin's shape behind it). Effects on the models, not full-screen post-processing, because the models are drawn into render textures and the UI is drawn after post-processing. Screen-wide effects (background blur, vignette, colour grading) and particles wait for the final 2D art (§C3) | 2026-11-03 |
+| D59 | **Menu look** (the developer's request, 3 Nov 2026; ARCS: **Attention**, perceptual arousal). On every menu screen (Main menu with the mode choice, How to Play, Recycling Guide, Achievements, Leaderboard, Settings), not in play: **soft UI shadows** (buttons, icon buttons, pop-up cards, list rows, Recycling Guide cards; text shadows on titles), a **backdrop** (vignette and gradient over the background, under the buttons), **live 3D bins** on the main menu with D58's effects (a lid pops when a bin wiggles) and **post-processing** (the menu canvases drawn by their camera; Color Adjustments and Bloom from a Volume profile). Each has its own switch in the Sandbox (Menu Look tab), and the profile's effects their own checkboxes; switches in the Sandbox only, not in the game's Settings (the developer's choice). Every effect reads the art that is there, so replacing the placeholders keeps them working; Recreo → Tools → Apply menu look to open scene sets up a rebuilt screen | 2026-11-03 |
+| D60 | **Toon style dropdown, an Edit Mode-visible main menu, tidy folders** (the developer's request, 4 Nov 2026, from a Gemini-written prompt; ARCS: **Attention**, perceptual arousal). A **Selected Style** dropdown (Sandbox → Visual Effects) sets the toon style of every 3D item and bin in play and on the menu, live: Recreo Toon (default), **Recreo Cel + Ink** (new: two tones and an ink outline), **Unity Toon Shader** (Unity's package, Unity Companion License), **NiloCat Toon Lit** (MIT), **DELTation Toon** (MIT; no outline), None. Each style is a template material; see-through materials use Recreo Toon in styles that can't draw them. The main menu shows its real look in Edit Mode: its four 3D bins are **permanent rigs** with saved render textures (the toon style is applied in Play), and the backdrop, shadow and title materials and the version text are saved. The play field still creates its items at run time (they are spawned at random). Every asset in its folder: materials in Art/Materials, the profile in Art/PostProcessing, render textures in Art/RenderTextures, downloads in Assets/ThirdParty with their licences, the Blender working files in BlenderSource/ and retired items in Archive/ (both outside Assets) | 2026-11-04 |
+| D61 | **Recreo Pixel Cel and UI ink** (the developer's request, 4 Nov 2026; ARCS: **Attention**, perceptual arousal). A new toon style, **Recreo Pixel Cel** (`Recreo/3D/Pixel Cel`), the new default: a refined Cel + Ink with three tones (light, mid, a coloured shade), colours posterized to a limited palette, a crisp rim and an ink outline, and an **intentional low-resolution look**: the 3D items' and bins' pictures are sampled in coarse square pixels (the style's Pixel Size, 4). Text and the UI stay sharp. The other styles stay in the dropdown. The UI on every screen gets **ink outlines** matching the models' (buttons, cards, titles; switchable in the Menu Look tab). No full-screen filter | 2026-11-04 |
+| D62 | **Freeze liquid meter** (the developer's request, 4 Nov 2026; changes D57; ARCS: Confidence, personal control). The Freeze button is a circle that fills with icy liquid from the bottom as first-try sorts build up (the same 5-sort rule), with a gentle wave; when ready it glows, a shine sweeps across it and a sparkle plays once. Reduce animations keeps the fill and a steady glow only | 2026-11-04 |
+| D63 | **Bin glows** (the developer's request, 4 Nov 2026; ARCS: Confidence, learning requirements). A wrong drop flashes a red glow around the bin it was dropped on; the guide's hint (after repeated mistakes) is a soft, pulsing green glow on the correct bin, replacing the yellow rectangle. The glow follows the 3D bin's shape | 2026-11-04 |
+| D64 | **Full bins** (the developer's request, 4 Nov 2026; ARCS: **Attention**, variability; **Confidence**, personal control). In Levels 2 and 3 and in Challenge every item that goes into a bin (a correct sort, or a missed item flying in) fills it; after 4 / 3 / 4 items it is **full**, shows "Penuh! Tahan untuk kosongkan" and refuses drops (the item goes back with "Penuh!", with no attempt counted and no penalty). Holding the full bin (mouse or finger, 0.5 s) pauses the game for **one skill check round**: a hit empties it, a miss leaves it full and the player can hold it again. Level 1 has no full bins. Until the developer's dirty and full bin models exist, a bin is tinted towards a dirt colour as it fills; the models will be swapped in at half full and when full with no code change. **Changed the same evening by D65** (capacities 4 / 6 / 8, misses don't fill bins) | 2026-11-04 |
+| D65 | **After the developer's first test of D61–D64** (4 Nov 2026, evening; ARCS: **Confidence**, personal control and fair challenge). (1) **Full bins:** only the player's sorted items fill a bin (a missed item no longer does; a Sandbox switch, Misses Fill Bins, turns it back on); the capacities are **Level 2 4, Level 3 6, Challenge 8** (Level 1 none), chosen from each level's items per bin so that about one bin per level has to be emptied (was 4 / 3 / 4); the bins are emptied when a level ends or restarts, so a level never shows the last one's full bins. (2) **The pixel look:** Pixel Cel's Pixel Size 2 (was 4, "too pixelated"); the blocks and the ink keep their size with Sharper pictures. (3) **Per-style settings:** the Sandbox's Visual Effects tab shows the picked style's Pixel Size and every value of its shader, live in Play | 2026-11-04 |
 | D36 | The Level 2 results fact is now "an estimated 38,427 tonnes of solid waste a day, about 1.17 kg per person" (MIDA, 2021), to match Chapter 2 §2.1.2 of the refined report. It replaces the 11 October "about 39,000 tonnes" (Zainal, 2024). The Levels 1 and 3 facts already match the report | 2026-10-22 |
 
 No open design decisions. The item counts and time limits (6 / 12 / 18, 45 / 60 / 80 s), and the items at once
@@ -1554,7 +1890,7 @@ so each scene's screenshot can be labelled directly.
 | Scene | Code | Element (Table 3.1) | Implemented as | Status |
 |---|---|---|---|---|
 | 1 Main Menu | T1 | Game title | `MainMenuCanvas/Title` ("RECREO") | ✅ |
-| | G1 | Background | `Background`, `Ground`, 4 decorative bins: since v1.5 still pictures of the developer's 3D bins (`Art/Bins/`, 240 × 240) | ✅ |
+| | G1 | Background | `Background`, `Ground`, 4 decorative bins: since v1.5 still pictures of the developer's 3D bins (`Art/Bins/`, 240 × 240); since D59 the live 3D bins (`MenuBinView`), a `Backdrop` (vignette, gradient) and post-processing | ✅ |
 | | B1 | Play button (opens the mode choice, D24) | `MenuButtons/PlayButton` ("Main" / "Play"), centre | ✅ |
 | | B2 | How-to-play button | `MenuButtons/HowToPlayButton` ("Cara Bermain"), under Play | ✅ |
 | | ➕ B4 | Achievements button (D12) | `IconButtons/AchievementsButton` (trophy icon, top right) | ✅ |
@@ -1583,9 +1919,15 @@ so each scene's screenshot can be labelled directly.
 | | G2 | Waste items (D27) | Items (`UI_ItemCard`: since v1.5 the item's live 3D model, D48) created in `PlayArea/ItemLayer` at random spots, 2 / 3 / 4 at once | ✅ |
 | | ➕ A6 | Spinning 3D items (D48) | `ModelStage` turns each item 60° a second; still while dragged, paused or with Reduce animations | ✅ |
 | | ➕ A7 | Timer outline (D48) | The item's `Body/Model` RawImage with the `Recreo/UI/ItemOutline` shader: white outline draining clockwise from 12 o'clock, turning yellow, orange, red | ✅ |
+| | ➕ A9 | The 3D look (D58) | Toon shading, studio lighting and sharper pictures on the stage's models (`ModelStage`, `Recreo/3D/Toon`); a soft shadow behind each item and bin (`Body/Shadow`, `ModelShadowView`); each switchable in the Sandbox | ✅ |
+| All menu scenes | ➕ A10 | The menu look (D59) | Soft shadows (`UiSoftShadow`, `UiTextShadow`), `Backdrop` (`BackdropView`), post-processing (`PostVolume`, `MenuPostView`), each switchable in the Sandbox | ✅ |
+| | ➕ A11 | Toon styles (D60) | Selected Style dropdown (`VisualEffectsConfig`, `ToonStylePopupDrawer`); `ModelStage.ToonCopy`; the main menu's permanent bin rigs (`ModelRig`) | ✅ |
+| | ➕ A12 | Pixel Cel and UI ink (D61) | The default style `Recreo/3D/Pixel Cel` (`TS_RecreoPixelCel`, Pixel Size 2 since D65); coarse pixels through `ItemOutline` and `M_PixelSample`; its settings in Sandbox → Visual Effects → Selected style settings; UI ink from `UiSoftShadow` / `UiTextShadow` on every screen | ✅ pixel look (Play, 4 Nov); ⚠️ UI ink not seen by Claude |
+| Gameplay, Challenge | ➕ A13 | Bin glows (D63) | `UI_Bin` → `Body/Glow` (`ModelGlowView`): red on a wrong drop, green for the guide's hint | ⚠️ |
+| Gameplay (Levels 2–3), Challenge | ➕ A14 | Full bins (D64, D65) | `BinFillController`, `BinView` (Full tag, hold ring, sparkle), the skill check panel with "Kosongkan tong!"; capacities 4 / 6 / 8, sorted items only | ✅ Level 2 (Play, from code, 4 Nov); ⚠️ Challenge, a real hold |
 | | ➕ A8 | Bin lid (D48) | `BinView.SetLidOpen`: the 3D bin's `LidHinge` turns −110° while an item is dragged over the bin | ✅ |
 | | B1 | Pause button | `HUD/PauseButton` | ✅ |
-| | ➕ B2 | Freeze button (D53) | `HUD/FreezeButton` (snowflake `PH_Snowflake`, under Pause; since D57 shown all through play with a filling ring (`Meter`), greyed until full; counts down 3, 2, 1 while it runs; key F) | ✅ |
+| | ➕ B2 | Freeze button (D53) | `HUD/FreezeButton` (snowflake `PH_Snowflake`, under Pause; since D57 shown all through play with a filling ring (`Meter`), since D62 a round button filling with icy liquid (`Liquid`, `M_LiquidFill`) that glows (`FreezeGlow`), shines and sparkles when ready, greyed until full; counts down 3, 2, 1 while it runs; key F) | ✅ |
 | | ➕ A9 | Skill check (D56; replaced the Perfect drop ring, D51) | `PlayArea/ItemLayer/SkillToken` (gold coin, star, draining ring) → `SkillCheckPanel` ("Ujian Kemahiran!", ring with green zone and needle, 5 pips, hint, result "3/5 · ×1.6 untuk 5 isihan seterusnya"); `HUD/MultiplierLabel` ("×1.6 · 5 lagi"); "+16 ×1.6" over the bin | ✅ |
 | | ➕ A10 | Mystery item (D52) | The item's 3D model as a dark silhouette (`_Silhouette` in the outline shader) until pointed at; "+15 Misteri!" | ✅ |
 | | ➕ A11 | Rescue (D54) | The missed item's bubble: "Sepatutnya: … / Ketik untuk selamatkan!"; a tap glides it home | ✅ |
@@ -1766,9 +2108,18 @@ while making the real assets.
 | Bins (×4: Paper, Plastic & Metal, Glass, General Waste) | 3D model (FBX) + still picture (PNG) | Blender 4.4.3 (modelled by the developer; `recreo_bins_v2.blend`, `FBX/Bins_v2/`); stills rendered in Unity | **Final** (D46): live 3D in play with an opening lid (`Art/Models/Bins/`, D48); still pictures `Art/Bins/Bin_<category>.png` (512 × 512, lid shut, no English title) for the menu and How to Play. Until 2026-10-29: `PH_Bin`, tinted per bin | ⬜ (Blender screenshots) | ✅ |
 | Waste items (×36) | 3D model (FBX, textures) + render (PNG) | Blender 4.4.3 (generated with Claude's help through a Blender add-on, checked by the developer; D46 corrected 31 Oct) | **Final** (D46): live 3D in play (`Art/Models/Items/`, 38 textures, D48); the developer's 512 × 512 renders in `Art/Items/` for the Recycling Guide and How to Play. Placeholder free-licence photos until 2026-10-29 (D33; archived, see below) | ⬜ (Blender screenshots) | ✅ |
 | 3D materials (×109) | Material | Unity (extracted from the FBX files as URP Lit) | 8 set to transparent by hand (the PET water bottle, glass, the rinsed and dirty containers, the fruit tray, the vinegar liquid); may need tuning by eye | — | 🟨 |
-| Timer outline shader (D48) | Shader + material | Unity (written by hand, `Art/Shaders/ItemOutline.shader`, `M_ItemOutline.mat`) | Final | — | ✅ |
+| Timer outline shader (D48) | Shader + material | Unity (written by hand, `Art/Shaders/ItemOutline.shader`, `Art/Materials/M_ItemOutline.mat` since 4 Nov) | Final | — | ✅ |
+| Visual effects shaders (D58) | Shaders + material | Unity (written by hand: `Art/Shaders/Toon.shader` `Recreo/3D/Toon`, `SoftShadow.shader` + `M_SoftShadow.mat`); the studio reflection is made in code | Final (values tunable in the Sandbox) | — | ✅ |
+| Menu look shaders and profile (D59) | Shaders + materials + Volume profile | Unity (written by hand: `Art/Shaders/UiShadowed.shader` + `M_UiShadowed.mat`, `Backdrop.shader` + `M_Backdrop.mat`; `Data/Config/MenuPostProfile.asset`) | Final (values tunable in the Sandbox; re-tune the colour grading with the final art) | — | ✅ |
+| Toon style templates and shaders (D60) | Materials, shaders, packages | `Art/Materials/ToonStyles/TS_*.mat` (5); `Art/Shaders/ToonCelInk.shader` (written by hand); **Unity Toon Shader** 0.16.1-preview (Unity Technologies, Unity Companion License, package); **NiloCat Toon Lit** (ColinLeung-NiloCat, MIT, commit fbe276e, `Assets/ThirdParty/NiloCatToonLit/`); **DELTation Toon** 0.4.8 (Vladislav Kantaev, MIT, git package, commit 6981f7d). Credits and sources in `Assets/ThirdParty/*/SOURCE.md` | For testing; the developer picks one | — | ✅ |
+| Menu bin render textures (D60) | Render texture assets | `Art/RenderTextures/RT_MenuBin_<Category>.renderTexture` (640 × 800, 4× MSAA, mipmaps), made by Recreo → Tools → Rebuild main menu bin rigs | Final | — | ✅ |
+| Pixel Cel, pixel-sample and liquid shaders (D61, D62) | Shaders + materials | Unity (written by hand: `Art/Shaders/ToonPixelCel.shader` + `TS_RecreoPixelCel.mat`, `PixelSample.shader` + `M_PixelSample.mat`, `LiquidFill.shader` + `M_LiquidFill.mat`; `ItemOutline.shader` and `UiShadowed.shader` extended) | Final (values to tune in Sandbox → Visual Effects → Selected style settings) | — | ✅ Pixel Cel and pixel sample seen in Play (4 Nov); ⚠️ liquid |
+| UI sparkle (D62, D64) | Prefab + material | `Prefabs/UI/UI_SparkleBurst.prefab` (UI Particle + a ParticleSystem), `Art/Materials/M_UiSparkle.mat` (UI/Default with the placeholder `PH_Star`) | Placeholder star | — | ⚠️ |
+| Polish packages (D61–D64) | Packages (git) | **UIEffect** 5.11.7 (shine on the Freeze icon), **ParticleEffectForUGUI** (UI Particle) 4.14.2 (sparkles), **SoftMaskForUGUI** 3.6.5 (installed for soft list edges, not used yet), all by mob-sakai, MIT licence, from GitHub; **Unity Recorder** 5.1.7 (Unity, for recording gameplay videos; Editor only) | Tools | — | ✅ installed, compile |
+| Full-bin sounds (D64) | Audio (OGG) | Kenney CC0 (already in the project): `lowThreeTone.ogg` (bin full), `maximize_006.ogg` (bin emptied) | Placeholder | — | ⚠️ not heard |
+| Dirty and full bin models (D64) | 3D models (FBX) | Blender (the developer; prompt in `BlenderSource/PROMPT_bins_v3_logos_dirty_full.md`, also adding logos to the bins) | Not made yet: a dirt tint stands in | ⬜ | ⬜ |
 | 3D renderer (D48) | URP renderer asset | Unity (`Assets/Settings/Renderer3D.asset`, renderer index 1; layer `Models3D`) | Final | — | ✅ |
-| The developer's Blender working folder | .blend files, renders, FBX exports, `BLENDER_ASSET_LOG.md` | Blender | Kept as the developer's working copy in `Assets/_Project/Recreo3DAsset/`; the game uses the copies above | — | — |
+| The developer's Blender working folder | .blend files, renders, FBX exports, `BLENDER_ASSET_LOG.md` | Blender | Kept as the developer's working copy; since 4 Nov 2026 in `BlenderSource/` at the project root, outside Assets (was `Assets/_Project/Recreo3DAsset/`); the game uses the copies above | — | — |
 | Buttons and icons | Sprite | AI image tool or image editor | Placeholder (`PH_RoundedRect`, `PH_Circle`, `PH_Pause`, `PH_Lock`, and since 2026-10-17 `PH_Trophy`, `PH_Gear`, `PH_Question` for the menu icons; since 2026-10-25 `PH_Podium`, the Leaderboard icon, generated with Python like the others; since 2026-10-31 `PH_Ring` (the skill check ring, the token's timer and the Freeze meter) and `PH_Snowflake`, the Freeze button, D53, D56, D57; the token is `PH_Circle` + `PH_Star`) | ⬜ | 🟨 |
 | Feedback icons (correct, error), stars, achievement star | Sprite | AI image tool or image editor | Placeholder (`PH_Star`; `PH_Check` and `PH_Cross` were only used by the popup, removed in D30) | ⬜ | 🟨 |
 | Golden item glow (D40) | Sprite | Python (Pillow), generated | Placeholder `PH_Glow` (a soft white round glow, tinted orange-gold in Unity; added 2026-10-24) | — | 🟨 |
@@ -1880,9 +2231,9 @@ final report), so Chapter 5's results (Part B) can be read against these feature
 
 | Subcategory | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
 |---|---|---|---|---|
-| A1 Perceptual arousal (surprise, sensory change) | Live 3D items that spin, bin lids that open on drag-over and the draining timer outline (D48); points, "Salah" and "Terlepas!" bursting over the bins (D30); the golden item's glow and sparkle (D40); UI animation (D37); the skill check's sudden pause and its overlay (D56); sound effects and music | `ModelStage`, `DraggableItemView`, `BinView`, `ItemOutline` shader, `UiTween`, `GameAudio`, `AudioConfig` | ⬜ | ✅ |
+| A1 Perceptual arousal (surprise, sensory change) | Live 3D items that spin, bin lids that open on drag-over and the draining timer outline (D48), drawn with toon shading, studio lighting and soft shadows (D58); menus with soft shadows, a backdrop, live 3D bins and post-processing (D59); a choice of cartoon styles (D60) and the pixel-art look with ink on the models and the UI (D61); the Freeze button's liquid, glow and sparkle (D62); points, "Salah" and "Terlepas!" bursting over the bins (D30); the golden item's glow and sparkle (D40); UI animation (D37); the skill check's sudden pause and its overlay (D56); sound effects and music | `ModelStage`, `VisualEffectsConfig`, `Toon` shader, `ModelShadowView`, `DraggableItemView`, `BinView`, `ItemOutline` shader, `UiTween`, `GameAudio`, `AudioConfig` | ⬜ | ✅ |
 | A2 Inquiry arousal (curiosity, a problem to solve) | **Mystery items** (silhouettes, D52); look-alike "tricky" items; the skill check token: what does it give? (D56); locked Recycling Guide cards; "Tahukah anda?" facts on the results | `LevelModel.TryMakeMystery`, `SkillCheck`, `RecyclingGuideView`, `LevelData` (facts) | ⬜ | ✅ |
-| A3 Variability (changing pace and format) | Items appear at random spots and vanish (D27); three real-life settings (M4); two modes, Journey and Challenge (M3); Challenge's difficulty steps, combo and golden items (D29, D40); the skill check, Freeze and Rescue change the rhythm (D53, D54, D56) | `ItemField`, `SpawnPositions`, `SceneryView`, `ChallengeModel`, `FreezeController`, `SkillCheckController` | ⬜ | ✅ |
+| A3 Variability (changing pace and format) | Items appear at random spots and vanish (D27); three real-life settings (M4); two modes, Journey and Challenge (M3); Challenge's difficulty steps, combo and golden items (D29, D40); the skill check, Freeze and Rescue change the rhythm (D53, D54, D56); bins that fill up and must be emptied with a skill check (D64) | `ItemField`, `SpawnPositions`, `SceneryView`, `ChallengeModel`, `FreezeController`, `SkillCheckController` | ⬜ | ✅ |
 
 **Relevance: connecting the game to what the player knows and wants**
 
@@ -1896,9 +2247,9 @@ final report), so Chapter 5's results (Part B) can be read against these feature
 
 | Subcategory | Realised in Recreo by | Script(s) / asset(s) | Screenshot | Status |
 |---|---|---|---|---|
-| C1 Learning requirements (what success looks like) | How to Play (the four bins and their sentences, a drag to try); "3, 2, 1, Mula!"; the Challenge rules line; the guide explaining each repeated mistake (D7) | HowToPlay scene, `CountdownView`, `GuideMessage`, `HintView` | ⬜ | ✅ |
+| C1 Learning requirements (what success looks like) | How to Play (the four bins and their sentences, a drag to try); "3, 2, 1, Mula!"; the Challenge rules line; the guide explaining each repeated mistake (D7); a red glow on the wrong bin and a green glow on the right one (D63) | HowToPlay scene, `CountdownView`, `GuideMessage`, `HintView` | ⬜ | ✅ |
 | C2 Success opportunities (challenge that grows) | Bins introduced 2 → 3 → 4 across the levels, Level 1 as a warm-up; partial points on a retry (+5, +2, D8); the guide before elimination; a missed item can be rescued (D54) | `LevelData` ×3, `LevelModel`, `ItemFieldPresenter` | ⬜ | ✅ |
-| C3 Personal control (success comes from the player's choices) | Sort the items in any order; Freeze when the player chooses, with its meter showing how close it is (D53, D57); whether to take the skill check (D56); the rescue tap (D54); pause, Restart, Retry Level and End Game (D34, D42, D49); Reduce animations, sound sliders and language | `DraggableItemView`, `FreezeController`, `PauseController`, `SettingsController` | ⬜ | ✅ |
+| C3 Personal control (success comes from the player's choices) | Sort the items in any order; Freeze when the player chooses, with its meter showing how close it is (D53, D57, D62); when to empty a full bin (D64); whether to take the skill check (D56); the rescue tap (D54); pause, Restart, Retry Level and End Game (D34, D42, D49); Reduce animations, sound sliders and language | `DraggableItemView`, `FreezeController`, `PauseController`, `SettingsController` | ⬜ | ✅ |
 
 **Satisfaction: making success feel rewarding and fair**
 
@@ -2256,6 +2607,53 @@ forced from code with `Offer`; the result held on screen for screenshots; Player
 | No Console errors | Pass | none from the game | 2026-10-31 |
 | Space, a real tap, the sounds by ear | Not tested | — | — |
 
+Checks for Iteration 18 (visual effects, D58), Play Mode, 3 Nov 2026, Game view 1170 × 658, English. Method: Level 3
+started from code, Challenge from the scene; time slowed to 0.01 after the items appeared, for screenshots; the
+switches changed on the asset from code during play; values read back from the stage; studio lighting measured by
+reading the render textures with it on and off. PlayerPrefs backed up and restored (identical, see Iteration 18).
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| Toon shading on items and bins (flat bands, rim, highlight); every model on `Recreo/3D/Toon` | Pass | Level 3 and Challenge screenshots; the stage's renderers all use the toon shader | 2026-11-03 |
+| Soft shadows behind the items (down and right) and the bins (right) | Pass | screenshots; 8 of 8 shadow images showing | 2026-11-03 |
+| Toon shading, studio lighting and soft shadows off during play: the models back on URP Lit, no shadows; on again | Pass | screenshots of the same frozen frame, on and off | 2026-11-03 |
+| Studio lighting changes the models (back light and reflection), with URP Lit and with toon shading | Pass | mean colour change 1.5 % (Lit) and 1.3 % (toon) over about 696 000 model pixels; the scene's reflection set to the studio cubemap at 0.6 | 2026-11-03 |
+| Sharper pictures: items 512 × 512, bins 640 × 800, with mipmaps and trilinear filtering; the timer outline still the same thickness | Pass | values read from the slot cameras; screenshots | 2026-11-03 |
+| The bins' lid tops not washed out | Fail, then Pass | the first look (back light at 27°, rim 0.3) washed them out; 12° and 0.22 fixed it (screenshots before and after) | 2026-11-03 |
+| No Console errors or warnings with all four on (Level 3, Challenge) | Pass | Console empty | 2026-11-03 |
+| The Sandbox's Visual Effects tab | Pass | screenshot | 2026-11-03 |
+| Sharper pictures switched off live; a mystery, golden, missed or held item with its shadow; all 36 models by eye; a phone and the Web build | Not tested | — | — |
+
+Checks for Iteration 19 (the menu look, D59), Play Mode, 3 Nov 2026, Game view 1170 × 658, English. Method: started
+from the main menu; the switches changed on the asset from code during play; the mode choice opened by invoking the
+Play button; the other screens loaded from code; PlayerPrefs compared with the session's backup.
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| Main menu: soft shadows under the Play, How to Play, icon and Quit buttons; the title's shadow; vignette and gradient; live 3D bins; colour grading | Pass | screenshot | 2026-11-03 |
+| All six switches off during play: the flat v1.6 menu (still bin pictures); on again | Pass | screenshots side by side | 2026-11-03 |
+| The vignette covers the ground strip; the 3D bins about the old pictures' size; no neon label | Fail, then Pass | first look: vignette stopped at the ground, bins 20 % bigger, saturation +10 too strong; fixed (backdrop after Ground, Menu Bin Scale 0.68, saturation +4) | 2026-11-03 |
+| The mode choice: shadows under the card and the Journey, Challenge and close buttons | Pass | screenshot | 2026-11-03 |
+| A wiggling bin pops its lid | Pass | screenshot (the orange bin's lid open during its wiggle) | 2026-11-03 |
+| How to Play, Recycling Guide (card shadows after the fade-in), Achievements, Leaderboard, Settings: titles, buttons, backdrop, post-processing | Pass | screenshots | 2026-11-03 |
+| No Console errors on the menu screens | Pass | Console empty | 2026-11-03 |
+| A real click and hover, the How to Play practice drag, the Settings confirm pop-up, Reduce animations, a phone and the Web build | Not tested | — | — |
+
+Checks for Iteration 20 (D60), 4 Nov 2026, English. Method: Edit Mode checked by rendering the main menu camera into
+a picture from code (the Game view doesn't redraw while Unity is in the background); Play: Level 3 started from code,
+time slowed after the items appeared, each style picked on the asset from code; PlayerPrefs compared with the
+session's backup (identical).
+
+| Check | Result | Evidence | Date |
+|---|---|---|---|
+| After the folder moves: no broken reference, content tests pass | Pass | 0 broken references (scene scan); 28 / 28 ContentTests | 2026-11-04 |
+| All five style shaders compile in Unity 6.3 | Pass | shader messages: 0 errors | 2026-11-04 |
+| Edit Mode main menu: backdrop, 3D bins from their saved render textures, button and title shadows, "v1.6" | Pass | rendered picture | 2026-11-04 |
+| Each style during Level 3: every item and bin changes; the looks differ as described | Pass | six screenshots of the same frozen frame, compared | 2026-11-04 |
+| The main menu rigs take the style in Play | Pass | Cel + Ink: ink outlines on the bins (screenshot); every rig renderer on Recreo/3D/Cel Ink | 2026-11-04 |
+| URP keeps working after a script reload with the rigs in the scene | Fail, then Pass | first version: black Game view and "Blitter is already initialized" errors (a camera drawn during the reload); fixed, Console clean afterwards | 2026-11-04 |
+| Cel + Ink on see-through materials; NiloCat after toning down; DELTation outline | Not tested | fixed or tuned in code and material, not seen since; DELTation outline not set up | — |
+
 Platform checks (D16; candidate test cases for REPORT_CHANGES U49). Run TC01–TC07 on each platform.
 
 | Check | Windows | Web, computer browser | Web, phone browser | Android APK |
@@ -2294,10 +2692,18 @@ Defects found during alpha testing:
 | 21 | — (text) | The empty Leaderboard said "Finish all three Journey levels, choose a nickname, then play Challenge", but since D50 there is nowhere to choose a nickname before playing (found by the developer, 2026-10-31) | `leaderboard.empty` now says the nickname is chosen when the run ends (both languages) | Pass (screenshots in Malay and English) |
 | 22 | — (skill check) | The first frame after the token was tapped could carry a long real-time step, so the needle jumped past round 1's zone and the round counted as a miss (found in testing, 2026-10-31) | One frame moves the needle at most 0.05 s | Pass (hit, miss, hit, miss, hit came out exactly as pressed) |
 | 20 | — (pause) | Pressing Menu in the pause card showed the level results or the Challenge end card (reported by the developer, 2026-10-31). **Not reproduced:** pressing Menu from code loaded the main menu in both modes, and no `LevelCompleted` or `ChallengeFinished` was published | The button became End Game (D49), which shows the end card on purpose; the Menu path no longer exists | Pass (End Game checks above); the original cause unknown |
+| 23 | — (full bins) | The fill carried over between levels: the next level's 3-2-1 and the results showed the last level's "Full!" tags and dirt (reported by the developer as "shared across level", 2026-11-04) | `BinFillController.Reset` empties every bin (D65) | Pass (Play: every bin 0 in Level 3's 3-2-1 after a Level 2 run) |
+| 24 | — (full bins) | Bins filled "way too quickly" (the developer, 2026-11-04): missed items counted, and 4 / 3 / 4 filled nearly every bin | Only sorted items fill bins (Misses Fill Bins off); capacities 4 / 6 / 8 (D65) | Pass (Play: 2 misses filled nothing; Plastic & Metal full at its 4th sort) |
+| 25 | — (pixel look) | Switching Sharper pictures on made the models blurrier (the developer, 2026-11-04): the block size doubled on pictures made before the switch, and the ink was half as thick in a 2× picture | Blocks in normal-size texels; ink × each camera's picture scale (D65) | Pass (screenshots before and after the switch: same block size) |
+| 26 | — (toon styles) | A style's template values (tones, palette, rim, ink) never reached the models: copying the model's material reset them to the shader's defaults (found while testing the new Sandbox section, 2026-11-04) | `ModelStage.KeepStyleValues` | Pass (Palette Levels 7 → 3 reached all 80 copies, then back to 7) |
 | 10 | — (layout) | Results card: Next Level, Retry Level and Menu sat off-centre to the right and Menu stuck out of the card. The three buttons (1020 px) were wider than their 900 px row, and a layout group only centres children that fit (found by the developer while beta testing, 2026-10-18) | Row widened to 1040 px (the card is 1100 px) | Pass (screenshots 2026-10-22: Level 1 and Level 2 results in English, Level 2 in Malay; all three buttons centred inside the card) |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
-**294 / 294 passed**, 0 failed, 0 skipped, on 2026-10-31 (after Iteration 16: +39 tests, −4 perfect-drop tests); 259 / 259
+**323 / 323 passed**, 0 failed, 0 skipped, on 2026-11-04 evening (after Iterations 21–22: +6 `BinFillTests`, +5 content cases);
+312 / 312 earlier on 2026-11-04 (after Iteration 20: +3 content checks, +1 `VisualEffectsTests`);
+308 / 308 on 2026-11-03 (after Iteration 19: +6 `UiLookTests`, +1 content check);
+301 / 301 earlier that day (after Iteration 18: +6 `VisualEffectsTests`, +1 content check);
+294 / 294 on 2026-10-31 (after Iteration 16: +39 tests, −4 perfect-drop tests); 259 / 259
 earlier that day (after Iteration 15, v1.6: +36 tests); 223 / 223 on 2026-10-30
 (after Iteration 14, the sandbox: +1 colour-defaults test, +1 content check; 221 / 221 on 2026-10-29 after Iteration 13, v1.5: the 16 contamination tests and one
 Challenge drop-count test went, 12 new tests came; 226 / 226 on 2026-10-25 after Iteration 12 step 5; 197 / 197 after step 4; 185 / 185 after step 3; 179 / 179
@@ -2324,11 +2730,13 @@ To re-run: Window → General → Test Runner → EditMode → Run All.
 | `GuideMessageTests` | Bin name and sentence in the message; hint added only when it exists | 3 | 3 / 3 | 2026-10-17 |
 | `EventBusTests` | Publish reaches subscribers; unsubscribe stops delivery | 2 | 2 / 2 | 2026-10-17 |
 | `EaseTests` | Every easing curve starts at 0 and ends at 1; out-curves start fast and `InCubic` slow; `OutBack` overshoots a little (between 5 and 15 %) | 4 | 4 / 4 | 2026-10-22 |
-| `ContentTests` | (26 since 31 Oct: each level's skill check settings work, 3 levels; 23 since 30 Oct: `PlayFieldConfig` exists with working values; 22 since v1.5: every item has a 3D model; every bin has a model and a picture; the tricky ids updated for D45) Both string tables: same keys, no duplicates, no empty text; every code key, item, category, achievement and fact has text; the 10 tricky items; levels 2 / 3 / 4 bins, 6 / 12 / 18 items, 45 / 60 / 80 s, setting name and picture; every item in exactly one level; the item catalog in level order; Challenge config and its facts; every `LocalizedText` key in scenes and prefabs exists; each level's items at once and lifetime (longer than the 2 s warning); every item has a picture; the rank titles (`RankConfig` starts at 0, goes up, every title has text, 9 stars at most) | 26 | 26 / 26 | 2026-10-31 |
+| `ContentTests` | (31 since 4 Nov, D60: the style templates, the main menu rigs and saved version text, the menus' saved backdrop materials, no blank RawImage, the folder layout; 28 since 3 Nov, D59: the menu look's config, profile and Systems slot, every menu scene's camera canvas, `MenuPostView` and `Backdrop`, the four menu bins; 27 since 3 Nov: `VisualEffectsConfig` exists with the toon shader, picture sizes under 2048, both prefabs' shadows wired; 26 since 31 Oct: each level's skill check settings work, 3 levels; 23 since 30 Oct: `PlayFieldConfig` exists with working values; 22 since v1.5: every item has a 3D model; every bin has a model and a picture; the tricky ids updated for D45) Both string tables: same keys, no duplicates, no empty text; every code key, item, category, achievement and fact has text; the 10 tricky items; levels 2 / 3 / 4 bins, 6 / 12 / 18 items, 45 / 60 / 80 s, setting name and picture; every item in exactly one level; the item catalog in level order; Challenge config and its facts; every `LocalizedText` key in scenes and prefabs exists; each level's items at once and lifetime (longer than the 2 s warning); every item has a picture; the rank titles (`RankConfig` starts at 0, goes up, every title has text, 9 stars at most) | 26 | 26 / 26 | 2026-10-31 |
 | `RankTitleTests` | The rank title at every boundary (0, 2/3, 5/6, 8/9); the rank position goes up with each title; 9 stars at most | 9 | 9 / 9 | 2026-10-22 |
 | `PersonalBestsTests` | A first finish with points is a new best (without points it isn't, but is saved); a worse result never lowers a best; total and stars kept separately; an equal total isn't new; nothing saved when nothing changes; the star total; reset; the saved text written and read back, damaged parts skipped | 10 | 10 / 10 | 2026-10-22 |
 | `ContaminationTests`, `BinContaminationTests` | (archived with the contamination rate, D47) | 0 (was 10 + 6) | — | 2026-10-29 |
 | `LifetimeColourTests` | The timer outline's colour (since 30 Oct from a `PlayFieldConfig` made in the test, whose defaults must be the developer's stops): white at 100, 80 and 55 % left; yellow, orange and red at their stops; a blend between; red at 10 % and 0; out-of-range values clamped | 9 | 9 / 9 | 2026-10-30 |
+| `VisualEffectsTests` | (4 Nov, D60: no styles = none picked, an out-of-range pick kept inside the list) (3 Nov, D58) The picture scale with Sharper pictures on (the setting) and off (1); toon shading off without a shader; the studio reflection: the ceiling brighter than the floor, the set colours without soft boxes, white in the top soft box, opaque even for a zero direction | 7 | 7 / 7 | 2026-11-04 |
+| `UiLookTests` | (3 Nov, D59) The shadow's shape choice; the corner radius (the border as drawn, at most half the shorter side, 0 without a border); texture coordinates past a picture's edge; the blur in texture units; the config ships with the effects on and has no post-processing without a profile | 6 | 6 / 6 | 2026-11-03 |
 | `ChallengeModelTests` | Start state (incl. 2 items, 9 s); first try +10 and +2 s; wrong drop costs a life and shows the guide; 0 points after a mistake; a missed item costs a life; 3 mistakes or misses end the run; harder every 5 sorts up to the limits; no repeats within a round (the drop-count test went with D47); v1.6: mystery items only after 5 sorts, +1 s (2); a rescued item's 5 points, no time, combo ended, no life lost; the skill check reward (+1 s per hit and ×1.6, a 0-point sort uses none, 0 hits; 3) | 14 | 14 / 14 | 2026-10-31 |
 | `ChallengeComboGoldenTests` | The combo from the 6th first-try sort (points 10 ×5, 15, 15; total 80); active after 5 with the time bonus unchanged; ended by a wrong drop, a miss or a later-try sort; no golden item before 5 sorts; the chance decides; never two at once; a golden item stays after a wrong drop and leaves when missed; golden +20 and +3 s; +30 in a combo; its mistakes cost one life and earn nothing later; a golden item lasts 60 % of a normal item, a normal item keeps its time (v1.5); a golden item is never a mystery item (v1.6) | 15 | 15 / 15 | 2026-10-31 |
 | `NicknameRulesTests` | Valid nicknames (3 and 12 characters, a space, digits); wrong lengths, empty and spaces only rejected; symbols, underscores and tags rejected; spaces at the ends trimmed before the length check | 14 | 14 / 14 | 2026-10-25 |
@@ -2488,6 +2896,23 @@ Record these as they are discovered. Do not wait until the end.
 - No native Apple (iOS, iPadOS, macOS) app: Apple users play the web version in a browser (D16). The
   Android app is installed from an APK file, not from the Play Store.
 - Landscape only; text is small on small phone screens.
+- The visual effects (D58) draw the 3D pictures twice as big: about 100 MB of video memory in Challenge. Not yet
+  measured on a phone or in a browser; Picture Scale or anti-aliasing can be lowered in the Sandbox if needed.
+- The Recycling Guide and How to Play show the Blender renders and bin stills, which don't have the in-game toon look.
+- The menu look (D59) draws the menus through post-processing and the main menu through four bin cameras; not yet
+  measured on a phone or in a browser (each effect can be switched off in the Sandbox if needed).
+- Edit Mode shows the 3D bins with their own materials; the picked toon style appears only in Play (D60). The DELTation
+  toon style has no outline, because its outline needs a URP renderer feature that wasn't added.
+- Three toon styles are third-party (Unity Toon Shader is a preview package; DELTation is unmaintained and verified
+  upstream only on Unity 2021.3); a Unity upgrade could break them. The two Recreo styles have no such risk.
+- The pixel look (D61) is applied when the 3D picture is shown, so it doesn't make the 3D cameras cheaper; it shows
+  only in Play (Edit Mode shows the models' own materials).
+- The Freeze shine and the sparkles use two free packages (UIEffect, UI Particle); a Unity upgrade may need newer
+  versions of them.
+- Full bins (D64) are emptied by holding the bin with a pointer, so a keyboard-only player can't empty one. The dirty
+  and full bins are a colour tint until the developer's models exist. The capacities (Level 2 4, Level 3 6, Challenge 8;
+  D65) were set from the levels' items per bin, so changing a level's items changes how often its bins fill; they are
+  still to be confirmed by playtesting.
 - The evaluation measures motivation only (D17), so it shows nothing about learning gains or a change in
   real recycling behaviour.
 - No level select; every session starts at Level 1.
@@ -2557,6 +2982,14 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 | 11 | **Bonus-clock skill check:** a ring that appears now and then on the HUD; tapping it in the zone adds time to the clock. Not chosen; the skill check token (D56) later took a similar shape, but pauses the game and gives a multiplier | A, S | M |
 | 12 | **Bin shuffle:** in later levels or Challenge the bins swap places now and then, so the player must read the labels, not remember positions | A, C | M |
 | 13 | **Introduce the v1.6 extras in How to Play** (the ring, the silhouette, the snowflake, the rescue tap), or with a one-time tip the first time each appears | C | L |
+
+**Visual ideas left for after the final 2D art** (3 Nov 2026, with D58; they depend on the final backgrounds and UI):
+
+| # | Idea | ARCS | Effort |
+|---|---|---|---|
+| 14 | **Screen-wide look:** soften the background (a pre-blurred picture, a vignette as a UI image) and/or colour-grade the whole screen (needs the canvases on *Screen Space – Camera*) | A | L (blur, vignette) – M (grading) |
+| 15 | **Particle effects:** a sparkle or puff at the bin on a correct drop, frost for Freeze, confetti for 3 stars; following Reduce animations | A, S | M |
+| 16 | **Re-render the item pictures and bin stills** (Recycling Guide, How to Play, menu) with the chosen look, and the bins again once they have their logos | A | L |
 
 ---
 

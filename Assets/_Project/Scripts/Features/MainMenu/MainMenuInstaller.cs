@@ -1,5 +1,7 @@
 using System;
 using Recreo.Core;
+using Recreo.Data;
+using Recreo.Gameplay;
 using UnityEngine;
 
 namespace Recreo.MainMenu
@@ -8,6 +10,12 @@ namespace Recreo.MainMenu
     {
         [SerializeField] MainMenuView view;
 
+        [Header("Menu 3D bins (D59, optional)")]
+        [Tooltip("The menu's model stage. Empty = the bins stay still pictures.")]
+        [SerializeField] ModelStage stage;
+        [Tooltip("The four decorative bins (BinsDecor/Bin1..4); each has its permanent 3D rig (D60).")]
+        [SerializeField] MenuBinView[] bins;
+
         IDisposable controller;
 
         void Start()
@@ -15,6 +23,15 @@ namespace Recreo.MainMenu
             if (!References.AllAssigned(this, (nameof(view), view))) return;
 
             controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>());
+            ShowBins();
+        }
+
+        // The live 3D bins (D59): each decorative bin's permanent rig (D60) is handed to the stage.
+        void ShowBins()
+        {
+            if (stage == null || bins == null) return;
+            foreach (var bin in bins)
+                if (bin != null) bin.Show(stage);
         }
 
         void OnDestroy() => controller?.Dispose();

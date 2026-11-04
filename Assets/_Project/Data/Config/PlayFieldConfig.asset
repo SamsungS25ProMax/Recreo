@@ -21,7 +21,7 @@ MonoBehaviour:
   itemPadding: 1.15
   spinDegreesPerSecond: 60
   itemRestYaw: 200
-  outlineWidth: 5
+  outlineWidth: 12.16
   darkEdgeStrength: 0.45
   darkEdgeWidth: 2
   whiteUntil: 0.55

@@ -43,6 +43,8 @@ namespace Recreo.Data
         [SerializeField, Min(0f)] float goldenSeconds = 3f;
         [Tooltip("A golden item lasts this share of a normal item's lifetime: it's rare, so its timer drains faster.")]
         [SerializeField, Range(0.2f, 1f)] float goldenLifetimeFactor = 0.6f;
+        [Tooltip("D64: how many items fill a bin in Challenge, so it must be emptied (hold it, then a skill check). 0 = bins never fill.")]
+        [SerializeField, Range(0, 20)] int binCapacity = 8;
 
         [Header("Skill check: when tokens appear (D56)")]
         [Tooltip("Tokens can appear once this many items have been sorted in the run.")]
@@ -99,6 +101,7 @@ namespace Recreo.Data
         public int GoldenPointsMultiplier => goldenPointsMultiplier;
         public float GoldenSeconds => goldenSeconds;
         public float GoldenLifetimeFactor => goldenLifetimeFactor;
+        public int BinCapacity => binCapacity;
         public int SkillAfterSorts => skillAfterSorts;
         public int SkillOneIn => skillOneIn;
         public float SkillCooldownSeconds => skillCooldownSeconds;

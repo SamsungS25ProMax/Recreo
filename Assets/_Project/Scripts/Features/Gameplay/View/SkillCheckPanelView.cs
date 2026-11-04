@@ -21,6 +21,8 @@ namespace Recreo.Gameplay
         [Tooltip("\"Press Space or tap…\", hidden while the result shows.")]
         [SerializeField] GameObject hint;
         [SerializeField] TMP_Text resultLabel;
+        [Tooltip("D64: the panel's title, replaced while a bin is being emptied (its own text otherwise). Optional.")]
+        [SerializeField] TMP_Text titleLabel;
         [SerializeField] Color pipWaiting = new(0.8f, 0.82f, 0.85f);
         [SerializeField] Color pipHit = new(0.2f, 0.7f, 0.35f);
         [SerializeField] Color pipMiss = new(0.86f, 0.26f, 0.21f);
@@ -41,7 +43,8 @@ namespace Recreo.Gameplay
             if (open) Pressed?.Invoke();
         }
 
-        public void Open(int rounds)
+        /// title: another title for this check (D64, emptying a bin); null keeps the panel's own.
+        public void Open(int rounds, string title = null)
         {
             open = true;
             for (var i = 0; i < pips.Length; i++)
@@ -52,6 +55,14 @@ namespace Recreo.Gameplay
             if (hint != null) hint.SetActive(true);
             resultLabel.gameObject.SetActive(false);
             PopupPanel.SetOpen(gameObject, true);
+            // Set after opening, so the title's LocalizedText (re-applied when the panel switches on) doesn't undo it.
+            if (titleLabel != null && title != null) titleLabel.text = title;
+            else if (titleLabel != null && titleLabel.TryGetComponent<Recreo.Common.LocalizedText>(out var localized))
+            {
+                // Back to the panel's own title after a bin check: switching it off and on re-applies its text.
+                localized.enabled = false;
+                localized.enabled = true;
+            }
         }
 
         /// A new round: its green zone from zoneStart, zoneDegrees wide, clockwise from 12 o'clock.

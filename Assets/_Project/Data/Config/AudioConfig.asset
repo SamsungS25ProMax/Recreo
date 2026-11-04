@@ -36,6 +36,8 @@ MonoBehaviour:
   freezeCharged: {fileID: 8300000, guid: f091564f5e66e734ab27a4871a4634c0, type: 3}
   freezeUsed: {fileID: 8300000, guid: 7c1a2ecd3e4f8f8418838fefa47430d8, type: 3}
   itemRescued: {fileID: 8300000, guid: 7685d406e37a78a4b9ffb71b0692427b, type: 3}
+  binFull: {fileID: 8300000, guid: 6d25ee0b25ed7a640a230527b594bfd9, type: 3}
+  binEmptied: {fileID: 8300000, guid: 17aed6faa56613f4fa7881f7d706ccde, type: 3}
   countdown: {fileID: 8300000, guid: 12d54e9a2abe1ce44bd7f0080bb0db5f, type: 3}
   countdownGo: {fileID: 8300000, guid: dfbf0b80cb570ce40946e659d870e517, type: 3}
   clockLow: {fileID: 8300000, guid: 07189d87932ad3548a4a9c4dd640e4b5, type: 3}

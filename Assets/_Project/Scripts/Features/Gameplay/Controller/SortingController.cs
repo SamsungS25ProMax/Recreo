@@ -19,6 +19,7 @@ namespace Recreo.Gameplay
         readonly ILocalizationService text;
         readonly FreezeController freeze;
         readonly SkillCheckController skill;
+        readonly BinFillController binFill;
         readonly Random random;
         readonly StreakCounter streak = new();
 
@@ -31,13 +32,14 @@ namespace Recreo.Gameplay
         public event Action<LevelModel> LevelFinished;
 
         public SortingController(ItemFieldPresenter presenter, StreakView streakView, ILocalizationService text,
-            FreezeController freeze, SkillCheckController skill, Random random)
+            FreezeController freeze, SkillCheckController skill, BinFillController binFill, Random random)
         {
             this.presenter = presenter;
             this.streakView = streakView;
             this.text = text;
             this.freeze = freeze;
             this.skill = skill;
+            this.binFill = binFill;
             this.random = random;
 
             presenter.Dropped += OnDropped;
@@ -56,6 +58,7 @@ namespace Recreo.Gameplay
             field.Spawned += OnItemSpawned;
             freeze.Reset(field);
             skill.Reset();
+            binFill.Begin(level.Data.BinCapacity);
             tokens = SkillTokenSchedule.ForLevel(level.ItemCount, level.Data.SkillTokens, level.Data.SkillTokenFrom,
                 level.Data.SkillTokenTo, () => (float)random.NextDouble());
             skill.ShowMultiplier(level.Multiplier);
@@ -76,6 +79,7 @@ namespace Recreo.Gameplay
             presenter.ClearAll();
             freeze.Reset(null);
             skill.Reset();
+            binFill.Reset();
             skill.ShowMultiplier(null);
             streak.Reset();
             streakView.Hide();
@@ -127,6 +131,13 @@ namespace Recreo.Gameplay
                 return;
             }
 
+            // D64: a full bin takes nothing until it is emptied; the drop isn't judged (no attempt, no penalty).
+            if (binFill.IsFull(bin.Category))
+            {
+                presenter.Refuse(item, bin, text.Get(TextKeys.FeedbackBinFull));
+                return;
+            }
+
             var result = level.Sort(item, bin.Category);
             EventBus<ItemSorted>.Publish(new ItemSorted(result.Correct, result.Attempt, result.ShowGuide,
                 item.Data.IsTricky, item.Data.Id));
@@ -134,6 +145,7 @@ namespace Recreo.Gameplay
             if (result.Correct)
             {
                 field.Remove(item);
+                binFill.Add(bin.Category);
                 presenter.Accept(item, bin, Points(result), result.MysteryBonus || result.Multiplier > 1f
                     ? BinFeedback.Bonus : BinFeedback.Correct);
                 ShowStreak(streak.Hit(result.Attempt == 1));
@@ -213,6 +225,7 @@ namespace Recreo.Gameplay
             if (level == null || level.IsComplete) return;
 
             level.Miss(item);
+            binFill.AddMissed(item.Data.Category); // the missed item flew into its bin (fills it only if Misses Fill Bins is on)
             streak.Reset();
             freeze.Record(false);
             EventBus<ItemMissed>.Publish(new ItemMissed(item.Data.Id, item.Data.IsTricky));
@@ -227,6 +240,7 @@ namespace Recreo.Gameplay
             field.Stop();
             // No token or Freeze is left on screen over the results.
             skill.Reset();
+            binFill.Reset();
             freeze.Reset(null);
             AllItemsDone?.Invoke();
             finishDelay = presenter.ResultsDelaySeconds;

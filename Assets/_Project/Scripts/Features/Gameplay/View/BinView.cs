@@ -19,7 +19,8 @@ namespace Recreo.Gameplay
     /// with a shake, or "Terlepas" for a missed item flying in. Since v1.5 (D48) it shows the developer's 3D bin
     /// from the scene's ModelStage, under the game's own name tag, and its lid opens while an item is dragged over it
     /// and closes when the item is dragged away or has gone in. Without a stage it shows the flat coloured sprite.
-    public class BinView : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler
+    public class BinView : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
+        IPointerUpHandler
     {
         [SerializeField] WasteCategory category;
         [SerializeField] Image body;
@@ -43,6 +44,18 @@ namespace Recreo.Gameplay
         [SerializeField] ModelStage stage;
         [Tooltip("Shows the 3D bin's render texture, inside the body. Its size, and the lid's angle and timing, come from the stage's PlayFieldConfig.")]
         [SerializeField] RawImage model;
+        [Tooltip("The soft shadow behind the 3D bin (Body/Shadow, D58). Optional.")]
+        [SerializeField] ModelShadowView shadow;
+        [Tooltip("The coloured glow behind the 3D bin (Body/Glow, D63): red after a wrong drop, green for the guide's hint. Optional; without it (or without 3D) the old highlight shows.")]
+        [SerializeField] ModelGlowView glow;
+
+        [Header("Full bins (D64)")]
+        [Tooltip("\"Full! Hold to empty\" above the bin while it is full. Optional.")]
+        [SerializeField] TMP_Text fullTag;
+        [Tooltip("A ring that fills while the player holds a full bin (an Image set to Filled, Radial 360). Optional.")]
+        [SerializeField] Image holdRing;
+        [Tooltip("A sparkle burst when the bin is emptied (a ParticleSystem under a UIParticle). Optional.")]
+        [SerializeField] ParticleSystem emptiedBurst;
 
         Coroutine pulse;
         Coroutine floating;
@@ -54,8 +67,19 @@ namespace Recreo.Gameplay
         Quaternion lidClosed;
         float lidOpenAmount;
         bool receiving;
+        bool full;
+        bool holding;
+        float holdTime;
+        float holdSeconds = 0.5f;
+        float tagTime;
+        GameObject cleanModel;
+        GameObject dirtyModel;
+        GameObject fullModel;
+        GameObject shownModel;
 
         public event Action<BinView, DraggableItemView> ItemDropped;
+        /// The player held this full bin long enough to start emptying it (D64).
+        public event Action<BinView> HoldCompleted;
 
         public WasteCategory Category => category;
         public RectTransform DropPoint => (RectTransform)body.transform;
@@ -63,6 +87,8 @@ namespace Recreo.Gameplay
         void Awake()
         {
             if (model != null) model.gameObject.SetActive(false);
+            if (fullTag != null) fullTag.gameObject.SetActive(false);
+            if (holdRing != null) holdRing.gameObject.SetActive(false);
             if (floatLabel == null) return;
             floatStart = floatLabel.rectTransform.anchoredPosition;
             floatLabel.alpha = 0f;
@@ -77,10 +103,14 @@ namespace Recreo.Gameplay
             if (in3D && slot == null)
             {
                 slot = stage.RentBin(binModel);
+                cleanModel = binModel;
+                shownModel = binModel;
                 model.texture = slot.Texture;
                 model.rectTransform.sizeDelta = stage.Config.BinSize;
                 lidHinge = slot.FindPart("LidHinge");
                 if (lidHinge != null) lidClosed = lidHinge.localRotation;
+                if (shadow != null) shadow.UseStage(stage);
+                if (glow != null) glow.UseStage(stage);
             }
             if (model != null) model.gameObject.SetActive(in3D);
             // The body stays as the drop target (an invisible image still catches the drop); the 3D bin is drawn on it.
@@ -125,6 +155,14 @@ namespace Recreo.Gameplay
             if (pulse != null) StopCoroutine(pulse);
             pulse = null;
 
+            // D63: with the 3D bin, the guide's hint is a soft green glow around the bin's own shape, not the rectangle.
+            if (glow != null && slot != null)
+            {
+                glow.SetHint(on);
+                highlight.gameObject.SetActive(false);
+                return;
+            }
+
             highlight.gameObject.SetActive(on);
             if (on && isActiveAndEnabled) pulse = StartCoroutine(UiTween.PulseAlpha(highlight, 0.3f, 1f, 0.8f));
         }
@@ -132,6 +170,7 @@ namespace Recreo.Gameplay
         public void ShowFeedback(string text, BinFeedback kind)
         {
             if (!isActiveAndEnabled) return;
+            if (kind == BinFeedback.Wrong && glow != null && slot != null) glow.FlashWrong(); // D63
 
             if (floatLabel != null)
             {
@@ -179,6 +218,99 @@ namespace Recreo.Gameplay
         {
             transform.localScale = Vector3.one;
             if (!receiving) SetLidOpen(false);
+            StopHold();
+        }
+
+        // D64: holding a full bin (mouse button or finger down on it) starts emptying it.
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (!full || eventData.dragging) return;
+            holding = true;
+            holdTime = 0f;
+            if (holdRing != null)
+            {
+                holdRing.fillAmount = 0f;
+                holdRing.gameObject.SetActive(true);
+            }
+        }
+
+        public void OnPointerUp(PointerEventData eventData) => StopHold();
+
+        void StopHold()
+        {
+            holding = false;
+            if (holdRing != null) holdRing.gameObject.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (fullTag != null && full)
+            {
+                tagTime += Time.unscaledDeltaTime;
+                var k = UiTween.Reduced ? 0f : Mathf.Sin(tagTime * Mathf.PI * 2f / 0.8f);
+                fullTag.rectTransform.localScale = Vector3.one * (1f + 0.06f * k);
+            }
+            if (!holding) return;
+            if (!full || Time.timeScale <= 0f)
+            {
+                StopHold();
+                return;
+            }
+            holdTime += Time.unscaledDeltaTime;
+            if (holdRing != null) holdRing.fillAmount = Mathf.Clamp01(holdTime / Mathf.Max(0.05f, holdSeconds));
+            if (holdTime < holdSeconds) return;
+            StopHold();
+            HoldCompleted?.Invoke(this);
+        }
+
+        /// The models this bin shows as it fills (D64): its dirty and full versions, when the art exists (null = keep the
+        /// clean one). Set by Bins from the CategoryCatalog.
+        public void SetVariants(GameObject dirty, GameObject fullVersion)
+        {
+            dirtyModel = dirty;
+            fullModel = fullVersion;
+        }
+
+        /// How full the bin is (D64): 0 to 1, and whether it is full. Until the dirty and full models exist the 3D bin
+        /// is tinted towards the dirt colour as it fills; when full, the tag shows and a hold empties it.
+        public void ShowFill(float fullness, bool isFull, string tagText, PlayFieldConfig look)
+        {
+            full = isFull;
+            holdSeconds = look.EmptyHoldSeconds;
+            if (!full) StopHold();
+
+            if (fullTag != null)
+            {
+                fullTag.text = tagText;
+                fullTag.gameObject.SetActive(full);
+                if (!full) fullTag.rectTransform.localScale = Vector3.one;
+            }
+
+            // A dirty or full model, if the art exists; otherwise the placeholder tint.
+            var wanted = full && fullModel != null ? fullModel
+                : fullness >= look.DirtyModelFrom && dirtyModel != null ? dirtyModel
+                : cleanModel;
+            if (slot != null && wanted != null && wanted != shownModel)
+            {
+                stage.SwapModel(slot, wanted);
+                shownModel = wanted;
+                lidHinge = slot.FindPart("LidHinge");
+                if (lidHinge != null) lidClosed = lidHinge.localRotation;
+                lidOpenAmount = 0f;
+            }
+            var hasArt = shownModel != null && shownModel != cleanModel;
+            if (model != null)
+                model.color = hasArt ? Color.white : Color.Lerp(Color.white, look.DirtColor, Mathf.Clamp01(fullness) * look.MaxDirt);
+        }
+
+        /// The bin was emptied (D64): a sparkle and a bounce.
+        public void PlayEmptied()
+        {
+            if (!isActiveAndEnabled) return;
+            if (emptiedBurst != null && !UiTween.Reduced) emptiedBurst.Play();
+            if (bodyMotion != null) StopCoroutine(bodyMotion);
+            DropPoint.localScale = Vector3.one;
+            bodyMotion = StartCoroutine(UiTween.Scale(DropPoint, 1.12f, 1f, 0.35f));
         }
 
         void ApplyLid(float amount)

@@ -43,6 +43,7 @@ namespace Recreo.Gameplay
         readonly List<IDisposable> disposables = new();
         LevelFlowController flow;
         SkillCheckController skill;
+        BinFillController binFill;
 
         void Start()
         {
@@ -66,7 +67,8 @@ namespace Recreo.Gameplay
             var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hint, text, random);
             var freeze = new FreezeController(playField, hud, presenter);
             skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random);
-            var sorting = new SortingController(presenter, streak, text, freeze, skill, random);
+            binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
+            var sorting = new SortingController(presenter, streak, text, freeze, skill, binFill, random);
             var profile = Services.Get<IPlayerProfileStore>();
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,
@@ -82,6 +84,7 @@ namespace Recreo.Gameplay
             disposables.Add(presenter);
             disposables.Add(freeze);
             disposables.Add(skill);
+            disposables.Add(binFill);
             disposables.Add(sorting);
             disposables.Add(nickname);
             disposables.Add(flow);
@@ -97,6 +100,7 @@ namespace Recreo.Gameplay
         {
             flow?.Tick(Time.deltaTime);
             skill?.TickUnscaled(Time.unscaledDeltaTime);
+            binFill?.TickUnscaled(Time.unscaledDeltaTime);
         }
 
         void OnDestroy()

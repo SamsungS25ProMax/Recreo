@@ -3,7 +3,11 @@
     "rootNamespace": "Recreo.EditorTools",
     "references": [
         "Recreo",
-        "Recreo.Core"
+        "Recreo.Core",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

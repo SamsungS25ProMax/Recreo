@@ -239,6 +239,199 @@ namespace Recreo.Tests
             Assert.GreaterOrEqual(UnityEngine.LayerMask.NameToLayer(look.LayerName), 0, $"there is no '{look.LayerName}' layer");
         }
 
+        // The visual effects (D58) can also be changed by hand in the Sandbox.
+        [Test]
+        public void VisualEffectsConfig_Exists_HasTheToonShader_AndTheShadowsAreWired()
+        {
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>($"{ConfigFolder}/VisualEffectsConfig.asset");
+            Assert.IsNotNull(effects, "VisualEffectsConfig.asset is missing.");
+            Assert.IsNotNull(effects.ToonShader, "VisualEffectsConfig has no toon shader: toon shading would silently stay off.");
+            Assert.AreEqual("Recreo/3D/Toon", effects.ToonShader.name);
+            Assert.GreaterOrEqual(effects.ToonBands, 2, "toon bands");
+            Assert.GreaterOrEqual(effects.PictureScale, 1f, "picture scale");
+
+            var look = PlayField();
+            Assert.LessOrEqual(look.ItemTextureSize * effects.PictureScale, 2048f, "an item picture this big is clamped to 2048");
+            Assert.LessOrEqual(look.BinTextureSize.y * effects.PictureScale, 2048f, "a bin picture this big is clamped to 2048");
+
+            foreach (var path in new[] { "Assets/_Project/Prefabs/UI/UI_ItemCard.prefab", "Assets/_Project/Prefabs/UI/UI_Bin.prefab" })
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(path);
+                Assert.IsNotNull(prefab, path);
+                var shadow = prefab.GetComponentInChildren<Gameplay.ModelShadowView>(true);
+                Assert.IsNotNull(shadow, $"{path} has no Body/Shadow (ModelShadowView).");
+                var so = new SerializedObject(shadow);
+                Assert.IsNotNull(so.FindProperty("source").objectReferenceValue, $"{path}: the shadow has no source RawImage.");
+                Assert.IsNotNull(so.FindProperty("shadowMaterial").objectReferenceValue, $"{path}: the shadow has no material.");
+            }
+        }
+
+        // The menu look (D59): the config, the Systems service, and every menu scene set up by Recreo → Tools → Apply
+        // menu look to open scene. Checked in the scene files, so no scene has to be opened.
+        [Test]
+        public void MenuLook_ConfigServiceAndEveryMenuSceneAreSetUp()
+        {
+            var look = AssetDatabase.LoadAssetAtPath<UiLookConfig>($"{ConfigFolder}/UiLookConfig.asset");
+            Assert.IsNotNull(look, "UiLookConfig.asset is missing.");
+            Assert.IsNotNull(new SerializedObject(look).FindProperty("postProfile").objectReferenceValue,
+                "UiLookConfig has no post-processing profile.");
+
+            var systems = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Resources/Systems.prefab");
+            var installer = systems.GetComponentInChildren<Systems.SystemsInstaller>(true);
+            Assert.IsNotNull(new SerializedObject(installer).FindProperty("uiLook").objectReferenceValue,
+                "Systems.prefab → SystemsInstaller → Ui Look is empty: the menus would show no effects.");
+
+            static string Guid(string script) =>
+                AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets($"t:MonoScript {script}")
+                    .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
+            var post = Guid("MenuPostView");
+            var backdrop = Guid("BackdropView");
+            foreach (var scene in new[] { "MainMenu", "HowToPlay", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            {
+                var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
+                StringAssert.Contains(post, yaml, $"{scene} has no MenuPostView on its camera.");
+                StringAssert.Contains(backdrop, yaml, $"{scene} has no Backdrop.");
+                // Only Canvas blocks (class 223): a Light also has an m_RenderMode.
+                var canvasModes = Regex.Matches(yaml, @"--- !u!223 &\d+\r?\nCanvas:(?:\r?\n(?!---).*)*?\r?\n  m_RenderMode: (\d)")
+                    .Cast<Match>().Select(m => m.Groups[1].Value).ToList();
+                Assert.IsNotEmpty(canvasModes, $"{scene}: no canvas found; the pattern may be out of date.");
+                Assert.IsTrue(canvasModes.All(mode => mode == "1"),
+                    $"{scene} still has a canvas that isn't drawn by its camera (Screen Space – Camera), so post-processing can't reach it.");
+            }
+
+            var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            Assert.AreEqual(4, Regex.Matches(menu, Guid("MenuBinView")).Count, "The main menu needs its four MenuBinViews.");
+        }
+
+        // D60: the toon style dropdown's list.
+        [Test]
+        public void ToonStyles_EveryTemplateUsesAWorkingShader_AndThePickIsInTheList()
+        {
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>($"{ConfigFolder}/VisualEffectsConfig.asset");
+            Assert.IsNotEmpty(effects.Styles, "VisualEffectsConfig has no toon styles.");
+            foreach (var style in effects.Styles)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(style.Name), "a style has no name");
+                if (style.Template == null) continue; // "None": the models' own materials
+                Assert.IsTrue(style.Template.shader != null && style.Template.shader.isSupported,
+                    $"{style.Name}: its template's shader doesn't work on this machine.");
+                StringAssert.StartsWith("Assets/_Project/Art/Materials/ToonStyles/", AssetDatabase.GetAssetPath(style.Template),
+                    $"{style.Name}: its template belongs in Art/Materials/ToonStyles.");
+            }
+            var picked = new SerializedObject(effects).FindProperty("selectedStyle").intValue;
+            Assert.IsTrue(picked >= 0 && picked < effects.Styles.Count, "The picked style isn't in the list.");
+        }
+
+        // D61: Recreo Pixel Cel is in the list, uses its shader, and has a pixel size; every pixel size is at least 1.
+        [Test]
+        public void ToonStyles_PixelCelIsThere_AndPixelSizesWork()
+        {
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>($"{ConfigFolder}/VisualEffectsConfig.asset");
+            var pixel = effects.Styles.FirstOrDefault(s => s.Name == "Recreo Pixel Cel");
+            Assert.IsNotNull(pixel, "The Recreo Pixel Cel style is missing.");
+            Assert.IsNotNull(pixel.Template, "Recreo Pixel Cel has no template.");
+            Assert.AreEqual("Recreo/3D/Pixel Cel", pixel.Template.shader.name);
+            Assert.Greater(pixel.PixelSize, 1f, "Recreo Pixel Cel should draw the models in coarse pixels.");
+            foreach (var style in effects.Styles) Assert.GreaterOrEqual(style.PixelSize, 1f, style.Name);
+
+            foreach (var path in new[] { "Assets/_Project/Art/Materials/M_PixelSample.mat", "Assets/_Project/Art/Materials/M_LiquidFill.mat" })
+            {
+                var material = AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(path);
+                Assert.IsNotNull(material, path);
+                Assert.IsTrue(material.shader != null && material.shader.isSupported, $"{path}: its shader doesn't work.");
+            }
+        }
+
+        // D64: full bins in Levels 2–3 and Challenge only, and every bin prefab wired for them and for the glows (D63).
+        [TestCase(1, 0)]
+        [TestCase(2, 4)]
+        [TestCase(3, 6)]
+        public void Levels_BinCapacity(int number, int capacity)
+        {
+            var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
+            Assert.AreEqual(capacity, level.BinCapacity, $"Level {number} bin capacity");
+        }
+
+        [Test]
+        public void FullBins_ChallengeCapacity_Timings_AndTheBinPrefabAreSetUp()
+        {
+            var challenge = AssetDatabase.LoadAssetAtPath<ChallengeConfig>($"{ConfigFolder}/ChallengeConfig.asset");
+            Assert.AreEqual(8, challenge.BinCapacity, "Challenge bin capacity");
+
+            var look = PlayField();
+            Assert.Greater(look.EmptyHoldSeconds, 0f, "empty hold seconds");
+            Assert.Greater(look.EmptySweepSeconds, 0f, "empty sweep seconds");
+            Assert.That(look.EmptyZoneDegrees, Is.InRange(5f, 180f), "empty zone degrees");
+            Assert.That(look.MaxDirt, Is.InRange(0f, 1f), "max dirt");
+            Assert.Greater(look.WrongFlashSeconds, 0f, "wrong flash seconds");
+            Assert.Greater(look.HintPulseSeconds, 0f, "hint pulse seconds");
+            Assert.IsFalse(look.MissesFillBins, "Since 4 Nov 2026 only sorted items fill bins (Misses Fill Bins off).");
+
+            var bin = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_Bin.prefab");
+            var view = new SerializedObject(bin.GetComponentInChildren<Gameplay.BinView>(true));
+            foreach (var field in new[] { "glow", "fullTag", "holdRing", "emptiedBurst" })
+                Assert.IsNotNull(view.FindProperty(field).objectReferenceValue, $"UI_Bin → BinView → {field} is empty.");
+
+            foreach (var key in new[] { TextKeys.BinFullTag, TextKeys.BinEmptyTitle, TextKeys.BinEmptied, TextKeys.BinStillFull,
+                         TextKeys.FeedbackBinFull })
+                AssertKeyInBothTables(key);
+        }
+
+        // D60: the main menu shows its real look in Edit Mode.
+        [Test]
+        public void MainMenu_HasItsBinRigs_TheVersion_AndNoBlankRawImages()
+        {
+            static string Guid(string script) =>
+                AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets($"t:MonoScript {script}")
+                    .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
+            var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            Assert.AreEqual(4, Regex.Matches(menu, Guid("ModelRig")).Count, "The main menu needs its four bin rigs.");
+            for (var i = 0; i < 4; i++)
+            {
+                var texture = AssetDatabase.LoadAssetAtPath<UnityEngine.RenderTexture>(
+                    $"Assets/_Project/Art/RenderTextures/RT_MenuBin_{(WasteCategory)i}.renderTexture");
+                Assert.IsNotNull(texture, $"RT_MenuBin_{(WasteCategory)i} is missing from Art/RenderTextures.");
+                StringAssert.Contains(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture)), menu,
+                    $"The main menu doesn't use RT_MenuBin_{(WasteCategory)i}.");
+            }
+            StringAssert.Contains($"m_text: v{PlayerSettings.bundleVersion}", menu,
+                "The main menu's saved version text doesn't match Player Settings → Version: update VersionLabel.");
+
+            var backdrop = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Materials/M_Backdrop.mat");
+            const string rawImageScript = "1344c3c82d62a2a41a3576d8abb8e3ea"; // UnityEngine.UI.RawImage
+            foreach (var scene in new[] { "MainMenu", "HowToPlay", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            {
+                var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
+                StringAssert.Contains(backdrop, yaml, $"{scene}: the Backdrop has no saved M_Backdrop material (it would draw white).");
+
+                // An enabled RawImage on an active object with no texture and no material draws a white box.
+                var blocks = Regex.Split(yaml, @"\r?\n--- ");
+                var activeObjects = new HashSet<string>(blocks
+                    .Select(b => Regex.Match(b, @"^!u!1 &(\d+)\r?\nGameObject:(?:.|\n)*?m_IsActive: 1"))
+                    .Where(m => m.Success).Select(m => m.Groups[1].Value));
+                foreach (var block in blocks.Where(b => b.Contains(rawImageScript)))
+                {
+                    var owner = Regex.Match(block, @"m_GameObject: \{fileID: (\d+)\}").Groups[1].Value;
+                    var blank = block.Contains("m_Enabled: 1") && Regex.IsMatch(block, @"m_Material: \{fileID: 0\}") &&
+                                Regex.IsMatch(block, @"m_Texture: \{fileID: 0\}");
+                    Assert.IsFalse(blank && activeObjects.Contains(owner),
+                        $"{scene}: an active RawImage (GameObject {owner}) has no texture and no material, so it draws a white box in Edit Mode.");
+                }
+            }
+        }
+
+        // D60: everything in its folder.
+        [Test]
+        public void Folders_NoRetiredOrWorkingFilesInAssets_MaterialsInArtMaterials()
+        {
+            Assert.IsFalse(Directory.Exists("Assets/_Project/Data/_Retired"), "Retired assets go to Archive/ at the project root.");
+            Assert.IsFalse(Directory.Exists("Assets/_Project/Recreo3DAsset"), "The Blender working files live in BlenderSource/, outside Assets.");
+            Assert.IsEmpty(Directory.GetFiles("Assets/_Project/Art/Shaders", "*.mat"), "Materials belong in Art/Materials, shaders in Art/Shaders.");
+            Assert.IsEmpty(Directory.GetFiles("Assets/_Project/Data/Config", "*.asset")
+                .Where(p => AssetDatabase.GetMainAssetTypeAtPath(p.Replace('\\', '/'))?.Name == "VolumeProfile"),
+                "Volume profiles belong in Art/PostProcessing.");
+        }
+
         [Test]
         public void ChallengeConfig_ExistsAndItsFactsHaveText()
         {

@@ -18,8 +18,14 @@ namespace Recreo.Data
             [SerializeField] GameObject binModel;
             [Tooltip("A still picture of the 3D bin, for the menu and How to Play.")]
             [SerializeField] Sprite binPicture;
+            [Tooltip("D64: the bin's dirty version (FBX), shown from about half full. Empty = the clean bin, tinted.")]
+            [SerializeField] GameObject binModelDirty;
+            [Tooltip("D64: the bin's full version (FBX), shown while it is full. Empty = the dirty or clean bin, tinted.")]
+            [SerializeField] GameObject binModelFull;
 
             public WasteCategory Category => category;
+            public GameObject BinModelDirty => binModelDirty;
+            public GameObject BinModelFull => binModelFull;
             public Color BinColor => binColor;
             public GameObject BinModel => binModel;
             public Sprite BinPicture => binPicture;

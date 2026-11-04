@@ -131,6 +131,13 @@ namespace Recreo.Gameplay
             if (views.TryGetValue(item, out var view)) view.ReturnHome();
         }
 
+        /// A drop on a full bin (D64): the item goes back home and the bin says so; nothing is judged.
+        public void Refuse(FieldItem item, BinView bin, string feedback)
+        {
+            if (views.TryGetValue(item, out var view)) view.ReturnHome();
+            bin.ShowFeedback(feedback, BinFeedback.Missed);
+        }
+
         /// A missed item shows a short note, flies into its correct bin (D32) and disappears; the bin shows
         /// the feedback when it lands. With rescued (D54), a tap on it while it holds and flies calls rescued (the
         /// controller decides, then calls Rescue), and landed is called if it lands; until then it stays on the field.

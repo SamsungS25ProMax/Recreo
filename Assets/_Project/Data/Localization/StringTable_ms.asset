@@ -434,3 +434,13 @@ MonoBehaviour:
     value: "{0}/{1} \xB7 Tiada bonus kali ini"
   - key: hud.multiplier
     value: "\xD7{0} \xB7 {1} lagi"
+  - key: bin.fullTag
+    value: Penuh! Tahan untuk kosongkan
+  - key: bin.emptyTitle
+    value: Kosongkan tong!
+  - key: bin.emptied
+    value: Tong dikosongkan!
+  - key: bin.stillFull
+    value: Masih penuh. Tahan sekali lagi
+  - key: feedback.binFull
+    value: Penuh!

@@ -147,8 +147,11 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 1.6
-  preloadedAssets: []
+  bundleVersion: 1.7
+  preloadedAssets:
+  - {fileID: 11400000, guid: d0536965a89603543899fd246caf7e44, type: 2}
+  - {fileID: 11400000, guid: 6aea6010ad286f24fb011eb515896a62, type: 2}
+  - {fileID: 11400000, guid: 641a25e894a0a4141a1adf71910faa63, type: 2}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   m_HolographicPauseOnTrackingLoss: 1
@@ -178,7 +181,7 @@ PlayerSettings:
     iPhone: 0
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 7
+  AndroidBundleVersionCode: 8
   AndroidMinSdkVersion: 25
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1

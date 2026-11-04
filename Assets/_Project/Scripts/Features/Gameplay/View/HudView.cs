@@ -61,6 +61,14 @@ namespace Recreo.Gameplay
         [SerializeField] Color freezeReadyIcon = new(0.10f, 0.30f, 0.50f, 1f);
         [Tooltip("How much the ring grows when it pulses while a Freeze is ready (1 = no pulse). Game time; no pulse with Reduce animations.")]
         [SerializeField, Range(1f, 1.3f)] float freezeReadyPulse = 1.08f;
+        [Tooltip("D62: the liquid meter, an Image with a round sprite and M_LiquidFill, inside the button behind the snowflake. When set it replaces the ring. Optional.")]
+        [SerializeField] Image freezeLiquid;
+        [Tooltip("D62: the soft halo behind the button, shown and pulsing while a Freeze is ready. Optional.")]
+        [SerializeField] Image freezeGlow;
+        [Tooltip("D62: a shine that sweeps across the snowflake while a Freeze is ready (a UIEffect tweener, switched on and off). Optional.")]
+        [SerializeField] Behaviour freezeShine;
+        [Tooltip("D62: a sparkle burst played once when a Freeze becomes ready (a ParticleSystem under a UIParticle). Optional.")]
+        [SerializeField] ParticleSystem freezeSparkle;
 
         [Header("Skill check (D56)")]
         [Tooltip("The multiplier and the sorts it has left, e.g. \"×1.8 · 5 left\". Optional.")]
@@ -79,6 +87,12 @@ namespace Recreo.Gameplay
         Vector2 levelHome;
         Image freezeIconImage;
         bool freezeReady;
+        Material liquidMaterial;
+        float glowTime;
+        static readonly int FillId = Shader.PropertyToID("_Fill");
+        static readonly int LiquidColorId = Shader.PropertyToID("_LiquidColor");
+        static readonly int SurfaceColorId = Shader.PropertyToID("_SurfaceColor");
+        static readonly int WaveHeightId = Shader.PropertyToID("_WaveHeight");
 
         public event Action PauseClicked;
         /// The Freeze button, or the F key, was pressed (D53).
@@ -93,6 +107,14 @@ namespace Recreo.Gameplay
                 freezeButton.gameObject.SetActive(false);
             }
             if (freezeIcon != null) freezeIconImage = freezeIcon.GetComponent<Image>();
+            if (freezeLiquid != null)
+            {
+                liquidMaterial = new Material(freezeLiquid.material) { name = "M_LiquidFill (Freeze)" };
+                freezeLiquid.material = liquidMaterial;
+                if (freezeMeter != null) freezeMeter.gameObject.SetActive(false);
+            }
+            if (freezeGlow != null) freezeGlow.gameObject.SetActive(false);
+            if (freezeShine != null) freezeShine.enabled = false;
             if (multiplierLabel != null) multiplierLabel.gameObject.SetActive(false);
             levelColor = levelLabel.color;
             levelHome = levelLabel.rectTransform.anchoredPosition;
@@ -103,7 +125,17 @@ namespace Recreo.Gameplay
         {
             if (freezeButton == null || !freezeButton.gameObject.activeInHierarchy) return;
 
-            if (freezeMeter != null)
+            // D62: the halo breathes while a Freeze is ready (still with Reduce animations).
+            if (freezeGlow != null && freezeGlow.gameObject.activeSelf)
+            {
+                glowTime += Time.unscaledDeltaTime;
+                var k = UiTween.Reduced ? 1f : 0.5f + 0.5f * Mathf.Sin(glowTime * Mathf.PI * 2f / 1.2f);
+                var c = freezeGlow.color;
+                c.a = Mathf.Lerp(0.45f, 1f, k) * glowAlpha;
+                freezeGlow.color = c;
+                freezeGlow.rectTransform.localScale = Vector3.one * (UiTween.Reduced ? 1f : Mathf.Lerp(0.95f, 1.08f, k));
+            }
+            if (freezeMeter != null && freezeLiquid == null)
             {
                 var scale = 1f;
                 if (freezeReady && !UiTween.Reduced)
@@ -120,15 +152,44 @@ namespace Recreo.Gameplay
             if (freezeButton == null) return;
 
             freezeButton.gameObject.SetActive(meter.Visible);
+            var wasReady = freezeReady;
             freezeReady = meter.Visible && meter.Ready;
             freezeButton.interactable = freezeReady;
             if (freezeMeter != null) freezeMeter.fillAmount = Mathf.Clamp01(meter.Fill);
+            if (liquidMaterial != null) liquidMaterial.SetFloat(FillId, Mathf.Clamp01(meter.Fill));
+            if (freezeGlow != null) freezeGlow.gameObject.SetActive(freezeReady);
+            if (freezeShine != null) freezeShine.enabled = freezeReady && !UiTween.Reduced;
+            if (freezeReady && !wasReady && freezeSparkle != null && !UiTween.Reduced && freezeButton.gameObject.activeInHierarchy)
+                freezeSparkle.Play();
             var running = !string.IsNullOrEmpty(meter.Countdown);
             if (freezeIcon != null) freezeIcon.SetActive(!running);
             if (freezeIconImage != null) freezeIconImage.color = freezeReady || running ? freezeReadyIcon : freezeChargingIcon;
             if (freezeLabel == null) return;
             freezeLabel.text = meter.Countdown ?? string.Empty;
             freezeLabel.gameObject.SetActive(running);
+        }
+
+        float glowAlpha = 0.9f;
+
+        /// The Freeze meter's look (D62), from PlayFieldConfig: the liquid's colours, its wave and the ready halo.
+        public void SetFreezeLook(Color liquid, Color surface, float waveHeight, Color glow)
+        {
+            if (liquidMaterial != null)
+            {
+                liquidMaterial.SetColor(LiquidColorId, liquid);
+                liquidMaterial.SetColor(SurfaceColorId, surface);
+                liquidMaterial.SetFloat(WaveHeightId, UiTween.Reduced ? 0f : waveHeight);
+            }
+            if (freezeGlow == null) return;
+            glowAlpha = glow.a;
+            var c = glow;
+            c.a = freezeGlow.color.a;
+            freezeGlow.color = c;
+        }
+
+        void OnDestroy()
+        {
+            if (liquidMaterial != null) Destroy(liquidMaterial);
         }
 
         /// The skill check's multiplier while it lasts (D56); null or empty hides it.

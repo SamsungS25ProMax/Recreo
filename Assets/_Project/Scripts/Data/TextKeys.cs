@@ -34,6 +34,12 @@ namespace Recreo.Data
         public const string FeedbackMultiplied = "feedback.multiplied";
         /// The skill check overlay (D56).
         public const string SkillTitle = "skill.title";
+        // D64: full bins.
+        public const string BinFullTag = "bin.fullTag";             // "Full! Hold to empty" above a full bin
+        public const string BinEmptyTitle = "bin.emptyTitle";       // the skill check panel's title when emptying a bin
+        public const string BinEmptied = "bin.emptied";             // the result when the check is hit
+        public const string BinStillFull = "bin.stillFull";         // the result when it is missed
+        public const string FeedbackBinFull = "feedback.binFull";   // at the bin when an item is dropped on a full bin
         public const string SkillHint = "skill.hint";
         /// {0} hits, {1} rounds, {2} multiplier, {3} sorts: "4/5 · ×1.8 for the next 5 sorts".
         public const string SkillResult = "skill.result";

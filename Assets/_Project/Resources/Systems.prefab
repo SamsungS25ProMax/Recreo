@@ -909,6 +909,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Recreo::Recreo.Systems.SystemsInstaller
   toast: {fileID: 6447563630890470367}
   items: {fileID: 11400000, guid: 3d720f7c5679e9c45850fdc6689b2e63, type: 2}
+  uiLook: {fileID: 11400000, guid: 8ad6c25a312238643b96dae042f8f0e7, type: 2}
   achievementsPrefsKey: achievements.unlocked
   recyclingGuidePrefsKey: recyclingGuide.unlocked
   challengeBestPrefsKey: challenge.best

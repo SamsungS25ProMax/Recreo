@@ -30,6 +30,7 @@ MonoBehaviour:
   goldenPointsMultiplier: 2
   goldenSeconds: 3
   goldenLifetimeFactor: 0.6
+  binCapacity: 8
   skillAfterSorts: 8
   skillOneIn: 4
   skillCooldownSeconds: 20

@@ -122,6 +122,48 @@ namespace Recreo.Data
         [Tooltip("The timer outline's colour while items are frozen.")]
         [SerializeField] Color freezeColor = new(0.55f, 0.85f, 1f);
 
+        [Header("Freeze meter look (D62)")]
+        [Tooltip("The liquid's colour as it fills the Freeze button from the bottom.")]
+        [SerializeField] Color freezeLiquidColor = new(0.45f, 0.78f, 1f, 0.95f);
+        [Tooltip("The bright line on the liquid's surface.")]
+        [SerializeField] Color freezeSurfaceColor = new(0.92f, 0.98f, 1f, 1f);
+        [Tooltip("How tall the waves on the liquid are (share of the button; 0 = flat). Still with Reduce animations.")]
+        [SerializeField, Range(0f, 0.1f)] float freezeWaveHeight = 0.025f;
+        [Tooltip("The halo's colour when a Freeze is ready.")]
+        [SerializeField] Color freezeReadyGlowColor = new(0.55f, 0.9f, 1f, 0.9f);
+
+        [Header("Bin feedback (D63)")]
+        [Tooltip("The glow on the bin an item was wrongly dropped on.")]
+        [SerializeField] Color wrongGlowColor = new(0.95f, 0.22f, 0.18f, 1f);
+        [Tooltip("The glow on the correct bin while the guide shows its hint.")]
+        [SerializeField] Color hintGlowColor = new(0.28f, 0.86f, 0.46f, 1f);
+        [Tooltip("How far the glow reaches past the bin's shape, in pixels.")]
+        [SerializeField, Range(0f, 60f)] float glowSpread = 16f;
+        [Tooltip("How soft the glow is, in pixels.")]
+        [SerializeField, Range(1f, 60f)] float glowSoftness = 18f;
+        [Tooltip("How strong the glow is at its brightest.")]
+        [SerializeField, Range(0f, 1f)] float glowStrength = 0.85f;
+        [Tooltip("How long the red flash lasts after a wrong drop (seconds).")]
+        [SerializeField, Range(0.1f, 2f)] float wrongFlashSeconds = 0.55f;
+        [Tooltip("Seconds for one pulse of the green hint glow.")]
+        [SerializeField, Range(0.2f, 3f)] float hintPulseSeconds = 0.9f;
+
+        [Header("Full bins (D64)")]
+        [Tooltip("Off (since 4 Nov 2026): only the player's correct sorts fill a bin. On: a missed item that flies into its bin fills it too, so bins fill faster. How many items fill a bin: each level's and Challenge's Bin Capacity.")]
+        [SerializeField] bool missesFillBins;
+        [Tooltip("How long the player holds a full bin (mouse or finger) before its skill check starts (seconds).")]
+        [SerializeField, Range(0.1f, 2f)] float emptyHoldSeconds = 0.5f;
+        [Tooltip("The emptying skill check: how long the needle takes for one turn (seconds, real time: the game is paused).")]
+        [SerializeField, Range(0.3f, 4f)] float emptySweepSeconds = 1.3f;
+        [Tooltip("The emptying skill check's green zone, in degrees. Wider = easier.")]
+        [SerializeField, Range(5f, 180f)] float emptyZoneDegrees = 55f;
+        [Tooltip("The colour a bin is tinted towards as it fills (placeholder dirt until the dirty and full models exist).")]
+        [SerializeField] Color dirtColor = new(0.46f, 0.36f, 0.22f, 1f);
+        [Tooltip("How far a full bin is tinted towards the dirt colour (0 = not at all, 1 = completely).")]
+        [SerializeField, Range(0f, 1f)] float maxDirt = 0.45f;
+        [Tooltip("A bin swaps to its dirty model (if it has one) from this share full.")]
+        [SerializeField, Range(0f, 1f)] float dirtyModelFrom = 0.5f;
+
         [Header("Rescue a missed item (D54)")]
         [Tooltip("How long a missed item can be tapped to rescue it, from when it runs out (game time). It holds still long enough for this even with Reduce animations.")]
         [SerializeField, Range(0.3f, 3f)] float rescueWindowSeconds = 1.1f;
@@ -193,6 +235,24 @@ namespace Recreo.Data
         public int FreezeMaxCharges => freezeMaxCharges;
         public float FreezeSeconds => freezeSeconds;
         public Color FreezeColor => freezeColor;
+        public Color FreezeLiquidColor => freezeLiquidColor;
+        public Color FreezeSurfaceColor => freezeSurfaceColor;
+        public float FreezeWaveHeight => freezeWaveHeight;
+        public Color FreezeReadyGlowColor => freezeReadyGlowColor;
+        public Color WrongGlowColor => wrongGlowColor;
+        public Color HintGlowColor => hintGlowColor;
+        public float GlowSpread => glowSpread;
+        public float GlowSoftness => glowSoftness;
+        public float GlowStrength => glowStrength;
+        public float WrongFlashSeconds => wrongFlashSeconds;
+        public float HintPulseSeconds => hintPulseSeconds;
+        public bool MissesFillBins => missesFillBins;
+        public float EmptyHoldSeconds => emptyHoldSeconds;
+        public float EmptySweepSeconds => emptySweepSeconds;
+        public float EmptyZoneDegrees => emptyZoneDegrees;
+        public Color DirtColor => dirtColor;
+        public float MaxDirt => maxDirt;
+        public float DirtyModelFrom => dirtyModelFrom;
         public float RescueWindowSeconds => rescueWindowSeconds;
         public float RescueLifetimeSeconds => rescueLifetimeSeconds;
 

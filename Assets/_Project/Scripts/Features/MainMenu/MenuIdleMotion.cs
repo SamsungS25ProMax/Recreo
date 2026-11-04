@@ -17,6 +17,8 @@ namespace Recreo.MainMenu
 
         [Header("Decorative bins")]
         [SerializeField] RectTransform[] bins;
+        [Tooltip("Optional (D59): the same bins' MenuBinView, in the same order; a bin's lid pops open when it wiggles.")]
+        [SerializeField] MenuBinView[] binViews;
         [Tooltip("A bin wiggles after a random wait between these two numbers of seconds.")]
         [SerializeField] Vector2 wiggleEverySeconds = new(3f, 5f);
         [SerializeField, Min(0f)] float wiggleDegrees = 6f;
@@ -81,6 +83,7 @@ namespace Recreo.MainMenu
                 if (time < nextWiggle) return;
                 wiggling = Random.Range(0, bins.Length);
                 wiggleTime = 0f;
+                if (binViews != null && wiggling < binViews.Length && binViews[wiggling] != null) binViews[wiggling].PopLid();
             }
 
             wiggleTime += Time.unscaledDeltaTime;

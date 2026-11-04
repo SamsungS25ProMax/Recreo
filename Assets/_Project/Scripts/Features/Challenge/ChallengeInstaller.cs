@@ -41,6 +41,7 @@ namespace Recreo.Challenge
         readonly List<IDisposable> disposables = new();
         ChallengeController challenge;
         SkillCheckController skill;
+        BinFillController binFill;
 
         void Start()
         {
@@ -64,9 +65,10 @@ namespace Recreo.Challenge
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             var freeze = new FreezeController(playField, hud, presenter);
             skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random);
+            binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
             challenge = new ChallengeController(items.Items, config, score, presenter, bins, categories, hud, timers,
                 streak, countdown, results, Services.Get<IChallengeBestStore>(), Services.Get<ILeaderboardStore>(),
-                profile, nickname, freeze, skill, text, scenes, random);
+                profile, nickname, freeze, skill, binFill, text, scenes, random);
             var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
             pauseController.RestartRequested += challenge.Begin; // a fresh run, like Play Again
@@ -78,6 +80,7 @@ namespace Recreo.Challenge
             disposables.Add(nickname);
             disposables.Add(freeze);
             disposables.Add(skill);
+            disposables.Add(binFill);
             disposables.Add(challenge);
             disposables.Add(pauseController);
             disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
@@ -90,6 +93,7 @@ namespace Recreo.Challenge
         {
             challenge?.Tick(Time.deltaTime);
             skill?.TickUnscaled(Time.unscaledDeltaTime);
+            binFill?.TickUnscaled(Time.unscaledDeltaTime);
         }
 
         void OnDestroy()

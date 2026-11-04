@@ -36,6 +36,8 @@ namespace Recreo.Audio
             EventBus<FreezeCharged>.Subscribe(OnFreezeCharged);
             EventBus<FreezeUsed>.Subscribe(OnFreezeUsed);
             EventBus<ItemRescued>.Subscribe(OnItemRescued);
+            EventBus<BinFilled>.Subscribe(OnBinFilled);
+            EventBus<BinEmptied>.Subscribe(OnBinEmptied);
             EventBus<CountdownTicked>.Subscribe(OnCountdownTicked);
             EventBus<ClockLow>.Subscribe(OnClockLow);
             EventBus<TimeUp>.Subscribe(OnTimeUp);
@@ -68,6 +70,8 @@ namespace Recreo.Audio
             EventBus<FreezeCharged>.Unsubscribe(OnFreezeCharged);
             EventBus<FreezeUsed>.Unsubscribe(OnFreezeUsed);
             EventBus<ItemRescued>.Unsubscribe(OnItemRescued);
+            EventBus<BinFilled>.Unsubscribe(OnBinFilled);
+            EventBus<BinEmptied>.Unsubscribe(OnBinEmptied);
             EventBus<CountdownTicked>.Unsubscribe(OnCountdownTicked);
             EventBus<ClockLow>.Unsubscribe(OnClockLow);
             EventBus<TimeUp>.Unsubscribe(OnTimeUp);
@@ -111,6 +115,8 @@ namespace Recreo.Audio
         void OnFreezeCharged(FreezeCharged evt) => audioService.PlaySfx(config.FreezeCharged);
         void OnFreezeUsed(FreezeUsed evt) => audioService.PlaySfx(config.FreezeUsed);
         void OnItemRescued(ItemRescued evt) => audioService.PlaySfx(config.ItemRescued);
+        void OnBinFilled(BinFilled evt) => audioService.PlaySfx(config.BinFull);
+        void OnBinEmptied(BinEmptied evt) => audioService.PlaySfx(config.BinEmptied);
         void OnCountdownTicked(CountdownTicked evt) => audioService.PlaySfx(evt.IsGo ? config.CountdownGo : config.Countdown);
         void OnClockLow(ClockLow evt) => audioService.PlaySfx(config.ClockLow);
         void OnTimeUp(TimeUp evt) => audioService.PlaySfx(config.TimeUp);

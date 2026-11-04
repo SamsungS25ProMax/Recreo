@@ -64,6 +64,7 @@ namespace Recreo.Gameplay
         {
             if (field != null) field.Frozen = freeze.Active;
             presenter.SetFrozen(freeze.Active);
+            hud.SetFreezeLook(look.FreezeLiquidColor, look.FreezeSurfaceColor, look.FreezeWaveHeight, look.FreezeReadyGlowColor);
             if (field == null || freeze.Off)
                 hud.ShowFreeze(FreezeMeter.Hidden);
             else if (freeze.Active)

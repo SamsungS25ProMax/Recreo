@@ -500,6 +500,7 @@ GameObject:
   - component: {fileID: 4355495214386234323}
   - component: {fileID: 4024517627323643695}
   - component: {fileID: 797451465186323138}
+  - component: {fileID: 2596154308546150540}
   m_Layer: 5
   m_Name: UI_LeaderboardRow
   m_TagString: Untagged
@@ -600,6 +601,22 @@ MonoBehaviour:
   dateLabel: {fileID: 6463560962940280584}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   highlightColor: {r: 1, g: 0.95, b: 0.76, a: 1}
+--- !u!114 &2596154308546150540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7970309758623443219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11fb6693ed794db468abee3298d250cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Recreo::Recreo.Common.UiSoftShadow
+  shape: 0
+  cornerRadius: -1
+  strength: 1
+  shadowedMaterial: {fileID: 2100000, guid: cfa4ea1b6b07f9549abd7cca7a9ed11a, type: 2}
 --- !u!1 &8562589928722112488
 GameObject:
   m_ObjectHideFlags: 0

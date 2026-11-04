@@ -34,6 +34,7 @@ namespace Recreo.Challenge
         readonly NicknamePrompt nickname;
         readonly FreezeController freeze;
         readonly SkillCheckController skill;
+        readonly BinFillController binFill;
         readonly ILocalizationService text;
         readonly ISceneLoader scenes;
         readonly Random random;
@@ -51,8 +52,8 @@ namespace Recreo.Challenge
             ItemFieldPresenter presenter, IReadOnlyList<BinView> bins, CategoryCatalog catalog, HudView hud,
             TimerController timers, StreakView streakView, CountdownView countdown, ResultsView results,
             IChallengeBestStore best, ILeaderboardStore leaderboard, IPlayerProfileStore profile,
-            NicknamePrompt nickname, FreezeController freeze, SkillCheckController skill, ILocalizationService text,
-            ISceneLoader scenes, Random random)
+            NicknamePrompt nickname, FreezeController freeze, SkillCheckController skill, BinFillController binFill,
+            ILocalizationService text, ISceneLoader scenes, Random random)
         {
             this.pool = pool;
             this.config = config;
@@ -70,6 +71,7 @@ namespace Recreo.Challenge
             this.nickname = nickname;
             this.freeze = freeze;
             this.skill = skill;
+            this.binFill = binFill;
             this.text = text;
             this.scenes = scenes;
             this.random = random;
@@ -101,6 +103,7 @@ namespace Recreo.Challenge
             field = null;
             freeze.Reset(null);
             skill.Reset();
+            binFill.Begin(config.BinCapacity);
             model = new ChallengeModel(pool, config, score, random);
             skill.ShowMultiplier(model.Multiplier);
             tokens = SkillTokenSchedule.ForChallenge(config.SkillAfterSorts, config.SkillOneIn,
@@ -153,6 +156,13 @@ namespace Recreo.Challenge
                 return;
             }
 
+            // D64: a full bin takes nothing until it is emptied; the drop isn't judged (no life lost).
+            if (binFill.IsFull(bin.Category))
+            {
+                presenter.Refuse(item, bin, text.Get(TextKeys.FeedbackBinFull));
+                return;
+            }
+
             var comboBefore = model.ComboActive;
             var result = model.Sort(item, bin.Category);
             var sort = result.Sort;
@@ -162,6 +172,7 @@ namespace Recreo.Challenge
             if (sort.Correct)
             {
                 field.Remove(item);
+                binFill.Add(bin.Category);
                 // Golden points are gold and bigger; combo points are bigger (D40).
                 var kind = result.Golden ? BinFeedback.Golden
                     : result.Combo || sort.MysteryBonus || sort.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct;
@@ -252,6 +263,7 @@ namespace Recreo.Challenge
             if (runOver) return;
 
             var livesLeft = model.Miss(item);
+            binFill.AddMissed(item.Data.Category); // the missed item flew into its bin (fills it only if Misses Fill Bins is on)
             streak.Reset();
             freeze.Record(false);
             EventBus<ItemMissed>.Publish(new ItemMissed(item.Data.Id, item.Data.IsTricky));
@@ -300,6 +312,7 @@ namespace Recreo.Challenge
             timer.Stop();
             freeze.Reset(null);
             skill.Reset();
+            binFill.Reset();
             finishDelay = presenter.ResultsDelaySeconds;
         }
 

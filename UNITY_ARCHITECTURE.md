@@ -77,11 +77,17 @@ If you catch yourself writing `someOtherFeature.SomeView.DoThing()`, publish an 
 
 ```
 Assets/
+  ThirdParty/<Name>/            ← downloaded code and art, each with its LICENSE and a SOURCE.md (where, version, date)
   _Project/                     ← everything you made; third-party assets stay outside
     Art/
       Placeholder/              ← temporary art; must be empty before release
       Sprites/
       UI/
+      Models/                   ← FBX models, their textures and extracted materials
+      Shaders/                  ← shaders only
+      Materials/                ← materials (one subfolder per purpose, e.g. ToonStyles/, Fonts/)
+      RenderTextures/           ← saved render textures (e.g. a 3D model shown in the UI)
+      PostProcessing/           ← URP Volume profiles
     Audio/
       Music/
       SFX/
@@ -110,6 +116,9 @@ Assets/
     Tests/
       EditMode/                 ← (Game.Tests.EditMode.asmdef)
 ```
+
+Outside `Assets/` (Unity doesn't import them): source files for art tools (Recreo: `BlenderSource/`, the `.blend`
+files) and retired assets (`Archive/`). Packages from the Package Manager live in `Packages/` and `Library/`, not here.
 
 Organise by **feature first, then by layer**. Everything about the main menu lives in one folder, and
 removing a feature means deleting one folder.

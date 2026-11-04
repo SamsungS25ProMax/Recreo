@@ -8,7 +8,8 @@ using UnityEngine;
 namespace Recreo.EditorTools
 {
     /// Recreo → Sandbox: every number the developer may want to tune by hand, in one window (30 Oct 2026). It draws the
-    /// normal Inspector of each tuning asset (PlayFieldConfig, the three levels, ChallengeConfig, ScoringConfig) and of
+    /// normal Inspector of each tuning asset (PlayFieldConfig, VisualEffectsConfig since 3 Nov, the three levels,
+    /// ChallengeConfig, ScoringConfig) and of
     /// the item and bin prefabs' animation settings, so it adds no rules of its own. The assets are the single place each value lives; the game reads them while it runs,
     /// so most changes made during Play Mode show at once and are kept when Play stops. Editor only: it is not part of
     /// a build.
@@ -18,12 +19,14 @@ namespace Recreo.EditorTools
         const string ItemCardPrefab = "Assets/_Project/Prefabs/UI/UI_ItemCard.prefab";
         const string BinPrefab = "Assets/_Project/Prefabs/UI/UI_Bin.prefab";
 
-        static readonly string[] Tabs = { "Items & 3D", "Levels", "Challenge", "Scoring", "Feel" };
+        static readonly string[] Tabs = { "Items & 3D", "Visual Effects", "Levels", "Challenge", "Scoring", "Feel", "Menu Look" };
 
         readonly Dictionary<Object, Editor> editors = new();
         int tab;
         Vector2 scroll;
         List<PlayFieldConfig> playFields;
+        List<VisualEffectsConfig> visualEffects;
+        List<UiLookConfig> uiLooks;
         List<LevelData> levels;
         List<ChallengeConfig> challenges;
         List<ScoringConfig> scorings;
@@ -51,6 +54,8 @@ namespace Recreo.EditorTools
         void Refresh()
         {
             playFields = Find<PlayFieldConfig>();
+            visualEffects = Find<VisualEffectsConfig>();
+            uiLooks = Find<UiLookConfig>();
             levels = Find<LevelData>().OrderBy(l => l.LevelNumber).ToList();
             challenges = Find<ChallengeConfig>();
             scorings = Find<ScoringConfig>();
@@ -90,22 +95,35 @@ namespace Recreo.EditorTools
                     foreach (var asset in playFields) DrawAsset(asset, true);
                     break;
                 case 1:
+                    Help("How the 3D items and bins look (D58). Each effect has its own switch: Toon shading (flat bands " +
+                         "of light, a rim, a crisp highlight), Studio lighting (a back light and a soft studio reflection on " +
+                         "shiny materials), Sharper pictures (each model drawn bigger, then scaled down) and Soft shadows " +
+                         "(a soft dark copy behind each item and bin). Play a level or Challenge and switch them to compare: " +
+                         "everything applies at once, except Sharper pictures, which reaches the next item (and the bins when " +
+                         "the scene starts again). Only the play field has 3D, so the menus don't change.");
+                    foreach (var asset in visualEffects)
+                    {
+                        DrawStyleSettings(asset);
+                        DrawAsset(asset, true);
+                    }
+                    break;
+                case 2:
                     Help("Each level's bins, items, time limit, how many items at once, how long each item lasts before " +
                          "it disappears (Item Lifetime Seconds) and the gap between items. These are the report's numbers " +
                          "(Table 3.2): if you change one on purpose, update ContentTests and DEVELOPMENT_LOG.md too.");
                     foreach (var asset in levels) DrawAsset(asset, false);
                     break;
-                case 2:
+                case 3:
                     Help("Challenge mode: start time, lives, points, how long items last at the start and at the hardest " +
                          "(Start / Min Lifetime Seconds), the steps, the combo, golden items and how much shorter their " +
                          "life is (Golden Lifetime Factor).");
                     foreach (var asset in challenges) DrawAsset(asset, false);
                     break;
-                case 3:
+                case 4:
                     Help("Points by attempt, the time bonus and the star thresholds (the report's scoring rules).");
                     foreach (var asset in scorings) DrawAsset(asset, false);
                     break;
-                case 4:
+                case 5:
                     Help("How an item and a bin move: the grow on hover and drag, the glide back, the shrink into the bin, " +
                          "a missed item's pause and flight, the name bubble, the golden sparkle; the bin's hover size and its " +
                          "points text (rise, time, colours). These live on the two prefabs (UI_ItemCard, UI_Bin), so a change " +
@@ -113,11 +131,94 @@ namespace Recreo.EditorTools
                     if (itemCard != null) DrawAsset(itemCard, false); else Help("UI_ItemCard.prefab not found.");
                     if (bin != null) DrawAsset(bin, false); else Help("UI_Bin.prefab not found.");
                     break;
+                case 6:
+                    Help("How the menu screens look (D59): soft shadows under buttons, cards, rows and titles; a vignette " +
+                         "and gradient over the background; the main menu's live 3D bins; and post-processing. Each has its " +
+                         "own switch and applies at once in Play Mode (open a menu screen). The post-processing effects " +
+                         "themselves (colour adjustments, bloom, vignette) are in the profile below, each with its own " +
+                         "checkbox. After rebuilding a menu screen with new art, run Recreo → Tools → Apply menu look to " +
+                         "open scene to add the effects to it.");
+                    foreach (var asset in uiLooks)
+                    {
+                        DrawAsset(asset, true);
+                        if (asset.PostProfile != null) DrawAsset(asset.PostProfile, false);
+                    }
+                    break;
             }
             EditorGUILayout.EndScrollView();
         }
 
         static void Help(string text) => EditorGUILayout.HelpBox(text, MessageType.None);
+
+        // The selected toon style's own settings (4 Nov 2026), at the top of the Visual Effects tab: its Pixel Size
+        // and every value of its shader, drawn by the template material's own Inspector. A change reaches every model
+        // at once in Play Mode (ModelStage.RefreshStyles makes fresh copies of the template); it is saved in the
+        // template material (Art/Materials/ToonStyles/), like every other Sandbox change.
+        void DrawStyleSettings(VisualEffectsConfig config)
+        {
+            var style = config.SelectedStyle;
+            if (style == null) return;
+
+            EditorGUILayout.Space(6);
+            EditorGUILayout.LabelField($"Selected style settings: {style.Name}", EditorStyles.boldLabel);
+            Help("The style picked in Selected Style below. Pick another style there to see its settings. Recreo Toon's " +
+                 "bands, rim and highlight are under Toon shading. Changes show at once in Play Mode and are kept.");
+
+            var so = new SerializedObject(config);
+            var pixel = so.FindProperty("styles")?.GetArrayElementAtIndex(config.SelectedStyleIndex)?.FindPropertyRelative("pixelSize");
+            if (pixel != null)
+            {
+                so.Update();
+                EditorGUILayout.PropertyField(pixel, new GUIContent("Pixel Size",
+                    "The intentional low resolution: blocks this many texels of a normal-size picture wide. 1 = off " +
+                    "(smooth). Lower = less pixelated."));
+                so.ApplyModifiedProperties();
+            }
+
+            var template = style.Template;
+            if (template == null)
+            {
+                Help("This style has no template material: the models keep their own materials.");
+                return;
+            }
+            if (!editors.TryGetValue(template, out var editor) || editor == null)
+            {
+                editor = Editor.CreateEditor(template);
+                editors[template] = editor;
+            }
+            if (editor is not MaterialEditor materialEditor) return;
+
+            // The shader's values as a plain list (the material's full Inspector, with its header and preview, doesn't
+            // draw inside this window's scroll view). Hidden and per-renderer values (the picture) are left out.
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField($"{template.name} ({template.shader.name})", EditorStyles.miniBoldLabel);
+                if (GUILayout.Button("Select", GUILayout.Width(60)))
+                {
+                    Selection.activeObject = template;
+                    EditorGUIUtility.PingObject(template);
+                }
+            }
+            EditorGUI.BeginChangeCheck();
+            materialEditor.SetDefaultGUIWidths();
+            // Values each model puts in its own copy (its picture and colour, and for this project's shaders every
+            // URP Lit value, e.g. smoothness and the see-through settings) would change nothing here, so they are hidden.
+            var perModel = new HashSet<string>(style.TextureProperties);
+            perModel.UnionWith(style.ColorProperties);
+            if (style.CopyAllProperties)
+                perModel.UnionWith(new[] { "_BaseMap", "_BaseColor", "_Smoothness", "_Cutoff", "_AlphaClip", "_Surface",
+                    "_SrcBlend", "_DstBlend", "_SrcBlendAlpha", "_DstBlendAlpha", "_ZWrite", "_Cull" });
+            foreach (var property in MaterialEditor.GetMaterialProperties(new Object[] { template }))
+            {
+                if ((property.propertyFlags & (UnityEngine.Rendering.ShaderPropertyFlags.HideInInspector |
+                                               UnityEngine.Rendering.ShaderPropertyFlags.PerRendererData)) != 0) continue;
+                if (perModel.Contains(property.name)) continue;
+                materialEditor.ShaderProperty(property, property.displayName);
+            }
+            EditorGUIUtility.labelWidth = 0f;
+            EditorGUIUtility.fieldWidth = 0f;
+            if (EditorGUI.EndChangeCheck()) ModelStage.RefreshStyles();
+        }
 
         void DrawAsset(Object asset, bool canReset)
         {
@@ -131,8 +232,8 @@ namespace Recreo.EditorTools
                     Selection.activeObject = asset;
                     EditorGUIUtility.PingObject(asset);
                 }
-                // Only for assets whose defaults in code are the shipped values (PlayFieldConfig); a level's defaults
-                // would wipe its item list.
+                // Only for assets whose defaults in code are the shipped values (PlayFieldConfig, VisualEffectsConfig);
+                // a level's defaults would wipe its item list.
                 if (canReset && GUILayout.Button("Reset to defaults", GUILayout.Width(120)) &&
                     EditorUtility.DisplayDialog("Reset to defaults",
                         $"Put every value in {asset.name} back to the values the game shipped with?", "Reset", "Cancel"))
@@ -153,9 +254,19 @@ namespace Recreo.EditorTools
         {
             var defaults = CreateInstance(asset.GetType());
             var assetName = asset.name; // CopySerialized also copies the (empty) name, which must match the file
+            // An asset reference has no default in code (the toon shader, the menus' post profile), so it is kept.
+            var toonShader = asset is VisualEffectsConfig look ? look.ToonShader : null;
+            var postProfile = asset is UiLookConfig ui ? ui.PostProfile : null;
             Undo.RecordObject(asset, "Reset to defaults");
             EditorUtility.CopySerialized(defaults, asset);
             asset.name = assetName;
+            if (toonShader != null || postProfile != null)
+            {
+                var so = new SerializedObject(asset);
+                if (toonShader != null) so.FindProperty("toonShader").objectReferenceValue = toonShader;
+                if (postProfile != null) so.FindProperty("postProfile").objectReferenceValue = postProfile;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             DestroyImmediate(defaults);
             EditorUtility.SetDirty(asset);
         }
