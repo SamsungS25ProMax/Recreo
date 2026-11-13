@@ -366,57 +366,8 @@ namespace Recreo.EditorTools
                 var entry = catalog.Entries.FirstOrDefault(e => e.Category == view.Category);
                 if (entry == null || entry.BinModel == null) { done.Add($"{view.name}: no model for {view.Category}"); continue; }
 
-                var old = rigsRoot.Find($"BinRig_{view.Category}");
-                if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
-
-                var rigObject = new GameObject($"BinRig_{view.Category}", typeof(ModelRig));
-                Undo.RegisterCreatedObjectUndo(rigObject, "Menu bin rigs");
-                rigObject.layer = layer;
-                rigObject.transform.SetParent(rigsRoot, false);
-                rigObject.transform.localPosition = new Vector3(10f * i, 0f, 0f);
-                var pivot = new GameObject("Pivot").transform;
-                pivot.gameObject.layer = layer;
-                pivot.SetParent(rigObject.transform, false);
-                pivot.localRotation = Quaternion.Euler(0f, playField.BinYaw, 0f);
-
-                var model = (GameObject)PrefabUtility.InstantiatePrefab(entry.BinModel, pivot);
-                foreach (var t in model.GetComponentsInChildren<Transform>(true))
-                {
-                    t.gameObject.layer = layer;
-                    if (t.name.EndsWith("_Title_Mesh") || t.name.EndsWith("_Title")) t.gameObject.SetActive(false);
-                }
-                var bounds = ModelStage.Bounds(model);
-                model.transform.position += pivot.position - bounds.center;
-
-                var texture = RigTexture(view.Category, size, playField.AntiAliasing, effects.PictureScale > 1.01f);
-                var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
-                cameraObject.layer = layer;
-                cameraObject.transform.SetParent(rigObject.transform, false);
-                var cam = cameraObject.GetComponent<Camera>();
-                cam.orthographic = true;
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
-                cam.cullingMask = 1 << layer;
-                cam.targetTexture = texture;
-                cam.allowHDR = false;
-                cam.allowMSAA = true;
-                cam.useOcclusionCulling = false;
-                var data = cameraObject.GetComponent<UniversalAdditionalCameraData>();
-                data.SetRenderer(playField.RendererIndex);
-                data.renderPostProcessing = false;
-                data.renderShadows = false;
-                data.antialiasing = AntialiasingMode.None;
-
-                var hinge = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "LidHinge" || t.name.EndsWith("_LidHinge"));
-                ModelStage.FrameBin(cam, model, hinge, playField, (float)size.x / size.y);
-
-                var rig = rigObject.GetComponent<ModelRig>();
-                var rigSo = new SerializedObject(rig);
-                rigSo.FindProperty("rigCamera").objectReferenceValue = cam;
-                rigSo.FindProperty("pivot").objectReferenceValue = pivot;
-                rigSo.FindProperty("model").objectReferenceValue = model;
-                rigSo.FindProperty("texture").objectReferenceValue = texture;
-                rigSo.ApplyModifiedPropertiesWithoutUndo();
+                var texture = RigTexture("RT_MenuBin", view.Category, size, playField.AntiAliasing, effects.PictureScale > 1.01f);
+                var rig = BuildBinRig(rigsRoot, view.Category, i, entry.BinModel, texture, layer, playField, size);
 
                 // The bin on the menu shows the texture (and its shadow) in Edit Mode, instead of the still picture.
                 var viewSo = new SerializedObject(view);
@@ -464,10 +415,784 @@ namespace Recreo.EditorTools
             return string.Join(", ", done);
         }
 
-        // The saved render texture for one menu bin; made once, resized if the settings changed.
-        static RenderTexture RigTexture(WasteCategory category, Vector2Int size, int antiAliasing, bool mipmaps)
+        [MenuItem("Recreo/Tools/Rebuild play field bin rigs (open scene)")]
+        static void RebuildPlayRigsMenu() => Debug.Log("Play field bin rigs: " + RebuildPlayBinRigs());
+
+        /// Builds (or rebuilds) the play field's four permanent bin rigs (editor-first, 8 Nov 2026) in the open scene
+        /// (Gameplay or Challenge): under ModelStage/BinRigs, one per BinView, each drawing into a saved RenderTexture
+        /// (Art/RenderTextures/RT_PlayBin_<Category>, shared by both scenes, which are never open together in the game).
+        /// Each BinView gets its rig, its Body/Model and Body/Shadow RawImages show that texture, and its Body image (the
+        /// drop target) is made see-through, so the 3D bins show in Edit Mode as in Play. Run it again after changing a
+        /// bin's FBX, Bin Texture Width/Height or Picture Scale. Saves the scene.
+        public static string RebuildPlayBinRigs()
         {
-            var path = $"{RenderTexturesFolder}/RT_MenuBin_{category}.renderTexture";
+            var scene = EditorSceneManager.GetActiveScene();
+            var roots = scene.GetRootGameObjects();
+            var stage = roots.SelectMany(r => r.GetComponentsInChildren<ModelStage>(true)).FirstOrDefault();
+            var bins = roots.SelectMany(r => r.GetComponentsInChildren<BinView>(true)).OrderBy(b => b.Category).ToList();
+            var catalog = AssetDatabase.LoadAssetAtPath<CategoryCatalog>(CategoryCatalogPath);
+            var playField = AssetDatabase.LoadAssetAtPath<PlayFieldConfig>(PlayFieldPath);
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>(VisualEffectsPath);
+            var shadowMaterial = AssetDatabase.LoadAssetAtPath<Material>(SoftShadowMaterialPath);
+            if (stage == null) return "no ModelStage in the open scene";
+            if (bins.Count == 0) return "no BinView in the open scene";
+            if (catalog == null || playField == null || effects == null || shadowMaterial == null)
+                return "a config asset or M_SoftShadow is missing";
+
+            var layer = LayerMask.NameToLayer(playField.LayerName);
+            if (layer < 0) return $"no '{playField.LayerName}' layer";
+
+            var rigsRoot = stage.transform.Find("BinRigs");
+            if (rigsRoot == null)
+            {
+                rigsRoot = new GameObject("BinRigs").transform;
+                Undo.RegisterCreatedObjectUndo(rigsRoot.gameObject, "Play field bin rigs");
+                rigsRoot.SetParent(stage.transform, false);
+                rigsRoot.localPosition = new Vector3(0f, 100f, 0f); // away from the item slots the stage makes in Play
+                rigsRoot.gameObject.layer = layer;
+            }
+
+            var normal = playField.BinTextureSize;
+            var size = new Vector2Int(Mathf.RoundToInt(normal.x * effects.PictureScale), Mathf.RoundToInt(normal.y * effects.PictureScale));
+            var done = new List<string>();
+            for (var i = 0; i < bins.Count; i++)
+            {
+                var view = bins[i];
+                var entry = catalog.Entries.FirstOrDefault(e => e.Category == view.Category);
+                if (entry == null || entry.BinModel == null) { done.Add($"{view.name}: no model for {view.Category}"); continue; }
+
+                var texture = RigTexture("RT_PlayBin", view.Category, size, playField.AntiAliasing, effects.PictureScale > 1.01f);
+                // D67: with the logo sticker on, the model's own label is saved off, so Edit Mode matches the game.
+                var rig = BuildBinRig(rigsRoot, view.Category, i, entry.BinModel, texture, layer, playField, size,
+                    playField.BinLogoSticker);
+
+                // The bin (a UI_Bin prefab instance) keeps these as scene overrides: its rig, the texture on Model and
+                // Shadow, and a see-through Body (it stays the drop target; BinView.Setup sets the same in Play).
+                var viewSo = new SerializedObject(view);
+                viewSo.FindProperty("rig").objectReferenceValue = rig;
+                viewSo.ApplyModifiedProperties();
+                var modelImage = viewSo.FindProperty("model").objectReferenceValue as RawImage;
+                var shadowView = viewSo.FindProperty("shadow").objectReferenceValue as ModelShadowView;
+                var body = viewSo.FindProperty("body").objectReferenceValue as Image;
+                if (modelImage != null)
+                {
+                    Undo.RecordObject(modelImage, "Play field bin rigs");
+                    Undo.RecordObject(modelImage.rectTransform, "Play field bin rigs");
+                    Undo.RecordObject(modelImage.gameObject, "Play field bin rigs");
+                    modelImage.texture = texture;
+                    modelImage.rectTransform.sizeDelta = playField.BinSize;
+                    modelImage.gameObject.SetActive(true);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(modelImage);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(modelImage.rectTransform);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(modelImage.gameObject);
+                    if (shadowView != null)
+                    {
+                        var shadowImage = shadowView.GetComponent<RawImage>();
+                        Undo.RecordObject(shadowImage, "Play field bin rigs");
+                        Undo.RecordObject(shadowImage.rectTransform, "Play field bin rigs");
+                        shadowImage.texture = texture;
+                        shadowImage.material = shadowMaterial;
+                        shadowImage.enabled = true;
+                        var from = modelImage.rectTransform;
+                        var to = shadowImage.rectTransform;
+                        to.anchorMin = from.anchorMin;
+                        to.anchorMax = from.anchorMax;
+                        to.pivot = from.pivot;
+                        to.sizeDelta = from.sizeDelta;
+                        to.anchoredPosition = from.anchoredPosition + effects.BinShadowOffset;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(shadowImage);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(to);
+                    }
+                }
+                if (body != null)
+                {
+                    Undo.RecordObject(body, "Play field bin rigs");
+                    body.color = new Color(1f, 1f, 1f, 0f);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(body);
+                }
+                done.Add($"{view.name} → {view.Category}");
+            }
+
+            // The scene's own lighting matches what the stage sets in Play, so Edit Mode looks the same.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = playField.Ambient;
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return string.Join(", ", done);
+        }
+
+        // ---------------------------------------------------------------------------------------------------------------
+        // Dioramas (D66, 8 Nov 2026)
+
+        const string DioramaModelsFolder = "Assets/_Project/Art/Models/Dioramas";
+        const string DioramaMaterialsFolder = "Assets/_Project/Art/Materials/Dioramas";
+        const string DioramaConfigPath = "Assets/_Project/Data/Config/DioramaConfig.asset";
+        const string DioramaViewMaterialPath = "Assets/_Project/Art/Materials/M_DioramaView.mat";
+        const string DioramaRendererPath = "Assets/Settings/RendererDiorama.asset";
+        const string Renderer3DPath = "Assets/Settings/Renderer3D.asset";
+        const string UrpAssetPath = "Assets/Settings/UniversalRP.asset";
+        const string DioramaLayer = "Diorama3D";
+
+        // Which dioramas each scene has, and what shows them.
+        static readonly Dictionary<string, string[]> SceneDioramas = new()
+        {
+            { "MainMenu", new[] { "Menu" } },
+            { "Gameplay", new[] { "Campus", "Kitchen", "GotongRoyong" } },
+        };
+
+        [MenuItem("Recreo/Tools/Rebuild diorama rigs (open scene)")]
+        static void RebuildDioramaRigsMenu() => Debug.Log("Diorama rigs: " + RebuildDioramaRigs());
+
+        /// Builds (or rebuilds) the open scene's diorama rigs (D66): for each diorama FBX that exists in
+        /// Art/Models/Dioramas, a `Dioramas/Diorama_<Name>` object with a DioramaRig and DioramaMotion, the FBX instance
+        /// (Diorama3D layer, its materials remapped to the saved ones in Art/Materials/Dioramas/<Name>/), a camera
+        /// copied from the FBX's DioramaCamera (the diorama renderer, post-processing, saved off), a Sun and a Volume
+        /// (Art/PostProcessing/DioramaPost_<Name>), and its saved RenderTexture (RT_Diorama_<Name>). The main menu's
+        /// picture is a `Diorama` RawImage just above `Background`; the Ground strip shows only with dioramas off.
+        /// Run it again after a new export from Blender. Saves the scene.
+        public static string RebuildDioramaRigs()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            if (!SceneDioramas.TryGetValue(scene.name, out var names)) return $"{scene.name} has no dioramas";
+            var config = AssetDatabase.LoadAssetAtPath<DioramaConfig>(DioramaConfigPath);
+            if (config == null)
+            {
+                config = ScriptableObject.CreateInstance<DioramaConfig>();
+                AssetDatabase.CreateAsset(config, DioramaConfigPath);
+            }
+            var viewMaterial = EnsureDioramaViewMaterial();
+            var layer = EnsureLayer(DioramaLayer);
+            if (layer < 0) return "no free layer for Diorama3D";
+            var rendererIndex = EnsureDioramaRenderer();
+            if (rendererIndex < 0) return "could not set up the diorama renderer";
+
+            var roots = scene.GetRootGameObjects();
+            var dioramasRoot = roots.FirstOrDefault(r => r.name == "Dioramas");
+            if (dioramasRoot == null)
+            {
+                dioramasRoot = new GameObject("Dioramas");
+                Undo.RegisterCreatedObjectUndo(dioramasRoot, "Diorama rigs");
+                dioramasRoot.transform.position = new Vector3(0f, -1000f, 0f); // far from the UI and the model stage
+            }
+
+            var done = new List<string>();
+            var rigs = new List<DioramaRig>();
+            for (var i = 0; i < names.Length; i++)
+            {
+                var name = names[i];
+                var fbxPath = $"{DioramaModelsFolder}/Diorama_{name}.fbx";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath) == null) { done.Add($"{name}: not exported yet"); rigs.Add(null); continue; }
+                var materials = EnsureDioramaMaterials(name);
+                RemapDioramaMaterials(fbxPath, materials);
+                var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+
+                var old = dioramasRoot.transform.Find($"Diorama_{name}");
+                if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+                var rigObject = new GameObject($"Diorama_{name}", typeof(DioramaRig), typeof(DioramaMotion));
+                Undo.RegisterCreatedObjectUndo(rigObject, "Diorama rigs");
+                rigObject.transform.SetParent(dioramasRoot.transform, false);
+                rigObject.transform.localPosition = new Vector3(400f * i, 0f, 0f);
+                rigObject.layer = layer;
+
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(fbx, rigObject.transform);
+                foreach (var t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+                // DIO_NoShadow (a room's walls and ceiling): seen and lit, but casting no shadow, so a ceiling doesn't
+                // shade the whole room.
+                foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                    if (r.sharedMaterial != null && (r.sharedMaterial.name == "DIO_NoShadow" || r.sharedMaterial.name == "DIO_Photo"))
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var fbxCamera = model.GetComponentsInChildren<Camera>(true).FirstOrDefault();
+                if (fbxCamera == null) { done.Add($"{name}: the FBX has no DioramaCamera"); rigs.Add(null); continue; }
+                fbxCamera.enabled = false; // its framing is copied below
+
+                var texture = DioramaTexture(name);
+                var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
+                cameraObject.layer = layer;
+                cameraObject.transform.SetParent(rigObject.transform, false);
+                cameraObject.transform.SetPositionAndRotation(fbxCamera.transform.position, fbxCamera.transform.rotation);
+                var cam = cameraObject.GetComponent<Camera>();
+                // Blender's camera arrives as a physical camera (lens and sensor, fitted to the width); the picture is
+                // 16:9, so the vertical angle comes from the lens and the sensor's width.
+                var aspect = (float)texture.width / texture.height;
+                cam.fieldOfView = fbxCamera.usePhysicalProperties && fbxCamera.focalLength > 0f
+                    ? 2f * Mathf.Atan(fbxCamera.sensorSize.x * 0.5f / fbxCamera.focalLength / aspect) * Mathf.Rad2Deg
+                    : fbxCamera.fieldOfView;
+                // The FBX camera's clip planes arrive in centimetres (×100), so they are set here instead.
+                cam.nearClipPlane = 0.5f;
+                cam.farClipPlane = 400f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = materials["DIO_Solid"].GetColor("_HazeColor");
+                cam.cullingMask = 1 << layer;
+                cam.targetTexture = texture;
+                cam.allowHDR = true;
+                cam.allowMSAA = true;
+                cam.useOcclusionCulling = false;
+                cam.enabled = false; // DioramaRig draws it a few times a second
+                var data = cameraObject.GetComponent<UniversalAdditionalCameraData>();
+                data.SetRenderer(rendererIndex);
+                data.renderPostProcessing = true;
+                data.renderShadows = true;
+                data.volumeLayerMask = 1 << layer;
+                data.antialiasing = AntialiasingMode.None;
+
+                var sunObject = new GameObject("Sun", typeof(Light));
+                sunObject.layer = layer;
+                sunObject.transform.SetParent(rigObject.transform, false);
+                sunObject.transform.rotation = Quaternion.Euler(42f, -38f, 0f);
+                var sun = sunObject.GetComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.color = new Color(1f, 0.95f, 0.86f);
+                sun.intensity = 1.2f;
+                sun.shadows = LightShadows.Hard;
+                sun.shadowStrength = 1f;
+                sun.cullingMask = 1 << layer;
+
+                var volumeObject = new GameObject("Volume", typeof(Volume));
+                volumeObject.layer = layer;
+                volumeObject.transform.SetParent(rigObject.transform, false);
+                var volume = volumeObject.GetComponent<Volume>();
+                volume.isGlobal = true;
+                volume.priority = 10f;
+                volume.sharedProfile = DioramaProfile(name);
+
+                var view = DioramaView(scene, name, i, texture, viewMaterial, out var fallback);
+
+                var rigSo = new SerializedObject(rigObject.GetComponent<DioramaRig>());
+                rigSo.FindProperty("config").objectReferenceValue = config;
+                rigSo.FindProperty("dioramaCamera").objectReferenceValue = cam;
+                rigSo.FindProperty("sun").objectReferenceValue = sun;
+                rigSo.FindProperty("volume").objectReferenceValue = volume;
+                rigSo.FindProperty("texture").objectReferenceValue = texture;
+                rigSo.FindProperty("view").objectReferenceValue = view;
+                rigSo.FindProperty("dioramaName").stringValue = name; // its fog in DioramaConfig
+                var fallbackProp = rigSo.FindProperty("fallbackOnly");
+                fallbackProp.arraySize = fallback.Count;
+                for (var f = 0; f < fallback.Count; f++) fallbackProp.GetArrayElementAtIndex(f).objectReferenceValue = fallback[f];
+                rigSo.ApplyModifiedPropertiesWithoutUndo();
+
+                var children = model.GetComponentsInChildren<Transform>(true);
+                var motionSo = new SerializedObject(rigObject.GetComponent<DioramaMotion>());
+                motionSo.FindProperty("config").objectReferenceValue = config;
+                SetArray(motionSo.FindProperty("swaying"), children.Where(t => t.name.StartsWith("Sway_")).ToArray());
+                SetArray(motionSo.FindProperty("drifting"), children.Where(t => t.name.StartsWith("Drift_")).ToArray());
+                SetArray(motionSo.FindProperty("spinning"), children.Where(t => t.name.StartsWith("Spin_")).ToArray());
+                motionSo.FindProperty("cameraTransform").objectReferenceValue = cameraObject.transform;
+                motionSo.ApplyModifiedPropertiesWithoutUndo();
+                done.Add($"{name} ({children.Count(t => t.name.StartsWith("Sway_"))} sway, {children.Count(t => t.name.StartsWith("Drift_"))} drift, {children.Count(t => t.name.StartsWith("Spin_"))} spin, {children.Count(t => t.name.StartsWith("Photo_"))} photo)");
+                rigs.Add(rigObject.GetComponent<DioramaRig>());
+                // Gameplay: only Level 1's diorama is saved on, so Edit Mode shows it; SceneryView switches per level.
+                if (i > 0) rigObject.SetActive(false);
+            }
+
+            // Gameplay: SceneryView gets the rigs by level (element 0 = Level 1).
+            var scenery = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SceneryView>(true)).FirstOrDefault();
+            if (scenery != null && scene.name == "Gameplay")
+            {
+                var scenerySo = new SerializedObject(scenery);
+                SetArray(scenerySo.FindProperty("levelDioramas"), rigs.Cast<Object>().ToArray());
+                scenerySo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // No other camera draws the Diorama3D layer (the menu/main cameras, the model stage's cameras and rigs).
+            var dioramaBit = 1 << layer;
+            foreach (var other in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Camera>(true)))
+            {
+                if (other.GetComponentInParent<DioramaRig>(true) != null) continue; // (true): rigs saved off count too
+                if ((other.cullingMask & dioramaBit) == 0) continue;
+                Undo.RecordObject(other, "Diorama rigs");
+                other.cullingMask &= ~dioramaBit;
+            }
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return string.Join(", ", done);
+        }
+
+        static void SetArray(SerializedProperty property, Object[] values)
+        {
+            property.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+
+        // The picture in the UI, a RawImage that fills the screen at 16:9 without stretching (an AspectRatioFitter in
+        // Envelope Parent mode, like the level photos).
+        // Main menu: `Diorama` just above Background (the Ground strip becomes a fallback).
+        // Gameplay: `Scenery/Diorama_<Name>` on top of the level photo and its tint, which become the fallbacks; only
+        // Level 1's picture is saved on (the photo and tint are saved off), the others are switched on by SceneryView.
+        static RawImage DioramaView(UnityEngine.SceneManagement.Scene scene, string name, int index, RenderTexture texture,
+            Material material, out List<GameObject> fallback)
+        {
+            fallback = new List<GameObject>();
+            Transform parent;
+            string objectName;
+            int siblingIndex;
+            var savedOn = true;
+            if (scene.name == "MainMenu")
+            {
+                var canvas = scene.GetRootGameObjects().Select(r => r.GetComponent<Canvas>()).FirstOrDefault(c => c != null);
+                var background = canvas != null ? canvas.transform.Find("Background") : null;
+                if (background == null) return null;
+                var ground = canvas.transform.Find("Ground");
+                if (ground != null) { fallback.Add(ground.gameObject); ground.gameObject.SetActive(false); }
+                // Since 8 Nov 2026 the four bins stand inside the menu diorama (modelled in its Blender scene), so the
+                // UI bins (BinsDecor) show only with dioramas off.
+                var binsDecor = canvas.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "BinsDecor");
+                if (binsDecor != null) { fallback.Add(binsDecor.gameObject); binsDecor.gameObject.SetActive(false); }
+                parent = canvas.transform;
+                objectName = "Diorama";
+                siblingIndex = background.GetSiblingIndex() + 1;
+            }
+            else if (scene.name == "Gameplay")
+            {
+                var scenery = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SceneryView>(true)).FirstOrDefault();
+                if (scenery == null) return null;
+                var so = new SerializedObject(scenery);
+                var picture = so.FindProperty("picture").objectReferenceValue as Component;
+                var tint = so.FindProperty("tint").objectReferenceValue as GameObject;
+                if (picture != null) fallback.Add(picture.gameObject);
+                if (tint != null) fallback.Add(tint);
+                savedOn = index == 0;
+                if (savedOn) foreach (var go in fallback) go.SetActive(false);
+                parent = scenery.transform;
+                objectName = $"Diorama_{name}";
+                siblingIndex = scenery.transform.childCount; // above the photo and the tint
+            }
+            else return null;
+
+            var existing = parent.Find(objectName);
+            GameObject viewObject;
+            if (existing != null) viewObject = existing.gameObject;
+            else
+            {
+                viewObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+                Undo.RegisterCreatedObjectUndo(viewObject, "Diorama rigs");
+                viewObject.layer = parent.gameObject.layer;
+                viewObject.transform.SetParent(parent, false);
+            }
+            viewObject.transform.SetSiblingIndex(Mathf.Min(siblingIndex, parent.childCount - 1));
+            var rect = (RectTransform)viewObject.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var fitter = viewObject.GetComponent<AspectRatioFitter>();
+            if (fitter == null) fitter = Undo.AddComponent<AspectRatioFitter>(viewObject);
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = (float)texture.width / texture.height;
+            var raw = viewObject.GetComponent<RawImage>();
+            raw.texture = texture;
+            raw.material = material;
+            raw.raycastTarget = false;
+            raw.color = Color.white;
+            viewObject.SetActive(savedOn);
+            return raw;
+        }
+
+        static Material EnsureDioramaViewMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(DioramaViewMaterialPath);
+            if (material != null) return material;
+            material = new Material(Shader.Find("Recreo/UI/DioramaView")) { name = "M_DioramaView" };
+            AssetDatabase.CreateAsset(material, DioramaViewMaterialPath);
+            return material;
+        }
+
+        // The saved materials of one diorama (its own folder, so each scene can have its own haze and tones).
+        static Dictionary<string, Material> EnsureDioramaMaterials(string name)
+        {
+            var folder = $"{DioramaMaterialsFolder}/{name}";
+            if (!AssetDatabase.IsValidFolder(DioramaMaterialsFolder)) AssetDatabase.CreateFolder("Assets/_Project/Art/Materials", "Dioramas");
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(DioramaMaterialsFolder, name);
+            var shader = Shader.Find("Recreo/3D/Diorama");
+            var result = new Dictionary<string, Material>();
+            foreach (var kind in new[] { "DIO_Solid", "DIO_Foliage", "DIO_Glow", "DIO_Sky", "DIO_Grass", "DIO_NoShadow", "DIO_Photo", "DIO_Leaves" })
+            {
+                var path = $"{folder}/{kind}.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (material == null)
+                {
+                    material = new Material(shader) { name = kind };
+                    if (kind == "DIO_Foliage") material.SetFloat("_Wind", 1f);
+                    // Grass blades: wind, and no ink outline (on thin blades it would turn the lawn dark).
+                    if (kind == "DIO_Grass") { material.SetFloat("_Wind", 1f); material.SetFloat("_OutlineWidth", 0f); }
+                    // Loose leaves (a leaf pile): a little wind, and no ink (each leaf is only a few pixels).
+                    if (kind == "DIO_Leaves") { material.SetFloat("_Wind", 1f); material.SetFloat("_WindStrength", 0.03f); material.SetFloat("_OutlineWidth", 0f); }
+                    if (kind == "DIO_Glow") material.SetFloat("_Emission", 2.5f);
+                    if (kind == "DIO_Sky") material.SetFloat("_Unlit", 1f);
+                    // A picture in a frame: a flat panel with UVs (its image comes from DioramaConfig), no ink round it.
+                    if (kind == "DIO_Photo") material.SetFloat("_OutlineWidth", 0f);
+                    AssetDatabase.CreateAsset(material, path);
+                }
+                result[kind] = material;
+            }
+            return result;
+        }
+
+        // The FBX uses the saved materials (by the Blender material's name), with its cameras and vertex colours.
+        static void RemapDioramaMaterials(string fbxPath, Dictionary<string, Material> materials)
+        {
+            if (AssetImporter.GetAtPath(fbxPath) is not ModelImporter importer) return;
+            importer.importCameras = true;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.importBlendShapes = false;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            foreach (var pair in materials)
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key), pair.Value);
+            importer.SaveAndReimport();
+        }
+
+        static RenderTexture DioramaTexture(string name)
+        {
+            var path = $"{RenderTexturesFolder}/RT_Diorama_{name}.renderTexture";
+            var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
+            // The saved picture (Edit Mode, and Play when the preset asks for this size) is 1920 x 1080 with 4x
+            // anti-aliasing (8 Nov 2026: 1280 x 720 looked low resolution). The preset's own size is used in Play.
+            if (texture != null)
+            {
+                if (texture.width != 1920 || texture.height != 1080 || texture.antiAliasing != 4)
+                {
+                    texture.Release();
+                    texture.width = 1920;
+                    texture.height = 1080;
+                    texture.antiAliasing = 4;
+                    EditorUtility.SetDirty(texture);
+                }
+                return texture;
+            }
+            texture = new RenderTexture(1920, 1080, 24, RenderTextureFormat.DefaultHDR)
+            {
+                name = $"RT_Diorama_{name}",
+                antiAliasing = 4,
+                useMipMap = true,
+                autoGenerateMips = true,
+                filterMode = FilterMode.Trilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            AssetDatabase.CreateAsset(texture, path);
+            return texture;
+        }
+
+        // Bloom (lamps and lanterns glow), colour adjustments and a gentle tonemap, saved per diorama.
+        static VolumeProfile DioramaProfile(string name)
+        {
+            var path = $"Assets/_Project/Art/PostProcessing/DioramaPost_{name}.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile != null) return profile;
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+            var bloom = profile.Add<Bloom>(true);
+            bloom.threshold.Override(1.0f);
+            bloom.intensity.Override(0.8f);
+            bloom.scatter.Override(0.7f);
+            var adjust = profile.Add<ColorAdjustments>(true);
+            adjust.postExposure.Override(0.1f);
+            adjust.contrast.Override(6f);
+            adjust.saturation.Override(10f);
+            var tone = profile.Add<Tonemapping>(true);
+            tone.mode.Override(TonemappingMode.Neutral);
+            foreach (var component in profile.components)
+            {
+                component.name = component.GetType().Name;
+                AssetDatabase.AddObjectToAsset(component, profile);
+            }
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        // A named layer (the first free user slot if it doesn't exist yet). -1 if there is no free slot.
+        static int EnsureLayer(string layerName)
+        {
+            var existing = LayerMask.NameToLayer(layerName);
+            if (existing >= 0) return existing;
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tagManager.FindProperty("layers");
+            for (var i = 8; i < layers.arraySize; i++)
+            {
+                var slot = layers.GetArrayElementAtIndex(i);
+                if (!string.IsNullOrEmpty(slot.stringValue)) continue;
+                slot.stringValue = layerName;
+                tagManager.ApplyModifiedPropertiesWithoutUndo();
+                return i;
+            }
+            return -1;
+        }
+
+        // The dioramas' own renderer: a copy of Renderer3D with post-processing (for bloom), in the URP asset's list.
+        // The item and bin cameras keep Renderer3D, so nothing changes for them.
+        static int EnsureDioramaRenderer()
+        {
+            var renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DioramaRendererPath);
+            if (renderer == null)
+            {
+                if (!AssetDatabase.CopyAsset(Renderer3DPath, DioramaRendererPath)) return -1;
+                renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DioramaRendererPath);
+            }
+            var rendererSo = new SerializedObject(renderer);
+            var post = rendererSo.FindProperty("postProcessData");
+            if (post != null && post.objectReferenceValue == null)
+            {
+                var guid = AssetDatabase.FindAssets("t:PostProcessData").FirstOrDefault();
+                if (guid != null) post.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Object>(AssetDatabase.GUIDToAssetPath(guid));
+                rendererSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            var urp = AssetDatabase.LoadAssetAtPath<ScriptableObject>(UrpAssetPath);
+            var urpSo = new SerializedObject(urp);
+            var list = urpSo.FindProperty("m_RendererDataList");
+            for (var i = 0; i < list.arraySize; i++)
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue == renderer) return i;
+            list.arraySize++;
+            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = renderer;
+            urpSo.ApplyModifiedPropertiesWithoutUndo();
+            return list.arraySize - 1;
+        }
+
+        // One permanent bin rig (D60; shared by the main menu and, since 8 Nov 2026, the play field): under parent, an
+        // instance of the bin's FBX on a pivot turned like the play field's bins (its English title hidden), and an
+        // orthographic camera on the Models3D layer drawing into the saved texture, framed with room for the lid. An
+        // old rig of the same name is replaced.
+        static ModelRig BuildBinRig(Transform parent, WasteCategory category, int index, GameObject binModel,
+            RenderTexture texture, int layer, PlayFieldConfig playField, Vector2Int size, bool hideLabel = false)
+        {
+            var old = parent.Find($"BinRig_{category}");
+            if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+
+            var rigObject = new GameObject($"BinRig_{category}", typeof(ModelRig));
+            Undo.RegisterCreatedObjectUndo(rigObject, "Bin rigs");
+            rigObject.layer = layer;
+            rigObject.transform.SetParent(parent, false);
+            rigObject.transform.localPosition = new Vector3(10f * index, 0f, 0f);
+            var pivot = new GameObject("Pivot").transform;
+            pivot.gameObject.layer = layer;
+            pivot.SetParent(rigObject.transform, false);
+            pivot.localRotation = Quaternion.Euler(0f, playField.BinYaw, 0f);
+
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(binModel, pivot);
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.layer = layer;
+                if (t.name.EndsWith("_Title_Mesh") || t.name.EndsWith("_Title")) t.gameObject.SetActive(false);
+            }
+            var bounds = ModelStage.Bounds(model);
+            model.transform.position += pivot.position - bounds.center;
+            if (hideLabel)
+            {
+                // The play field's logo sticker replaces the label (the panel, its frame and its small logo); BinView
+                // switches it back on in Play if the sticker is turned off. Done after the bounds were measured.
+                var label = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("_Label"));
+                if (label != null) label.gameObject.SetActive(false);
+            }
+
+            var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
+            cameraObject.layer = layer;
+            cameraObject.transform.SetParent(rigObject.transform, false);
+            var cam = cameraObject.GetComponent<Camera>();
+            ConfigureBinCamera(cam, layer, playField, texture);
+
+            var hinge = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "LidHinge" || t.name.EndsWith("_LidHinge"));
+            ModelStage.FrameBin(cam, model, hinge, playField, (float)size.x / size.y);
+
+            var rig = rigObject.GetComponent<ModelRig>();
+            var rigSo = new SerializedObject(rig);
+            rigSo.FindProperty("rigCamera").objectReferenceValue = cam;
+            rigSo.FindProperty("pivot").objectReferenceValue = pivot;
+            rigSo.FindProperty("model").objectReferenceValue = model;
+            rigSo.FindProperty("texture").objectReferenceValue = texture;
+            rigSo.ApplyModifiedPropertiesWithoutUndo();
+            return rig;
+        }
+
+        // A bin camera's settings (shared by the permanent rigs and the still pictures): orthographic, a transparent
+        // background, only the Models3D layer, the 3D renderer, no post-processing or shadows.
+        static void ConfigureBinCamera(Camera cam, int layer, PlayFieldConfig playField, RenderTexture texture)
+        {
+            cam.orthographic = true;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            cam.cullingMask = 1 << layer;
+            cam.targetTexture = texture;
+            cam.allowHDR = false;
+            cam.allowMSAA = true;
+            cam.useOcclusionCulling = false;
+            var data = cam.GetComponent<UniversalAdditionalCameraData>();
+            data.SetRenderer(playField.RendererIndex);
+            data.renderPostProcessing = false;
+            data.renderShadows = false;
+            data.antialiasing = AntialiasingMode.None;
+        }
+
+        const int BinStillSize = 512;
+        const float BinStillMargin = 1.04f; // a little air round the bin, so nothing touches the picture's edge
+
+        [MenuItem("Recreo/Tools/Render bin still pictures")]
+        static void RenderBinStillsMenu() => Debug.Log("Bin still pictures: " + RenderBinStills());
+
+        /// Renders each category's bin still picture again (CategoryCatalog → Bin Picture: the How to Play cards, and the
+        /// main menu's bins when 3D is off), from the bin's FBX: 512 × 512, lid shut, turned like the play field's bins
+        /// and filling the picture, in the selected toon style, lit by the open scene's ModelStage lights. Run it after a bin model
+        /// or a bin logo changes (13 Nov 2026; before, the stills were made by one-off scripts). The PNG files are
+        /// overwritten in place, so their Sprite import settings stay. Everything it builds is temporary and unsaved:
+        /// the open scene is not changed.
+        public static string RenderBinStills()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            var stage = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ModelStage>(true)).FirstOrDefault();
+            var catalog = AssetDatabase.LoadAssetAtPath<CategoryCatalog>(CategoryCatalogPath);
+            var playField = AssetDatabase.LoadAssetAtPath<PlayFieldConfig>(PlayFieldPath);
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>(VisualEffectsPath);
+            if (stage == null) return "no ModelStage in the open scene (open Gameplay, Challenge or MainMenu: its lights light the bins)";
+            if (catalog == null || playField == null || effects == null) return "a config asset is missing";
+            if (RenderPipelineManager.currentPipeline == null)
+                return "the render pipeline is not running yet: click the Game view once, then run this again";
+            var layer = LayerMask.NameToLayer(playField.LayerName);
+            if (layer < 0) return $"no '{playField.LayerName}' layer";
+
+            var picture = new RenderTexture(BinStillSize, BinStillSize, 24, RenderTextureFormat.ARGB32)
+            {
+                name = "BinStill (temporary)",
+                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(playField.AntiAliasing), 1, 8),
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            picture.Create();
+            var root = new GameObject("BinStill (temporary)") { hideFlags = HideFlags.HideAndDontSave };
+            root.transform.position = stage.transform.position + new Vector3(0f, 300f, 0f); // away from every rig and slot
+
+            // The toon shaders read shared values the stage only sets in Play; an ink outline's width follows the
+            // picture's size, as in the game (a still is a little bigger than a play field bin's picture).
+            ModelStage.SetToonGlobals(effects);
+            var scaleId = Shader.PropertyToID(ModelStage.PictureScaleProperty);
+            var oldScale = Shader.GetGlobalFloat(scaleId);
+            Shader.SetGlobalFloat(scaleId, BinStillSize / (float)Mathf.Max(1, playField.BinTextureSize.y));
+
+            var style = effects.SelectedStyle;
+            var styled = effects.ToonShading && !(style != null && style.Template == null); // as ModelStage.ApplyMaterials
+            var done = new List<string>();
+            var copies = new List<Material>();
+            try
+            {
+                foreach (var entry in catalog.Entries)
+                {
+                    if (entry == null) continue;
+                    var path = entry.BinPicture != null ? AssetDatabase.GetAssetPath(entry.BinPicture) : null;
+                    if (entry.BinModel == null || string.IsNullOrEmpty(path) || !path.EndsWith(".png"))
+                    {
+                        done.Add($"{entry.Category}: skipped (no bin model, or its Bin Picture is not a PNG)");
+                        continue;
+                    }
+
+                    var pivot = new GameObject("Pivot") { hideFlags = HideFlags.HideAndDontSave }.transform;
+                    pivot.SetParent(root.transform, false);
+                    pivot.localRotation = Quaternion.Euler(0f, playField.BinYaw, 0f);
+                    var model = Object.Instantiate(entry.BinModel, pivot);
+                    foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                    {
+                        t.gameObject.layer = layer;
+                        t.gameObject.hideFlags = HideFlags.HideAndDontSave;
+                        if (t.name.EndsWith("_Title_Mesh") || t.name.EndsWith("_Title")) t.gameObject.SetActive(false);
+                    }
+                    var bounds = ModelStage.Bounds(model);
+                    model.transform.position += pivot.position - bounds.center;
+
+                    if (styled)
+                        foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+                        {
+                            var own = renderer.sharedMaterials;
+                            var swapped = new Material[own.Length];
+                            for (var m = 0; m < own.Length; m++)
+                            {
+                                swapped[m] = ModelStage.StyledCopy(effects, own[m]);
+                                if (swapped[m] != null) copies.Add(swapped[m]);
+                            }
+                            renderer.sharedMaterials = swapped;
+                        }
+
+                    var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData))
+                        { hideFlags = HideFlags.HideAndDontSave };
+                    cameraObject.transform.SetParent(root.transform, false);
+                    var cam = cameraObject.GetComponent<Camera>();
+                    ConfigureBinCamera(cam, layer, playField, picture);
+                    cam.enabled = false; // drawn once, by hand
+                    // The play field's view direction (FrameBin aims the camera at the bin's middle), but not its size:
+                    // there the picture leaves room for the open lid and lets the bin run off the bottom. A still shows
+                    // the whole closed bin, so the size is measured from the bin's corners as this camera sees them.
+                    ModelStage.FrameBin(cam, model, null, playField, 1f);
+                    var box = ModelStage.Bounds(model);
+                    float halfHeight = 0f, halfWidth = 0f;
+                    for (var corner = 0; corner < 8; corner++)
+                    {
+                        var world = box.center + Vector3.Scale(box.extents,
+                            new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f, (corner & 4) == 0 ? -1f : 1f));
+                        var seen = cam.transform.InverseTransformPoint(world);
+                        halfHeight = Mathf.Max(halfHeight, Mathf.Abs(seen.y));
+                        halfWidth = Mathf.Max(halfWidth, Mathf.Abs(seen.x));
+                    }
+                    cam.orthographicSize = Mathf.Max(halfHeight, halfWidth) * BinStillMargin;
+                    cam.Render();
+
+                    // Read the picture back (through a plain texture, which also resolves the anti-aliasing).
+                    var resolved = RenderTexture.GetTemporary(BinStillSize, BinStillSize, 0, RenderTextureFormat.ARGB32);
+                    Graphics.Blit(picture, resolved);
+                    var previous = RenderTexture.active;
+                    RenderTexture.active = resolved;
+                    var image = new Texture2D(BinStillSize, BinStillSize, TextureFormat.RGBA32, false);
+                    image.ReadPixels(new Rect(0, 0, BinStillSize, BinStillSize), 0, 0);
+                    RenderTexture.active = previous;
+                    RenderTexture.ReleaseTemporary(resolved);
+                    var solid = Unpremultiply(image);
+                    System.IO.File.WriteAllBytes(path, image.EncodeToPNG());
+                    Object.DestroyImmediate(image);
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+
+                    cam.targetTexture = null;
+                    Object.DestroyImmediate(cameraObject);
+                    Object.DestroyImmediate(pivot.gameObject);
+                    done.Add($"{entry.Category} → {System.IO.Path.GetFileName(path)} ({solid * 100f:0}% of the picture covered)");
+                }
+            }
+            finally
+            {
+                Shader.SetGlobalFloat(scaleId, oldScale);
+                foreach (var copy in copies)
+                    if (copy != null) Object.DestroyImmediate(copy);
+                Object.DestroyImmediate(root);
+                picture.Release();
+                Object.DestroyImmediate(picture);
+            }
+            return string.Join(", ", done);
+        }
+
+        // The camera draws on transparent black, so a half-covered edge pixel holds its colour times its coverage; a
+        // sprite wants the plain colour with the coverage as alpha. Returns the share of pixels that are not empty.
+        static float Unpremultiply(Texture2D image)
+        {
+            var linear = PlayerSettings.colorSpace == ColorSpace.Linear; // the blend happened in linear light
+            var pixels = image.GetPixels();
+            var covered = 0;
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                if (p.a <= 0.004f) { pixels[i] = new Color(0f, 0f, 0f, 0f); continue; }
+                covered++;
+                if (p.a >= 0.996f) continue;
+                var c = linear ? p.linear : p;
+                c = new Color(Mathf.Clamp01(c.r / p.a), Mathf.Clamp01(c.g / p.a), Mathf.Clamp01(c.b / p.a), 1f);
+                if (linear) c = c.gamma;
+                pixels[i] = new Color(c.r, c.g, c.b, p.a);
+            }
+            image.SetPixels(pixels);
+            image.Apply();
+            return covered / (float)Mathf.Max(1, pixels.Length);
+        }
+
+        // A saved render texture for one bin rig (prefix RT_MenuBin or RT_PlayBin); made once, resized if the settings
+        // changed.
+        static RenderTexture RigTexture(string prefix, WasteCategory category, Vector2Int size, int antiAliasing, bool mipmaps)
+        {
+            var path = $"{RenderTexturesFolder}/{prefix}_{category}.renderTexture";
             var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
             var samples = Mathf.Clamp(Mathf.ClosestPowerOfTwo(antiAliasing), 1, 8);
             if (texture != null && texture.width == size.x && texture.height == size.y && texture.antiAliasing == samples &&
@@ -476,7 +1201,7 @@ namespace Recreo.EditorTools
 
             if (texture == null)
             {
-                texture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32) { name = $"RT_MenuBin_{category}" };
+                texture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32) { name = $"{prefix}_{category}" };
                 ConfigureTexture(texture, samples, mipmaps);
                 AssetDatabase.CreateAsset(texture, path);
             }

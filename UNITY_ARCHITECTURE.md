@@ -117,6 +117,8 @@ Assets/
       EditMode/                 ← (Game.Tests.EditMode.asmdef)
 ```
 
+Render pipeline assets (the URP asset and its renderers) live in `Assets/Settings/`, next to `_Project/`.
+
 Outside `Assets/` (Unity doesn't import them): source files for art tools (Recreo: `BlenderSource/`, the `.blend`
 files) and retired assets (`Archive/`). Packages from the Package Manager live in `Packages/` and `Library/`, not here.
 
@@ -566,6 +568,14 @@ constructor, so Views and Models never see the registry.
   }
   ```
 - **Every reusable UI piece is a prefab** (buttons, bins, popups), so one change updates every copy.
+- **Build permanent content in the Editor (editor-first).** Screens, HUDs, panels, cameras and 3D set-ups (a model with
+  its own camera and a saved render texture, a 3D background) are saved scene objects, prefabs and assets, visible and
+  editable in Edit Mode before pressing Play. A panel that starts hidden is saved switched off in place. Scripts update
+  these objects through `[SerializeField]` references; they don't build permanent UI in `Awake`/`Start`/`OnEnable`.
+  Only truly dynamic things are created while the game runs (randomly spawned items, pooled objects, list rows made
+  from data, per-instance material copies), and their documentation says why and how they are edited in the Editor
+  (their prefab or Config asset). An Editor tool that builds a set-up (e.g. *Rebuild … rigs*) saves the scene, so the
+  result is ordinary saved content.
 - **Placeholder art** lives in `Art/Placeholder/` and is referenced only from Data assets and prefabs,
   never loaded by path in code. Replacing it with final art means swapping a sprite in the Inspector, with
   **zero code changes**. Before release, delete the folder: any "Missing" references that appear show

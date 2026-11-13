@@ -12,7 +12,7 @@ namespace Recreo.Gameplay
             foreach (var bin in bins)
             {
                 var entry = catalog.Get(bin.Category);
-                bin.Setup(text.Get(TextKeys.CategoryName(bin.Category)), entry.BinColor, entry.BinModel, entry.BinPicture);
+                bin.Setup(text.Get(TextKeys.CategoryName(bin.Category)), entry.BinColor, entry.BinModel, entry.BinPicture, entry.BinLogo);
                 bin.SetVariants(entry.BinModelDirty, entry.BinModelFull);
             }
         }

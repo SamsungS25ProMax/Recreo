@@ -38,14 +38,15 @@
       "hash": "6981f7dc931b53a0bd797725f4dac30b824041d7"
     },
     "com.gamebooom.unity.mcp": {
-      "version": "https://github.com/FunplayAI/funplay-unity-mcp.git#v0.7.0",
+      "version": "https://github.com/FunplayAI/funplay-unity-mcp.git#v0.7.5",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "3.2.1",
-        "com.unity.inputsystem": "1.7.0"
+        "com.unity.inputsystem": "1.7.0",
+        "com.unity.ugui": "1.0.0"
       },
-      "hash": "a18dfab3d830fdb0985c88d80e925a2ef5a68c3d"
+      "hash": "fd877d429eca4c0a34fab9121ef3e0fa17c616d2"
     },
     "com.unity.2d.animation": {
       "version": "13.0.6",

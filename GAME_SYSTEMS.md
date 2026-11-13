@@ -72,15 +72,20 @@ Assets/_Project/
   Art/Bins/                   still pictures of the 4 3D bins, rendered in Unity (menu, How to Play; section 5.9)
   Art/Models/                 the 3D models: Items/ (36 FBX, Textures/; generated with Claude through a Blender
                               add-on and checked by the developer, D46), Bins/ (4 FBX, the developer's), Materials/
-                              (the extracted URP Lit materials) (section 5.9)
-  Art/Shaders/                shaders only: ItemOutline (the timer outline, 5.9); Toon, ToonCelInk, SoftShadow (5.24);
-                              UiShadowed, Backdrop (10.10)
-  Art/Materials/              materials (since 4 Nov 2026, D60): M_ItemOutline, M_SoftShadow, M_UiShadowed, M_Backdrop;
-                              ToonStyles/ (one template per toon style, 5.24.1); Fonts/ (title-shadow presets)
-  Art/RenderTextures/         RT_MenuBin_<Category>: the main menu bin rigs' saved render textures (10.10)
-  Art/PostProcessing/         MenuPostProfile, the menus' URP Volume profile (10.10)
+                              (the extracted URP Lit materials) (section 5.9); Dioramas/ (the 3D backgrounds exported
+                              from BlenderSource/Dioramas/, D66, 5.29)
+  Art/Shaders/                shaders only: ItemOutline (the timer outline, 5.9); Toon, ToonCelInk, ToonPixelCel,
+                              SoftShadow, PixelSample (5.24, 5.25); LiquidFill (5.26); UiShadowed, Backdrop (10.10);
+                              Diorama, DioramaView (5.29)
+  Art/Materials/              materials (since 4 Nov 2026, D60): M_ItemOutline, M_SoftShadow, M_UiShadowed, M_Backdrop,
+                              M_PixelSample, M_LiquidFill, M_UiSparkle, M_DioramaView; ToonStyles/ (one template per
+                              toon style, 5.24.1); Fonts/ (title-shadow presets); Dioramas/<Name>/ (each diorama's own
+                              DIO_Solid, DIO_Foliage, DIO_Glow, DIO_Sky, 5.29)
+  Art/RenderTextures/         saved render textures: RT_MenuBin_<Category> (the main menu bin rigs, 10.10),
+                              RT_PlayBin_<Category> (the play field's bin rigs, 5.9), RT_Diorama_<Name> (5.29)
+  Art/PostProcessing/         URP Volume profiles: MenuPostProfile (the menus, 10.10), DioramaPost_<Name> (5.29)
   Art/Placeholder/            generated placeholder sprites and icons; Backgrounds/ has 3 CC0 photos
-  Audio/SFX/                  16 CC0 sound effects by Kenney (section 3.5)
+  Audio/SFX/                  30 CC0 sound effects by Kenney (section 3.5; list in DEVELOPMENT_LOG.md §A8)
   Audio/Music/                3 CC0 music loops by MintoDog (section 3.5)
   Data/                       ScriptableObject assets (items, levels, config, string tables)
   (moved 4 Nov 2026) the developer's Blender working folder is now BlenderSource/ at the project root, outside
@@ -99,6 +104,10 @@ Assets/_Project/
   Editor/                     Editor-only tools (assembly Recreo.Editor, never in a build): the Sandbox window
                               (Recreo → Sandbox (tuning), section 4.1)
   Tests/EditMode/             unit tests (assembly Recreo.Tests.EditMode)
+Assets/Settings/              the URP assets: UniversalRP (the pipeline), Renderer2D (UI), Renderer3D (the item and bin
+                              cameras), RendererDiorama (the diorama cameras, with post-processing for bloom, D66)
+BlenderSource/                outside Assets: the Blender working files (Recreo3DAssets/, Dioramas/) and the briefs
+                              (PROMPT_bins_v3_logos_dirty_full.md, PROMPT_dioramas.md)
 ```
 
 ### 1.3 The layers (how the code is organised)
@@ -508,6 +517,18 @@ shape's edge, negative inside and positive outside. A ring of width *w* around t
 between 0 and *w*: `1 − smoothstep(w − 0.75, w + 0.75, d)` (and outside the shape), with the 0.75-pixel smoothstep
 giving it a crisp but not jagged edge.
 
+**Drawing a camera by hand (D66).** A camera that is switched off (`enabled = false`) draws nothing by itself;
+`camera.Render()` makes it draw once, right now, into its target texture. The diorama uses this to draw only 10 times a
+second instead of every frame.
+
+**Vertex colours (D66).** Besides positions and normals, a mesh can store a colour per vertex corner. Blender's colour
+attribute `Col` is exported in the FBX, and a shader reads it as `COLOR`, so a whole scene can share one material and
+still have every object in its own colour.
+
+**Mipmaps as a cheap blur (D66).** A texture with mipmaps keeps smaller and smaller copies of itself (½, ¼, …). Reading a
+smaller copy and stretching it back gives a blurred picture almost for free; `tex2Dlod` picks which copy. The diorama's
+tilt-shift reads a smaller copy the further a pixel is from the sharp band.
+
 **Editor windows and Editor-only code.** Code in an assembly whose platform is **Editor** only (here
 `Assets/_Project/Editor/`, `Recreo.Editor.asmdef`) runs inside the Unity Editor and is left out of every build. An
 `EditorWindow` is a panel like the Inspector or the Console; `[MenuItem("Recreo/Sandbox (tuning)")]` adds it to the
@@ -867,7 +888,7 @@ move in the pause menu, where `Time.timeScale` is 0.
 | Lives lost (Challenge) | `HudView.ShowLifeLost()` (called by `ChallengeController`) | game | the lives label turns `lifeLostColor` and shakes (10 px, 0.35 s), then fades back to its colour (0.3 s) |
 | Clock, last 10 s | `HudView.ShowTime` | game | each new second while red: scale `timerPulseScale` (1.18) → 1 in 0.3 s |
 | Results reveal | `ResultsView` | real | see section 5.12 |
-| List stagger | `ListStagger` on `Rows` (Achievements, Leaderboard) and `Cards` (Recycling Guide) | real | after one frame (the installer has filled the list and the layout has placed it), each item fades from 0 to its own alpha and slides up 24 px, `delayBetween` (0.03 s) after the one before, in `itemSeconds` (0.25). Needs a `CanvasGroup` on the container; adds one to each item if missing |
+| List stagger | `ListStagger` on `Rows` (Achievements, Leaderboard) and `Cards` (Recycling Guide) | real | after one frame (the installer has filled the list and the layout has placed it), each item fades from 0 to its own alpha and slides up 24 px, `delayBetween` (0.03 s) after the one before, in `itemSeconds` (0.25). Needs a `CanvasGroup` on the container and on each item: the row and card prefabs carry their own (`UI_AchievementRow`, `UI_LeaderboardRow`, and since 8 Nov 2026 `UI_GuideCard`); a missing one is still added as a fallback, with a warning in the Editor |
 | Guide detail | `RecyclingGuideView.detailGroup` (`Detail/Content`) | real | fades from 0 to 1 in `detailFadeSeconds` (0.2) on every pick |
 
 **Reduce animations (D37, the developer's choice).** Settings → "Kurangkan animasi" (section 9). The setting lives in
@@ -961,10 +982,13 @@ Inspector of the assets below, so editing there is the same as selecting the ass
   kept; the profile's own values have no reset). The other assets have no such
   button, because a level's "defaults" would empty its item list.
 - Visual Effects: every switch and value applies at once during Play Mode, except Picture Scale (the next item; the
-  bins when the scene starts again).
+  bins only after Recreo → Tools → Rebuild play field bin rigs, since their render textures are saved assets, 8 Nov
+  2026).
 - Since 4 Nov 2026: Items & 3D also has *Freeze meter look (D62)*, *Bin feedback (D63)* and *Full bins (D64)*
   (sections 5.26–5.28); Visual Effects → Styles has each style's **Pixel Size** (D61, section 5.25); Menu Look has *UI
   ink outlines*; Levels and Challenge have **Bin Capacity** (0 = bins never fill).
+- Since 8 Nov 2026 (D66): Visual Effects also shows `DioramaConfig`, the 3D diorama backgrounds (on/off, the PC and
+  Web/Android presets, Preview Light Preset, motion, tilt-shift and softening; section 5.29).
 - Since later on 4 Nov 2026: Visual Effects starts with *Selected style settings*, the picked style's Pixel Size and
   every value of its shader (its template material's Inspector), live in Play Mode (section 5.25); Items & 3D → Full
   bins has **Misses Fill Bins** (section 5.28).
@@ -1264,7 +1288,7 @@ dragging, dropping, hover, the guide and every animation work exactly as before.
 | Layer `Models3D` | layer 8 (Project Settings → Tags and Layers) | Everything in the stage is on it; the stage cameras draw and the stage lights light only this layer; the main camera's culling mask leaves it out |
 | `ModelStage` | GameObject `ModelStage` in `Gameplay` and `Challenge`, at (5000, 0, 0), children `KeyLight` and `FillLight` (directional, no shadows, culling mask `Models3D`) | Rents a **slot** per item and per bin; spins the items; sets a flat ambient light in `Awake` |
 | `ModelSlot` | made by the stage at run time: `ItemSlot` / `BinSlot` → `Pivot` (holds the model) + `Camera` | `Texture` (what the UI shows), `Spinning`, `FindPart(name)` |
-| Models | `Art/Models/Items/Item_<id>.fbx` (36), `Art/Models/Bins/Bin_<CATEGORY>.fbx` (4); materials in `Art/Models/Materials/` (URP Lit), textures in `Art/Models/Items/Textures/` | Assigned in `WasteItemData.model` and `CategoryCatalog` → `binModel` |
+| Models | `Art/Models/Items/Item_<id>.fbx` (36), `Art/Models/Bins/Bin_<CATEGORY>.fbx` (4; since bins v3, 10 Nov 2026, also `Bin_<CATEGORY>_Dirty.fbx`, `_Full.fbx` and the logo pictures `BinLogo_<CATEGORY>.png`); materials in `Art/Models/Materials/` (URP Lit), textures in `Art/Models/Items/Textures/` | Assigned in `WasteItemData.model` and `CategoryCatalog` → `binModel` |
 | `Recreo/UI/ItemOutline` | `Art/Shaders/ItemOutline.shader`, material `M_ItemOutline.mat` | The timer outline, drawn by the item's `RawImage` |
 | `LifetimeColour` | `Gameplay/Model/LifetimeColour.cs` (static) | The outline's colour for the share of time left |
 | Bin pictures | `Art/Bins/Bin_Paper.png`, `_PlasticMetal`, `_Glass`, `_General` (512 × 512) | Stills of the 3D bins (lid shut, no English title) for the main menu's decorative bins and the How to Play cards; `CategoryCatalog` → `binPicture` |
@@ -1329,10 +1353,34 @@ is paused, and it still drains with Reduce animations (it is information, not de
 is 60 % of a normal one, so its outline drains about 1.7 × faster (section 6.9). `ItemWarned` still fires at 2 s left,
 for the warning sound slot.
 
+**Permanent bin rigs (editor-first, 8 Nov 2026).** The developer's editor-first rule (`CLAUDE.md`) asks for fixed
+content to be built in the Editor, so the four bins of Gameplay and Challenge now have saved rigs, like the main menu's
+(D60, section 10.10), and the scenes show their real 3D bins in Edit Mode:
+- **Objects:** `ModelStage/BinRigs/BinRig_<Category>` (a `ModelRig`: `Pivot` with an instance of the bin's FBX, its
+  English title switched off, and an orthographic `Camera` on the `Models3D` layer with the 3D renderer). Each draws
+  into a saved `Art/RenderTextures/RT_PlayBin_<Category>.renderTexture` (Bin Texture Width/Height × Picture Scale, the
+  anti-aliasing and mipmaps of the settings; shared by both scenes, which are never open together). The rigs sit at
+  y = 100 under the stage, away from the item slots it makes in Play.
+- **Wiring (scene overrides on each `UI_Bin` instance):** `BinView` → **Rig**; `Body/Model` (RawImage) shows the texture
+  and is saved switched on; `Body/Shadow` shows it through `M_SoftShadow`, offset by Bin Shadow Offset; `Body` (the
+  drop target) is saved see-through (alpha 0), as `BinView.Setup` makes it in Play.
+- **In Play:** `BinView.Setup` → `ModelStage.AdoptRig(rig)` (the toon style, the picture scale for the ink, the lid
+  hinge); nothing is created. `SwapModel` works on a rig too (the dirty and full models, D64). Without a rig (or an
+  incomplete one: no camera, pivot, model or texture) it falls back to `RentBin` as before.
+- **Made by** **Recreo → Tools → Rebuild play field bin rigs (open scene)** (`MenuLookTool.RebuildPlayBinRigs`, sharing
+  `BuildBinRig` and `RigTexture` with the menu's tool). Run it with Gameplay open, then with Challenge open, after
+  changing a bin's FBX (the logos, D64's models), Bin Texture Width/Height, Picture Scale or the bin framing; it
+  replaces the old rigs and saves the scene.
+- **Edit Mode** shows the models' own materials (the toon style is applied in Play), lit by the scene's ambient light,
+  which the tool sets to `PlayFieldConfig.Ambient`. A rig draws itself once when the scene opens (`ModelRig`).
+- **Limits:** the bins' picture size no longer follows Picture Scale or Bin Texture Size live: rebuild the rigs. A bin
+  hidden in a level (Level 1 shows two) keeps its camera running, as the rented slots did.
+
 **Bins: model and lid**
 
 ```
 Bins.Setup → bin.Setup(name, colour, entry.BinModel)
+  → since 8 Nov 2026: stage.AdoptRig(bin's saved rig) (see "Permanent bin rigs" below); only if the rig is missing:
   → stage.RentBin(model): a new slot (not pooled), the FBX turned binYaw (180°) so its label faces the camera,
     the model's English title (*_Title_Mesh / *_Title) switched off, FrameBin: framed with the lid shut **and**
     fully open, so the open lid stays in the picture
@@ -1366,7 +1414,131 @@ and press F in the Scene view to see them.
 lid shut and title hidden, then un-premultiplied and imported as Sprites. The main menu's `BinsDecor/Bin1..4` show them
 (240 × 240, white, preserve aspect, pivot at the bottom so they still stand on the ground); `CategoryCardView.Setup`
 shows them on the How to Play cards (`HowToPlayController` passes `entry.BinPicture`; without one it tints the old
-placeholder). They don't update by themselves: if a bin model changes, render them again.
+placeholder). They don't update by themselves: if a bin model or a bin logo changes, render them again with
+**Recreo → Tools → Render bin still pictures** (13 Nov 2026, `MenuLookTool.RenderBinStills`):
+1. Open Gameplay, Challenge or MainMenu (the tool uses that scene's `ModelStage` lights).
+2. Choose the menu command. The Console prints one line with the four files.
+3. Nothing else to do: the four PNGs are overwritten in place (their Sprite settings stay) and the scene is not
+   changed.
+
+*How it works.* For each category in `CategoryCatalog` it makes a temporary, unsaved set-up far from the stage: the
+bin's FBX on a pivot turned like the play field's bins (Bin Yaw), and a camera with the play field's view direction.
+The camera's size is measured from the bin's corners, so the whole closed bin fills the picture with 4 % of air (the
+play field's own framing leaves room for the open lid). The model gets the selected toon style through
+`ModelStage.StyledCopy` (the same code the game uses), the camera draws once into a temporary 512 × 512 texture, and
+the picture is read back and written as a PNG. *New concept, premultiplied alpha:* the camera draws on transparent
+black, so a half-covered pixel at the bin's edge holds its colour already multiplied by how much of it is covered; a
+sprite wants the plain colour with the coverage as alpha, so the tool divides it back (`Unpremultiply`).
+
+*Limits.* The studio reflection the game adds in Play is not in a still, so it is a little flatter than the bin in a
+level. If the Console says the render pipeline is not running, click the Game view once and run it again.
+
+**Bins v3: logo, polish, dirty and full versions (10 Nov 2026, Iteration 28).** The developer asked for the bins to be
+updated in Blender ("for all bin asset that needed") and chose the full set, with the logo as an image on the label.
+Claude added the new parts through the Blender MCP on top of the developer's v2 bins; the developer checks them.
+
+| Piece | Where | What it is |
+|---|---|---|
+| Source | `BlenderSource/Recreo3DAssets/recreo_bins_v3.blend` (`recreo_bins_v2.blend` is untouched) | The four bins with the new parts; the dirt and overflow objects are hidden in the viewport |
+| Scripts | `BlenderSource/Recreo3DAssets/Scripts/bin_logos.py`, `build_bins_v3.py` | `bin_logos.draw` paints each logo from flat shapes into a PNG; `build_bin(name)` adds the parts; `export_all()` writes the 12 FBX to `FBX/Bins_v3/` |
+| Clean bins | `Art/Models/Bins/Bin_PAPER.fbx`, `Bin_PLASTIC_METAL.fbx`, `Bin_GLASS.fbx`, `Bin_GENERAL.fbx` (same file names as v2, so every reference held) | v2 plus `<NAME>_Logo` and `<NAME>_V3_*` (a frame round the label, hub caps, a hinge bar, a lid rim, a band round the body); 2,623 faces |
+| Dirty bins | `Bin_<NAME>_Dirty.fbx` | The clean bin plus `<NAME>_Dirt_*`: drips, grime, smudges and lid blotches as thin dark shapes |
+| Full bins | `Bin_<NAME>_Full.fbx` | The dirty bin plus `<NAME>_Full_*`: a black liner over the rim, a heap and rubbish that suits the bin; the lid rests open about 20° |
+| Logos | `Art/Models/Bins/BinLogo_<NAME>.png` (512 × 512, on the label's own colour, no words) | Version 2 (Iteration 29). Paper: two sheets; Plastic & Metal: a ribbed water bottle and a drink can; Glass: a long-necked bottle and a jar, with shine streaks; General Waste: a tied rubbish bag and an apple core. The three recyclable bins also carry the recycling arrows |
+| Wiring | `Data/Config/CategoryCatalog.asset` → each category's **Bin Model**, **Bin Model Dirty**, **Bin Model Full** | Section 5.28 (*Dirt*) explains when each shows |
+
+- **Logo pictures, version 2 (10 Nov 2026, Iteration 29).** The developer: "The bin logo should be easy for player to recognize." In the first set the Plastic & Metal and the Glass pictures were both a dark bottle with a white label beside a round container, so each logo was redrawn with its own silhouette (the table above) and the recycling arrows were made bigger. Glass shows a bottle and a jar, not a drinking glass: drinking glasses are not collected with bottles and jars. Only the four PNGs changed; the first set is in `Archive/2026-11-10_logos_v1/`. To redraw them, change the shapes in `Scripts/bin_logos.py` and run its `draw(name, bg, path)` in Blender for each bin (`bg` is the label's colour, the PNG's corner pixel), then copy the PNGs to `Art/Models/Bins/`. A contact sheet of the 12 bins is in `BlenderSource/Recreo3DAssets/Renders/Bins_v3/Bins_v3_ContactSheet.png`.
+- **How the logo reaches the screen.** `<NAME>_Logo` is a small square with UVs (*new concept, UV:* the coordinates that
+  say which part of a picture lands on which part of a mesh), on its own material `Bin_<NAME>_Logo`, whose picture is
+  the PNG. The toon styles are URP Lit-named, so `ModelStage.ToonCopy` carries the picture into the selected style like
+  it does for the items' textures. The logo sits on the label's upper part; the game's name tag covers the middle.
+- **To change a logo:** overwrite `BinLogo_<NAME>.png` with another 512 × 512 PNG (keep the label's colour as its
+  background). No Blender needed. Then render the bin stills again (Recreo → Tools → Render bin still pictures). The bins inside the main menu's
+  diorama have the logo as modelled shapes (that scene uses no image textures), so they change only when
+  `Diorama_Menu` is exported again.
+- **What the game still relies on:** the names. `BinView` finds `<NAME>_LidHinge` by its suffix and reads the lid's
+  rest angle from the model, so the full bin keeps its lid ajar and still opens it on drag-over. The v3 FBX carry no
+  title text (the game hid it anyway).
+- **After a bin FBX changes:** Recreo → Tools → *Rebuild main menu bin rigs* (MainMenu open) and *Rebuild play field bin
+  rigs* (Gameplay, then Challenge), and *Render bin still pictures*.
+
+**The logo sticker in play (D67, 13 Nov 2026).** The developer tested Levels 1–3 and could not judge the logos: the
+white name tag lay over them. They asked: "Make the logo big enough and clear enough for player to recognize what bin
+is it, add a setting for me to adjust the size if possible." The first sticker (a framed square picture as wide as
+the bin) looked "horrible" to them in play; they then gave two reference pictures (`PictureReference/TrashBinLogo/`)
+and asked for Figma. What follows is the second design (Iteration 32).
+
+*Why a sticker and not a bigger logo on the model.* The model's label is 0.32 m wide. On the 1920 × 1080 screen that
+is about 97 units, and the logo on it about 88: each object in the picture about 35 units. It also reaches the screen
+through the bin's small picture (320 × 400), which blurs it. So in play the logo is drawn by the UI instead: an Image
+on the bin's front, straight from a 512 × 512 PNG, as big as the setting says.
+
+*What it looks like.* A white card with rounded corners and a thin dark edge; the bin's pictogram in the bin's colour;
+under it a band of the same colour with the bin's name in white. The card and pictogram are one picture from Figma;
+the name is text the game writes, because it changes with the language.
+
+| Piece | Where | What it does |
+|---|---|---|
+| The design | Figma file "Recreo - Bin logo stickers" (https://www.figma.com/design/UzInOQUgTbVndfUZ15PpJS), components `BinSticker/<Category>` | The source. Each sticker is 512 × 512: card, pictogram (vector shapes), empty band. Rows beside them preview the English and Malay names |
+| The pictures | `Art/Bins/BinSticker_Paper.png`, `_PlasticMetal`, `_Glass`, `_General` (sprites, see-through corners, mip maps) | Exported from Figma, the band without text |
+| The sticker | `UI_Bin.prefab` → `Body/Logo` (Image; after `Body/Model`, before `Body/HoldRing`) | Shows the picture. Raycast Target is off, so a drop or a hold on it reaches the bin. A child of `Body`, so it bounces and shakes with the bin |
+| The name | `UI_Bin.prefab` → `Body/Logo/NameTag` → `Label` (TextMeshPro: white, bold, auto-sized, one line) | Anchored over the band (x 40–472, y 36–140 of the 512 picture), so it moves and grows with the sticker. `BinView.Setup` writes the name from the string tables |
+| Its picture per bin | `CategoryCatalog.asset` → each category's **Bin Logo** | `Bins.Setup` passes it to `BinView.Setup` |
+| In the scenes | Gameplay and Challenge → `PlayArea/Bins/Bin_<Category>/Body/Logo` | Each saved bin already carries its own sticker and name, so Edit Mode shows them |
+| The model's label | `<NAME>_Label` on the 3D bin (panel, frame, small logo) | Switched off while the sticker shows: by `BinView` in Play, and saved off in the play-field rigs by *Rebuild play field bin rigs* |
+| Settings | `PlayFieldConfig.asset` → *Bin logo and name (D67)* | Below |
+| Code | `BinView.ApplyLogoLayout` | Runs every frame and writes only when something differs, so a change in the Sandbox shows at once |
+
+*Settings (Recreo → Sandbox → Items & 3D → Bin logo and name).*
+- **Bin Logo Sticker** (on): the sticker. Off = only the small logo on the 3D model's label.
+- **Bin Logo Size** (128; 60 to 300): the sticker's width and height in screen units. The bin's front is about 150
+  wide and 160 high above the screen's bottom edge; above about 150 the card covers the whole front.
+- **Bin Logo Offset** (0, 13): its middle, from the bin's middle. Lower values push its bottom off the screen.
+- **Bin Name Tags** (on): the name on the band. Off = an empty band.
+
+*What `ApplyLogoLayout` does.*
+1. The sticker is shown when the setting is on and the logo has a picture.
+2. It gets the size and offset from the settings.
+3. While the sticker shows, the model's label (found with `slot.FindPart("Label")`) is switched off, so the card sits
+   on the plain front of the bin. After a swap to the dirty or the full model (`ShowFill`), the new model's label is
+   found and hidden again.
+4. The name tag follows Bin Name Tags. A bin with no stage (the flat fallback) keeps the prefab's own layout.
+
+*To change a sticker.* Open the Figma file, edit the component, export it as PNG at 1× over
+`Assets/_Project/Art/Bins/BinSticker_<Category>.png`. Keep the band where it is (or move `NameTag`'s anchors in
+`UI_Bin.prefab` to match). Don't put the name in the picture: it would not follow the language.
+
+*How to test.* Start Level 1: each bin on screen has its sticker with its name. Change the language in Settings: the
+names follow. Open the Sandbox and move Bin Logo Size: the stickers follow at once. Drop an item on a sticker: it goes
+into the bin. Hold a full bin on its sticker: the ring starts.
+
+*Debugging.* No sticker: Bin Logo Sticker is off, the category has no Bin Logo in the catalog, or `BinView` → Logo is
+empty. A white square with no pictogram: the Image has no sprite (the test `TheBinLogoSticker_IsSetUp…` catches it in
+the prefab). The model's small label shows behind the card: the model's label object is not named `<NAME>_Label`, or
+the rigs were not rebuilt. The name is missing: Bin Name Tags is off, or `NameTag` is not under `Body/Logo`. A drop on
+the sticker does nothing: its Raycast Target was switched on.
+
+*Limits.* The sticker is flat: no toon or pixel look, it does not tilt with the bin, and it stays clean on a dirty
+bin. A long name is written small. The main menu's bins and the still pictures keep the small logo on the model.
+
+| Check | Status |
+|---|---|
+| The catalog's four logos, the settings' defaults, the prefab's slots, the sticker has a picture and does not catch clicks, the name tag is on the sticker | ✅ 13 Nov 2026 (`ContentTests`) |
+| Gameplay in Edit Mode: four cards with the right pictograms and the Malay names on their bands, no label behind them | ✅ 13 Nov 2026 (screenshot `it32_bins2.png`) |
+| In Play: the stickers in a level and in Challenge, the English names, a drop and a hold on a sticker, the size changed live, a dirty and a full bin | ⚠️ not seen (the developer tests it) |
+- **Debugging.** *A white or blank square on the label:* the logo material lost its picture; the PNG must sit next to
+  the FBX under its exact name, then reimport the FBX. *No dirty or full bin in a level:* that level's Bin Capacity is
+  0 (Level 1), or the category's slot in `CategoryCatalog` is empty (the bin is then only tinted). *The lid snaps shut
+  on a full bin:* the hinge's rest angle was not read from the new model (look at `BinView`, where it sets `lidClosed`).
+
+| Check | Status |
+|---|---|
+| Every bin has its clean, dirty and full models, each with a `_LidHinge` and a `_Logo` that has its picture | ✅ 10 Nov 2026 (`ContentTests.EveryBin_HasItsDirtyAndFullModels_AndALogo`) |
+| The logo material's picture and the full bin's hinge at −20°, read back in Edit Mode; the four stills rendered again with the logos | ✅ 10 Nov 2026 (Edit Mode) |
+| The version 2 logos as pictures (full size and at the bin's size) and on the 12 bins in Blender (contact sheet) | ✅ 10 Nov 2026 (pictures) |
+| The four bin stills (`Art/Bins/`) rendered by the menu command with the version 2 logos; the whole bin inside each picture | ✅ 13 Nov 2026 (two pictures looked at; all four measured) |
+| The How to Play cards showing the new stills | ⚠️ not seen |
+| In Play: the logo above the name tag in the selected style, the lid opening, the dirty and full versions appearing as a bin fills, the menu's bin rigs | ⚠️ not seen (the developer tests Iteration 28) |
 
 **Settings.** Since 30 Oct 2026 every number above (picture sizes, camera angles, padding, spin, resting angle, bin
 size, turn, lid angle and timing, renderer index, layer, anti-aliasing, ambient light, outline width, dark edge, colour
@@ -1427,7 +1599,9 @@ stops and colours) is a field of `PlayFieldConfig`, shared by both scenes (secti
   calls `hud.ShowSetting(...)` and `scenery.Show(background)`.
 - **`SceneryView`** (`GameplayCanvas/Scenery`, with a `RectMask2D`): `Picture` has an `AspectRatioFitter` in
   **Envelope Parent** mode (fills the screen without stretching; the mask crops the overflow); `Tint` is a 45 %
-  white layer so the bins and cards stay readable. With no sprite, both are hidden.
+  white layer so the bins and cards stay readable. With no sprite, both are hidden. Since 8 Nov 2026 (editor-first) the
+  scene saves Level 1's picture (`BG_Campus`) on `Picture`, with `Picture` and `Tint` switched on, so Edit Mode shows a
+  background; each level still sets its own in Play (Challenge has no scenery).
 - The background photos are CC0 placeholders (sources in `DEVELOPMENT_LOG.md` §A8).
 
 ### 5.11 Item pictures
@@ -1530,7 +1704,7 @@ restores `timeScale = 1` when the scene closes.
 | `GameplayInstaller` | `GameplayInstaller` | levels = Level_1, 2, 3; scoring = `ScoringConfig`; categories = `CategoryCatalog`; ranks = `RankConfig`; playField = `PlayFieldConfig` (since 30 Oct); hud; scenery; itemLayer = `PlayArea/ItemLayer`; bins = 4 `BinView`s; hint = `PlayArea/HintBanner`; streak = `HUD/StreakLabel`; countdown = `GameplayCanvas/Countdown`; results; pause; pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; nicknamePanel = `GameplayCanvas/NicknamePanel` (D41); since v1.6 skillToken = `PlayArea/ItemLayer/SkillToken`, skillPanel = `GameplayCanvas/SkillCheckPanel` (D56) |
 | `GameplayCanvas/HUD` | `HudView` | scoreLabel, levelLabel, settingLabel, timerLabel, timeUpLabel, pauseButton; scoreCountSeconds 0.3, lifeLostColor red, lifeLostSeconds 0.35, timerPulseScale 1.18; since v1.6 freezeButton = `HUD/FreezeButton`, freezeIcon = `HUD/FreezeButton/Icon`, freezeLabel = `HUD/FreezeButton/Countdown`, freezeMeter = `HUD/FreezeButton/Meter` (D57; freezeChargingIcon, freezeReadyIcon, freezeReadyPulse 1.08), multiplierLabel = `HUD/MultiplierLabel` (D56) (sections 5.20, 5.22) |
 | `GameplayCanvas/HUD/MultiplierLabel` (off; shown by code) | `TextMeshProUGUI` | top-left anchored at (580, −80), 360 × 56, 40 pt bold orange, left-aligned, on the score row ("×1.6 · 5 lagi") |
-| `GameplayCanvas/HUD/FreezeButton` (off; shown by code) | `Image`, `Button`, `UiClickSound`, `HoverFeedback` (a copy of `PauseButton`) | 110 × 110 at (−95, −205), under the pause button; ice blue (0.55, 0.85, 1); `MeterTrack` (150 × 150 `PH_Ring`, pale) and `Meter` (150 × 150 `PH_Ring`, blue, Filled, Radial 360, top, clockwise) behind the icon; `Icon` = `PH_Snowflake` in dark blue; `Countdown` = a TMP label filling the button, 60 pt bold, off until a Freeze runs |
+| `GameplayCanvas/HUD/FreezeButton` (saved on since 8 Nov 2026 so it can be edited in the Scene view; `HudView.Awake` hides it in Play until the meter shows) | `Image`, `Button`, `UiClickSound`, `HoverFeedback` (a copy of `PauseButton`) | 110 × 110 at (−95, −205), under the pause button; ice blue (0.55, 0.85, 1); `MeterTrack` (150 × 150 `PH_Ring`, pale) and `Meter` (150 × 150 `PH_Ring`, blue, Filled, Radial 360, top, clockwise) behind the icon; `Icon` = `PH_Snowflake` in dark blue; `Countdown` = a TMP label filling the button, 60 pt bold, off until a Freeze runs |
 | `GameplayCanvas/HUD/StreakLabel` | `StreakView` + `CanvasGroup` | label (orange, at 320, −150); showSeconds 1.1, fadeSeconds 0.3 |
 | `GameplayCanvas/Scenery` | `SceneryView` (+ `RectMask2D`) | picture, fitter, tint |
 | `PlayArea/Bins` | `HorizontalLayoutGroup` | anchored to the bottom edge at y = 68, 1500 × 320, so the bottom quarter of every can is off-screen (D26) |
@@ -2161,6 +2335,29 @@ model's picture and colour into it), with:
 - an **ink outline** (`_OutlineWidth` 5 px, `_OutlineColor`), the inverted-hull pass (`SRPDefaultUnlit`); see-through
   copies switch that pass off, as in Cel + Ink.
 
+**Ink Depth Push (10 Nov 2026, Iteration 28): the black spot on thin items.** The developer saw a black triangle at the
+bottom of the sardine tin's and the coffee jar's label.
+- *How the ink works.* The ink pass draws the model a second time, a few pixels bigger, in the ink colour, and only its
+  **back faces** (`Cull Front`). Behind a solid object those back faces show only as a rim round the silhouette.
+- *What went wrong.* A label or a tin wall is a thin sheet given thickness in Blender (Solidify), so it has an outer
+  and an inner side a fraction of a millimetre apart. The inner side faces backwards, so the ink pass drew it too, and
+  the sideways push moved it through the outer side: a black patch. 42 such shells exist in 28 of the 36 items; the
+  meshes and textures themselves were clean.
+- *The fix (the developer chose the shaders over changing 28 models).* `ToonCelInk.shader` and `ToonPixelCel.shader`
+  have a new value, **Ink Depth Push** (`_InkDepthPush`, 0 to 6, default 2). After the sideways push, the ink vertex is
+  also moved **away from the camera** by that many times its own width, so the ink always lies a little behind the
+  surface it outlines. *New concept, depth:* besides its colour, every pixel remembers how far from the camera it is,
+  and a later pixel is drawn only if it is nearer; moving the ink back makes it lose against the real surface.
+- *Where to tune it.* Sandbox → Visual Effects → *Selected style settings* (the selected style's shader values). 0 =
+  the old behaviour. Raise it if a spot comes back on some item; lower it if an outline you want goes missing.
+- *Side effect.* The thin outline round a shallow inset detail (the bin's label panel) is no longer drawn; the v3 bins
+  have a modelled frame round the label instead. Outer silhouettes are unchanged.
+
+| Check | Status |
+|---|---|
+| A contact sheet of 40 models before and after the fix: the black spots are gone (`Library/FunplayMcp/Screenshots/it28_ink_before.png`, `it28_ink_after.png`) | ✅ 10 Nov 2026 (Edit Mode pictures, Cel + Ink) |
+| The same in a real level, and in Pixel Cel | ⚠️ not seen (the developer tests Iteration 28) |
+
 **The low-resolution look.** Each `ToonStyle` now has a **Pixel Size** (1 to 12; Pixel Cel **2** since the
 developer's first test on 4 Nov, "too pixelated" at 4; the others 1 = off). `ModelStage.ApplyLook` sends it to every
 shader as the global `_RecreoPixelSize`; with toon shading off, or the None style, it is 1. It also sends the size of
@@ -2346,10 +2543,12 @@ Levels 2 and 3 and in Challenge; Level 1 stays a warm-up.
   emptied when a level or run ends, restarts or begins, so the next level's 3-2-1 and the results never show the
   last level's dirt and "Full!" tags (fixed 4 Nov 2026: the developer saw the fill carry over between levels, because
   `Reset` used to leave the bins as they were until the next level's "Go").
-- **Dirt.** Until the developer's dirty and full bin models exist, the 3D bin is tinted towards a dirt colour as it
-  fills (up to Max Dirt, 45 %). When the models exist, put them in `CategoryCatalog` → the category's **Bin Model
-  Dirty** and **Bin Model Full**: the bin then swaps to the dirty model from half full (Dirty Model From, 0.5) and the
-  full model when full, with no code change (`ModelStage.SwapModel`; the lid hinge is found again on the new model).
+- **Dirt.** Since bins v3 (10 Nov 2026, section 5.9) every category has a dirty and a full model in
+  `CategoryCatalog` → **Bin Model Dirty** and **Bin Model Full**: the bin swaps to the dirty model from half full
+  (Dirty Model From, 0.5) and to the full model when full, and back to the clean one when emptied
+  (`ModelStage.SwapModel`; the lid hinge is found again on the new model). With a slot left empty, the 3D bin is
+  instead tinted towards a dirt colour as it fills (up to Max Dirt, 45 %), as it was before the models existed.
+  ⚠️ The swap with the real models has not been seen in Play yet.
 
 **Scripts.**
 - `BinFill` (Model, plain C#, tested): `Capacity`, `Count`, `IsFull`, `Fullness` (0–1), `Add()` (true on the item that
@@ -2404,8 +2603,340 @@ has no listener. The game stays paused: the panel's result never closed (look fo
 | Level 2 in Play (drops through `BinView.OnDrop`, the hold through `OnHoldCompleted`): misses fill nothing; each sort adds one; the next level's 3-2-1 shows empty bins | ✅ 4 Nov 2026 (read back, see below) |
 | Level 2 full bin: full at the 4th Plastic & Metal sort, the tag ("Full! Hold to empty") and tint, the 5th drop refused (the item stays on the field), the check opening with the game paused, a press outside the zone (still full, then time back to 1), a press in the zone (emptied, tag off, tint gone) | ✅ 4 Nov 2026 (read back in Play; the hold itself was started from code, not a real mouse) |
 | The developer's own test: the fill "shared across levels" and filling too fast (both fixed above) | Reported by the developer, 4 Nov 2026 |
+| The v3 dirty and full models set for all four bins | ✅ 10 Nov 2026 (`ContentTests`) |
+| The dirty and full models appearing and going in Play | ⚠️ not seen (the developer tests Iteration 28) |
 | A real mouse hold and a finger on a phone; Challenge in Play | ⚠️ |
 | A real mouse hold and a finger on a phone | ⚠️ |
+
+### 5.29 3D diorama backgrounds (D66, 8 Nov 2026)
+
+**Purpose.** The developer wanted real 3D backgrounds for the main menu and each level, beautiful (lighting, bloom,
+nice shaders) without making the Web and Android versions lag. Each background is a **diorama**: a small, detailed
+miniature scene seen from one fixed camera, with the bins standing in front of it (ARCS **Attention**, perceptual
+arousal). **Built (8 Nov 2026):** the main menu (a recycling corner in a Malaysian town) and the three levels: Level 1 a
+university campus, Level 2 a Malaysian home kitchen (a cut-away room), Level 3 a gotong-royong clean-up in a taman. A
+level's photo is now only the fallback (dioramas switched off). Challenge stays plain (the developer's choice).
+
+**How it stays light.** The diorama has its own camera, which is switched off and drawn by hand only **10 times a
+second on PC and 5 on Web/Android** (not every frame), into a 1280 × 720 picture. Between draws the background is one
+picture, as cheap as the old photo. One draw costs about 0.7 ms of CPU in the Editor (8 Nov; the graphics card's cost
+on a phone and in a browser is not measured yet). On Web and Android there is also no bloom and no shadows.
+
+**The pieces (all saved, so Edit Mode shows the real background):**
+
+| Piece | Where | What it does |
+|---|---|---|
+| The Blender scene | `BlenderSource/Dioramas/Diorama_Menu.blend`, exported to `Art/Models/Dioramas/Diorama_Menu.fbx` | Built by Claude through the Blender MCP (`BlenderSource/PROMPT_dioramas.md` is the brief; the helpers are `BlenderSource/Dioramas/dio_kit.py`). About 97k triangles: seven two-storey shophouses with a five-foot way, signboards, shutters and lit shopfronts, red lanterns, a tiled roof, a street with yellow-and-black kerbs, street lamps, overhead wires, trees, potted plants, a bench, a bicycle, a recycling drop-off (cardboard, a crate of bottles, a sign), a low skyline, hills, clouds and a gradient sky. Colours are vertex colours from one palette. The still parts are joined into `Static_Solid`, `Static_Glow` and `Static_Sky` on export; the moving parts stay apart: `Sway_*` (trees, plants, lanterns) and `Drift_*` (clouds) |
+| The rig | MainMenu → `Dioramas/Diorama_Menu` (`DioramaRig` + `DioramaMotion`), far below the UI | The FBX instance on the **Diorama3D** layer (new, 9), a `Camera` (framing copied from the FBX's `DioramaCamera`), a `Sun` (directional, culling mask Diorama3D) and a `Volume` (its post-processing) |
+| The picture | `Art/RenderTextures/RT_Diorama_Menu.renderTexture` | 1280 × 720, HDR (so bloom has bright values to work with), 2× MSAA, mipmaps (for the tilt-shift) |
+| Shown by | MainMenu → `MainMenuCanvas/Diorama` (a RawImage with `M_DioramaView`), above `Background` and `Backdrop`, below the bins, title and buttons | `Recreo/UI/DioramaView`: tilt-shift and softening (below) |
+| Its renderer | `Assets/Settings/RendererDiorama.asset` (index 2 in `UniversalRP.asset`) | A copy of `Renderer3D` with post-processing data, so bloom works. The item and bin cameras keep `Renderer3D` |
+| Its post-processing | `Art/PostProcessing/DioramaPost_Menu.asset` | Bloom (threshold 1, intensity 0.8), Color Adjustments (exposure +0.1, contrast +6, saturation +10), Tonemapping (Neutral). Only the diorama camera sees it (Volume on Diorama3D, the camera's volume mask) |
+| Its materials | `Art/Materials/Dioramas/Menu/DIO_Solid`, `DIO_Foliage` (wind on), `DIO_Glow` (glow 2.5), `DIO_Sky` (unlit); later `DIO_Grass` and `DIO_NoShadow`; since 10 Nov `DIO_Photo` (a picture: no ink, casts no shadow) and `DIO_Leaves` (a little wind, no ink) | On `Recreo/3D/Diorama`; the FBX's Blender materials are remapped to them by name (its import settings) |
+| Settings | `Data/Config/DioramaConfig.asset` (Sandbox → Visual Effects, under the toon settings) | On/off; the PC and Web/Android presets (refresh per second, bloom, shadows, **resolution** (picture height, 16:9), **anti-aliasing**, **grass**); *Preview Light Preset* (Editor); sway, drift and camera sway (the slight camera movement; 0 = still), **Fan Speed** (10 Nov); tilt-shift band, blur and softening; **each diorama's look**: fog, sun (strength, colour, height, direction), shadow strength, bloom strength, exposure, saturation, ink width, a **Picture** with Zoom and Offset, and **Refresh Boost** (below) |
+| The menu's bins | Inside `Diorama_Menu.blend` (the developer's four bin models, imported, colours turned into vertex colours, 1.6 m tall, two at each side of the near pavement) | Since 8 Nov 2026 they are part of the diorama; the UI bins (`BinsDecor`) are the rig's fallback and show only with dioramas off. Since 10 Nov the v3 bins, with their logos as modelled shapes |
+| The level dioramas | `BlenderSource/Dioramas/Diorama_Campus.blend`, `Diorama_Kitchen.blend`, `Diorama_GotongRoyong.blend`, each made by a script next to it (`build_campus.py`, `build_kitchen.py`, `build_gotongroyong.py`: run it in Blender through the MCP to rebuild the scene) → `Art/Models/Dioramas/Diorama_<Name>.fbx` | **Campus:** a faculty with a tiered *limas* roof, a portico, a sign, louvred windows; a covered walkway, a lawn with grass, flower beds, flags, a *wakaf*, path lights, bollards, scooters and bicycles, hills and other blocks far behind. **Kitchen:** a gas stove with a wok, a sink under a grilled window with curtains, a rice cooker, spice shelves, a fridge, a *nako* louvre window, a wall fan, a kopitiam table with red stools; outside a garden with banana plants, palms and a laundry line. **Gotong-royong:** two-storey terrace houses (porches, gates, cars), a road and drain, a playground, a *khemah* with drink coolers and bunting, rubbish bags, leaf piles, *penyapu lidi* brooms, rakes, a wheelbarrow, a blank banner |
+| Their rigs and pictures | Gameplay → `Dioramas/Diorama_Campus`, `Diorama_Kitchen`, `Diorama_GotongRoyong`; pictures `GameplayCanvas/…/Scenery/Diorama_<Name>` (RawImages above the photo and its tint) | Only Level 1's rig and picture are saved on, and the photo and tint are saved off, so Edit Mode shows the campus. `SceneryView` switches them per level |
+
+**The diorama shader (`Art/Shaders/Diorama.shader`, `Recreo/3D/Diorama`).** Pixel Cel's toon look (three tones, a soft
+rim, a thin ink outline) on the vertex colours (Blender exports sRGB; the shader makes them linear), plus:
+- **shadows** from the Sun, softened (Shadow Strength);
+- **haze (the fog)**: colour fades towards the Haze Colour with distance, which gives depth. The values come from
+  the config's fog for each diorama (below); the material's own values are only the default;
+- **wind**: with Wind on, leaves and plants sway, more at the top;
+- **glow**: Emission above 0 makes lamps, lanterns and lit windows brighter than white, which bloom picks up;
+- **unlit** for the sky.
+Its own passes include DepthOnly (see *Debugging*) and a ShadowCaster that sways like the colour pass. An Ink Width of 0
+draws no outline at all (glow, sky and grass): the outline's vertices are moved out of view.
+
+**Each diorama's look (8 Nov 2026; first the fog, "adjustable in tuning mode", then "other relevant setting").** Each
+diorama has an entry in `DioramaConfig` → *Each diorama's look* (`DioramaLook`): the **fog** (On, Colour, Start and End
+in metres from its camera, Strength), the **sun** (strength, colour, height, direction) and **shadow strength**, the
+**bloom strength**, **exposure** and **saturation** of its own grading (Play), and the **ink width**. For the fog: Defaults: Menu 30–110 m 0.75, Campus and
+Gotong-royong 35–140 m 0.7, Kitchen 14–70 m 0.55 (a smaller scene). `DioramaRig.ApplyLook` puts fog, shadow strength
+and ink on its own renderers through a `MaterialPropertyBlock` (the saved materials keep their values; renderers saved
+without ink, the grass, stay without), sets the Sun and the camera's clear colour, and in Play the bloom and grading on
+the Volume's own copy of its profile, only when a value has changed (`DioramaLook.Key`).
+
+**Resolution.** The saved `RT_Diorama_*` textures are 1920 x 1080 with 4x anti-aliasing (Edit Mode). In Play the rig
+draws into a texture of the preset's size (PC 2560 x 1440, 4x; Web/Android 1280 x 720, 2x), made at run time when it
+differs from the saved one and released when the rig switches off (a runtime copy for live tuning, so the saved asset
+never changes). The developer found 1280 x 720 (and the tilt-shift's blur, now eased) low resolution.
+
+**No visible edges (8 Nov 2026).** Nothing past a scene's boundary may show: the menu's street and pavements run far
+past both sides with a wide ground beneath and more shophouses at the ends; the kitchen is seen from inside (a ceiling,
+walls and floor past the picture's edges), its walls and ceiling on **`DIO_NoShadow`** (seen and lit, casting no shadow,
+so the ceiling doesn't shade the room). Check a new diorama through its camera in Blender for gaps at the edges. In Edit Mode a change in the Sandbox redraws the picture at once.
+*New concept, MaterialPropertyBlock:* per-renderer values that override a material's without copying or changing the
+material asset.
+
+**Grass and materials.** Lawns get a painted skin (`dio_kit.lawn_skin`: soft light and dark patches in the vertex
+colours) and grass tufts (`dio_kit.grass`: five thin two-sided blades each, a few thousand per lawn) on a fifth
+material, **`DIO_Grass`** (wind on, Ink Width 0, so the thin blades don't turn dark). The tool creates it with the others.
+
+**No overlapping faces (8 Nov 2026, the developer asked).** Two faces in the same plane, facing the same way, flicker in
+Unity ("z-fighting"). `dio_kit.zfight_report()` lists every such pair of objects in the open Blender scene (faces looking
+straight down are skipped: the cameras are always above them). Every diorama was checked and fixed (parts moved a few
+millimetres apart or made to meet edge to edge); the build scripts print the report. Trees were also redone so every
+branch starts inside the trunk and ends inside a leaf cluster (the developer saw branches not connecting).
+
+**Props that look like the real thing (8 Nov 2026, Iteration 27).** The developer found the first scooters,
+bicycles and kitchenware "terrible", clipping and "not connected", and asked that each asset be checked one by one.
+
+*What was wrong.* The first props were a few boxes joined around their first part's middle and then moved by that
+middle, so they sank 0.3–0.5 m into the ground. Joining also kept only the first part's bevel.
+
+*The kit's tools now (`BlenderSource/Dioramas/dio_kit.py`):*
+- `lathe` turns a profile (radius and height points) into a round object: a wok, a cup, a gas tank.
+- `tube` bends a pipe through points: a bicycle frame, a handle, a gas hose.
+- `hull(soft=True)` makes a moulded panel: a scooter body, a fridge.
+- `assemble` joins the parts with the origin on the ground, after applying each part's own modifiers.
+- `place_on_ground` puts a prop down: it casts rays down under its wheels or feet (five per point, so the gap between
+  two paving tiles can't fool it) and warns when the ground under it is uneven.
+- `clash_report`, `float_report` and `zfight_report` check a finished scene.
+
+*The models.*
+- In the kit: a scooter, a bicycle, a hatchback car, a plastic chair, a bike hoop, the flags of Malaysia, Melaka and
+  Sabah (both faces, waving), and a banana plant.
+- In `kitchen_props.py`: about thirty kitchen items.
+- Each was built in a preview row, looked at close up and fixed before use.
+
+*Detail and cost.* `dio.LOD = 'low'` (vehicles across a street) subdivides moulded panels once instead of twice and
+uses lighter wheels, about a third of the triangles. Triangles after Iteration 27: menu about 333k, campus 281k, gotong-royong 254k,
+kitchen 228k.
+
+*The kitchen (v2)* is a real-size room (6 m wide, 2.9 m high) seen from inside; everything in it rests on, hangs from
+or is fixed to something (the float report is empty).
+
+The rules are in `BlenderSource/PROMPT_dioramas.md` (*Props*).
+
+**Iteration 28 (10 Nov 2026): the screenshot fixes, the fan, the picture, and checks for standing and leaning.**
+The developer circled faults in seven screenshots (`Screenshot/`): trees on the kerb, a plain recycling sign and big
+lanterns (menu); a buried walkway, floating palms, a hard grass edge and a bare building (Level 1); misaligned
+handles, a sack that read as a gas cylinder, a plain wok, a fan that should spin and a picture that should be
+replaceable (Level 2); a slide tilted the wrong way, floating brooms, plain bags and leaf piles and bare houses
+(Level 3). All were rebuilt in Blender and the four scenes exported again.
+
+*The spinning fan.*
+- In Blender the fan is two objects: `CeilingFan` (canopy and rod, fixed) and `Spin_CeilingFan` (motor and blades,
+  with its origin on the rod's axis). The export keeps any `Spin_*` object apart instead of joining it into the
+  static mesh.
+- The tool puts every `Spin_*` object in `DioramaMotion` → **Spinning**. Each frame the script sets its rotation to
+  its rest rotation turned round the world's up axis by `time × Fan Speed` turns.
+- **Fan Speed** is in `DioramaConfig` → Motion (Sandbox → Visual Effects): turns per second, 0 to 3, default 0.5;
+  0 = still. Reduce animations also stops it.
+- A background is not drawn every frame, so a fast part jumps between draws. For this, each diorama's look has
+  **Refresh Boost** (*Drawn more often*, 1 to 4; Iteration 29): the diorama is drawn that many times as often as the
+  preset's Refresh Per Second, never more than 30 a second (`DioramaConfig.RefreshFor`). The kitchen is saved at 2:
+  20 draws a second on PC, 10 on Web/Android. At 0.5 turns a second the blades then move 9° a draw on PC. It costs
+  frame time, most on Web and Android (not measured); set it back to 1 if the kitchen level is slow there.
+
+*The replaceable picture.*
+- In Blender the frame on the kitchen wall holds a painted landscape and, just in front of it, a flat panel
+  `Photo_Picture` with UVs covering the whole panel, on the material `DIO_Photo` (`dio_kit.photo_panel`).
+- `Diorama.shader` now multiplies its colour by an optional picture (`_BaseMap`; white when there is none, so every
+  other material looks as before).
+- `DioramaConfig` → *Each diorama's look* → Kitchen has **Picture**, **Picture Zoom** (1 to 4) and **Picture Offset**
+  (−1 to 1 each way). `DioramaRig.ApplyLook`:
+  - with no picture, switches the panel's renderer off, so the painted landscape shows;
+  - with a picture, switches it on and gives it the picture and a **tiling and offset**
+    (`DioramaLook.PictureTiling`) through a property block.
+- *New concept, tiling and offset:* two pairs of numbers on a texture. Tiling says how much of the image is spread
+  over the mesh (1 = all of it, 0.5 = half), offset says where that window starts. A wide image in a narrower frame
+  gets a tiling below 1 across, so its sides are cut off instead of the image being squeezed: that is the crop. Zoom
+  shrinks the window further; Offset slides it, and never past the image's edge.
+- **How to use it:** Recreo → Sandbox → Visual Effects → the *Kitchen: the picture in the frame* box above `DioramaConfig`. Drag a
+  texture from the Project window onto it, or drop a .png / .jpg file from Windows Explorer (the file is copied to
+  `Assets/_Project/Art/Dioramas/Photos/` and set to Clamp). **Clear** brings the painted landscape back.
+- Only the kitchen has a frame. The picture is a developer setting; players cannot change it in the game.
+
+*The new checks (`dio_kit.py`).* The older reports could not see the faults in the screenshots: a palm 0.5 m above the
+lawn still "touched" the deck beside it, and a broom leaning on nothing touched the ground.
+- `mark_standing(obj)` tags anything that must stand on the ground (the kit's trees, palms and lamps tag themselves,
+  and so does everything `place_on_ground` puts down). `ground_report()` then casts rays down under and beside each
+  base and lists any whose base is more than 2 cm above or 12 cm below the surface.
+- `mark_floor` / `floor_report()` do the same for floors and slabs that must not be buried under their neighbours.
+- `mark_leaning` / `lean_report()`: anything built as leaning must touch a real support near its top.
+  `yard_props.lean_against` finds that support with a ray; `lay_down` lays the thing on the grass instead.
+- `dio.checks()` runs all six reports; the build scripts call it at the end. Run it before every export.
+
+*New props (`BlenderSource/Dioramas/yard_props.py`).* Rubbish bags (gathered neck, knot with ears, creases), leaf piles
+(a rounded heap covered in single leaves on `DIO_Leaves`), a lidi broom, a leaf rake, a wheelbarrow, a banner with
+eyelets, cords and picture symbols, a play tower whose slide is built from its two end points (so it cannot tilt the
+wrong way), a swing set, a spring rider, a seesaw, a council bin, a post box, a clothes rack, a satellite dish, a
+planter box, a handrail, bunting, a tree pit, a recycling sign and a utility pole with wires.
+
+*The grass edge.* `dio_kit.ground_blend` replaces the campus's raised lawn box: one ground whose colour fades from the
+lawn's green to the far green over its margins, with the grass tufts thinning out with distance.
+
+*Detail and cost.* `dio.LOD = 'far'` (props far from the camera: no subdivision, six-sided tubes, half the segments).
+Triangles after Iteration 28: campus 348,928, menu 342,589, gotong-royong 278,723, kitchen 235,042. The limit used
+is about 350k a scene.
+
+The scripts and files from before this iteration are in `Archive/Dioramas_v2/`.
+
+**Iteration 29 (10 Nov 2026): the menu's older parts.** The menu scene was built step by step, without one script, and
+`float_report` still listed 81 of its older objects as touching nothing. `BlenderSource/Dioramas/fix_menu_gaps.py`
+(run with `Diorama_Menu.blend` open; each object is changed once and marked with the custom property `gapfix`) pushes
+the 33 window sills into the wall, slides the 66 shutters onto their window frames, pushes three shop-front frames
+back, lengthens each lantern's cord up to the ceiling (the lantern now sways from there) and sets one car down on the
+road. In `build_menu_details.py` the shop canopies are now built from their two edges: propped open with the front
+edge raised (so the camera still sees the signs and lanterns), the bar under that edge, the back edge ending in the
+shop sign instead of running through it, and no canopy where a street tree stands. The four bins carry the version 2
+logos. The files from before are in `Archive/Dioramas_v3/`.
+
+*Three lessons (also in `PROMPT_dioramas.md`):*
+- Objects can **share mesh data** (the 22 lanterns did). Editing one then edits all: give the object its own copy
+  first (`o.data = o.data.copy()`).
+- **Measure the ground before placing** an object on it: a ray cast afterwards can hit the object itself.
+- **Look through the camera before changing a slope or a size.** Canopies sloping down to the street are "more
+  correct", but from this camera they hide the shop signs.
+
+**Looking at a diorama in the Editor: the Diorama Viewer (13 Nov 2026, Iteration 32).** In the Scene view a diorama
+looks dark. Nothing is broken: the Scene view draws everything with the project's default renderer, the 2D one (the
+game's UI is 2D), and that renderer gives 3D models no sun. In the game each diorama is drawn by its own camera, which
+uses the diorama renderer and has its own Sun. Don't change the default renderer or add lights to brighten the Scene
+view: the items and bins would be lit differently in the game.
+
+- **Open it:** menu **Recreo → Diorama Viewer**. **Close it:** the same menu command again (a tick shows beside it
+  while the window is open), or the window's tab.
+- **Use it:** choose a diorama at the top left. Drag to turn, drag with the right or middle button to move, roll the
+  wheel to zoom. **Game camera** goes back to the view the game uses; **Whole scene** steps back until everything
+  fits; **Sun from settings** switches between the sun of `DioramaConfig` and a plain light from behind you (to look
+  into dark corners).
+- **How it works (`Editor/DioramaViewerWindow.cs`).** The window has a small scene of its own, made with Unity's
+  `PreviewRenderUtility` (*new concept:* a hidden scene with a camera and lights that Editor windows use for
+  previews; nothing in it is saved). It puts a copy of the diorama's FBX there, sets the camera to the diorama
+  renderer and the light to the diorama's sun, and draws when you move. It changes no scene and no asset.
+- **One trap, kept in a comment in the code:** URP only honours a camera's own renderer choice for *Game* cameras. A
+  preview camera is drawn with the default (2D) renderer, so the first try was as dark as the Scene view; the window
+  sets its camera's type to Game.
+- **Not in the viewer:** bloom, the tilt-shift blur, the fog and the gentle motion (the game adds those on its own
+  camera and picture), and a picture dropped into the kitchen's frame. For the exact game picture, look at
+  `Art/RenderTextures/RT_Diorama_<Name>` or select the rig's `Camera`.
+
+| Check | Status |
+|---|---|
+| The window opens from the menu and shows the campus lit, with the toon look | ✅ 13 Nov 2026 (window capture `it32_viewer.png`) |
+| Turning, moving and zooming with the mouse; the other three dioramas; closing with the menu command | ⚠️ not tried by hand (they need a person at the mouse) |
+
+**On the picture (`Art/Shaders/DioramaView.shader`).** Sharp in a horizontal band (Focus Centre 0.42 ± 0.2), blurred
+more and more above and below it (up to 2 mip levels) for the miniature feel; then saturation 1.05, contrast 1.05,
+brightness 0.97 and a light tint (4 %). These came from the developer's first look: softer values plus the menu's own
+post-processing washed the scene out.
+
+**Code.**
+- `SceneryView` (View, Gameplay): `Show(levelNumber, sprite)` (called by `LevelFlowController.StartLevel`) switches on
+  only that level's rig (`levelDioramas`, element 0 = Level 1) and asks it `ShowNow()`; other rigs and their pictures
+  are switched off. If the level has no rig, or dioramas are off, it shows the photo and its tint instead.
+- `DioramaRig` (View, `[ExecuteAlways]`):
+  - In Play, `Update` reads `DioramaConfig.Current` (the preset for this device) and counts down real time. Every
+    1 / Refresh Per Second it calls `RenderNow()` (`Camera.Render()` on the switched-off camera). It switches bloom
+    (the Volume's own copy of the profile) and the Sun's shadows to the preset, and copies the tilt-shift and
+    softening values onto its picture's material copy.
+  - With dioramas off it hides its picture and shows its Fallback Only objects (the menu's `Ground` strip; in Gameplay
+    the level photo and its tint).
+  - `ShowNow()` (a level has just switched it on): applies on/off, preset and fog and draws at once, so the previous
+    level's picture never flashes.
+  - `ApplyLook` (since 10 Nov 2026) also handles `Photo_*` renderers: off without a Picture, on with one, with the
+    picture and its crop in a property block.
+  - In Edit Mode it draws once when the scene opens, and again whenever its texture has been released. Saving
+    assets releases saved render textures: before this fix the menu went black and its bins disappeared until a
+    reload. `ModelRig` got the same fix.
+- `DioramaMotion` (View): `Sway_*` objects lean ±2.5° around their own origin, `Drift_*` clouds drift ±4 m very
+  slowly, and the camera sways ±0.25°. It runs on game time and stands still with Reduce animations. The lists are
+  filled by the tool, with no searching while the game runs. Since 10 Nov 2026, **Spinning** (`Spin_*`, the kitchen's
+  fan) turns round the vertical axis at `DioramaConfig.FanSpeed` turns a second.
+- **Recreo → Tools → Rebuild diorama rigs (open scene)** (`MenuLookTool.RebuildDioramaRigs`), for each diorama of the
+  open scene whose FBX exists:
+  - remaps the FBX's materials;
+  - builds the rig, camera, Sun, Volume, render texture and post profile;
+  - in the main menu, wires the `Diorama` picture and makes `Ground` a fallback; in Gameplay, makes a
+    `Scenery/Diorama_<Name>` picture per level (photo and tint as fallbacks), saves only Level 1's on, and fills
+    `SceneryView.levelDioramas`; every picture gets an AspectRatioFitter (Envelope Parent, 16:9) so it never stretches;
+  - sets each rig's diorama name (for its fog);
+  - fills the rig's sway, drift and spinning lists from the object names, and switches shadow casting off on
+    `Photo_*` panels;
+  - removes Diorama3D from every other camera's culling mask;
+  - saves the scene.
+  Run it again after a new export from Blender.
+
+**Why it was built this way (and what was found).**
+- *Live, not a picture:* the developer chose a live scene, refreshed slowly, so it can move (sway, drift) and match the
+  toon items; drawing it by hand keeps the cost of a picture.
+- *Its own renderer:* bloom needs post-processing data on the renderer; changing `Renderer3D` would have touched every
+  item and bin camera.
+- *Lights:* URP gives a camera only the lights whose culling mask shares its layers. The diorama camera (Diorama3D) is
+  lit by its Sun, and the item and bin cameras (Models3D) keep the key light. A first version swapped
+  `RenderSettings.sun` while drawing; a test showed the picture was identical without it (pixel for pixel), and the
+  swap was writing the Sun into the scene, so it was removed. The main menu leaves `RenderSettings.sun` empty, as
+  before (a content test checks this).
+- *The FBX camera:* Blender's camera arrives as a physical camera (27 mm lens, 36 mm sensor fitted to the width), so the
+  tool works out the 16:9 vertical angle (about 41°) instead of copying the 3:2 one. Its clip planes arrive ×100
+  (centimetres), so the tool sets 0.5 and 400 m.
+
+**Limits.** The graphics cost on a phone and in a browser is not measured yet (the developer chose design first); the
+level dioramas are heavier than the menu's (up to about 300k triangles, the developer asked for more detail), which
+matters only on the 5 or 10 draws a second. No online assets are used: the Blender MCP's asset libraries are off, and
+free stylised models are mostly low-poly. The HUD text sits over the busy tops of the scenes (trees, roofs); if it is
+hard to read, a soft band behind the HUD is an option (ask first). The tilt-shift is a mip blur, softer than a true depth-of-field. The background moves
+at 10 (or 5) steps a second, which suits gentle motion but would look choppy for fast motion (the kitchen is drawn twice as often for
+its fan: Refresh Boost). Only the kitchen has a picture frame, and its picture is a developer setting, not a player's.
+
+**Debugging.**
+- *Only a dark blob, or nothing:* the camera's near plane (FBX clip ×100), or a shader without a DepthOnly pass. The
+  renderer draws depth first and then colour only where it matches, so without DepthOnly only the ink pass showed.
+- *A black or empty background in Edit Mode:* the texture was released; it redraws on the next Editor tick. Otherwise,
+  run the tool again.
+- *No glow:* Preview Light Preset is on, the platform preset has bloom off, the renderer has no post-processing data,
+  or the material's Glow is 0.
+- *The bins lit oddly:* check that every light's culling mask is only its own layer (Models3D or Diorama3D).
+- *A level diorama is only its clear colour:* its camera's culling mask lost Diorama3D. The tool's last step strips
+  that layer from other cameras and must skip the diorama's own, also when the rig is saved off
+  (`GetComponentInParent<DioramaRig>(true)`: without `true` an inactive parent isn't found; this happened on 8 Nov).
+- *A flicker where two parts meet:* run `dio_kit.zfight_report()` in Blender on that diorama's file and move the parts it
+  names a few millimetres apart; export again and rebuild the rigs.
+- *The fan doesn't turn:* Fan Speed is 0, Reduce animations is on, or `DioramaMotion` → Spinning is empty (run
+  Rebuild diorama rigs; the FBX must contain `Spin_CeilingFan` as its own object).
+- *The dropped picture doesn't show:* the Kitchen look's Picture slot is empty, the rig has no `Photo_Picture` child
+  (export and rebuild), or its material isn't `DIO_Photo`. *It looks stretched:* the panel's UVs don't cover 0 to 1,
+  or the tiling was not applied (look at `DioramaRig.ApplyLook`).
+- *A tree, post or broom floating or leaning on nothing; a floor buried:* run `dio_kit.checks()` on the file and read
+  `ground_report`, `floor_report` and `lean_report`.
+- *Something sunk into the ground, passing through something, or hanging in the air:* run `dio_kit.clash_report(names)`
+  and `dio_kit.float_report()` on the file. Rebuild a sunk prop with `place_on_ground` instead of setting its
+  location (see *Props* above).
+
+**How to test.**
+- Open MainMenu: the diorama shows in Edit Mode.
+- Play: the lanterns glow, trees and lanterns sway, clouds drift.
+- In Sandbox → Visual Effects:
+  - switch Dioramas off: the flat background and the Ground strip come back;
+  - switch Preview Light Preset on: no bloom or shadows, half the refresh rate;
+  - move Focus Centre and Blur, and watch the miniature effect change.
+- Level 2 (Iteration 28): the ceiling fan turns; change Fan Speed in the Sandbox and it follows; switch Reduce
+  animations on and it stops. Drop a wide and a tall image on the *Kitchen: the picture in the frame* box: each fills the frame without
+  stretching; Zoom and Offset move the crop; Clear brings the landscape back.
+
+| Check | Status |
+|---|---|
+| Shaders compile; the rig, texture, materials, renderer, layer and config are saved and wired | ✅ 8 Nov 2026 (`ContentTests`, readback) |
+| The preset choice (Web/Android light, PC full) | ✅ 8 Nov 2026 (`DioramaConfigTests`) |
+| The menu diorama in Edit Mode (with the bins on its pavement) and its texture picture | ✅ 8 Nov 2026 (screenshots) |
+| Play: drawn every 0.1 s with the camera off; a lantern swayed 2.75° and a cloud moved 0.7 m in 1.5 s; bloom and hard shadows on the PC preset | ✅ 8 Nov 2026 (read back) |
+| The developer's look at it; the light preset by eye; Web and Android frame time | ⚠️ |
+| Level dioramas: built, each rendered in Unity (texture), and switched per level in Play (`SceneryView.Show(2/3)`) | ✅ 8 Nov 2026 (screenshots) |
+| Fog values per diorama; Gameplay rigs, pictures and `levelDioramas` saved | ✅ 8 Nov 2026 (`DioramaConfigTests`, `ContentTests`) |
+| A full play-through of Levels 2 and 3 with their dioramas; fog changed by eye in the Sandbox; the grass in motion | ⚠️ |
+| The fan's default speed; the crop for a wide, a tall and a matching image; zoom and offset stay inside the image | ✅ 10 Nov 2026 (`DioramaConfigTests`) |
+| Iteration 28 in Blender: `checks()` clean for the kitchen, the gotong-royong and the campus; each scene seen through its camera | ✅ 10 Nov 2026 (Blender) |
+| The menu's older parts: many small gaps still listed by `float_report` (shop sills, shutters, awning rails, one car) | ⚠️ left as they were |
+| Iteration 28 in Unity: the four FBX imported, rigs rebuilt (Kitchen: one spinning object, one picture panel), scenes saved, no console errors | ✅ 10 Nov 2026 (Edit Mode) |
+| Iteration 28 in Play: the fan turning, the picture drop box and its crop, the rebuilt scenes behind the HUD | ⚠️ not seen (the developer tests it) |
+| Refresh Boost: a new look is not boosted; the saved Kitchen is 2; never above 30 draws a second | ✅ 10 Nov 2026 (`DioramaConfigTests`) |
+| Iteration 29 in Blender: the menu's `float_report`, `ground_report`, `lean_report`, `floor_report` empty; one look through its camera | ✅ 10 Nov 2026 (Blender) |
+| Iteration 29 in Unity: the menu FBX imported (342,461 triangles), its rig rebuilt, MainMenu saved, no console errors | ✅ 10 Nov 2026 (Edit Mode) |
+| Iteration 29 in Play: the menu's shophouses, the fan drawn twice as often, its cost on Web/Android | ⚠️ not seen |
 
 ## 6. Challenge mode
 
@@ -3216,7 +3747,9 @@ are round, whatever the element's size, with no picture needed.
 - `PostVolume` (scene root): `Volume`, Global, Profile = `MenuPostProfile`.
 - The canvas: Render Mode *Screen Space – Camera*, Render Camera = `Main Camera`, Plane Distance 10.
 - `Backdrop` (canvas child, just after `Background` / `Ground`): `RawImage` (raycast off), `BackdropView` → Backdrop
-  Material = `M_Backdrop`.
+  Material = `M_Backdrop`. Since 8 Nov 2026 (D66) the main menu's `Diorama` picture sits just above it (the diorama
+  is already softened, and the backdrop's gradient over it washed it out), so on the main menu the backdrop shows only
+  when dioramas are off (section 5.29).
 - Every button's picture and every `Card`: `UiSoftShadow` → Shadowed Material = `M_UiShadowed` (Shape Auto, Corner Radius
   −1 = from the picture, Strength 1). The list-row prefabs `UI_AchievementRow`, `UI_LeaderboardRow`, `UI_CategoryCard`
   (root) and `UI_GuideCard` (its `Background`) have it on the prefab. `UI_Button` itself does not, because it is also
@@ -3247,7 +3780,8 @@ Now everything is saved in the scene and its assets:
   `Art/RenderTextures/RT_MenuBin_<Category>.renderTexture` (640 × 800, 4× MSAA, mipmaps). Each `MenuBinView`'s
   `Model` and `Shadow` RawImages show that texture. In Play, `MainMenuInstaller` → `MenuBinView.Show(stage)` →
   `ModelStage.AdoptRig(rig)`, which applies the toon style; nothing is created. The still picture (the bin's `Image`)
-  is saved switched off; it shows only with Menu 3D Bins off.
+  is saved switched off; it shows only with Menu 3D Bins off. Since 8 Nov 2026 the play field's bins have rigs too
+  (section 5.9, *Permanent bin rigs*), built by the same code (`BuildBinRig`).
 - **Lighting:** the main menu scene's own ambient light is set to `PlayFieldConfig.Ambient`, so Edit Mode is lit like
   Play. Edit Mode shows the models' own materials; the toon style is applied in Play.
 - **Soft UI shadows** also show in Edit Mode. `UiSoftShadow` runs in Edit Mode (`[ExecuteAlways]`) and gets the config
@@ -3391,7 +3925,8 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **323 tests, all passing on 4 Nov 2026** (after
+Run them from **Window → General → Test Runner → EditMode → Run All**. **330 tests, all passing on 8 Nov 2026**
+(the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
 
@@ -3404,6 +3939,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `SkillMultiplierTests` | 9 | the value for each number of hits (5 cases), an empty table, 0-point sorts don't use a sort, rounding, 1 or no sorts clears it |
 | `SkillCheckTests` | 6 | starts at 12 o'clock outside the zone; one turn per sweep and wrap-around; in the zone and just outside; the zone within its limits (2 rolls); a stopped check is never perfect |
 | `BinFillTests` | 6 | (D64) one item at a time, full at capacity; a full bin takes no more; fullness; capacity 0 never fills; emptying; a new capacity, and a negative one means off |
+| `DioramaConfigTests` | 3 | (D66) Web and Android get the light preset; Windows and the Editor the PC one; the light preset is cheaper (fewer draws, no bloom, no shadows) |
 | `FreezeChargeTests` | 7 | earning after 5 in a row, a mistake restarts, the maximum, using one and its countdown, one at a time, 0 = off; the meter's progress |
 | `SpawnPositionsTests` | 4 | inside the area, outside blocked areas, distance from other items, crowded fallback |
 | `StreakCounterTests` | 2 | grows on first tries, restarts on a retry or reset |
@@ -3422,7 +3958,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `EaseTests` | 4 | every easing curve starts at 0 and ends at 1; out-curves start fast, `InCubic` slow; `OutBack` overshoots a little |
 | `VisualEffectsTests` | 7 | (D60) no styles = none picked, an out-of-range pick kept inside the list; (D58) the picture scale with Sharper pictures on and off; toon shading off without a shader; the studio reflection's colours (ceiling brighter than floor, the set colours without soft boxes, white in the top soft box, opaque) |
 | `UiLookTests` | 6 | (D59) the shadow's shape choice, the corner radius (border as drawn, at most half the shorter side, 0 without a border), texture coordinates past a picture's edge, the blur in texture units; the config ships with the effects on and has no post-processing without a profile |
-| `ContentTests` | 36 | (D61–D65: Pixel Cel is in the list with its shader and a pixel size above 1, every pixel size at least 1, `M_PixelSample` and `M_LiquidFill` work; each level's bin capacity 0 / 4 / 6 (3 cases); Challenge's 8, Misses Fill Bins off, the full-bin and glow timings, `UI_Bin`'s glow, full tag, hold ring and sparkle wired, the five new text keys) (D60: the style templates work and live in ToonStyles, the pick is in the list; the main menu's four rigs, their render textures and the saved version text; every menu backdrop's saved material; no blank RawImage (a white box in Edit Mode); the folder layout) the real data (since 30 Oct also `PlayFieldConfig`'s values; since 3 Nov `VisualEffectsConfig`, its toon shader and the prefabs' shadows, and the menu look: the config and profile, the Systems slot, every menu scene's camera canvas, `MenuPostView` and `Backdrop`, the four menu bins): text in both languages, items and their pictures and 3D models, bins and their models and pictures, levels and their spawn settings, catalogs, Challenge facts, the rank titles (`RankConfig`: starts at 0, goes up, every title has text, 9 stars at most), keys in scenes; each level's skill check settings (3) |
+| `ContentTests` | 40 | (8 Nov, D66: the main menu's diorama rig, motion, texture, view material, post profile and config are saved and used; the FBX; the four diorama materials on a working `Recreo/3D/Diorama`; the Diorama3D layer; the diorama renderer has post-processing and is in the URP list; `RenderSettings.sun` left empty) (8 Nov, editor-first: Gameplay and Challenge each have four bin rigs, every BinView points at its rig and the scene uses the four `RT_PlayBin` textures, `HUD/FreezeButton` saved on (2 cases); Gameplay saves Level 1's background; the three list prefabs have a `CanvasGroup`) (D61–D65: Pixel Cel is in the list with its shader and a pixel size above 1, every pixel size at least 1, `M_PixelSample` and `M_LiquidFill` work; each level's bin capacity 0 / 4 / 6 (3 cases); Challenge's 8, Misses Fill Bins off, the full-bin and glow timings, `UI_Bin`'s glow, full tag, hold ring and sparkle wired, the five new text keys) (D60: the style templates work and live in ToonStyles, the pick is in the list; the main menu's four rigs, their render textures and the saved version text; every menu backdrop's saved material; no blank RawImage (a white box in Edit Mode); the folder layout) the real data (since 30 Oct also `PlayFieldConfig`'s values; since 3 Nov `VisualEffectsConfig`, its toon shader and the prefabs' shadows, and the menu look: the config and profile, the Systems slot, every menu scene's camera canvas, `MenuPostView` and `Backdrop`, the four menu bins): text in both languages, items and their pictures and 3D models, bins and their models and pictures, levels and their spawn settings, catalogs, Challenge facts, the rank titles (`RankConfig`: starts at 0, goes up, every title has text, 9 stars at most), keys in scenes; each level's skill check settings (3) |
 | `RankTitleTests` | 9 | the title at every boundary (0, 2/3, 5/6, 8/9), the rank goes up with each title, 9 stars at most |
 | `NicknameRulesTests` | 14 | valid nicknames; wrong lengths, empty and spaces only rejected; symbols rejected; trimming before the length check |
 | `LeaderboardTests` | 15 | order and rank; top 10; one row per nickname ignoring case; a worse or equal score ignored; both tie rules; 0 ignored; JSON round trip; damaged saves; joining (Journey not finished, no nickname, placed and saved, not placed and not saved) |
@@ -3505,6 +4041,16 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-13 | **Iteration 32: the logo sticker redesigned in Figma; the Diorama Viewer.** The sticker is a white rounded card with the bin's pictogram and its name on a coloured band (after the developer's reference pictures), exported from Figma; the name is written by the game on the band; the model's label is hidden behind it, in Play and in the saved rigs. New Editor window Recreo → Diorama Viewer shows a diorama with its real light. Sections 5.9 (*The logo sticker in play*, rewritten), 5.29 (*Looking at a diorama in the Editor*) | Changed: `PlayFieldConfig` (size 128, names on, Bin Name Offset removed), `BinView` (`FindModelLabel`, `ApplyLogoLayout`), `Editor/MenuLookTool.cs` (`BuildBinRig` label switch), `ContentTests`; new `Editor/DioramaViewerWindow.cs`, `Art/Bins/BinSticker_*.png` ×4; prefab `UI_Bin` (`Body/Logo/NameTag`); scenes Gameplay and Challenge (rigs rebuilt); `CategoryCatalog.asset`, `PlayFieldConfig.asset` | 351 / 351 tests; Edit Mode screenshot of the bins; the viewer captured lit. **Not seen in Play** |
+| 2026-11-13 | **D67: a big logo sticker on each play-field bin; the name tag off.** The logo is drawn by the UI on the bin's front (`Body/Logo`), about 156 units square instead of 88, and the small logo on the 3D model is hidden while it shows. Size, place and switches in the Sandbox (Items & 3D → Bin logo and name). Section 5.9 (*The logo sticker in play*) | Changed: `PlayFieldConfig` (five settings), `CategoryCatalog` (`binLogo`), `BinView` (`logo`, `nameTag`, `ApplyLogoLayout`, `Setup`), `Bins`, `ContentTests` (+1); prefab `UI_Bin` (new `Body/Logo`, `NameTag` off and moved); scenes Gameplay and Challenge (each bin's logo); `CategoryCatalog.asset` | 351 / 351 tests; Gameplay seen in Edit Mode (screenshots). **Not seen in Play** |
+| 2026-11-13 | **Iteration 30: Recreo → Tools → Render bin still pictures.** The four bin stills (How to Play cards, the menu without 3D) are rendered from the bin models by a menu command, in the selected toon style, and now show the redrawn logos. Section 5.9 (*Bin pictures*, *Bins v3*) | Changed: `Editor/MenuLookTool.cs` (`RenderBinStills`, `Unpremultiply`, `ConfigureBinCamera`), `ModelStage` (static `StyledCopy`, `SetToonGlobals`, `PictureScaleProperty`; `ToonCopy` calls `StyledCopy`), `ContentTests` (+1); the four `Art/Bins/Bin_*.png` | 350 / 350 tests; two pictures looked at, all four measured; no scene changed. The developer's test the same day: the fan is fine; the bin's name tag covers the logo (open) |
+| 2026-11-10 | **Iteration 29: clearer bin logos, the menu's floating parts, Refresh Boost.** The four logo pictures redrawn so each bin has its own silhouette; a contact sheet of the 12 bins. The menu diorama's 81 floating parts connected, its canopies fixed to the shop signs, two canopies under trees removed. Each diorama's look has Refresh Boost (Kitchen 2, for its fan). Sections 5.9 (*Logo pictures, version 2*), 5.29 (*The spinning fan*, *Iteration 29*) | Changed: `DioramaConfig` (`refreshBoost`, `RefreshFor`), `DioramaRig`, `DioramaConfigTests` (+2), `DioramaConfig.asset`, the four `BinLogo_*.png`, `Diorama_Menu.fbx` and .blend, `BlenderSource/Recreo3DAssets/Scripts/bin_logos.py`, `BlenderSource/Dioramas/build_menu_details.py`; new `BlenderSource/Dioramas/fix_menu_gaps.py`, `Renders/Bins_v3/`, `NextUpdate.md`; scene MainMenu (rig rebuilt). Archived: `Archive/2026-11-10_logos_v1/`, `Archive/Dioramas_v3/` | 349 / 349 tests; console without errors; Blender reports and pictures. **Nothing seen in Play. Not done: the four bin stills still show the first logos** |
+| 2026-11-10 | **Iteration 28: the developer's screenshot fixes, a spinning fan, a replaceable picture, bins v3, the black spot on items.** Scenery faults from seven screenshots rebuilt in Blender (all four dioramas); three new kit checks (`ground_report`, `floor_report`, `lean_report`). The kitchen's fan spins (Fan Speed) and its frame shows a dropped image, cropped to fit. Each bin has a picture logo, polish, and a dirty and a full model. Ink Depth Push in the two ink shaders removes black patches on thin shells. Sections 5.9 (*Bins v3*), 5.25 (*Ink Depth Push*), 5.28 (*Dirt*), 5.29 (*Iteration 28*, *Code*, *Debugging*, *How to test*) | Changed: `DioramaConfig`, `DioramaMotion`, `DioramaRig`, `Editor/MenuLookTool.cs`, `Editor/SandboxWindow.cs`, `Diorama.shader`, `ToonCelInk.shader`, `ToonPixelCel.shader`, `DioramaConfigTests`, `ContentTests`; `CategoryCatalog.asset`; scenes MainMenu, Gameplay, Challenge (rigs rebuilt). New: 8 bin FBX (`_Dirty`, `_Full`) and 4 `BinLogo_*.png`, `DIO_Photo` and `DIO_Leaves` materials, `BlenderSource/Dioramas/yard_props.py`, `Recreo3DAssets/recreo_bins_v3.blend`, `Scripts/bin_logos.py`, `Scripts/build_bins_v3.py`. Replaced: the 4 clean bin FBX, the 4 diorama FBX, the 4 bin stills. Archived: `Archive/Dioramas_v2/`, `Archive/2026-11-10_bins_v2/` | 347 / 347 tests; console without errors; Blender checks; Edit Mode pictures (logo, hinge, ink before and after). **Nothing seen in Play:** the developer asked to test it themselves |
+| 2026-11-08 | **D66: props that look like the real thing, connected and not clipping; the campus flags.** The kit gained lathe, tube, moulded-panel, boolean and placement tools (`place_on_ground`) and two checks (`clash_report`, `float_report`); new scooter, bicycle, car, plastic chair, bike hoop, banana and flag models (Malaysia, Melaka, Sabah); `kitchen_props.py` with about thirty items, each checked close up. The kitchen rebuilt at real size; the menu's, campus's and gotong-royong's vehicles, benches and chairs replaced (they had sunk 0.3–0.5 m); floating pieces fixed. Section 5.29 (*Props*, *Debugging*) | Changed: `BlenderSource/Dioramas/dio_kit.py`, `build_kitchen.py` (v2), `build_menu_details.py` (v2), `build_campus.py`, `build_gotongroyong.py`, `PROMPT_dioramas.md`; new `kitchen_props.py`, `build_campus_props.py`; the four .blend and FBX; scenes MainMenu and Gameplay (rigs rebuilt). The first versions archived in `Archive/Dioramas_v1/`. No code changed | 341 / 341 tests; Play: the three levels and the menu (screenshots); console clean; saved data unchanged. Not yet: the developer's review, Web/Android frame time |
+| 2026-11-08 | **D66: sharper dioramas, each diorama's look, the menu's bins in the scene, no visible edges.** Preset resolution (PC 2560 x 1440, Web/Android 1280 x 720), anti-aliasing and grass; saved pictures 1920 x 1080; eased tilt-shift. Per-diorama look: fog, sun, shadows, bloom, exposure, saturation, ink (Sandbox). The four bins modelled into the menu diorama (UI bins as the fallback). The menu's street widened with more shophouses; the kitchen closed in (ceiling, `DIO_NoShadow`); more props. Section 5.29 updated | Changed: `DioramaConfig` (`DioramaLook`, preset fields), `DioramaRig` (`ApplyResolution`, `ApplyLook`, grass), `Editor/MenuLookTool.cs`, `DioramaConfigTests`; scenes MainMenu, Gameplay; `DioramaConfig.asset`, `RT_Diorama_*`; new `DIO_NoShadow` materials, `BlenderSource/Dioramas/build_menu_details.py` | 341 / 341 tests; Play: the kitchen at 2560 x 1440, the menu with its bins in the scene (screenshots); console clean. Not yet: the developer's review, Web/Android |
+| 2026-11-08 | **D66 continued: the three level dioramas, fog, no overlapping faces.** Campus, kitchen and gotong-royong dioramas (built from scripts in `BlenderSource/Dioramas/`, about 105k–222k triangles, grass tufts, fuller tree canopies) behind Levels 1–3; `SceneryView` switches on only the current level's rig (the photo and tint are the fallback). Per-diorama fog in `DioramaConfig` (Sandbox → Visual Effects), applied by the rig through a MaterialPropertyBlock. Every diorama checked for overlapping faces (`dio_kit.zfight_report`) and fixed, the menu's included; trees with connected branches. Two fixes: the rig tool stripped the diorama layer from rigs saved off, and `ModelStage` tried to destroy hidden bins' saved textures on closing (both `GetComponentInParent(true)`). Section 5.29 updated | Changed: `SceneryView` (`levelDioramas`, `Show(level, sprite)`), `LevelFlowController`, `DioramaRig` (`ShowNow`, `dioramaName`, `ApplyFog`), `DioramaConfig` (`DioramaFog`, `FogFor`), `Diorama.shader` (no ink at width 0), `ModelStage.OnDestroy`, `Editor/MenuLookTool.cs` (Gameplay pictures, `DIO_Grass`, AspectRatioFitter, fog name, the culling fix), `DioramaConfigTests` (+6), `ContentTests` (+4). New: the level FBX, .blend and build scripts, `Art/Materials/Dioramas/<Name>/` (5 each), `RT_Diorama_<Name>`, `DioramaPost_<Name>`. Scenes: `Gameplay.unity` (three rigs, `Scenery/Diorama_<Name>`, photo and tint saved off), `MainMenu.unity` (rig rebuilt) | 340 / 340 tests. Each level rendered in Unity; Play: Levels 1–3 switched by `SceneryView`; no errors on leaving Play; saved data unchanged. Not yet: the developer's look, a full play-through of Levels 2–3, fog by eye, Web/Android frame time |
+| 2026-11-08 | **D66: 3D diorama backgrounds, the main menu first.** A detailed Blender diorama of a recycling corner in a Malaysian town (built by Claude through the Blender MCP, ~97k triangles) behind the main menu: its own camera drawn by hand 10 times a second (5 on Web/Android) into a 1280 × 720 HDR picture, a new toon shader with shadows, haze, wind and glow, its own renderer with bloom and colour grading, and a tilt-shift miniature blur and softening where it's shown. Saved rig, visible in Edit Mode; settings in Sandbox → Visual Effects. Rigs (diorama and menu bins) now redraw in Edit Mode when saving assets released their texture. New section 5.29; sections 2, 4.1, 15 updated | New: `Gameplay/View/DioramaRig.cs`, `DioramaMotion.cs`, `Data/DioramaConfig.cs` + asset, `Art/Shaders/Diorama.shader`, `DioramaView.shader`, `Art/Materials/M_DioramaView.mat`, `Art/Materials/Dioramas/Menu/*` (4), `Art/RenderTextures/RT_Diorama_Menu`, `Art/PostProcessing/DioramaPost_Menu`, `Art/Models/Dioramas/Diorama_Menu.fbx`, `Assets/Settings/RendererDiorama.asset`, `BlenderSource/Dioramas/Diorama_Menu.blend`, `BlenderSource/PROMPT_dioramas.md`, `DioramaConfigTests`. Changed: `Editor/MenuLookTool.cs` (Rebuild diorama rigs), `Editor/SandboxWindow.cs`, `ModelRig` (redraw when released), `ContentTests`; `MainMenu.unity` (rig, `Diorama` picture, Ground as fallback, culling masks), `UniversalRP.asset` (renderer list), TagManager (Diorama3D) | 330 / 330 tests. Edit Mode and Play checked (screenshots, read back). Not yet: the developer's look, the level dioramas, Web/Android frame time |
+| 2026-11-08 | **Editor-first fixes** (the developer's new rule in `CLAUDE.md`, and the four gaps an audit found). (1) **Permanent bin rigs in Gameplay and Challenge**: `ModelStage/BinRigs`, saved `RT_PlayBin_*` textures, `BinView` → Rig (adopted in Play, a rented slot only as a fallback); new tool Recreo → Tools → Rebuild play field bin rigs (open scene). (2) `HUD/FreezeButton` saved switched on in both scenes. (3) Gameplay's `Scenery/Picture` saves Level 1's background. (4) `UI_GuideCard` has its own `CanvasGroup`; `ListStagger` warns in the Editor if an item lacks one. No gameplay change. Sections 3.8, 4.1, 5.9, 5.10, 10.10, 15 updated | New: `Art/RenderTextures/RT_PlayBin_{Paper,PlasticMetal,Glass,General}.renderTexture`. Changed: `BinView` (`rig`), `ModelStage` (`AdoptRig` guard and comment), `ModelRig` (comment), `ListStagger`, `Editor/MenuLookTool.cs` (`RebuildPlayBinRigs`, shared `BuildBinRig`, `RigTexture` prefix), `ContentTests` (+3). Assets: `Gameplay.unity`, `Challenge.unity`, `UI_GuideCard.prefab` | 326 / 326 tests. Edit Mode screenshots of both scenes (3D bins, background, Freeze button). Play: no bin slot made, each bin on its rig with the toon style, the lid opens (110°), `SwapModel` works on a rig; Console clean |
 | 2026-11-04 | **Version 1.7** (Player Settings 1.7, Android code 8; the main menu's saved version text `v1.7`), committed and pushed as "Recreo v1.7" with D58–D65 | `ProjectSettings`, `MainMenu.unity` | 323 / 323 tests |
 | 2026-11-04 | **D65, after the developer's first test of D61–D64.** (1) **Selected style settings** in the Sandbox's Visual Effects tab: the picked style's Pixel Size and all its shader values, live in Play (`ModelStage.RefreshStyles`). (2) Pixel Cel's **Pixel Size 4 → 2** ("too pixelated"). (3) **Sharper pictures no longer blurs the pixel look:** blocks are measured in normal-size texels (`_RecreoItemTexel`, `_RecreoBinTexel`) instead of Pixel Size × the current Picture Scale, and the ink width is multiplied by each camera's picture scale (`_RecreoPictureScale`, set in `beginCameraRendering`). (4) **Full bins:** the fill no longer carries over to the next level (`BinFillController.Reset` empties the bins); only sorted items fill bins (**Misses Fill Bins**, off); capacities **0 / 4 / 6** and Challenge **8** (were 0 / 4 / 3 and 4). Sections 4.1, 5.25, 5.28, 15 updated | Changed: `ModelStage`, `ItemOutline.shader`, `PixelSample.shader`, `ToonPixelCel.shader`, `ToonCelInk.shader`, `Editor/SandboxWindow.cs`, `BinFillController`, `SortingController`, `ChallengeController`, `PlayFieldConfig`, `ChallengeConfig`, `ContentTests`; assets `VisualEffectsConfig`, `Level_3`, `ChallengeConfig` | 323 / 323 tests. Full bins checked in Play (Level 2, read back); the pixel look with Sharper pictures: switched off and on during Level 2, the item and bin blocks stayed the same size (bins pixel-identical in screenshots); a template change reached all 80 model copies in Play; the Sandbox section seen in a screenshot |
 | 2026-11-04 | **D61–D64** (the developer's requests). **D61:** a new default toon style, **Recreo Pixel Cel** (three tones, a limited palette, a crisp rim, ink), drawn in coarse pixels through the global `_RecreoPixelSize` (the style's new Pixel Size); ink outlines on the UI of every screen (`UiSoftShadow` marks 3–4, TMP outline on titles; `UiSoftShadow` on `UI_Button`; the decor tool run on Gameplay and Challenge). **D62:** the Freeze button is a circle that fills with icy liquid (`Recreo/UI/Liquid Fill`) and glows, shines (UIEffect) and sparkles (UI Particle) when ready; the ring was removed. **D63:** a red glow flashes on a wrong bin and the guide's hint is a green glow (`ModelGlowView`) instead of the yellow rectangle. **D64: full bins**: in Levels 2–3 and Challenge a bin fills after 4 / 3 / 4 items, refuses drops, and is emptied by a 0.5 s hold and one skill check round (game paused); a placeholder dirt tint until the dirty and full models exist. Packages installed: UIEffect, UI Particle, SoftMaskForUGUI, Unity Recorder. New sections 5.25–5.28; sections 2 (posterize, point sampling, press and hold, a ring from a signed distance), 3.3 (`BinFilled`, `BinEmptied`), 4.1, 5.22, 15 updated | New: `ToonPixelCel.shader`, `PixelSample.shader`, `LiquidFill.shader`, `M_PixelSample`, `M_LiquidFill`, `M_UiSparkle`, `TS_RecreoPixelCel`, `UI_SparkleBurst.prefab`, `ModelGlowView`, `BinFill`, `BinFillController`, `BinFillTests`. Changed: `VisualEffectsConfig`, `ModelStage`, `ItemOutline.shader`, `UiShadowed.shader`, `UiSoftShadow`, `UiTextShadow`, `UiLookConfig`, `MenuLookTool`, `HudView`, `FreezeController`, `BinView`, `Bins`, `SkillCheckPanelView`, `ItemFieldPresenter`, `SortingController`, `ChallengeController`, both installers, `LevelData`, `ChallengeConfig`, `PlayFieldConfig`, `CategoryCatalog`, `AudioConfig`, `GameAudio`, `GameplayEvents`, `TextKeys`, `ContentTests`; the string tables, `UI_Bin`, `UI_Button`, `UI_SkillCheckPanel`, Levels 1–3, Gameplay, Challenge, MainMenu | Compiles; **tests and Play checks not done yet** (the Editor closed as the test run started), so every new check is 🧪 or ⚠️. Malay strings are drafts |

@@ -44,8 +44,17 @@ namespace Recreo.Common
             var groups = new CanvasGroup[items.Count];
             for (var i = 0; i < items.Count; i++)
             {
+                // Each row or card prefab carries its own CanvasGroup (editor-first, 8 Nov 2026: UI_AchievementRow,
+                // UI_LeaderboardRow, UI_GuideCard). One is added here only as a fallback for a new list whose prefab
+                // lacks it, with a warning in the Editor so the prefab gets fixed.
                 groups[i] = items[i].GetComponent<CanvasGroup>();
-                if (groups[i] == null) groups[i] = items[i].gameObject.AddComponent<CanvasGroup>();
+                if (groups[i] == null)
+                {
+#if UNITY_EDITOR
+                    Debug.LogWarning($"ListStagger: '{items[i].name}' has no CanvasGroup; add one to its prefab.", items[i]);
+#endif
+                    groups[i] = items[i].gameObject.AddComponent<CanvasGroup>();
+                }
                 targets[i] = groups[i].alpha;
                 groups[i].alpha = 0f;
             }

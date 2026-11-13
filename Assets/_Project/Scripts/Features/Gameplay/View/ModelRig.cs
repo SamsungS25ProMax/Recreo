@@ -4,9 +4,10 @@ namespace Recreo.Gameplay
 {
     /// A permanent 3D model set-up made in the scene (D60): a model, the pivot it sits on, and an orthographic camera
     /// that draws it into a saved RenderTexture asset. Because all of it is saved, the picture shows in Edit Mode too.
-    /// The main menu's four bins use one each (Recreo → Tools → Rebuild main menu bin rigs makes them). In Play the
-    /// scene's ModelStage adopts it (ModelStage.AdoptRig), which gives it the toon style; nothing is created at run
-    /// time. The play field keeps renting slots from the stage, because its items are spawned at random.
+    /// The main menu's four bins use one each (Recreo → Tools → Rebuild main menu bin rigs makes them), and since
+    /// 8 Nov 2026 so do the four bins of Gameplay and Challenge (Recreo → Tools → Rebuild play field bin rigs). In Play
+    /// the scene's ModelStage adopts it (ModelStage.AdoptRig), which gives it the toon style; nothing is created at run
+    /// time. The play field's items still rent slots from the stage, because they are spawned at random.
     [ExecuteAlways]
     public class ModelRig : MonoBehaviour
     {
@@ -19,8 +20,20 @@ namespace Recreo.Gameplay
 #if UNITY_EDITOR
             if (Application.isPlaying) return;
             UnityEditor.EditorApplication.delayCall += RenderOnce;
+            UnityEditor.EditorApplication.update += RedrawIfReleased;
 #endif
         }
+
+#if UNITY_EDITOR
+        void OnDisable() => UnityEditor.EditorApplication.update -= RedrawIfReleased;
+
+        // Saving assets releases the saved render texture (its picture is lost); draw it again in Edit Mode (8 Nov 2026).
+        void RedrawIfReleased()
+        {
+            if (this == null || Application.isPlaying || texture == null || texture.IsCreated()) return;
+            RenderOnce();
+        }
+#endif
 
 #if UNITY_EDITOR
         void RenderOnce()

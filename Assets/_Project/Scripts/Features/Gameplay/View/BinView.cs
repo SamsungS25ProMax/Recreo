@@ -42,6 +42,8 @@ namespace Recreo.Gameplay
         [Header("3D bin (D48)")]
         [Tooltip("The scene's model stage. Empty = the flat coloured bin.")]
         [SerializeField] ModelStage stage;
+        [Tooltip("This bin's permanent 3D rig under the stage (ModelStage/BinRigs, 8 Nov 2026), so the 3D bin shows in Edit Mode too. Made by Recreo → Tools → Rebuild play field bin rigs. Empty = a slot is made in Play instead.")]
+        [SerializeField] ModelRig rig;
         [Tooltip("Shows the 3D bin's render texture, inside the body. Its size, and the lid's angle and timing, come from the stage's PlayFieldConfig.")]
         [SerializeField] RawImage model;
         [Tooltip("The soft shadow behind the 3D bin (Body/Shadow, D58). Optional.")]
@@ -57,6 +59,13 @@ namespace Recreo.Gameplay
         [Tooltip("A sparkle burst when the bin is emptied (a ParticleSystem under a UIParticle). Optional.")]
         [SerializeField] ParticleSystem emptiedBurst;
 
+        [Header("Logo and name (D67)")]
+        [Tooltip("The bin's picture logo, a big sticker on its front (Body/Logo). Its picture comes from the CategoryCatalog (Bin Logo); its size and place from the stage's PlayFieldConfig → Bin logo and name. Optional.")]
+        [SerializeField] Image logo;
+        [Tooltip("The white tag with the bin's name (NameTag). Shown only with PlayFieldConfig → Bin Name Tags on. Optional.")]
+        [SerializeField] RectTransform nameTag;
+
+        Transform modelLogo;
         Coroutine pulse;
         Coroutine floating;
         Coroutine bodyMotion;
@@ -95,14 +104,19 @@ namespace Recreo.Gameplay
         }
 
         /// binModel: the 3D bin for this category (CategoryCatalog); picture: its still picture. Without a stage or a
-        /// model the body shows the picture, or without one the flat sprite in the bin's colour.
-        public void Setup(string displayName, Color color, GameObject binModel = null, Sprite picture = null)
+        /// model the body shows the picture, or without one the flat sprite in the bin's colour. With a rig (8 Nov 2026)
+        /// the stage adopts the scene's saved rig, whose model is already this bin's; otherwise it makes a slot.
+        /// logoSprite (D67): the bin's picture logo for the sticker on its front; without one, or without 3D, no sticker.
+        public void Setup(string displayName, Color color, GameObject binModel = null, Sprite picture = null, Sprite logoSprite = null)
         {
             label.text = displayName;
+            if (logo != null && logoSprite != null) logo.sprite = logoSprite;
             var in3D = stage != null && binModel != null && model != null;
             if (in3D && slot == null)
             {
-                slot = stage.RentBin(binModel);
+                // The scene's saved rig (editor-first, 8 Nov 2026); a slot made in Play only if the rig is missing.
+                if (rig != null) slot = stage.AdoptRig(rig);
+                if (slot == null) slot = stage.RentBin(binModel);
                 cleanModel = binModel;
                 shownModel = binModel;
                 model.texture = slot.Texture;
@@ -111,8 +125,10 @@ namespace Recreo.Gameplay
                 if (lidHinge != null) lidClosed = lidHinge.localRotation;
                 if (shadow != null) shadow.UseStage(stage);
                 if (glow != null) glow.UseStage(stage);
+                modelLogo = FindModelLabel();
             }
             if (model != null) model.gameObject.SetActive(in3D);
+            ApplyLogoLayout();
             // The body stays as the drop target (an invisible image still catches the drop); the 3D bin is drawn on it.
             if (in3D) body.color = new Color(1f, 1f, 1f, 0f);
             else if (picture != null)
@@ -242,8 +258,48 @@ namespace Recreo.Gameplay
             if (holdRing != null) holdRing.gameObject.SetActive(false);
         }
 
+        // The part of the 3D bin that the sticker replaces: the whole label (<NAME>_Label: the panel, with its frame and
+        // its small logo as children), so the sticker sits on the plain front of the bin. A model without a label
+        // object gives its small logo instead.
+        Transform FindModelLabel()
+        {
+            if (slot == null) return null;
+            var part = slot.FindPart("Label");
+            if (part == null) part = slot.FindPart("Logo");
+            return part;
+        }
+
+        // D67: the logo sticker follows PlayFieldConfig → Bin logo and name. Called every frame, so a change in the
+        // Sandbox shows at once; it only writes when something differs. The sticker is a white card with the bin's
+        // picture and a coloured band (designed in Figma, 13 Nov 2026); the name tag is a child of the sticker, anchored
+        // over that band, so it moves and grows with it. With the sticker on, the label on the 3D model is hidden, so
+        // the card sits on the plain front of the bin. Without a stage (a flat bin) the prefab's own layout is kept.
+        void ApplyLogoLayout()
+        {
+            var config = stage != null ? stage.Config : null;
+            var sticker = (config == null || config.BinLogoSticker) && logo != null && logo.sprite != null;
+            if (logo != null)
+            {
+                if (logo.gameObject.activeSelf != sticker) logo.gameObject.SetActive(sticker);
+                if (sticker && config != null)
+                {
+                    var size = Vector2.one * config.BinLogoSize;
+                    var rt = logo.rectTransform;
+                    if (rt.sizeDelta != size) rt.sizeDelta = size;
+                    if (rt.anchoredPosition != config.BinLogoOffset) rt.anchoredPosition = config.BinLogoOffset;
+                }
+            }
+            if (modelLogo != null && modelLogo.gameObject.activeSelf == sticker) modelLogo.gameObject.SetActive(!sticker);
+            if (nameTag != null)
+            {
+                var named = config == null || config.BinNameTags;
+                if (nameTag.gameObject.activeSelf != named) nameTag.gameObject.SetActive(named);
+            }
+        }
+
         void Update()
         {
+            ApplyLogoLayout();
             if (fullTag != null && full)
             {
                 tagTime += Time.unscaledDeltaTime;
@@ -297,6 +353,8 @@ namespace Recreo.Gameplay
                 lidHinge = slot.FindPart("LidHinge");
                 if (lidHinge != null) lidClosed = lidHinge.localRotation;
                 lidOpenAmount = 0f;
+                modelLogo = FindModelLabel(); // the new model has its own label (D67)
+                ApplyLogoLayout();
             }
             var hasArt = shownModel != null && shownModel != cleanModel;
             if (model != null)

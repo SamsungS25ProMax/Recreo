@@ -776,6 +776,75 @@ which is normal for Blender FBX. Re-imported all four to check: lids and titles 
 Not changed (developer to decide): the white titles are hard to read on the light labels (PAPER, PLASTIC & METAL);
 the old `Bin_GENERAL.fbx` in the main folder and `recreo_bins.blend` are from the first session and out of date.
 
+### Bins v3 (`recreo_bins_v3.blend`, built and exported 2026-11-10)
+
+The developer asked (8 Nov) to "update the bin in blender for all bin asset that needed, and make sure there is nothing
+wrong with it", and chose (10 Nov) the full set: logos, polish, and a dirty and a full version of each bin, with the
+logo as an image on the label. Claude added the parts through the Blender MCP in a copy of v2; `recreo_bins_v2.blend`
+is untouched. The developer checks the result. Brief: `BlenderSource/PROMPT_bins_v3_logos_dirty_full.md`.
+
+**Kept from v2:** every object name and `<NAME>_` prefix, the hierarchy, `<NAME>_LidHinge` and its place, the `lid_open`
+driver, the size, the body and label colours, matte materials.
+
+**Scripts (`Scripts/`):**
+- `bin_logos.py`: each logo as a list of flat convex shapes in a unit square (`LOGOS`), the ink colour per bin (`INK`),
+  and `draw(name, bg, path)`, which paints the shapes into a 512 × 512 PNG on the label's own colour.
+- `build_bins_v3.py`: `build_bin(name)` adds the new parts to one bin; `export_bin(name, variant)` and `export_all()`
+  write the FBX. Each Blender MCP call starts with an empty namespace, so run the script and the export in the same
+  call.
+
+**New parts on every bin:**
+
+| Objects | What |
+|---|---|
+| `<NAME>_Logo` | A 0.30 m square just in front of the label's upper part, with UVs, on the material `Bin_<NAME>_Logo`, whose image is `Textures/BinLogo_<NAME>.png`. No words. PAPER: two sheets; PLASTIC_METAL: a bottle and a can; GLASS: a bottle and a jar; GENERAL: a tied rubbish bag. The three recyclable bins also carry the three recycling arrows |
+| `<NAME>_V3_*` | Polish: a frame round the label, a hub cap and lugs on each wheel, a hinge bar, a darker lid rim, a band round the body |
+| `<NAME>_Dirt_*` | Dirty version: drips from under the lid, grime round the base and wheels, smudges on the label, blotches on the lid, as thin dark matte shapes (not a texture, so they stay readable in the game's pixel style) |
+| `<NAME>_Full_*` | Full version: a black liner over the rim, a heap, and rubbish that suits the bin (crumpled paper and a box corner; bottles and cans; glass bottles; tied bags) |
+
+In the .blend the dirt and full objects are hidden in the viewport; the export shows what each version needs.
+
+**Export (`FBX/Bins_v3/`, 12 files):** `Bin_<NAME>.fbx` (clean), `Bin_<NAME>_Dirty.fbx`, `Bin_<NAME>_Full.fbx`.
+- `bake_space_transform` off (as v2), `path_mode` STRIP, so the FBX looks for `BinLogo_<NAME>.png` next to itself.
+- The title text is not exported (the game hid it and shows its own name tag).
+- The full version is exported with `lid_open` = 20 / 110, so its lid rests open about 20°; the game reads the lid's
+  rest angle from the model.
+- Faces: 2,623 (clean), 2,664 (dirty), 3,181 to 3,527 (full).
+
+**In Unity:** the 12 FBX and the four PNG are in `Assets/_Project/Art/Models/Bins/` (the clean bins kept their file
+names); the v2 FBX and the old stills are in `Archive/2026-11-10_bins_v2/`. `CategoryCatalog.asset` has the dirty and
+full model of each bin. To change a logo later, overwrite the PNG in Unity's folder; Blender is not needed.
+
+**The menu background** (`Dioramas/Diorama_Menu.blend`) has its own copies of the v3 clean bins, with the same logo
+shapes as coloured geometry (that scene uses no image textures; `build_menu_details.py` reads `bin_logos.LOGOS`).
+
+**Checked:** hinge name and lid parenting, root at the origin, size unchanged, the logo readable at the game's bin size
+(the first drawings read small: the shapes were scaled up and the square enlarged), the logo's picture and the full
+bin's −20° hinge read back in Unity. **Not seen:** the bins in a running level (the developer tests them).
+
+**Logo pictures, version 2 (the same day, Iteration 29).** The developer: "The bin logo should be easy for player to
+recognize." The first Plastic & Metal and Glass pictures were both a dark bottle with a white label beside a round
+container. Redrawn in `Scripts/bin_logos.py` (the first version of the script and its four PNGs are in
+`Archive/2026-11-10_logos_v1/`):
+
+| Bin | Picture |
+|---|---|
+| PAPER | Two sheets (kept) |
+| PLASTIC_METAL | A fat ribbed water bottle with a wide screw cap; a drink can with an oval top, a ring pull and a shine |
+| GLASS | A slim long-necked bottle and a jar with a lid, both with white shine streaks (not a drinking glass: those are not collected with bottles and jars) |
+| GENERAL | A tied rubbish bag and an apple core; no arrows |
+
+The recycling symbol (`arrows`) is now three thick arrows chasing clockwise round a triangle, a quarter bigger. Only
+the PNGs changed (`Textures/BinLogo_<NAME>.png`, copied to Unity's `Art/Models/Bins/`); the FBX were not exported
+again. To redraw: change the shapes, then in Blender, with `recreo_bins_v3.blend` open, call
+`bin_logos.draw(name, bg, path)` for each bin, where `bg` is the label's colour (the first pixel of the current PNG:
+PAPER 0.4235, 0.7686, 0.9647; PLASTIC_METAL 0.9922, 0.9451, 0.349; GLASS 0.349, 0.8078, 0.6275; GENERAL 0.5373,
+0.6667, 0.7686), and save the file. Shapes must be convex (the painter fills convex shapes only); cut a hollow with
+a shape in the `'bg'` colour, as the apple core's bites are.
+
+**Contact sheet (Iteration 29):** `Renders/Bins_v3/Bin_<NAME>.png`, `_Dirty.png`, `_Full.png` (384 × 480, Workbench,
+the title hidden) and `Bins_v3_ContactSheet.png` (columns: the four bins; rows: clean, dirty, full).
+
 ## 9. Diamond sword (`D:\Blender Asset\FunProject\diamond_sword.blend`) ✅ 2026-10-23
 
 Practice piece from a reference image (teal-to-green crystal blade), not for Recreo. Root `Diamond_Sword`:
@@ -814,6 +883,7 @@ colour ramp on generated Z. No camera or lights in that scene.
 - ✅ Bins: labels changed to Paper, Plastic & Metal, Glass, General Waste in `recreo_bins_v2.blend` (2026-10-23).
 - ⬜ Bins: Malay labels or a bilingual/icon version? Darker grey for General Waste? Re-export the FBX from v2?
 - ⬜ Crushed-can frames for the correct-drop reward.
+- 🔍 Bins v3 (logos, polish, dirty, full) built 2026-11-10 (§8, *Bins v3*): the developer reviews them in the game.
 
 ## 12. Item swap after the supervisor's content check (2026-10-24, D42)
 

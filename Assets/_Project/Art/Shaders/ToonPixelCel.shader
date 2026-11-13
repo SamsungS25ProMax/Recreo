@@ -26,6 +26,7 @@ Shader "Recreo/3D/Pixel Cel"
         _RimWidth ("Rim Width", Range(0.02, 0.6)) = 0.18
         _Highlight ("Highlight", Range(0, 1)) = 0.4
         _OutlineWidth ("Ink Width (pixels)", Range(0, 16)) = 5
+        _InkDepthPush ("Ink Depth Push (x ink width)", Range(0, 6)) = 2
         _OutlineColor ("Ink Colour", Color) = (0.1, 0.08, 0.11, 1)
 
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.5
@@ -65,6 +66,7 @@ Shader "Recreo/3D/Pixel Cel"
             half _RimWidth;
             half _Highlight;
             half _OutlineWidth;
+            half _InkDepthPush;
             half4 _OutlineColor;
             half _Cutoff;
             half _AlphaClip;
@@ -226,7 +228,17 @@ Shader "Recreo/3D/Pixel Cel"
                 float2 direction = len > 1e-5 ? normalCS / len : float2(0, 0);
                 // _ScreenParams.xy is the size of the picture being drawn, so the width is in its pixels (of a
                 // normal-size picture: times the picture scale).
-                positionCS.xy += direction * (_OutlineWidth * max(_RecreoPictureScale, 1.0) * 2.0 / _ScreenParams.xy) * positionCS.w;
+                float2 offsetCS = direction * (_OutlineWidth * max(_RecreoPictureScale, 1.0) * 2.0 / _ScreenParams.xy) * positionCS.w;
+                positionCS.xy += offsetCS;
+                // The ink is also pushed away from the camera, by _InkDepthPush times its own width (10 Nov 2026). A thin
+                // two-sided shell (a paper label, a tray) has an inner side that counts as a back face on the near side
+                // of the model, so it is inked too; moved sideways by the ink's width it came out in front of the outer
+                // side as a black spike. Pushed back, it stays behind. The outline round the model is not affected.
+                float2 offsetVS = offsetCS / float2(UNITY_MATRIX_P[0][0], abs(UNITY_MATRIX_P[1][1]));
+                float3 positionVS = TransformWorldToView(TransformObjectToWorld(input.positionOS.xyz));
+                positionVS.z -= length(offsetVS) * _InkDepthPush;
+                float4 pushedCS = TransformWViewToHClip(positionVS);
+                positionCS.z = pushedCS.z / pushedCS.w * positionCS.w;
                 o.positionCS = positionCS;
                 return o;
             }

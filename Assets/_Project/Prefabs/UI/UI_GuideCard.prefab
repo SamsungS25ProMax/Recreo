@@ -317,6 +317,7 @@ GameObject:
   - component: {fileID: 7547998262350781450}
   - component: {fileID: 931042651797011240}
   - component: {fileID: 8128251867409901618}
+  - component: {fileID: 1118839251126455502}
   m_Layer: 0
   m_Name: UI_GuideCard
   m_TagString: Untagged
@@ -446,6 +447,18 @@ MonoBehaviour:
   tooltip: {fileID: 0}
   pulseAmount: 0.06
   pulseSeconds: 0.6
+--- !u!225 &1118839251126455502
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7423810431128759493}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7736817522390461179
 GameObject:
   m_ObjectHideFlags: 0

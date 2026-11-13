@@ -164,6 +164,16 @@ namespace Recreo.Data
         [Tooltip("A bin swaps to its dirty model (if it has one) from this share full.")]
         [SerializeField, Range(0f, 1f)] float dirtyModelFrom = 0.5f;
 
+        [Header("Bin logo and name (D67)")]
+        [Tooltip("On: each bin shows its logo sticker on its front (a white card with the bin's picture and, on a coloured band, its name; the image is CategoryCatalog → Bin Logo, designed in Figma), and the label on the 3D model is hidden. Off: only the small logo on the model's label.")]
+        [SerializeField] bool binLogoSticker = true;
+        [Tooltip("The sticker's width and height on screen, in the canvas's units (the bin's front is about 150 wide and 160 high above the screen's bottom edge). Bigger = easier to recognise; above about 150 it covers the whole front of the bin.")]
+        [SerializeField, Range(60f, 300f)] float binLogoSize = 128f;
+        [Tooltip("Where the sticker's middle sits, from the bin's middle (x to the right, y up). The bin's lower part is below the screen's edge, so a lower value hides the sticker's bottom.")]
+        [SerializeField] Vector2 binLogoOffset = new(0f, 13f);
+        [Tooltip("On: the bin's name is written on the sticker's coloured band, in the player's language. Off: the band stays empty.")]
+        [SerializeField] bool binNameTags = true;
+
         [Header("Rescue a missed item (D54)")]
         [Tooltip("How long a missed item can be tapped to rescue it, from when it runs out (game time). It holds still long enough for this even with Reduce animations.")]
         [SerializeField, Range(0.3f, 3f)] float rescueWindowSeconds = 1.1f;
@@ -253,6 +263,10 @@ namespace Recreo.Data
         public Color DirtColor => dirtColor;
         public float MaxDirt => maxDirt;
         public float DirtyModelFrom => dirtyModelFrom;
+        public bool BinLogoSticker => binLogoSticker;
+        public float BinLogoSize => Mathf.Clamp(binLogoSize, 60f, 300f);
+        public Vector2 BinLogoOffset => binLogoOffset;
+        public bool BinNameTags => binNameTags;
         public float RescueWindowSeconds => rescueWindowSeconds;
         public float RescueLifetimeSeconds => rescueLifetimeSeconds;
 

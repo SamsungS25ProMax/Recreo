@@ -129,7 +129,7 @@ namespace Recreo.Gameplay
             foreach (var bin in bins) bin.SetVisible(data.Categories.Contains(bin.Category));
             hud.ShowLevel(text.Format(TextKeys.HudLevel, data.LevelNumber));
             hud.ShowSetting(string.IsNullOrEmpty(data.SettingKey) ? null : text.Get(data.SettingKey));
-            scenery.Show(data.Background);
+            scenery.Show(data.LevelNumber, data.Background);
             score.Reset();
             timers.Begin(new LevelTimer(data.TimeLimitSeconds));
 

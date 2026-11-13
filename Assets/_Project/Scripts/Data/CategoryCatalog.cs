@@ -22,8 +22,11 @@ namespace Recreo.Data
             [SerializeField] GameObject binModelDirty;
             [Tooltip("D64: the bin's full version (FBX), shown while it is full. Empty = the dirty or clean bin, tinted.")]
             [SerializeField] GameObject binModelFull;
+            [Tooltip("D67: the bin's picture logo (Art/Models/Bins/BinLogo_<NAME>.png, the same image the 3D model's label uses), shown in play as a big sticker on the bin's front. Its size: PlayFieldConfig → Bin logo and name.")]
+            [SerializeField] Sprite binLogo;
 
             public WasteCategory Category => category;
+            public Sprite BinLogo => binLogo;
             public GameObject BinModelDirty => binModelDirty;
             public GameObject BinModelFull => binModelFull;
             public Color BinColor => binColor;

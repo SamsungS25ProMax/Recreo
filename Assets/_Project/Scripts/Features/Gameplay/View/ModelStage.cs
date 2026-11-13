@@ -80,7 +80,7 @@ namespace Recreo.Gameplay
         static readonly int PixelSizeId = Shader.PropertyToID("_RecreoPixelSize");
         static readonly int ItemTexelId = Shader.PropertyToID("_RecreoItemTexel");
         static readonly int BinTexelId = Shader.PropertyToID("_RecreoBinTexel");
-        static readonly int PictureScaleId = Shader.PropertyToID("_RecreoPictureScale");
+        static readonly int PictureScaleId = Shader.PropertyToID(PictureScaleProperty);
 
         // Raised by RefreshStyles (the Sandbox, after a style's template material changed): every stage then makes its
         // toon copies again, so a template's new values show at once.
@@ -162,12 +162,7 @@ namespace Recreo.Gameplay
         void ApplyLook(bool force)
         {
             // Toon shading: the shader's values are global, so one call reaches every model.
-            Shader.SetGlobalFloat(ToonBandsId, effects.ToonBands);
-            Shader.SetGlobalFloat(BandSoftnessId, effects.BandSoftness);
-            Shader.SetGlobalFloat(HighlightId, effects.HighlightStrength);
-            Shader.SetGlobalFloat(RimId, effects.RimStrength);
-            Shader.SetGlobalFloat(RimWidthId, effects.RimWidth);
-            Shader.SetGlobalColor(RimColorId, effects.RimColor);
+            SetToonGlobals(effects);
             // The intentional low resolution (D61): the pictures' UI shaders read them in blocks of this many texels of a
             // normal-size picture. The block's size in the picture (UV) comes from the normal texture sizes, not from
             // each render texture's own size, so a picture drawn bigger (Sharper pictures, even one switched on during
@@ -286,7 +281,18 @@ namespace Recreo.Gameplay
             if (own == null) return null;
             var styleIndex = effects.SelectedStyleIndex;
             if (toonCopies.TryGetValue((styleIndex, own), out var copy)) return copy;
+            copy = StyledCopy(effects, own);
+            toonCopies[(styleIndex, own)] = copy;
+            return copy;
+        }
 
+        /// A new copy of a model's material in the selected toon style (the rules are in the comment above ToonCopy).
+        /// Static, and without the stage's cache, so the Editor's still-picture tool (Recreo → Tools → Render bin still
+        /// pictures, 13 Nov 2026) styles a bin exactly as the game does. The caller owns the copy and destroys it.
+        public static Material StyledCopy(VisualEffectsConfig effects, Material own)
+        {
+            if (effects == null || own == null) return null;
+            Material copy;
             var style = effects.SelectedStyle;
             var seeThrough = own.renderQueue >= 2500 || (own.HasProperty("_Surface") && own.GetFloat("_Surface") > 0.5f);
             if (style == null || style.Template == null || (seeThrough && !style.SupportsTransparency))
@@ -316,9 +322,24 @@ namespace Recreo.Gameplay
                 foreach (var name in style.ColorProperties)
                     if (copy.HasProperty(name)) copy.SetColor(name, colour);
             }
-            toonCopies[(styleIndex, own)] = copy;
             return copy;
         }
+
+        /// The toon shaders' shared values (global shader values, so one call reaches every model). Static so the
+        /// Editor's still-picture tool can set them outside Play.
+        public static void SetToonGlobals(VisualEffectsConfig effects)
+        {
+            Shader.SetGlobalFloat(ToonBandsId, effects.ToonBands);
+            Shader.SetGlobalFloat(BandSoftnessId, effects.BandSoftness);
+            Shader.SetGlobalFloat(HighlightId, effects.HighlightStrength);
+            Shader.SetGlobalFloat(RimId, effects.RimStrength);
+            Shader.SetGlobalFloat(RimWidthId, effects.RimWidth);
+            Shader.SetGlobalColor(RimColorId, effects.RimColor);
+        }
+
+        /// The name of the global value that keeps ink outlines the same width in a picture drawn bigger or smaller
+        /// than the play field's (each camera's own scale; see OnBeginCamera).
+        public const string PictureScaleProperty = "_RecreoPictureScale";
 
         // CopyPropertiesFromMaterial also resets every value the model's own material doesn't have (the style's tones,
         // palette, rim, ink) to the shader's defaults, so those are put back from the template: the template's values
@@ -352,12 +373,13 @@ namespace Recreo.Gameplay
             }
         }
 
-        /// Takes in a permanent model rig made in the scene (D60: the main menu's bins), so it gets the toon style and
-        /// its lid can be found like a rented bin's. Nothing is created: the rig's camera, model and render texture
+        /// Takes in a permanent model rig made in the scene (D60: the main menu's bins; since 8 Nov 2026 also the play
+        /// field's bins), so it gets the toon style and its lid can be found like a rented bin's (and SwapModel can give
+        /// it the dirty or full model). Null if the rig is incomplete (no camera, pivot, model or texture). Nothing is created: the rig's camera, model and render texture
         /// are scene objects and assets.
         public ModelSlot AdoptRig(ModelRig rig)
         {
-            if (rig == null || rig.Camera == null || rig.Pivot == null || rig.Model == null) return null;
+            if (rig == null || rig.Camera == null || rig.Pivot == null || rig.Model == null || rig.Texture == null) return null;
 
             var pixelScale = rig.Texture != null && config.BinTextureSize.x > 0
                 ? (float)rig.Texture.width / config.BinTextureSize.x
@@ -581,7 +603,8 @@ namespace Recreo.Gameplay
             foreach (var cam in GetComponentsInChildren<Camera>(true))
             {
                 // A permanent rig's render texture is a saved asset (D60): keep it.
-                if (cam.targetTexture == null || cam.GetComponentInParent<ModelRig>() != null) continue;
+                // (true): a rig switched off (a bin the level hides) is still a rig.
+                if (cam.targetTexture == null || cam.GetComponentInParent<ModelRig>(true) != null) continue;
                 var texture = cam.targetTexture;
                 cam.targetTexture = null;
                 texture.Release();

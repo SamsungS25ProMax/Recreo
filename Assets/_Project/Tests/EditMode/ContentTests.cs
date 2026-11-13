@@ -201,6 +201,68 @@ namespace Recreo.Tests
             }
         }
 
+        // Bins v3 (10 Nov 2026): each bin has a dirty and a full model (D64 shows them as it fills), each with the lid
+        // hinge the game opens, and a logo: an image on the label, kept next to the models so it can be swapped.
+        [Test]
+        public void EveryBin_HasItsDirtyAndFullModels_AndALogo()
+        {
+            var catalog = LoadAll<CategoryCatalog>(ConfigFolder).Single();
+            foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
+            {
+                var entry = catalog.Get(category);
+                foreach (var model in new[] { entry.BinModel, entry.BinModelDirty, entry.BinModelFull })
+                {
+                    Assert.IsNotNull(model, $"{category} is missing a bin model (clean, dirty or full).");
+                    var parts = model.GetComponentsInChildren<UnityEngine.Transform>(true);
+                    Assert.IsTrue(parts.Any(t => t.name.EndsWith("_LidHinge")), $"{model.name} has no LidHinge (the lid couldn't open).");
+                    var logo = model.GetComponentsInChildren<UnityEngine.Renderer>(true).FirstOrDefault(r => r.name.EndsWith("_Logo"));
+                    Assert.IsNotNull(logo, $"{model.name} has no logo on its label.");
+                    Assert.IsNotNull(logo.sharedMaterial.mainTexture, $"{model.name}'s logo has no image (BinLogo_*.png next to the model).");
+                }
+            }
+        }
+
+        // 13 Nov 2026: the still pictures of the bins (How to Play cards, the menu without 3D) are made by Recreo →
+        // Tools → Render bin still pictures, which overwrites the PNG behind each category's Bin Picture.
+        [Test]
+        public void EveryBin_HasAStillPicture_TheToolCanRenderAgain()
+        {
+            var catalog = LoadAll<CategoryCatalog>(ConfigFolder).Single();
+            foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
+            {
+                var picture = catalog.Get(category).BinPicture;
+                Assert.IsNotNull(picture, $"{category} has no Bin Picture.");
+                StringAssert.EndsWith(".png", UnityEditor.AssetDatabase.GetAssetPath(picture), $"{category}'s Bin Picture is not a PNG file.");
+                Assert.AreEqual(512, picture.texture.width, $"{category}'s still picture is not 512 wide.");
+                Assert.AreEqual(512, picture.texture.height, $"{category}'s still picture is not 512 high.");
+            }
+        }
+
+        // D67 (13 Nov 2026): in play each bin shows its picture logo as a big sticker on its front, and the name tag is
+        // off; both are settings in PlayFieldConfig, and the bins saved in the scenes already carry their own logo.
+        [Test]
+        public void TheBinLogoSticker_IsSetUp_InTheCatalogThePrefabAndTheScenes()
+        {
+            var catalog = LoadAll<CategoryCatalog>(ConfigFolder).Single();
+            foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
+                Assert.IsNotNull(catalog.Get(category).BinLogo, $"{category} has no Bin Logo (CategoryCatalog).");
+
+            var look = LoadAll<PlayFieldConfig>(ConfigFolder).Single();
+            Assert.IsTrue(look.BinLogoSticker, "the logo sticker is on");
+            Assert.IsTrue(look.BinNameTags, "the bin's name is written on the sticker's band");
+            Assert.That(look.BinLogoSize, Is.InRange(100f, 160f), "big enough to recognise, not wider than the bin");
+
+            var bin = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_Bin.prefab");
+            var view = new SerializedObject(bin.GetComponentInChildren<Gameplay.BinView>(true));
+            foreach (var field in new[] { "logo", "nameTag" })
+                Assert.IsNotNull(view.FindProperty(field).objectReferenceValue, $"UI_Bin → BinView → {field} is empty.");
+            var sticker = view.FindProperty("logo").objectReferenceValue as UnityEngine.UI.Image;
+            Assert.IsNotNull(sticker.sprite, "UI_Bin's Logo has no picture (it would draw a white box in Edit Mode).");
+            Assert.IsFalse(sticker.raycastTarget, "the sticker must not catch the drop meant for the bin");
+            var nameTag = view.FindProperty("nameTag").objectReferenceValue as UnityEngine.RectTransform;
+            Assert.AreSame(sticker.transform, nameTag.parent, "the name tag sits on the sticker's band (a child of Body/Logo)");
+        }
+
         [Test]
         public void EveryItem_IsInExactlyOneLevel()
         {
@@ -375,6 +437,128 @@ namespace Recreo.Tests
             foreach (var key in new[] { TextKeys.BinFullTag, TextKeys.BinEmptyTitle, TextKeys.BinEmptied, TextKeys.BinStillFull,
                          TextKeys.FeedbackBinFull })
                 AssertKeyInBothTables(key);
+        }
+
+        // D66: the main menu's diorama is saved and wired, and its pieces exist and work.
+        [Test]
+        public void MainMenu_HasItsDioramaRig_AndItsAssetsWork()
+        {
+            static string ScriptGuid(string script) =>
+                AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets($"t:MonoScript {script}")
+                    .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
+            var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains(ScriptGuid("DioramaRig"), menu, "The main menu has no DioramaRig (Recreo → Tools → Rebuild diorama rigs).");
+            StringAssert.Contains(ScriptGuid("DioramaMotion"), menu, "The main menu's diorama has no DioramaMotion.");
+            foreach (var path in new[]
+                     {
+                         "Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture",
+                         "Assets/_Project/Art/Materials/M_DioramaView.mat",
+                         "Assets/_Project/Art/PostProcessing/DioramaPost_Menu.asset",
+                         "Assets/_Project/Data/Config/DioramaConfig.asset",
+                     })
+            {
+                Assert.IsTrue(File.Exists(path), $"{path} is missing.");
+                StringAssert.Contains(AssetDatabase.AssetPathToGUID(path), menu, $"The main menu doesn't use {path}.");
+            }
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Art/Models/Dioramas/Diorama_Menu.fbx"),
+                "Diorama_Menu.fbx is missing (exported from BlenderSource/Dioramas/Diorama_Menu.blend).");
+            foreach (var kind in new[] { "DIO_Solid", "DIO_Foliage", "DIO_Glow", "DIO_Sky" })
+            {
+                var material = AssetDatabase.LoadAssetAtPath<UnityEngine.Material>($"Assets/_Project/Art/Materials/Dioramas/Menu/{kind}.mat");
+                Assert.IsNotNull(material, $"{kind} is missing.");
+                Assert.AreEqual("Recreo/3D/Diorama", material.shader.name, $"{kind} isn't on the diorama shader.");
+                Assert.IsTrue(material.shader.isSupported, $"{kind}'s shader doesn't work.");
+            }
+            Assert.IsTrue(AssetDatabase.LoadAssetAtPath<UnityEngine.Material>("Assets/_Project/Art/Materials/M_DioramaView.mat").shader.isSupported);
+            Assert.GreaterOrEqual(UnityEngine.LayerMask.NameToLayer("Diorama3D"), 8, "The Diorama3D layer is missing.");
+            var renderer = File.ReadAllText("Assets/Settings/RendererDiorama.asset");
+            Assert.IsFalse(Regex.IsMatch(renderer, @"postProcessData: \{fileID: 0\}"), "The diorama renderer has no post-processing data (no bloom).");
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/Settings/RendererDiorama.asset"),
+                File.ReadAllText("Assets/Settings/UniversalRP.asset"), "The diorama renderer isn't in the URP asset's list.");
+            StringAssert.Contains("m_Sun: {fileID: 0}", menu, "The main menu should leave RenderSettings.sun empty (as committed).");
+        }
+
+        // D66: each level's 3D diorama is saved in Gameplay with its own assets, and SceneryView knows it by level.
+        [TestCase("Campus")]
+        [TestCase("Kitchen")]
+        [TestCase("GotongRoyong")]
+        public void Gameplay_HasEachLevelsDiorama_AndItsAssetsWork(string name)
+        {
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>($"Assets/_Project/Art/Models/Dioramas/Diorama_{name}.fbx"),
+                $"Diorama_{name}.fbx is missing (exported from BlenderSource/Dioramas/Diorama_{name}.blend).");
+            foreach (var path in new[]
+                     {
+                         $"Assets/_Project/Art/RenderTextures/RT_Diorama_{name}.renderTexture",
+                         $"Assets/_Project/Art/PostProcessing/DioramaPost_{name}.asset",
+                         $"Assets/_Project/Art/Models/Dioramas/Diorama_{name}.fbx",
+                     })
+            {
+                Assert.IsTrue(File.Exists(path), $"{path} is missing.");
+                StringAssert.Contains(AssetDatabase.AssetPathToGUID(path), yaml,
+                    $"Gameplay doesn't use {path} (Recreo → Tools → Rebuild diorama rigs with Gameplay open).");
+            }
+            foreach (var kind in new[] { "DIO_Solid", "DIO_Foliage", "DIO_Glow", "DIO_Sky" })
+            {
+                var material = AssetDatabase.LoadAssetAtPath<UnityEngine.Material>($"Assets/_Project/Art/Materials/Dioramas/{name}/{kind}.mat");
+                Assert.IsNotNull(material, $"{name}/{kind} is missing.");
+                Assert.IsTrue(material.shader.isSupported && material.shader.name == "Recreo/3D/Diorama", $"{name}/{kind} isn't on a working diorama shader.");
+            }
+        }
+
+        [Test]
+        public void Gameplay_SceneryKnowsTheThreeLevelDioramas()
+        {
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
+            var rigScript = AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets("t:MonoScript DioramaRig")
+                .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/DioramaRig.cs")));
+            Assert.AreEqual(3, Regex.Matches(yaml, rigScript).Count, "Gameplay needs one DioramaRig per level.");
+            var list = Regex.Match(yaml, @"levelDioramas:\s*\n((?:\s*- \{fileID: \d+\}\s*\n)+)");
+            Assert.IsTrue(list.Success, "SceneryView.levelDioramas is empty.");
+            Assert.AreEqual(3, Regex.Matches(list.Groups[1].Value, @"fileID: [1-9]\d*").Count,
+                "SceneryView.levelDioramas should list Levels 1–3's rigs.");
+            StringAssert.Contains("m_Sun: {fileID: 0}", yaml, "Gameplay should leave RenderSettings.sun empty.");
+        }
+
+        // Editor-first (8 Nov 2026): the play scenes show their real look in Edit Mode too.
+        [TestCase("Gameplay")]
+        [TestCase("Challenge")]
+        public void PlayScenes_HaveBinRigs_AndTheFreezeButtonSavedOn(string scene)
+        {
+            var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
+            var rigScript = AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets("t:MonoScript ModelRig")
+                .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/ModelRig.cs")));
+            Assert.AreEqual(4, Regex.Matches(yaml, rigScript).Count,
+                $"{scene} needs its four bin rigs (Recreo → Tools → Rebuild play field bin rigs).");
+            Assert.AreEqual(4, Regex.Matches(yaml, @"propertyPath: rig\r?\n\s*value: \r?\n\s*objectReference: \{fileID: [1-9]").Count,
+                $"{scene}: every bin's BinView → Rig must point at its rig.");
+            for (var i = 0; i < 4; i++)
+            {
+                var path = $"Assets/_Project/Art/RenderTextures/RT_PlayBin_{(WasteCategory)i}.renderTexture";
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<UnityEngine.RenderTexture>(path), $"{path} is missing.");
+                StringAssert.Contains(AssetDatabase.AssetPathToGUID(path), yaml, $"{scene} doesn't use RT_PlayBin_{(WasteCategory)i}.");
+            }
+            Assert.IsTrue(Regex.IsMatch(yaml, @"m_Name: FreezeButton\r?\n(?:.*\r?\n){0,5}?\s*m_IsActive: 1"),
+                $"{scene}: HUD/FreezeButton must be saved switched on (HudView hides it in Play until the meter shows).");
+        }
+
+        [Test]
+        public void Gameplay_SavesLevelOnesScenery_AndListPrefabsHaveCanvasGroups()
+        {
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
+            var level1 = AssetDatabase.LoadAssetAtPath<LevelData>("Assets/_Project/Data/Levels/Level_1.asset");
+            var background = new SerializedObject(level1).FindProperty("background").objectReferenceValue;
+            Assert.IsNotNull(background, "Level 1 has no background picture.");
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(background)), yaml,
+                "Gameplay's Scenery/Picture should show Level 1's background in Edit Mode.");
+
+            foreach (var prefab in new[] { "UI_AchievementRow", "UI_LeaderboardRow", "UI_GuideCard" })
+            {
+                var go = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>($"Assets/_Project/Prefabs/UI/{prefab}.prefab");
+                Assert.IsNotNull(go, $"{prefab} is missing.");
+                Assert.IsNotNull(go.GetComponent<UnityEngine.CanvasGroup>(),
+                    $"{prefab} needs a CanvasGroup (ListStagger fades it in; it shouldn't add one at run time).");
+            }
         }
 
         // D60: the main menu shows its real look in Edit Mode.

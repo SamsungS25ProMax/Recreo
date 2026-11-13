@@ -18,6 +18,10 @@ namespace Recreo.EditorTools
         const string DataFolder = "Assets/_Project/Data";
         const string ItemCardPrefab = "Assets/_Project/Prefabs/UI/UI_ItemCard.prefab";
         const string BinPrefab = "Assets/_Project/Prefabs/UI/UI_Bin.prefab";
+        // Images dropped on a diorama's picture box from outside the project are copied here (10 Nov 2026).
+        const string PhotosFolder = "Assets/_Project/Art/Dioramas/Photos";
+        // The dioramas that have a picture frame (an object named Photo_* in their Blender scene).
+        static readonly string[] PictureDioramas = { "Kitchen" };
 
         static readonly string[] Tabs = { "Items & 3D", "Visual Effects", "Levels", "Challenge", "Scoring", "Feel", "Menu Look" };
 
@@ -26,6 +30,7 @@ namespace Recreo.EditorTools
         Vector2 scroll;
         List<PlayFieldConfig> playFields;
         List<VisualEffectsConfig> visualEffects;
+        List<DioramaConfig> dioramas;
         List<UiLookConfig> uiLooks;
         List<LevelData> levels;
         List<ChallengeConfig> challenges;
@@ -55,6 +60,7 @@ namespace Recreo.EditorTools
         {
             playFields = Find<PlayFieldConfig>();
             visualEffects = Find<VisualEffectsConfig>();
+            dioramas = Find<DioramaConfig>();
             uiLooks = Find<UiLookConfig>();
             levels = Find<LevelData>().OrderBy(l => l.LevelNumber).ToList();
             challenges = Find<ChallengeConfig>();
@@ -106,6 +112,17 @@ namespace Recreo.EditorTools
                         DrawStyleSettings(asset);
                         DrawAsset(asset, true);
                     }
+                    Help("3D backgrounds (dioramas, D66): how often they are drawn on PC and on Web/Android, bloom and " +
+                         "shadows, their motion, and the tilt-shift blur and softening of the picture. Each scene's own " +
+                         "colours, haze and lighting are on its materials (Art/Materials/Dioramas/<Name>/), its Sun and its " +
+                         "Volume profile (Art/PostProcessing/DioramaPost_<Name>). Applies at once in Play Mode. " +
+                         "Fan Speed turns the kitchen's ceiling fan. The kitchen's picture frame takes any image: drop it " +
+                         "on the box below.");
+                    foreach (var asset in dioramas)
+                    {
+                        DrawPictureDrop(asset);
+                        DrawAsset(asset, true);
+                    }
                     break;
                 case 2:
                     Help("Each level's bins, items, time limit, how many items at once, how long each item lasts before " +
@@ -149,6 +166,86 @@ namespace Recreo.EditorTools
         }
 
         static void Help(string text) => EditorGUILayout.HelpBox(text, MessageType.None);
+
+        // A drop box for each diorama that has a picture frame (10 Nov 2026): drop an image from the Project window, or
+        // a file from a Windows folder (it is copied into Art/Dioramas/Photos first). The image goes into that
+        // diorama's look (DioramaConfig → Each diorama's look → Picture); the rig crops it to fill the frame.
+        void DrawPictureDrop(DioramaConfig config)
+        {
+            var so = new SerializedObject(config);
+            var looks = so.FindProperty("looks");
+            for (var i = 0; i < looks.arraySize; i++)
+            {
+                var look = looks.GetArrayElementAtIndex(i);
+                var diorama = look.FindPropertyRelative("diorama").stringValue;
+                if (!PictureDioramas.Contains(diorama)) continue;
+                var picture = look.FindPropertyRelative("picture");
+
+                EditorGUILayout.Space(6);
+                EditorGUILayout.LabelField($"{diorama}: the picture in the frame", EditorStyles.boldLabel);
+                var box = GUILayoutUtility.GetRect(0f, 52f, GUILayout.ExpandWidth(true));
+                var current = picture.objectReferenceValue;
+                GUI.Box(box, current != null
+                    ? $"Showing \"{current.name}\". Drop another image here to replace it."
+                    : "Drop an image here (from the Project window, or a file from a Windows folder). Empty = the painted landscape.",
+                    EditorStyles.helpBox);
+
+                var evt = Event.current;
+                if ((evt.type == EventType.DragUpdated || evt.type == EventType.DragPerform) && box.Contains(evt.mousePosition))
+                {
+                    var texture = DragAndDrop.objectReferences.OfType<Texture2D>().FirstOrDefault();
+                    var file = texture == null ? DragAndDrop.paths.FirstOrDefault(IsImage) : null;
+                    if (texture != null || file != null)
+                    {
+                        DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                        if (evt.type == EventType.DragPerform)
+                        {
+                            DragAndDrop.AcceptDrag();
+                            if (texture == null) texture = ImportPhoto(file);
+                            if (texture != null) picture.objectReferenceValue = texture;
+                        }
+                        evt.Use();
+                    }
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.PropertyField(picture);
+                    if (GUILayout.Button("Clear", GUILayout.Width(60))) picture.objectReferenceValue = null;
+                }
+                EditorGUILayout.PropertyField(look.FindPropertyRelative("pictureZoom"));
+                EditorGUILayout.PropertyField(look.FindPropertyRelative("pictureOffset"));
+            }
+            so.ApplyModifiedProperties();
+        }
+
+        static bool IsImage(string path)
+        {
+            var extension = System.IO.Path.GetExtension(path).ToLowerInvariant();
+            return extension is ".png" or ".jpg" or ".jpeg";
+        }
+
+        // An image already in the project is used where it is; a file from outside is copied into the photos folder.
+        static Texture2D ImportPhoto(string file)
+        {
+            var path = file.Replace('\\', '/');
+            if (!path.StartsWith("Assets/"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Dioramas")) AssetDatabase.CreateFolder("Assets/_Project/Art", "Dioramas");
+                if (!AssetDatabase.IsValidFolder(PhotosFolder)) AssetDatabase.CreateFolder("Assets/_Project/Art/Dioramas", "Photos");
+                var target = AssetDatabase.GenerateUniqueAssetPath($"{PhotosFolder}/{System.IO.Path.GetFileName(path)}");
+                System.IO.File.Copy(file, target);
+                AssetDatabase.ImportAsset(target);
+                path = target;
+            }
+            // The crop slides inside the image, so its edges must not repeat.
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && importer.wrapMode != TextureWrapMode.Clamp)
+            {
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
 
         // The selected toon style's own settings (4 Nov 2026), at the top of the Visual Effects tab: its Pixel Size
         // and every value of its shader, drawn by the template material's own Inspector. A change reaches every model
