@@ -28,6 +28,25 @@ namespace Recreo.Gameplay
         Quaternion cameraRest;
         bool captured;
 
+        /// Menu screens (D69): a Cinemachine brain places the camera, so Update leaves it alone and the rig calls
+        /// SwayCamera right after the brain, before drawing. Set by DioramaRig.
+        public bool CameraFollowsBrain { get; set; }
+
+        /// Adds the tiny camera sway to wherever the brain has just put the camera (the brain sets the rotation again
+        /// every frame, so the sway never adds up).
+        public void SwayCamera()
+        {
+            if (cameraTransform == null || config == null || UiTween.Reduced) return;
+            cameraTransform.rotation *= CameraSway(Time.time);
+        }
+
+        Quaternion CameraSway(float t)
+        {
+            var yaw = Mathf.Sin(t * 0.07f * Mathf.PI * 2f) * config.CameraSwayDegrees;
+            var pitch = Mathf.Sin(t * 0.05f * Mathf.PI * 2f + 1f) * config.CameraSwayDegrees * 0.4f;
+            return Quaternion.Euler(pitch, yaw, 0f);
+        }
+
         void Awake() => Capture();
 
         void Capture()
@@ -79,16 +98,8 @@ namespace Recreo.Gameplay
                 s.rotation = Quaternion.AngleAxis(angle, Vector3.up) * spinRest[i];
             }
 
-            if (cameraTransform != null)
-            {
-                if (still) cameraTransform.localRotation = cameraRest;
-                else
-                {
-                    var yaw = Mathf.Sin(t * 0.07f * Mathf.PI * 2f) * config.CameraSwayDegrees;
-                    var pitch = Mathf.Sin(t * 0.05f * Mathf.PI * 2f + 1f) * config.CameraSwayDegrees * 0.4f;
-                    cameraTransform.localRotation = cameraRest * Quaternion.Euler(pitch, yaw, 0f);
-                }
-            }
+            if (cameraTransform != null && !CameraFollowsBrain)
+                cameraTransform.localRotation = still ? cameraRest : cameraRest * CameraSway(t);
         }
     }
 }

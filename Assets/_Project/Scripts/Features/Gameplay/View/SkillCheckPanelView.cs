@@ -8,10 +8,12 @@ using UnityEngine.UI;
 
 namespace Recreo.Gameplay
 {
-    /// The skill check overlay (D56): a dim layer over the paused game and a card with the title, a hint, the big ring
-    /// (SkillRingView) and one pip per round, then the result. A tap or click anywhere on it, or Space, is a press. It
-    /// only shows things and reports presses; SkillCheckController runs the check. It pops in and out through
-    /// PopupPanel (real time, so it animates while the game is paused).
+    /// The skill check overlay (D56): a dim layer over the paused game and a card with the ring (SkillRingView), one pip
+    /// per round and a short hint, then the result. Since v1.8 (the developer: no "Skill check!" title, cleaner and
+    /// compact) it is a small chalkboard card: the title shows only when a check passes its own (D64, emptying a bin),
+    /// and the middle of the ring shows the multiplier earned so far (ShowValue). A tap or click anywhere on it, or
+    /// Space, is a press. It only shows things and reports presses; SkillCheckController runs the check. It pops in and
+    /// out through PopupPanel (real time, so it animates while the game is paused).
     [RequireComponent(typeof(CanvasGroup))]
     public class SkillCheckPanelView : MonoBehaviour, IPointerDownHandler
     {
@@ -21,8 +23,10 @@ namespace Recreo.Gameplay
         [Tooltip("\"Press Space or tap…\", hidden while the result shows.")]
         [SerializeField] GameObject hint;
         [SerializeField] TMP_Text resultLabel;
-        [Tooltip("D64: the panel's title, replaced while a bin is being emptied (its own text otherwise). Optional.")]
+        [Tooltip("D64: a title for a check that passes one (emptying a bin); hidden otherwise (v1.8). Optional.")]
         [SerializeField] TMP_Text titleLabel;
+        [Tooltip("v1.8: the middle of the ring, the multiplier earned so far (\"×1.4\"). Optional.")]
+        [SerializeField] TMP_Text valueLabel;
         [SerializeField] Color pipWaiting = new(0.8f, 0.82f, 0.85f);
         [SerializeField] Color pipHit = new(0.2f, 0.7f, 0.35f);
         [SerializeField] Color pipMiss = new(0.86f, 0.26f, 0.21f);
@@ -43,7 +47,7 @@ namespace Recreo.Gameplay
             if (open) Pressed?.Invoke();
         }
 
-        /// title: another title for this check (D64, emptying a bin); null keeps the panel's own.
+        /// title: a title for this check (D64, emptying a bin); null shows none (v1.8: no "Skill check!" title).
         public void Open(int rounds, string title = null)
         {
             open = true;
@@ -54,15 +58,20 @@ namespace Recreo.Gameplay
             }
             if (hint != null) hint.SetActive(true);
             resultLabel.gameObject.SetActive(false);
+            ShowValue(null);
             PopupPanel.SetOpen(gameObject, true);
-            // Set after opening, so the title's LocalizedText (re-applied when the panel switches on) doesn't undo it.
-            if (titleLabel != null && title != null) titleLabel.text = title;
-            else if (titleLabel != null && titleLabel.TryGetComponent<Recreo.Common.LocalizedText>(out var localized))
+            if (titleLabel != null)
             {
-                // Back to the panel's own title after a bin check: switching it off and on re-applies its text.
-                localized.enabled = false;
-                localized.enabled = true;
+                titleLabel.gameObject.SetActive(title != null);
+                // Set after opening, so a LocalizedText on the title (re-applied when it switches on) doesn't undo it.
+                if (title != null) titleLabel.text = title;
             }
+        }
+
+        /// The middle of the ring (v1.8): the multiplier earned so far, or empty for null.
+        public void ShowValue(string text)
+        {
+            if (valueLabel != null) valueLabel.text = text ?? string.Empty;
         }
 
         /// A new round: its green zone from zoneStart, zoneDegrees wide, clockwise from 12 o'clock.

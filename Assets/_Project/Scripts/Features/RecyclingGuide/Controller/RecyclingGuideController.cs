@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 
@@ -12,18 +13,20 @@ namespace Recreo.RecyclingGuide
         readonly CategoryCatalog categories;
         readonly IRecyclingGuideStore store;
         readonly ILocalizationService text;
-        readonly ISceneLoader scenes;
+        readonly IMenuScreens screens; // D70: Back shows the main menu screen of the menu scene
         readonly List<(GuideCardView card, Action onClick)> cards = new();
 
         public RecyclingGuideController(RecyclingGuideView view, WasteItemCatalog catalog, CategoryCatalog categories,
-            IRecyclingGuideStore store, ILocalizationService text, ISceneLoader scenes)
+            IRecyclingGuideStore store, ILocalizationService text, IMenuScreens screens)
         {
             this.view = view;
             this.categories = categories;
             this.store = store;
             this.text = text;
-            this.scenes = scenes;
+            this.screens = screens;
 
+            // The screen is built each time it is shown (D70): start from an empty grid.
+            view.ClearCards();
             var unlocked = 0;
             foreach (var item in catalog.Items)
             {
@@ -68,7 +71,7 @@ namespace Recreo.RecyclingGuide
             view.ShowDetail(detail);
         }
 
-        void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
+        void OnBackClicked() => screens.Show(MenuScreen.MainMenu);
 
         public void Dispose()
         {

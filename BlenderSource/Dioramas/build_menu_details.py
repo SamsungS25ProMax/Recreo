@@ -65,6 +65,10 @@ for t, tx in enumerate((-10.4, -8.2)):
 # - the canvas ran on through the shop sign to the pillars behind it: it now ends 1 cm inside the sign's front;
 # - no canopy where a street tree stands in front of the shop (k = -1 and 7: since the far trees moved back from the
 #   kerb to y 5.7, their trunks at x -17 and 17.5 passed through those two canopies).
+# 14 Nov 2026: these flat canopies are replaced by curved awnings under the signs (build_menu_closeups.py, step 6,
+# which also removes any Det_Awning* left in the file), after the developer's screenshots ("they need a curve and it
+# misplaced"). Kept switched off here so running this script again doesn't bring them back.
+BUILD_FLAT_CANOPIES = False
 pal = [('#d0402f', '#f4f1ea'), ('#2f8a57', '#f4f1ea'), ('#2f62b8', '#f4f1ea'), ('#e8c35a', '#f4f1ea')]
 AWN_TILT = math.radians(-22)                       # about X: negative raises the front (street) edge
 AWN_FRONT_Y, AWN_FRONT_Z = 5.655, 3.801            # the raised front edge
@@ -72,7 +76,7 @@ AWN_BACK_Y = 6.63                                  # the back edge, in the sign'
 AWN_DEPTH = (AWN_BACK_Y - AWN_FRONT_Y) / math.cos(AWN_TILT)
 AWN_Y = (AWN_FRONT_Y + AWN_BACK_Y) / 2
 AWN_Z = AWN_FRONT_Z + AWN_DEPTH / 2 * math.sin(AWN_TILT)
-for k in range(-2, 9):
+for k in (range(-2, 9) if BUILD_FLAT_CANOPIES else ()):
     if k in (-1, 7):
         continue
     cx = -13.8 + 4.6 * k

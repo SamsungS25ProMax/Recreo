@@ -619,12 +619,18 @@ def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"
     for c in final:
         c.select_set(True)
     cam.select_set(True)
+    for shot in bpy.data.objects:                 # v1.8 (14 Nov 2026): the menu town's screen shots go with the FBX too
+        if shot.type == "CAMERA" and shot.name.startswith("DioramaCamera_"):
+            shot.select_set(True)
     bpy.context.view_layer.objects.active = cam
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "Diorama_" + name + ".fbx")
     kw = dict(filepath=path, use_selection=True, object_types={"MESH", "CAMERA", "EMPTY"}, apply_unit_scale=True,
               apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y", use_mesh_modifiers=True,
-              mesh_smooth_type="FACE", bake_space_transform=False, add_leaf_bones=False, use_custom_props=False)
+              mesh_smooth_type="FACE", bake_space_transform=False, add_leaf_bones=False, use_custom_props=False,
+              # 14 Nov 2026: Blender triangulates every face itself; left to Unity, about 370 bent many-sided faces of
+              # the menu town were "self-intersecting" and dropped on import (small holes)
+              use_triangles=True)
     try:
         bpy.ops.export_scene.fbx(colors_type="SRGB", **kw)
     except TypeError:

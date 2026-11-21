@@ -66,7 +66,7 @@ namespace Recreo.Gameplay
             var timers = new TimerController(hud, text, playField);
             var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hint, text, random);
             var freeze = new FreezeController(playField, hud, presenter);
-            skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random);
+            skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random) { Multipliers = scoring.SkillMultipliers };
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
             var sorting = new SortingController(presenter, streak, text, freeze, skill, binFill, random);
             var profile = Services.Get<IPlayerProfileStore>();

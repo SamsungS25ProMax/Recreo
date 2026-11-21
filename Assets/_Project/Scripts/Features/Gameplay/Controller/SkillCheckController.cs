@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Recreo.Core;
 using Recreo.Data;
@@ -46,6 +47,12 @@ namespace Recreo.Gameplay
             token.Clicked += OnTokenClicked;
             panel.Pressed += OnPressed;
         }
+
+        /// The mode's multiplier table (ScoringConfig or ChallengeConfig → Skill Multipliers), set by the installer, so the
+        /// overlay can show the multiplier earned so far in the middle of its ring (v1.8). Null: the middle stays empty.
+        public IReadOnlyList<float> Multipliers { get; set; }
+
+        int hits;
 
         /// A token is on the field, waiting for a tap.
         public bool TokenShown => tokenUp;
@@ -141,7 +148,15 @@ namespace Recreo.Gameplay
             series.RoundEnded += OnRoundEnded;
             series.Completed += OnCompleted;
             panel.Open(series.Rounds);
+            hits = 0;
+            ShowEarned();
             series.Begin();
+        }
+
+        // v1.8: "×1.4" in the middle of the ring, the multiplier the hits so far would give.
+        void ShowEarned()
+        {
+            if (Multipliers != null) panel.ShowValue("×" + Format(SkillMultiplier.For(Multipliers, hits)));
         }
 
         void OnPressed() => series?.Press();
@@ -151,6 +166,7 @@ namespace Recreo.Gameplay
         void OnRoundEnded(int round, bool hit)
         {
             panel.SetPip(round, hit);
+            if (hit) { hits++; ShowEarned(); }
             EventBus<SkillCheckRoundEnded>.Publish(new SkillCheckRoundEnded(hit));
         }
 

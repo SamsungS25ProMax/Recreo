@@ -14,13 +14,18 @@ namespace Recreo.Settings
     {
         [SerializeField] SettingsView view;
         [SerializeField] AudioSettingsView audioSettings;
+        [Tooltip("The menu scene's screens (D70): Back shows the main menu screen.")]
+        [SerializeField] MenuScreens screens;
 
         IDisposable controller;
         IDisposable audioController;
 
-        void Start()
+        // D70: the screen is a panel of the menu scene, switched on when shown and off when hidden. Its controller is
+        // built each time it is shown, so it always shows the saved progress as it is now (as when it was a scene).
+        void OnEnable()
         {
-            if (!References.AllAssigned(this, (nameof(view), view), (nameof(audioSettings), audioSettings))) return;
+            if (!References.AllAssigned(this, (nameof(view), view), (nameof(audioSettings), audioSettings),
+                    (nameof(screens), screens))) return;
 
             var progress = new IResettableProgress[]
             {
@@ -29,15 +34,17 @@ namespace Recreo.Settings
             };
             // The leaderboard is not in that list: Reset keeps it, and its own button clears it (D41).
             controller = new SettingsController(view, Services.Get<ILocalizationService>(), progress,
-                Services.Get<ILeaderboardStore>(), Services.Get<IMotionSettings>(), Services.Get<ISceneLoader>());
+                Services.Get<ILeaderboardStore>(), Services.Get<IMotionSettings>(), screens);
             audioController = new AudioSettingsController(audioSettings, Services.Get<IAudioService>(),
                 Services.Get<ILocalizationService>());
         }
 
-        void OnDestroy()
+        void OnDisable()
         {
             controller?.Dispose();
             audioController?.Dispose();
+            controller = null;
+            audioController = null;
         }
     }
 }

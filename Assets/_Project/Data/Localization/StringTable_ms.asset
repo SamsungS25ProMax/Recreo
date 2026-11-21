@@ -427,9 +427,9 @@ MonoBehaviour:
   - key: skill.hint
     value: Tekan Space atau ketik bila jarum dalam zon hijau
   - key: skill.result
-    value: "{0}/{1} \xB7 \xD7{2} untuk {3} isihan seterusnya"
+    value: untuk {3} isihan seterusnya
   - key: skill.resultTime
-    value: "{0}/{1} \xB7 \xD7{2} untuk {3} isihan seterusnya, +{4} s"
+    value: "untuk {3} isihan seterusnya \xB7 +{4} s"
   - key: skill.none
     value: "{0}/{1} \xB7 Tiada bonus kali ini"
   - key: hud.multiplier
@@ -444,3 +444,7 @@ MonoBehaviour:
     value: Masih penuh. Tahan sekali lagi
   - key: feedback.binFull
     value: Penuh!
+  - key: skill.orTap
+    value: atau ketik
+  - key: skill.key
+    value: Space

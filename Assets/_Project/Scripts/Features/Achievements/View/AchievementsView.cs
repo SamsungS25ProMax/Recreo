@@ -24,5 +24,17 @@ namespace Recreo.Achievements
         public void ShowRank(string text) => rankLabel.text = text;
 
         public AchievementRowView AddRow() => Instantiate(rowPrefab, rowContainer);
+
+        /// Removes the rows of an earlier visit (D70: the screen is a panel of the menu scene, built each time it is
+        /// shown). They are switched off at once, so the layout and the list's entrance ignore them before they go.
+        public void ClearRows()
+        {
+            for (var i = rowContainer.childCount - 1; i >= 0; i--)
+            {
+                var row = rowContainer.GetChild(i).gameObject;
+                row.SetActive(false);
+                Destroy(row);
+            }
+        }
     }
 }

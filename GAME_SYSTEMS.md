@@ -93,7 +93,7 @@ Assets/_Project/
                               and the items retired on 7 Oct are in Archive/2026-10-07_retired_items/
   Prefabs/UI/                 reusable UI pieces (button, bin, item card, panels, cards, rows)
   Resources/Systems.prefab    the persistent "Systems" object (services, saved progress, overlay)
-  Scenes/                     8 scenes (see 1.6)
+  Scenes/                     4 scenes (see 1.6)
   Scripts/
     Core/                     assembly Recreo.Core: event bus, services, scene loading (with the fade), audio,
                               localization, easing curves (Motion/Ease.cs)
@@ -163,17 +163,17 @@ once, in `SceneNames.cs`.
 
 | # | Scene | Installer | What it is |
 |---|---|---|---|
-| 0 | `MainMenu` | `MainMenuInstaller` | Title, Play (opens the mode choice), How to Play, four corner icons, Quit X, version label |
+| 0 | `MainMenu` | `MainMenuInstaller` and the four screens' installers | **The menu scene** (since D70, 14 Nov 2026): the 3D town and five screens, one shown at a time (`MenuScreens`, §10.12): the main menu (title, Play with the mode choice, How to Play, four corner icons, Quit X, version label), the **Recycling Guide** (the 36 item cards, `RecyclingGuideInstaller`), **Achievements** (the 10 achievements, `AchievementsInstaller`), the **Leaderboard** (the device's top 10 Challenge scores, `LeaderboardInstaller`, §6.10) and **Settings** (language, sound sliders, Reset progress, Clear leaderboard, `SettingsInstaller`) |
 | 1 | `HowToPlay` | `HowToPlayInstaller` | Four bin cards and a practice item |
 | 2 | `Gameplay` | `GameplayInstaller` | The three levels; feedback appears at the bins; Pause and Results are panels |
 | 3 | `Challenge` | `ChallengeInstaller` | Challenge mode; reuses the Gameplay panels |
-| 4 | `RecyclingGuide` | `RecyclingGuideInstaller` | The 36 item cards |
-| 5 | `Achievements` | `AchievementsInstaller` | The 10 achievements |
-| 6 | `Settings` | `SettingsInstaller` | Language, sound sliders, Reset progress, Clear leaderboard |
-| 7 | `Leaderboard` | `LeaderboardInstaller` | The device's top 10 Challenge scores and Change nickname (since v1.4, section 6.10) |
 
-Every scene has a Main Camera, a Global Light 2D, one Canvas and an EventSystem with an
-`InputSystemUIInputModule` (this module turns mouse and touch input into UI events).
+Until 14 Nov 2026 the Recycling Guide, Achievements, Settings and Leaderboard were scenes of their own (4 to 7); since
+D70 they are panels of the menu scene, so switching to them loads nothing. Their old scene files are in
+`Archive/2026-11-14_menu_scenes/Scenes/`.
+
+Every scene has a Main Camera, a Global Light 2D and an EventSystem with an `InputSystemUIInputModule` (this module
+turns mouse and touch input into UI events); the menu scene has one canvas per screen and the town's `BackgroundCanvas`.
 
 ---
 
@@ -442,7 +442,18 @@ copy that fits (*trilinear filtering* blends between two), instead of skipping p
 *extracted* into `Art/Models/Materials/` so they can be edited. Glass and clear plastic need their material's
 **Surface Type** set to Transparent (URP Lit) and a base colour with alpha below 1; Blender's own see-through settings
 don't come across. Blender's "front" faces away from Unity's camera, which is why the stage turns items and bins
-180° (`itemRestYaw`, `binYaw`).
+180° (`itemRestYaw`, `binYaw`). *Triangulation (14 Nov 2026):* a Blender face may have many corners, but a graphics
+card only draws triangles, so every face is cut into triangles somewhere. If Unity does it on import, it can give up on
+a bent face ("self-intersecting and has been discarded") and leave a hole; the diorama kit cuts the faces in Blender
+before export. *Several cameras in one FBX:* each Blender camera becomes a GameObject with a `Camera`; a camera that
+is switched on draws to the screen, so the diorama tool saves them off and copies only the one it needs.
+
+**Cinemachine, screens as panels, CanvasGroup groups (D69, D70).** Cinemachine is Unity's camera package: a
+*CinemachineCamera* marks a spot with a lens, and the *CinemachineBrain* on the real camera follows the live one,
+*blending* (flying) to a new one when its *priority* is higher. One scene can hold several *screens as panels*: only
+one is switched on, and a component's `OnEnable`/`OnDisable` run each time its panel is switched on or off (the menu's
+installers build and tidy there). A *CanvasGroup* fades a whole UI branch; at alpha 0 Unity stops drawing that canvas
+altogether. All three are used by the menu's screens (§10.12).
 
 **Rotations (`Quaternion`).** Unity stores rotations as quaternions. `Quaternion.Euler(0, 200, 0)` turns 200° around
 the vertical axis; `Quaternion.AngleAxis(-110, Vector3.right)` turns −110° around X; multiplying two rotations applies
@@ -536,6 +547,8 @@ menu bar. `Editor.CreateEditor(asset)` makes the same Inspector Unity would show
 `editor.OnInspectorGUI()` draws it inside the window, with undo and saving working as usual.
 
 ---
+
+**Added with the v1.8 UI kit (14 Nov 2026, §10.11):** 9-slice and tiled images, SDF font assets, AssetPostprocessor.
 
 ## 3. Core services
 
@@ -634,6 +647,10 @@ directly, the same way they use the personal bests and the best score (section 6
 
 **Reduce animations (D37):** with the setting on, steps 2 and 4 are instant: the screen goes dark, the scene loads,
 and the screen comes back, with no fade in between (a cut).
+
+**The menu's screens don't load scenes (D70, 14 Nov 2026).** Recycling Guide, Achievements, Leaderboard and Settings
+are panels of the menu scene, shown by `MenuScreens` (§10.12). A `LoadWithoutFade` that loaded them during a camera
+move (D69, Iterations 39–42) was removed with them; `Load` (with the fade) remains for everything else.
 
 **Inspector:** `fade` (the `SceneFade` CanvasGroup; empty = instant scene changes, as before) and `fadeSeconds`.
 The scene must be in Build Settings, or Unity logs an error; the screen then fades back to the same scene.
@@ -1942,6 +1959,17 @@ by the dragged item, so it was replaced (31 Oct) by a quick-time event that paus
    In Challenge each hit also adds **+1 s** to the clock. The HUD shows "×1.6 · 5 lagi" beside the score, counting
    down; a multiplied sort reads "+16 ×1.6" over the bin. A new reward replaces the old one.
 
+**The overlay since v1.8 (D68, 14 Nov 2026).** The developer: "Skill check also need redesign UI, remove "Skill
+Check!" and make the UI cleaner and compact", in the chalkboard style with a pixel frame and the pixel fonts. So the card
+is a 520 × 640 chalkboard (`Px_Chalkboard`); there is no title, except for a check that passes one (D64's bin check);
+the ring is a pixel ring (`Px_Ring`: a dark track, the green zone) and a short chalk-yellow **marker** rides it (the
+`Needle` still turns, but only its `Marker` child shows); the middle of the ring shows the **multiplier earned so far**
+(`Value`, "×1" then "×1.2", "×1.4"... after each hit: `SkillCheckController.Multipliers` is the mode's table, given by
+`GameplayInstaller` and `ChallengeInstaller`); the pips are small pixel squares (chalk green hit, chalk pink miss); the
+hint is a "Space" keycap and "atau ketik" (`skill.key`, `skill.orTap`); the result line only says how long the bonus
+lasts ("untuk 5 isihan seterusnya", in Challenge "· +3 s"), since the multiplier is already in the ring. The look is
+made by Recreo → Tools → UI kit → *Restyle the skill check overlay (chalkboard)* (§10.11). ⚠️ Not seen in Play yet.
+
 **When tokens appear (all in the Sandbox).**
 - **Journey:** each level's **Skill Tokens** (default 1, 0–5) are spread over the part of the level set by **Skill Token
   From / To** (default 30 %–70 % of its items sorted or missed): the window is cut into equal parts and each token gets
@@ -2618,9 +2646,14 @@ university campus, Level 2 a Malaysian home kitchen (a cut-away room), Level 3 a
 level's photo is now only the fallback (dioramas switched off). Challenge stays plain (the developer's choice).
 
 **How it stays light.** The diorama has its own camera, which is switched off and drawn by hand only **10 times a
-second on PC and 5 on Web/Android** (not every frame), into a 1280 × 720 picture. Between draws the background is one
-picture, as cheap as the old photo. One draw costs about 0.7 ms of CPU in the Editor (8 Nov; the graphics card's cost
-on a phone and in a browser is not measured yet). On Web and Android there is also no bloom and no shadows.
+second** (not every frame). Between draws the background is one picture, as cheap as the old photo. One draw costs
+about 0.7 ms of CPU in the Editor (8 Nov; the graphics card's cost on a phone and in a browser is not measured yet).
+**Since 14 Nov 2026 Web and Android get the same look as a PC** (the developer: "Let the phone have the same setting as
+PC, I will test it if it stutter myself"): 10 draws a second, bloom, shadows, full resolution. If a phone or a browser
+lags, switch off **Web And Android Use PC Look** (Sandbox → Visual Effects → `DioramaConfig`, under the two presets):
+they then use the lighter preset (5 draws a second, 1280 × 720, no bloom, no shadows). *New concept, preset:* a saved
+set of values chosen as a group; `DioramaConfig.PresetFor(platform, inEditor)` picks one for the device the game runs
+on. A PC is never affected by the switch.
 
 **The pieces (all saved, so Edit Mode shows the real background):**
 
@@ -2633,7 +2666,7 @@ on a phone and in a browser is not measured yet). On Web and Android there is al
 | Its renderer | `Assets/Settings/RendererDiorama.asset` (index 2 in `UniversalRP.asset`) | A copy of `Renderer3D` with post-processing data, so bloom works. The item and bin cameras keep `Renderer3D` |
 | Its post-processing | `Art/PostProcessing/DioramaPost_Menu.asset` | Bloom (threshold 1, intensity 0.8), Color Adjustments (exposure +0.1, contrast +6, saturation +10), Tonemapping (Neutral). Only the diorama camera sees it (Volume on Diorama3D, the camera's volume mask) |
 | Its materials | `Art/Materials/Dioramas/Menu/DIO_Solid`, `DIO_Foliage` (wind on), `DIO_Glow` (glow 2.5), `DIO_Sky` (unlit); later `DIO_Grass` and `DIO_NoShadow`; since 10 Nov `DIO_Photo` (a picture: no ink, casts no shadow) and `DIO_Leaves` (a little wind, no ink) | On `Recreo/3D/Diorama`; the FBX's Blender materials are remapped to them by name (its import settings) |
-| Settings | `Data/Config/DioramaConfig.asset` (Sandbox → Visual Effects, under the toon settings) | On/off; the PC and Web/Android presets (refresh per second, bloom, shadows, **resolution** (picture height, 16:9), **anti-aliasing**, **grass**); *Preview Light Preset* (Editor); sway, drift and camera sway (the slight camera movement; 0 = still), **Fan Speed** (10 Nov); tilt-shift band, blur and softening; **each diorama's look**: fog, sun (strength, colour, height, direction), shadow strength, bloom strength, exposure, saturation, ink width, a **Picture** with Zoom and Offset, and **Refresh Boost** (below) |
+| Settings | `Data/Config/DioramaConfig.asset` (Sandbox → Visual Effects, under the toon settings) | On/off; the PC and Web/Android presets (refresh per second, bloom, shadows, **resolution** (picture height, 16:9), **anti-aliasing**, **grass**); **Web And Android Use PC Look** (14 Nov 2026; on: the browser and Android use the PC preset, off: the lighter one); *Preview Light Preset* (Editor); sway, drift and camera sway (the slight camera movement; 0 = still), **Fan Speed** (10 Nov); tilt-shift band, blur and softening; **each diorama's look**: fog, sun (strength, colour, height, direction), shadow strength, bloom strength, exposure, saturation, ink width, a **Picture** with Zoom and Offset, and **Refresh Boost** (below) |
 | The menu's bins | Inside `Diorama_Menu.blend` (the developer's four bin models, imported, colours turned into vertex colours, 1.6 m tall, two at each side of the near pavement) | Since 8 Nov 2026 they are part of the diorama; the UI bins (`BinsDecor`) are the rig's fallback and show only with dioramas off. Since 10 Nov the v3 bins, with their logos as modelled shapes |
 | The level dioramas | `BlenderSource/Dioramas/Diorama_Campus.blend`, `Diorama_Kitchen.blend`, `Diorama_GotongRoyong.blend`, each made by a script next to it (`build_campus.py`, `build_kitchen.py`, `build_gotongroyong.py`: run it in Blender through the MCP to rebuild the scene) → `Art/Models/Dioramas/Diorama_<Name>.fbx` | **Campus:** a faculty with a tiered *limas* roof, a portico, a sign, louvred windows; a covered walkway, a lawn with grass, flower beds, flags, a *wakaf*, path lights, bollards, scooters and bicycles, hills and other blocks far behind. **Kitchen:** a gas stove with a wok, a sink under a grilled window with curtains, a rice cooker, spice shelves, a fridge, a *nako* louvre window, a wall fan, a kopitiam table with red stools; outside a garden with banana plants, palms and a laundry line. **Gotong-royong:** two-storey terrace houses (porches, gates, cars), a road and drain, a playground, a *khemah* with drink coolers and bunting, rubbish bags, leaf piles, *penyapu lidi* brooms, rakes, a wheelbarrow, a blank banner |
 | Their rigs and pictures | Gameplay → `Dioramas/Diorama_Campus`, `Diorama_Kitchen`, `Diorama_GotongRoyong`; pictures `GameplayCanvas/…/Scenery/Diorama_<Name>` (RawImages above the photo and its tint) | Only Level 1's rig and picture are saved on, and the photo and tint are saved off, so Edit Mode shows the campus. `SceneryView` switches them per level |
@@ -2792,6 +2825,61 @@ logos. The files from before are in `Archive/Dioramas_v3/`.
 - **Look through the camera before changing a slope or a size.** Canopies sloping down to the street are "more
   correct", but from this camera they hide the shop signs.
 
+**Iteration 37 (14 Nov 2026): the town reworked for four camera shots (v1.8, V2).** In v1.8 the Recycling Guide,
+Achievements, Leaderboard and Settings screens will show the main menu's town from four other spots, with the camera
+flying between them (planned D69; the flying is not built yet). Those spots come much closer to some props than the
+main menu's camera, so the developer asked for the town to be reworked for them, step by step, and to be asked before
+going over about 450k triangles.
+
+- **The four shots** are cameras saved in `Diorama_Menu.blend` and exported in the FBX next to the main menu's
+  `DioramaCamera`. All have the same 27 mm lens. Blender position → the point it looks at (metres; Blender's z is up):
+
+  | Camera | From | Looks at | What it shows |
+  |---|---|---|---|
+  | `DioramaCamera_RecyclingGuide` | (1.7, -7.6, 1.55) | (1.6, -3.1, 0.85) | the recycling drop-off: cardboard bundles, boxes, the bottle crate |
+  | `DioramaCamera_Achievements` | (-9.0, -0.6, 2.5) | (-9.0, 6.5, 2.7) | the kopitiam's open front under its lanterns |
+  | `DioramaCamera_Leaderboard` | (7.0, -15.0, 22.0) | (1.0, 3.5, 0.0) | the street from above |
+  | `DioramaCamera_Settings` | (-4.2, -10.0, 1.9) | (-4.6, -2.6, 1.3) | the park bench and the orange bin |
+
+  In Unity they sit inside the FBX under `Dioramas/Diorama_Menu/Diorama_Menu`, saved **off** (only the rig's own
+  `Camera` draws); each has a child `Shot` with a CinemachineCamera, used by the camera moves between the menu
+  screens (§10.12, D69).
+- **What changed in the town** (`BlenderSource/Dioramas/build_menu_closeups.py`; the props are functions in
+  `menu_props.py`, each checked close up in a preview row first). The script removes everything it made last time and
+  builds it again, so it can be run again:
+  1. the five-foot way's potted plants: glazed pots in four glazes with an areca palm or a rubber plant, grown away from
+     the shop walls (`facing`);
+  2. the kopitiam's open front: folding doors, a drinks stall, a drinks fridge with a dark inside, a chalk menu board
+     and a wall clock on the window bars;
+  3. the recycling drop-off at real size: two twine-tied bundles of flattened cardboard, an open box on top, a second
+     box, a 6 × 4 bottle crate;
+  4. a slatted park bench with cast-iron sides;
+  5. the four street trees: forking limbs and about 40 soft leaf clumps each; the far two grow over the street, away
+     from the shophouses (`wall_y`). Same object names as before (`Sway_Tree*`), so they still sway.
+
+  The roofs were looked at from the Leaderboard shot (22 m up) and left as they are. Total: 427,745 triangles.
+- **Fixed the same day from the developer's screenshots (Iteration 38):** the drop-off's boxes are hollow
+  (`menu_props.cardboard_box`: 5 mm walls, light outside and darker inside, four flaps hinged at the rim and each half
+  the box's depth, paper inside), and the shop canopies are curved striped awnings **under** the shop signs
+  (`menu_props.shop_awning`, step 6 of `build_menu_closeups.py`): a quarter-round canvas with a scalloped valance,
+  closed ends, a rail and ribs, fixed to the fronts of the shop's two pillars. The signs now meet the cornice above
+  them (they had been held up only by the old flat boards). Total: 440,169 triangles. From the main menu's high camera
+  the awnings hide most of the five-foot way's lanterns; they show from street level.
+- **Two kit changes (`dio_kit.export`):** it exports the `DioramaCamera_*` cameras too, and it **triangulates** every
+  mesh. *New concept, triangulation:* a 3D face can have more than three corners in Blender, but a graphics card draws
+  only triangles, so every face is cut into triangles at some point. Unity's own cutting gave up on about 370 bent,
+  many-cornered faces of the town ("self-intersecting and has been discarded" in the console) and left holes; Blender
+  cuts them cleanly before export.
+
+*Lessons (also in `PROMPT_dioramas.md`):*
+- `dio.assemble` reset the rotation of a prop's first part. Bake each part's rotation into its mesh first
+  (`menu_props._bake`).
+- Measure the ground with rays that start **below** anything tall (1.2 m): a ray from 3 m landed on a stack of doors
+  and stood a pot on top of them.
+- Grow plants and tree crowns **away from walls** (a `facing` or `wall_y` rule), then check with `clash_report`.
+- Stack things in layers of their exact height (the cardboard bundles: 0.103 m with the twine) so they rest on each
+  other; the clash report lists resting contacts, which are fine.
+
 **Looking at a diorama in the Editor: the Diorama Viewer (13 Nov 2026, Iteration 32).** In the Scene view a diorama
 looks dark. Nothing is broken: the Scene view draws everything with the project's default renderer, the 2D one (the
 game's UI is 2D), and that renderer gives 3D models no sun. In the game each diorama is drawn by its own camera, which
@@ -2811,6 +2899,14 @@ view: the items and bins would be lit differently in the game.
 - **One trap, kept in a comment in the code:** URP only honours a camera's own renderer choice for *Game* cameras. A
   preview camera is drawn with the default (2D) renderer, so the first try was as dark as the Scene view; the window
   sets its camera's type to Game.
+- **Saving a diorama's picture as a PNG (14 Nov 2026):** Recreo → Tools → **Save diorama pictures (open scene)**
+  (`Editor/DioramaPictureExport.cs`). It draws each switched-on diorama of the open scene once and writes its picture to
+  `Screenshots/Dioramas/<rig name>.png` at the project root (outside Assets, ignored by Git), for UI mock-ups and the
+  report's figures. Gameplay keeps only Level 1's rig on, so there it saves the campus; switch another rig on (without
+  saving the scene) to save that one. The picture is the camera's own (fog, light, bloom), without the tilt-shift and
+  colour softening the screen adds. *New concept, linear and sRGB colour:* the game does its lighting maths in
+  "linear" numbers and the screen shows "sRGB" ones; the tool copies the picture into an sRGB texture before saving,
+  otherwise the PNG would come out far too dark.
 - **Not in the viewer:** bloom, the tilt-shift blur, the fog and the gentle motion (the game adds those on its own
   camera and picture), and a picture dropped into the kitchen's frame. For the exact game picture, look at
   `Art/RenderTextures/RT_Diorama_<Name>` or select the rig's `Camera`.
@@ -2850,7 +2946,9 @@ post-processing washed the scene out.
 - **Recreo → Tools → Rebuild diorama rigs (open scene)** (`MenuLookTool.RebuildDioramaRigs`), for each diorama of the
   open scene whose FBX exists:
   - remaps the FBX's materials;
-  - builds the rig, camera, Sun, Volume, render texture and post profile;
+  - builds the rig, camera, Sun, Volume, render texture and post profile; the rig's camera copies the FBX camera
+    named `DioramaCamera` (since 14 Nov 2026 the menu FBX also has four `DioramaCamera_*` shot cameras), and every
+    camera inside the FBX is saved off;
   - in the main menu, wires the `Diorama` picture and makes `Ground` a fallback; in Gameplay, makes a
     `Scenery/Diorama_<Name>` picture per level (photo and tint as fallbacks), saves only Level 1's on, and fills
     `SceneryView.levelDioramas`; every picture gets an AspectRatioFitter (Envelope Parent, 16:9) so it never stretches;
@@ -2894,6 +2992,11 @@ its fan: Refresh Boost). Only the kitchen has a picture frame, and its picture i
 - *A level diorama is only its clear colour:* its camera's culling mask lost Diorama3D. The tool's last step strips
   that layer from other cameras and must skip the diorama's own, also when the rig is saved off
   (`GetComponentInParent<DioramaRig>(true)`: without `true` an inactive parent isn't found; this happened on 8 Nov).
+- *"A polygon of Mesh ... is self-intersecting and has been discarded" on import (holes in the scene):* the FBX was
+  exported without triangulation; export again with `dio_kit.export` (it triangulates). Old warnings stay in the
+  console until it is cleared: look in `Editor.log` after the last "Start importing ... Diorama_<Name>.fbx" line.
+- *The diorama shows the wrong view, or another camera also draws:* the FBX has several cameras; the rig must copy
+  `DioramaCamera` and leave the shot cameras off. Run Rebuild diorama rigs again.
 - *A flicker where two parts meet:* run `dio_kit.zfight_report()` in Blender on that diorama's file and move the parts it
   names a few millimetres apart; export again and rebuild the rigs.
 - *The fan doesn't turn:* Fan Speed is 0, Reduce animations is on, or `DioramaMotion` → Spinning is empty (run
@@ -2922,6 +3025,8 @@ its fan: Refresh Boost). Only the kitchen has a picture frame, and its picture i
 |---|---|
 | Shaders compile; the rig, texture, materials, renderer, layer and config are saved and wired | ✅ 8 Nov 2026 (`ContentTests`, readback) |
 | The preset choice (Web/Android light, PC full) | ✅ 8 Nov 2026 (`DioramaConfigTests`) |
+| Web And Android Use PC Look: on by default (Web and Android get the PC preset); off gives them the light preset; a PC never changes | ✅ 14 Nov 2026 (`DioramaConfigTests`) |
+| The PC look on a real phone and in a browser (smooth or not) | ⚠️ not seen (no Web or Android build yet; the developer tests it) |
 | The menu diorama in Edit Mode (with the bins on its pavement) and its texture picture | ✅ 8 Nov 2026 (screenshots) |
 | Play: drawn every 0.1 s with the camera off; a lantern swayed 2.75° and a cloud moved 0.7 m in 1.5 s; bloom and hard shadows on the PC preset | ✅ 8 Nov 2026 (read back) |
 | The developer's look at it; the light preset by eye; Web and Android frame time | ⚠️ |
@@ -3131,6 +3236,8 @@ while testing, lower **Golden One In** to 1 in `ChallengeConfig` (and set it bac
 
 ### 6.10 Nickname and device-only leaderboard (D41)
 
+*Since D70 (14 Nov 2026) the Leaderboard screen is a panel of the MainMenu scene (`MenuScreens/Screen_Leaderboard`, holding `LeaderboardCanvas` and `LeaderboardInstaller`), shown by `MenuScreens` (§10.12); its installer builds its controller each time the screen is shown. Where this section says "scene", read "screen".*
+
 v1.4 lets players compare Challenge scores on the same device (ARCS: **Satisfaction**, **Attention**). Scene
 `Leaderboard`, folder `Scripts/Features/Leaderboard/`. Nothing leaves the device: no accounts, no network.
 
@@ -3246,7 +3353,21 @@ keep their names.
 
 ---
 
+### Lives as hearts (v1.8, D68, 14 Nov 2026)
+
+The developer: "I want heart icons for lives instead of just number." Challenge's HUD has a `Lives` row
+(`ChallengeCanvas/HUD/Lives`, `Heart1..3`, pixel hearts `Px_HeartFull` and `Px_HeartEmpty`) where the "Nyawa: 3" text
+was; that label is saved off. `ChallengeController.ShowLives` calls `HudView.ShowLives(livesLeft)` when the HUD has
+hearts (`HasHearts`): one full heart per life left, an empty one per life lost. `HudView.ShowLifeLost` then pops the
+heart that has just emptied (×1.35, `heartPopScale`) and shakes the row; with Reduce animations there is no pop. A HUD
+without hearts (Gameplay) still writes the lives as text, as before. *Limit:* the scene has three hearts, matching
+`ChallengeConfig`'s three lives; more lives would need more hearts in the row. *To test:* start a Challenge (three full
+hearts), drop an item in a wrong bin (the third heart empties with a pop), let one run out (the second empties).
+⚠️ Not seen in Play yet.
+
 ## 7. Recycling Guide
+
+*Since D70 (14 Nov 2026) the Recycling Guide screen is a panel of the MainMenu scene (`MenuScreens/Screen_RecyclingGuide`, holding `RecyclingGuideCanvas` and `RecyclingGuideInstaller`), shown by `MenuScreens` (§10.12); its installer builds its controller each time the screen is shown. Where this section says "scene", read "screen".*
 
 Scene `RecyclingGuide`; tracker on the Systems prefab. Folder `Scripts/Features/RecyclingGuide/`.
 Decision D21.
@@ -3325,6 +3446,8 @@ Click a card → Select → ShowDetail
 
 ## 8. Achievements
 
+*Since D70 (14 Nov 2026) the Achievements screen is a panel of the MainMenu scene (`MenuScreens/Screen_Achievements`, holding `AchievementsCanvas` and `AchievementsInstaller`), shown by `MenuScreens` (§10.12); its installer builds its controller each time the screen is shown. Where this section says "scene", read "screen".*
+
 Tracker on Systems; screen `Achievements`. Folder `Scripts/Features/Achievements/`.
 
 ### 8.1 The 10 achievements (`AchievementTracker`)
@@ -3392,6 +3515,8 @@ The screen fits 10 rows; an 11th needs a layout change.
 ---
 
 ## 9. Settings: language, sound and Reset progress
+
+*Since D70 (14 Nov 2026) the Settings screen is a panel of the MainMenu scene (`MenuScreens/Screen_Settings`, holding `SettingsCanvas` and `SettingsInstaller`), shown by `MenuScreens` (§10.12); its installer builds its controller each time the screen is shown. Where this section says "scene", read "screen".*
 
 Scene `Settings`. Folder `Scripts/Features/Settings/`.
 
@@ -3857,6 +3982,212 @@ state.
 
 ---
 
+### 10.11 The pixel UI kit (D68, v1.8, 14 Nov 2026)
+
+**Purpose.** The developer chose direction H, "Piksel", from the eleven mockups in Figma
+(https://www.figma.com/design/gkltyihLhYdBZ1I8FlKvZn): "I like H design especially the font but for skill check I want
+the chalkboard UI and Recycled Cardboard UI for the game title, but the font should still be in Pixel retro", then the
+screen titles on cardboard too. It matches the Pixel Cel look of the 3D models (ARCS **Attention**). Every panel,
+button, icon and text of the game now comes from this kit; the placeholders it replaced are no longer used.
+
+**The pieces.**
+
+| Piece | Where | What it is |
+|---|---|---|
+| Sprite script | `ArtSource/UI/make_pixel_ui.py` (outside Assets) | Draws every sprite as pixel art and scales it up 6× (one art pixel = 6 × 6 texture pixels). Run `python ArtSource/UI/make_pixel_ui.py` to make them again |
+| Sprites | `Assets/_Project/Art/UI/Px_*.png` | `Px_Box` (light grey body, white top row, darker bottom row, ink edge, hard shadow: for tinted boxes), `Px_Card` (the same in cream: for white panels), `Px_Circle` (round base: tokens, knobs, Freeze), `Px_Ring` (white ring, drawn Filled/Radial), `Px_HeartFull` / `Px_HeartEmpty`, `Px_Chalkboard` (skill check card), `Px_Cardboard` (title plate), and 15 white icons `Px_Icon*` (pause, play, cross, check, lock, gear, book, trophy, podium, snowflake, star, back, help, skip, clock) |
+| Import rule | `Editor/UiKitTool.cs` → `PixelUiImport` | Every `Art/UI/Px_*.png` is imported as a sprite with its 9-slice borders (box and card 18/24/18/18 px, chalkboard 24/30/24/24, cardboard 48/24/48/36: left, bottom, right, top), no compression, point filtering for boxes (square pixels) and bilinear for icons (they are often shown smaller) |
+| Fonts | `Assets/ThirdParty/PixelifySans/` (Regular, Bold), `PressStart2P/`, each with OFL.txt and SOURCE.md | Pixelify Sans for all text, Press Start 2P for titles |
+| Font assets | `Art/Fonts/PixelifySans SDF`, `PixelifySans Bold SDF`, `PressStart2P SDF` | TextMeshPro font assets; bold text in Pixelify Sans uses the real Bold face (weight 700 of the Regular asset) |
+| Commands | Recreo → Tools → UI kit | Below |
+
+**The commands (each is safe to run again).**
+1. *Create pixel font assets*: makes the three font assets (skips existing ones).
+2. *Apply pixel UI to prefabs and scenes*: opens every prefab under `Assets/_Project` and every scene in `Scenes/`, swaps
+   the placeholder sprites for the kit and LiberationSans for Pixelify Sans (a title, a text with the old *Title Shadow*
+   material, gets Press Start 2P), saves, and reopens the scene you had open. A white-tinted rounded box becomes
+   `Px_Card`; a coloured one becomes `Px_Box` with its colour made a little brighter (÷ 0.92), so its body keeps the old
+   colour. A round button becomes a square pixel button, except the Freeze button.
+3. *Put titles on cardboard (all scenes)*: every text in the title font gets a parent `TitlePlate` (a tiled `Px_Cardboard`
+   image, a Horizontal Layout Group with the plate's borders as padding, a Content Size Fitter), so the plate grows with
+   the text in either language. The title is dark brown, 120 on the main menu and 52 elsewhere, with its soft text
+   shadow off. The main menu's idle float (`MenuIdleMotion.title`) now moves the plate.
+4. *Restyle the skill check overlay (chalkboard)*: §5.20, *The overlay since v1.8*.
+5. *Add hearts to the Challenge HUD*: §6, *Lives as hearts*.
+6. *Round Freeze buttons (Gameplay, Challenge)*: puts the Freeze button back on `Px_Circle`.
+
+*New concepts.* **9-slice** (Image type *Sliced*): the sprite's four corners keep their size and only the middle
+stretches, so one small box makes buttons of any size. **Tiled**: the middle and the edges repeat instead of
+stretching, which keeps the cardboard's stitching and the chalk dust even. **SDF font asset**: TextMeshPro stores each
+letter as a distance field, so text stays sharp at any size and can have outlines and shadows. **AssetPostprocessor**:
+Editor code that runs whenever Unity imports a file; here it sets the sprites' import settings.
+
+**To change the look.** Edit the drawing functions or colours in `make_pixel_ui.py` and run it: the PNGs are overwritten
+and reimported with the same settings, and every screen follows (they reference the files). To change a border size,
+change it both in the script and in `PixelUiImport.Borders`.
+
+**Limits.** The Play and How to Play buttons have no icons yet (the mockup showed them). The D59 soft shadows and UI
+ink are still on; switch them in Sandbox → Menu Look if they clash with the pixel shadows. The app icon (2D-31) is not
+made yet. Press Start 2P is wide: a long title in English might need a smaller size.
+
+**Debugging.** *A white box:* the Image has no sprite (re-run *Apply pixel UI*, or set the sprite by dragging the
+`Px_` file's sprite, not the texture). *Blurry boxes:* the PNG lost its import settings; reimport it (the rule sets them).
+*A missing letter (a square):* add it to `UiKitTool.Characters` and remake the font assets, or it is added at run time.
+*A title plate too wide or narrow:* the plate follows the text; check the title's font size.
+
+| Check | Status |
+|---|---|
+| Fonts cover every character of the string tables | ✅ 14 Nov 2026 (checked with Pillow) |
+| The commands ran; no prefab or scene still uses the replaced placeholders or LiberationSans | ✅ 14 Nov 2026 (read back) |
+| Main menu, Achievements and Challenge in Edit Mode: pixel buttons and icons, the cardboard titles, the hearts | ✅ 14 Nov 2026 (Game view in Edit Mode) |
+| Every screen and pop-up in Play, both languages, 19.5:9; the skill check overlay; a heart emptying | ⚠️ not seen (the developer tests it) |
+
+### 10.12 The menu's five screens and the camera moves (D69, D70, v1.8, 14 Nov 2026)
+
+**Purpose.** The developer asked for backgrounds on the Recycling Guide, Achievements, Leaderboard and Settings screens,
+and for the camera to **move** to them instead of jumping: "is it possible to make the camera transition to that spot
+instead just teleporting? ... We need to use Cinemachine right?" (D69). Those four screens show the main menu's 3D town
+(Diorama_Menu, §5.29), each from its own spot, and going there from the main menu (or back) flies the camera through
+the town. Since D70 ("Isn't it a better practice to just use all in one single scene menu? Make it easier and less
+complex." "Yes. Proceed") the five screens are **panels of one scene** over one town, so a switch loads nothing.
+How to Play, Journey and Challenge are other scenes and keep the fade to black. ARCS **Attention**: the world reacts to
+the player's choice and the menus feel like one place.
+
+**What the player sees.** They press, say, the trophy button. The main menu's buttons and text fade out (0.25 s) as the
+camera flies from the main menu's spot to the kopitiam (Move Seconds, easing in and out). Then the Achievements screen
+comes in: its title, labels, list and Back button fade in while sliding up a little into place, one after another
+from the top; the list's rows follow with their own slide-in; the town behind them blurs a little and turns paler, so
+the text reads well. Back does the same in reverse.
+
+**How it was reached (the history, for the report).** D69 first kept each screen as a scene of its own with its own
+copy of the town (Iterations 39–42): a move loaded the next scene in the background and opened it without the fade.
+The developer's tests found a blank light-blue screen during the flight (Iteration 40: the town picture was inside the
+canvas that faded) and a stutter when the camera stopped (Iteration 42: opening a scene cost one long frame, about
+0.35–0.4 s in the Editor, measured with the Profiler). Measuring further showed the long frame came from the scene swap
+itself, not from the town. D70 removed the swap: one menu scene, five panels.
+
+**Execution flow (a switch).**
+1. `MainMenuController.OnAchievementsClicked` calls `screens.Show(MenuScreen.Achievements)` (`IMenuScreens`).
+2. `MenuScreens.Show` ignores the call while a switch is running or for the screen already shown; otherwise it starts
+   `Switch(target)`.
+3. `Switch`: the current screen's buttons stop taking clicks; the **next screen is switched on at once, hidden**
+   (alpha 0): its installer's `OnEnable` builds its controller, which fills its lists (a list's `ListStagger` waits
+   until its screen can be seen). The target shot gets priority 10, the others 0, and the brain's Default Blend is set
+   to Ease In Out over Move Seconds, so Cinemachine starts flying. Meanwhile the current screen fades out (UI Fade Out
+   Seconds; on the four screens the town's blur and wash fade with it) and is then switched off (its installer's
+   `OnDisable` disposes its controller).
+4. When the brain's blend has ended (with a time limit), `Appear` brings the next screen in (DioramaConfig → *Menu
+   screen entrance*, §10.12 settings below): its canvas fades in (and the blur and wash on the four screens, `Calm`)
+   while each of its elements that doesn't cover the whole screen rises or grows into place, from the top down, Appear
+   Stagger apart; no frame moves it on by more than 1/30 s; an element moved by something else (the main menu's
+   floating title) is followed, so nothing jumps. Clicks work once it has finished.
+5. With Reduce animations on, Menu Camera Moves off, or dioramas off, the switch is instant: a camera cut, no fades.
+6. Every frame, `DioramaRig.Update` calls `brain.ManualUpdate` with at most 1/30 s (a slow frame, such as a screen
+   building its 36 cards at the click, then slows the flight a little instead of making the camera jump), then
+   `DioramaMotion.SwayCamera()` (the tiny sway on top), then draws: every frame while `Moving`, otherwise 10 times a
+   second.
+
+**Scripts.**
+- `MenuScreens` (View, `Features/Common/MenuScreens.cs`, on the root `MenuScreens` object of MainMenu), implements
+  `IMenuScreens`; also the `MenuScreen` enum (MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings). Fields:
+  `config`, `rig`, `brain`, `screens` (one `Entry` per screen: `id`, `root` = `Screen_<Name>`, `ui` = its canvas's
+  CanvasGroup, `shot` = its CinemachineCamera). `Awake` (execution order −100, before the installers) always starts on
+  the main menu: only its root on, its shot at priority 10, the picture sharp. `Show`, `Switch`, `FadeOut`, `Appear`.
+  Static helpers `IsCalm(screen)` (every screen but the main menu) and `Animates(config, reduceAnimations)`, tested in
+  `MenuScreensTests`.
+- `MenuEntrance` (static, `Features/Common/MenuEntrance.cs`): the entrance's timing (`Progress`, `Total`, `Curve`,
+  `MaxStep`), tested in `MenuEntranceTests`.
+- The four screens' installers (`RecyclingGuideInstaller`, `AchievementsInstaller`, `LeaderboardInstaller`,
+  `SettingsInstaller`) build their controllers in **`OnEnable`** and dispose them in **`OnDisable`** (they used
+  `Start`/`OnDestroy` as scenes), so a screen always shows the saved progress as it is now. Their controllers take an
+  `IMenuScreens`: Back calls `screens.Show(MenuScreen.MainMenu)`. `MainMenuInstaller` keeps `Start`/`OnDestroy` (the
+  main menu's controller lives as long as the scene); `MainMenuController` shows the four screens and loads How to
+  Play, Journey and Challenge with the fade. Every installer has a **Screens** slot.
+- `AchievementsView.ClearRows`, `RecyclingGuideView.ClearCards` (and `LeaderboardView.ClearRows`): a screen shown a
+  second time starts from an empty list; the old rows are switched off at once, then destroyed.
+- `ListStagger`: waits (up to ten seconds) until its screen can be seen before its rows come in.
+- `DioramaRig`: **Brain** and **Motion** slots, `PlaceCamera()` (the capped brain update), `Moving`, `Calm`.
+  `DioramaMotion.CameraFollowsBrain`, `SwayCamera()`. `Recreo/UI/DioramaView`: `_BlurMin`, `_Wash`, `_WashColor`.
+- `MenuLookTool`: *Rebuild diorama rigs (open scene)* builds the town in MainMenu with the brain, a `Shot` under each
+  Blender camera and the screens (`SetUpMenuScreens`: the `MenuScreens` root, a `Screen_<Name>` per screen holding
+  `<Name>Canvas` and `<Name>Installer`, the CanvasGroups, every installer's Screens slot; only Screen_MainMenu saved
+  on). Recreo → Tools → **Menu screens** → *Merge the four menu screens into MainMenu (one time)* (done on 14 Nov 2026)
+  and *Preview: Main menu / Recycling Guide / Achievements / Leaderboard / Settings*.
+- Removed (archived in `Archive/2026-11-14_menu_scenes/`): `MenuCameraMoves`, `MenuNavigation` / `IMenuMoves`,
+  `MenuNavigationTests`, `M_DioramaView_Screen.mat`, the four scenes; `ISceneLoader.LoadWithoutFade`; the four
+  `SceneNames` constants.
+
+*New concepts.* **Cinemachine** (a Unity package, `com.unity.cinemachine` 3.1.7) moves cameras for you: a
+**CinemachineCamera** is a "virtual camera", a spot with a lens; the **CinemachineBrain** on the real camera copies the
+live virtual camera's spot every update, and when a higher-**priority** one goes live it **blends** (flies) there over
+the brain's *Default Blend* time and curve. *Manual Update* means the brain only moves the camera when a script calls
+`ManualUpdate()`: here the rig, just before it draws. **Screens as panels:** one scene holds several screens; only one
+is switched on (`SetActive`). A component's `OnEnable` runs each time its object is switched on and `OnDisable` each
+time it is switched off, which is why the installers build there. A **CanvasGroup** fades a whole UI branch; at
+alpha 0 Unity stops drawing that canvas altogether, so the town picture has its own canvas.
+
+**Required objects and Inspector references** (MainMenu; all made by the tool):
+- `MenuScreens` (root) with `MenuScreens` (Config, Rig, Brain, five Screens), children `Screen_MainMenu` (saved on),
+  `Screen_RecyclingGuide`, `Screen_Achievements`, `Screen_Leaderboard`, `Screen_Settings` (saved off), each holding
+  `<Name>Canvas` (Screen Space – Camera, the Main Camera, a CanvasGroup) and `<Name>Installer` (its Screens slot =
+  MenuScreens).
+- `BackgroundCanvas` (root; same camera, plane distance and scaling, Sort Order one lower, no raycaster) with the flat
+  `Background` and the town picture `Diorama` (`M_DioramaView`).
+- `Dioramas/Diorama_Menu` with `DioramaRig` (Brain, Motion set) and `DioramaMotion`; its `Camera` with a
+  `CinemachineBrain` (Update Method **Manual Update**, Ignore Time Scale on, Default Blend Ease In Out); under the FBX
+  instance, each `DioramaCamera` / `DioramaCamera_<Screen>` has a child `Shot` with a `CinemachineCamera` (lens = the
+  rig camera's). Moving a camera in Blender and exporting moves its shot; then run *Rebuild diorama rigs* in MainMenu.
+
+**To see or edit a screen in Edit Mode:** Recreo → Tools → Menu screens → *Preview: <screen>* (switches that screen
+on, the others off, and puts the town camera at its spot; the town stays sharp in Edit Mode, the blur and wash are
+Play-only). Edit it in the Hierarchy under `MenuScreens/Screen_<Name>`. Choose *Preview: Main menu* before saving if
+you want Edit Mode to open on the main menu; the game starts on the main menu either way.
+
+**Settings** (Sandbox → Visual Effects → `DioramaConfig`), read at each switch, so a change in Play applies to the next:
+- *Menu camera moves (D69)*: **Menu Camera Moves** (on), **Move Seconds** (the flight time: 1.2; 0.3 to 3, lower is
+  faster), **UI Fade Out Seconds** (0.25), **Screen Blur** (2 mip levels), **Screen Wash** (0.35), **Screen Wash
+  Colour** (cream).
+- *Menu screen entrance after a move*: **Appear Style** (Fade, **Fade And Rise** (default), Fade And Grow), **Appear
+  Ease** (**Smooth** (default), Gentle, Springy), **Appear Seconds** (0.5), **Appear Stagger** (0.07 s), **Appear Rise**
+  (32), **Appear Grow From** (0.92), **Appear Delay** (0.05 s).
+
+*Why Fade And Rise:* a short fade with a small upward slide, one element after another from the top, is the usual way a
+new screen enters, and it matches how the lists' rows (`ListStagger`) come in, so the menus feel like one family.
+
+**Design decisions and limits.**
+- *Cinemachine, not our own script*, at the developer's request ("I want us to use package for this if possible").
+- *The shots come from Blender:* the five cameras are saved in `Diorama_Menu.blend` and exported in the FBX.
+- *One menu scene (D70):* no loading between the five screens (measured: every switch's worst frame 13–36 ms in the
+  Editor, against 350–400 ms with separate scenes), one town instead of five copies, no hand-over between scenes. The
+  cost: the menu scene is bigger (it opens a little slower from a level, behind the usual fade), and the five screens
+  are edited in one Hierarchy (Preview commands above).
+- *The town on its own canvas:* Unity stops drawing a whole canvas whose root CanvasGroup is at alpha 0, even
+  children whose own CanvasGroup ignores parent groups (found in Iteration 40), so the town picture is on
+  `BackgroundCanvas` and each screen fades only its own canvas.
+- *Blur and wash instead of darkening:* the screens' text is dark, so a paler background reads better.
+- *Screens are rebuilt on each visit*, like the scenes were, so their numbers are always current (after Reset progress,
+  a new achievement, a cleared leaderboard).
+
+**How to test.** Open MainMenu, press Play; press each icon button and then Back. Expect: the buttons fade, the camera
+flies, the screen comes in without any pause, the town behind it blurs and pales, Back flies home; a second visit shows
+the same number of rows. Switch Reduce animations on in Settings: every switch is then instant.
+
+**Debugging.**
+- *A screen never comes in, or Back does nothing:* its installer's Screens slot is empty, or MenuScreens has no entry
+  for it (run *Rebuild diorama rigs* in MainMenu; the console names a missing `<Name>Canvas` or `<Name>Installer`).
+- *A list shows its rows twice:* its view lost its Clear call (AchievementsView.ClearRows, RecyclingGuideView.ClearCards).
+- *The camera jumps instead of flying:* Default Blend set to Cut, Move Seconds very low, or Reduce animations on.
+- *The screen turns plain light blue during a switch:* the town picture is inside a screen's canvas; the tool puts it on
+  `BackgroundCanvas`.
+- *Edit Mode opens on another screen:* the scene was saved during a Preview; choose *Preview: Main menu* and save.
+
+| Check | Status |
+|---|---|
+| The merge: the four screens' canvases and installers moved, no broken reference, every installer slot filled, every canvas on the menu's camera, the four scenes out of Build Settings and archived | ✅ 14 Nov 2026 (read back) |
+| Every screen and back, twice, in Play from code: worst frame 13–26 ms (Recycling Guide 36–47 ms while building its cards at the click), each flight 0.6 s (the developer's Move Seconds), lists the same on the second visit (10, 1, 36) | ✅ 14 Nov 2026 (logged) |
+| Achievements and Settings seen in Play and in Edit Mode (Preview) | ✅ 14 Nov 2026 (screenshots) |
+| A real mouse; Reduce animations on; a level → Menu; a build; the phone | ⚠️ not seen (the developer tests it) |
+
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
@@ -4041,6 +4372,15 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-14 | **Iteration 43 (D70): the menu's five screens in one scene.** Recycling Guide, Achievements, Leaderboard and Settings became panels of MainMenu (`MenuScreens/Screen_<Name>`) over one town; switching loads nothing (worst frame 13–36 ms instead of ~0.4 s); the four screens' installers build on `OnEnable`, dispose on `OnDisable`; lists clear before refilling; the camera's step per frame capped; Preview commands for Edit Mode; the four scenes archived | New `MenuScreens` (+ `MenuScreen`, `IMenuScreens`), `MenuScreensTests`; changed: the five menu controllers and installers, `AchievementsView`, `RecyclingGuideView`, `LeaderboardView`, `ListStagger`, `DioramaRig`, `SceneLoader`, `SceneNames`, `MenuLookTool`, `ContentTests`; MainMenu; archived: `MenuCameraMoves`, `MenuNavigation`, `MenuNavigationTests`, `M_DioramaView_Screen.mat`, four scenes | §1.6, §3.4, §10.12 rewritten. Seen in Play from code; ⚠️ a real mouse, a build |
+| 2026-11-14 | **Iteration 42: load first, fly after.** The stutter after the flight was the scene switch's long frame (Profiler: the new scene's set-up and the clean-up of unused assets, about 0.4 s in the Editor). The screen being left now only fades its buttons; the next screen opens (its long frame on a still picture) and flies its camera from the previous screen's spot to its own, then its elements come in | `MenuCameraMoves` (`Move`, `Awake`, `Arrive`, `Settle`, static `flyFrom`), `MenuNavigation` (comments) | §10.12 (execution flow, design decisions, checks). Seen in Play from code (timeline); ⚠️ by eye, in a build |
+| 2026-11-14 | **Iteration 41: a smooth entrance after a move, with Sandbox settings.** The next screen's elements fade in while rising into place one after another (style, curve, time, stagger, rise, grow, delay in `DioramaConfig`); it waits for the slow first frames and caps each frame's step, which had made the 0.25 s fade look instant; lists wait until their screen is visible; UI Fade Seconds renamed UI Fade Out Seconds | `MenuCameraMoves`, `MenuEntrance` (new), `DioramaConfig`, `ListStagger`, `MenuEntranceTests` (new), `MenuNavigationTests` | §10.12 (execution flow, scripts, settings, debugging, checks). Seen in Play from code (values); ⚠️ by eye |
+| 2026-11-14 | **Iteration 40: the blank light-blue screen during a move, fixed.** The town picture and the flat Background moved to their own `BackgroundCanvas` behind each menu screen's UI canvas: Unity stops drawing a canvas whose root CanvasGroup is at 0, so fading the buttons hid the town | `Editor/MenuLookTool.cs`, `MenuCameraMoves` (tooltip), `ContentTests`; the five menu scenes | §10.12 (required objects, design decisions, debugging, checks). Seen in Play from code; ⚠️ the developer retests |
+| 2026-11-14 | **Iteration 39 (D69): camera moves between the menu screens.** Recycling Guide, Achievements, Leaderboard and Settings show the main menu's town from their own spots; the camera flies there and back with Cinemachine (a brain on Manual Update driven by `DioramaRig`, a `Shot` under each Blender camera), the next scene loads during the flight and opens without the fade; the four screens' town is blurred and washed light | `MenuCameraMoves`, `MenuNavigation` (new), `DioramaRig`, `DioramaMotion`, `DioramaConfig`, `SceneLoader`, the five menu controllers and installers, `DioramaView.shader`, `MenuLookTool`, `MenuNavigationTests` (new), `ContentTests`; the five menu scenes; `M_DioramaView_Screen.mat` | New §10.12; §5.29 (pointer); §2 (Cinemachine and the rest). Seen in Play from code; ⚠️ a real mouse, Reduce animations, a build |
+| 2026-11-14 | **Iteration 38: open boxes and curved awnings (the developer's screenshots).** The drop-off's boxes are hollow with paper inside; the shop canopies are curved striped awnings under the signs, fixed to the pillars; the signs meet the cornice; 440,169 triangles | `BlenderSource/Dioramas/menu_props.py`, `build_menu_closeups.py`, `build_menu_details.py`; `Diorama_Menu.fbx`; MainMenu | §5.29 (Iteration 37 paragraph, the fix). Seen in Edit Mode, ⚠️ not in Play |
+| 2026-11-14 | **Iteration 37: the main menu town reworked for the v1.8 camera shots.** Potted plants, the kopitiam's open front, a real-sized recycling drop-off, a park bench and four fuller street trees, made for the four shots of Recycling Guide, Achievements, Leaderboard and Settings (saved as `DioramaCamera_*` in the .blend and the FBX); 427,745 triangles. The kit exports the shot cameras and triangulates; the rig copies `DioramaCamera` and saves the FBX cameras off | `BlenderSource/Dioramas/build_menu_closeups.py`, `menu_props.py` (new), `dio_kit.py`; `Diorama_Menu.fbx`; MainMenu; `Editor/MenuLookTool.cs` | §5.29 (Iteration 37 paragraph, the tool's camera step, two debugging entries), §2 (triangulation, several cameras in one FBX). The camera moves themselves are not built yet. Seen in Edit Mode, ⚠️ not in Play |
+| 2026-11-14 | **Iteration 36 (D68): the pixel UI kit on every screen.** Direction H: pixel boxes, pixel icons, Pixelify Sans and Press Start 2P; every title on a cardboard plate; the skill check as a compact chalkboard card with the multiplier in its ring and no title; Challenge's lives as hearts. Sections 10.11 (new), 5.20 (*The overlay since v1.8*), 6 (*Lives as hearts*), 2 | Changed: `HudView`, `ChallengeController`, `SkillCheckController`, `SkillCheckPanelView`, `GameplayInstaller`, `ChallengeInstaller`, `ContentTests` (+1); new `Editor/UiKitTool.cs`, `ArtSource/UI/make_pixel_ui.py`, `Art/UI/Px_*.png` ×23, `Art/Fonts/*` ×3, `Assets/ThirdParty/PixelifySans`, `PressStart2P`; 16 prefabs, 8 scenes, both string tables | 353 / 353 tests; Edit Mode pictures of three screens. **Not seen in Play** |
+| 2026-11-14 | **Iteration 34: Web and Android use the PC look; saving diorama pictures.** `DioramaConfig` → Web And Android Use PC Look (on by default; off brings back the lighter preset if a phone lags), at the developer's request. New command Recreo → Tools → Save diorama pictures (open scene). Section 5.29 (*How it stays light*, the settings row, the checks, *Saving a diorama's picture*) | Changed: `DioramaConfig` (`webAndAndroidUsePcLook`, `PresetFor`), `DioramaConfigTests`; new `Editor/DioramaPictureExport.cs` | 352 / 352 tests; the town picture saved and looked at. **Not seen on a phone or in a browser** |
 | 2026-11-13 | **Iteration 32: the logo sticker redesigned in Figma; the Diorama Viewer.** The sticker is a white rounded card with the bin's pictogram and its name on a coloured band (after the developer's reference pictures), exported from Figma; the name is written by the game on the band; the model's label is hidden behind it, in Play and in the saved rigs. New Editor window Recreo → Diorama Viewer shows a diorama with its real light. Sections 5.9 (*The logo sticker in play*, rewritten), 5.29 (*Looking at a diorama in the Editor*) | Changed: `PlayFieldConfig` (size 128, names on, Bin Name Offset removed), `BinView` (`FindModelLabel`, `ApplyLogoLayout`), `Editor/MenuLookTool.cs` (`BuildBinRig` label switch), `ContentTests`; new `Editor/DioramaViewerWindow.cs`, `Art/Bins/BinSticker_*.png` ×4; prefab `UI_Bin` (`Body/Logo/NameTag`); scenes Gameplay and Challenge (rigs rebuilt); `CategoryCatalog.asset`, `PlayFieldConfig.asset` | 351 / 351 tests; Edit Mode screenshot of the bins; the viewer captured lit. **Not seen in Play** |
 | 2026-11-13 | **D67: a big logo sticker on each play-field bin; the name tag off.** The logo is drawn by the UI on the bin's front (`Body/Logo`), about 156 units square instead of 88, and the small logo on the 3D model is hidden while it shows. Size, place and switches in the Sandbox (Items & 3D → Bin logo and name). Section 5.9 (*The logo sticker in play*) | Changed: `PlayFieldConfig` (five settings), `CategoryCatalog` (`binLogo`), `BinView` (`logo`, `nameTag`, `ApplyLogoLayout`, `Setup`), `Bins`, `ContentTests` (+1); prefab `UI_Bin` (new `Body/Logo`, `NameTag` off and moved); scenes Gameplay and Challenge (each bin's logo); `CategoryCatalog.asset` | 351 / 351 tests; Gameplay seen in Edit Mode (screenshots). **Not seen in Play** |
 | 2026-11-13 | **Iteration 30: Recreo → Tools → Render bin still pictures.** The four bin stills (How to Play cards, the menu without 3D) are rendered from the bin models by a menu command, in the selected toon style, and now show the redrawn logos. Section 5.9 (*Bin pictures*, *Bins v3*) | Changed: `Editor/MenuLookTool.cs` (`RenderBinStills`, `Unpremultiply`, `ConfigureBinCamera`), `ModelStage` (static `StyledCopy`, `SetToonGlobals`, `PictureScaleProperty`; `ToonCopy` calls `StyledCopy`), `ContentTests` (+1); the four `Art/Bins/Bin_*.png` | 350 / 350 tests; two pictures looked at, all four measured; no scene changed. The developer's test the same day: the fan is fine; the bin's name tag covers the logo (open) |

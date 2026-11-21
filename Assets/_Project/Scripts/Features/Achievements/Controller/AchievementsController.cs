@@ -1,4 +1,5 @@
 using System;
+using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 using Recreo.Progress;
@@ -8,14 +9,16 @@ namespace Recreo.Achievements
     public class AchievementsController : IDisposable
     {
         readonly AchievementsView view;
-        readonly ISceneLoader scenes;
+        readonly IMenuScreens screens; // D70: Back shows the main menu screen of the menu scene
 
         public AchievementsController(AchievementsView view, AchievementCatalog catalog, IAchievementStore store,
-            PersonalBests bests, RankConfig ranks, ILocalizationService text, ISceneLoader scenes)
+            PersonalBests bests, RankConfig ranks, ILocalizationService text, IMenuScreens screens)
         {
             this.view = view;
-            this.scenes = scenes;
+            this.screens = screens;
 
+            // The screen is built each time it is shown (D70): start from an empty list.
+            view.ClearRows();
             var unlocked = 0;
             foreach (var id in catalog.Ids)
             {
@@ -34,7 +37,7 @@ namespace Recreo.Achievements
             view.BackClicked += OnBackClicked;
         }
 
-        void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
+        void OnBackClicked() => screens.Show(MenuScreen.MainMenu);
 
         public void Dispose() => view.BackClicked -= OnBackClicked;
     }

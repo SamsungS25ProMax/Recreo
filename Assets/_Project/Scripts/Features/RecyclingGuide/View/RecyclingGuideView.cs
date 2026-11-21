@@ -61,6 +61,18 @@ namespace Recreo.RecyclingGuide
 
         public GuideCardView AddCard() => Instantiate(cardPrefab, cardContainer);
 
+        /// Removes the cards of an earlier visit (D70: the screen is a panel of the menu scene, built each time it is
+        /// shown). They are switched off at once, so the grid and the cards' entrance ignore them before they go.
+        public void ClearCards()
+        {
+            for (var i = cardContainer.childCount - 1; i >= 0; i--)
+            {
+                var card = cardContainer.GetChild(i).gameObject;
+                card.SetActive(false);
+                Destroy(card);
+            }
+        }
+
         public void ShowNothingSelected(string message)
         {
             detailContent.SetActive(false);

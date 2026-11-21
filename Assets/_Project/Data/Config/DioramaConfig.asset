@@ -27,6 +27,7 @@ MonoBehaviour:
     resolution: 720
     antiAliasing: 2
     grass: 1
+  webAndAndroidUsePcLook: 1
   previewLightPreset: 0
   swayDegrees: 2.5
   swaySpeed: 0.35
@@ -34,6 +35,19 @@ MonoBehaviour:
   driftSpeed: 0.02
   cameraSwayDegrees: 0.25
   fanSpeed: 0.5
+  menuCameraMoves: 1
+  moveSeconds: 0.7
+  uiFadeOutSeconds: 0.1
+  screenBlur: 3.5
+  screenWash: 0.3
+  screenWashColour: {r: 0.96, g: 0.95, b: 0.92, a: 1}
+  appearStyle: 0
+  appearEase: 2
+  appearSeconds: 0.5
+  appearStagger: 0.07
+  appearRise: 32
+  appearGrowFrom: 0.5
+  appearDelay: 0
   focusCenter: 0.42
   focusBand: 0.28
   focusFalloff: 0.35

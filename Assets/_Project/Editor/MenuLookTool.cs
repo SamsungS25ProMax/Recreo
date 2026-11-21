@@ -5,6 +5,7 @@ using Recreo.Data;
 using Recreo.Gameplay;
 using Recreo.MainMenu;
 using TMPro;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -116,6 +117,7 @@ namespace Recreo.EditorTools
             // 2. Backdrop after each canvas's Background.
             foreach (var canvas in roots.SelectMany(r => r.GetComponentsInChildren<Canvas>(true)).Where(c => c.isRootCanvas))
             {
+                if (canvas.name == BackgroundCanvasName) continue; // D69: the town's own canvas; the Backdrop stays on the UI canvas
                 var background = canvas.transform.Find("Background");
                 if (background == null) continue;
                 var existing = canvas.transform.Find("Backdrop");
@@ -530,6 +532,12 @@ namespace Recreo.EditorTools
         const string DioramaMaterialsFolder = "Assets/_Project/Art/Materials/Dioramas";
         const string DioramaConfigPath = "Assets/_Project/Data/Config/DioramaConfig.asset";
         const string DioramaViewMaterialPath = "Assets/_Project/Art/Materials/M_DioramaView.mat";
+        // D69: the menu screens' flat Background and town picture sit on their own canvas, drawn behind the UI canvas.
+        // The camera moves fade the UI canvas with a CanvasGroup on its root, and Unity stops drawing a whole canvas
+        // whose root CanvasGroup is at alpha 0 (Ignore Parent Groups on a child does not stop that): with the picture
+        // inside the UI canvas the screen went blank (its clear colour, light blue) during every move (the
+        // developer's test, 14 Nov 2026).
+        const string BackgroundCanvasName = "BackgroundCanvas";
         const string DioramaRendererPath = "Assets/Settings/RendererDiorama.asset";
         const string Renderer3DPath = "Assets/Settings/Renderer3D.asset";
         const string UrpAssetPath = "Assets/Settings/UniversalRP.asset";
@@ -541,6 +549,18 @@ namespace Recreo.EditorTools
             { "MainMenu", new[] { "Menu" } },
             { "Gameplay", new[] { "Campus", "Kitchen", "GotongRoyong" } },
         };
+
+        // D70: the menu scene holds the five menu screens (MenuScreen) over one town. The Blender camera that marks each
+        // screen's spot: the main menu's is DioramaCamera, the others' DioramaCamera_<screen>.
+        const string MenuSceneName = "MainMenu";
+        static readonly MenuScreen[] OtherMenuScreens =
+            { MenuScreen.RecyclingGuide, MenuScreen.Achievements, MenuScreen.Leaderboard, MenuScreen.Settings };
+        static bool ScreenOfCamera(string cameraName, out MenuScreen screen)
+        {
+            screen = MenuScreen.MainMenu;
+            if (cameraName == "DioramaCamera") return true;
+            return cameraName.StartsWith("DioramaCamera_") && System.Enum.TryParse(cameraName.Substring(14), out screen);
+        }
 
         [MenuItem("Recreo/Tools/Rebuild diorama rigs (open scene)")]
         static void RebuildDioramaRigsMenu() => Debug.Log("Diorama rigs: " + RebuildDioramaRigs());
@@ -603,15 +623,23 @@ namespace Recreo.EditorTools
                 foreach (var r in model.GetComponentsInChildren<Renderer>(true))
                     if (r.sharedMaterial != null && (r.sharedMaterial.name == "DIO_NoShadow" || r.sharedMaterial.name == "DIO_Photo"))
                         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                var fbxCamera = model.GetComponentsInChildren<Camera>(true).FirstOrDefault();
+                // The FBX can hold more than one camera: since v1.8 (14 Nov 2026) the menu town also carries the four
+                // screen shots (DioramaCamera_RecyclingGuide, _Achievements, _Leaderboard, _Settings). The main framing is
+                // the one named DioramaCamera; every camera that comes with the FBX is switched off (they only mark places).
+                var fbxCameras = model.GetComponentsInChildren<Camera>(true);
+                var fbxCamera = fbxCameras.FirstOrDefault(c => c.name == "DioramaCamera");
+                if (fbxCamera == null) fbxCamera = fbxCameras.FirstOrDefault();
                 if (fbxCamera == null) { done.Add($"{name}: the FBX has no DioramaCamera"); rigs.Add(null); continue; }
-                fbxCamera.enabled = false; // its framing is copied below
+                foreach (var c in fbxCameras) c.enabled = false; // the main framing is copied below
+                // The menu scene (D69, D70) starts on the main menu: DioramaCamera, the same as the levels.
+                var menuScene = scene.name == MenuSceneName;
+                var homeCamera = fbxCamera;
 
                 var texture = DioramaTexture(name);
                 var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
                 cameraObject.layer = layer;
                 cameraObject.transform.SetParent(rigObject.transform, false);
-                cameraObject.transform.SetPositionAndRotation(fbxCamera.transform.position, fbxCamera.transform.rotation);
+                cameraObject.transform.SetPositionAndRotation(homeCamera.transform.position, homeCamera.transform.rotation);
                 var cam = cameraObject.GetComponent<Camera>();
                 // Blender's camera arrives as a physical camera (lens and sensor, fitted to the width); the picture is
                 // 16:9, so the vertical angle comes from the lens and the sensor's width.
@@ -658,6 +686,7 @@ namespace Recreo.EditorTools
                 volume.sharedProfile = DioramaProfile(name);
 
                 var view = DioramaView(scene, name, i, texture, viewMaterial, out var fallback);
+                var brain = menuScene ? MenuShots(scene, rigObject, cam, fbxCameras, config, done) : null;
 
                 var rigSo = new SerializedObject(rigObject.GetComponent<DioramaRig>());
                 rigSo.FindProperty("config").objectReferenceValue = config;
@@ -667,6 +696,8 @@ namespace Recreo.EditorTools
                 rigSo.FindProperty("texture").objectReferenceValue = texture;
                 rigSo.FindProperty("view").objectReferenceValue = view;
                 rigSo.FindProperty("dioramaName").stringValue = name; // its fog in DioramaConfig
+                rigSo.FindProperty("brain").objectReferenceValue = brain;
+                rigSo.FindProperty("motion").objectReferenceValue = rigObject.GetComponent<DioramaMotion>();
                 var fallbackProp = rigSo.FindProperty("fallbackOnly");
                 fallbackProp.arraySize = fallback.Count;
                 for (var f = 0; f < fallback.Count; f++) fallbackProp.GetArrayElementAtIndex(f).objectReferenceValue = fallback[f];
@@ -711,6 +742,196 @@ namespace Recreo.EditorTools
             return string.Join(", ", done);
         }
 
+        /// D69/D70: the menu scene's camera moves. The rig's camera gets a CinemachineBrain (updated by DioramaRig each
+        /// frame, Manual Update, so it places the camera just before the town is drawn); each Blender camera in the FBX
+        /// gets a child "Shot" with a CinemachineCamera at exactly its place, so moving a camera in Blender and exporting
+        /// again moves the shot. Then the screens are set up (SetUpMenuScreens).
+        static CinemachineBrain MenuShots(UnityEngine.SceneManagement.Scene scene, GameObject rigObject, Camera cam,
+            Camera[] fbxCameras, DioramaConfig config, List<string> done)
+        {
+            var brain = cam.gameObject.AddComponent<CinemachineBrain>();
+            brain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
+            brain.IgnoreTimeScale = true;
+            brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, config.MoveSeconds);
+
+            var shots = new Dictionary<MenuScreen, CinemachineCamera>();
+            foreach (var fbxCamera in fbxCameras)
+            {
+                if (!ScreenOfCamera(fbxCamera.name, out var screen)) continue;
+                var old = fbxCamera.transform.Find("Shot");
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+                var shotObject = new GameObject("Shot");
+                shotObject.layer = rigObject.layer;
+                shotObject.transform.SetParent(fbxCamera.transform, false);
+                var shot = shotObject.AddComponent<CinemachineCamera>();
+                var lens = LensSettings.Default;
+                lens.FieldOfView = cam.fieldOfView;
+                lens.NearClipPlane = cam.nearClipPlane;
+                lens.FarClipPlane = cam.farClipPlane;
+                shot.Lens = lens;
+                shot.Priority = screen == MenuScreen.MainMenu ? 10 : 0;
+                shots[screen] = shot;
+            }
+            SetUpMenuScreens(scene, rigObject.GetComponent<DioramaRig>(), brain, shots, config, done);
+            return brain;
+        }
+
+        /// D70: the menu scene's five screens. A root `MenuScreens` object (the MenuScreens component) holds one
+        /// `Screen_<Name>` per screen, each with that screen's canvas (`<Name>Canvas`, given a CanvasGroup) and installer
+        /// (`<Name>Installer`, its Screens slot set), wherever they were in the scene. Only Screen_MainMenu is saved on.
+        static void SetUpMenuScreens(UnityEngine.SceneManagement.Scene scene, DioramaRig rig, CinemachineBrain brain,
+            Dictionary<MenuScreen, CinemachineCamera> shots, DioramaConfig config, List<string> done)
+        {
+            var holder = scene.GetRootGameObjects().FirstOrDefault(r => r.name == "MenuScreens");
+            if (holder == null)
+            {
+                holder = new GameObject("MenuScreens");
+                Undo.RegisterCreatedObjectUndo(holder, "Menu screens");
+                if (holder.scene != scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(holder, scene);
+            }
+            var screens = holder.GetComponent<MenuScreens>();
+            if (screens == null) screens = holder.AddComponent<MenuScreens>();
+
+            var entries = new List<(MenuScreen id, GameObject root, CanvasGroup ui, CinemachineCamera shot)>();
+            foreach (MenuScreen id in System.Enum.GetValues(typeof(MenuScreen)))
+            {
+                var canvas = FindInScene(scene, id + "Canvas");
+                var installer = FindInScene(scene, id + "Installer");
+                if (canvas == null || installer == null)
+                {
+                    done.Add($"{id}: no {id}Canvas or {id}Installer in the scene (run Merge the four menu screens first)");
+                    continue;
+                }
+                var parent = holder.transform.Find("Screen_" + id);
+                if (parent == null)
+                {
+                    var go = new GameObject("Screen_" + id);
+                    Undo.RegisterCreatedObjectUndo(go, "Menu screens");
+                    go.transform.SetParent(holder.transform, false);
+                    parent = go.transform;
+                }
+                parent.SetSiblingIndex((int)id);
+                canvas.SetParent(parent, false);
+                installer.SetParent(parent, false);
+                var group = canvas.GetComponent<CanvasGroup>();
+                if (group == null) group = canvas.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 1f;
+                group.interactable = true;
+                group.blocksRaycasts = true;
+                parent.gameObject.SetActive(id == MenuScreen.MainMenu);
+                foreach (var behaviour in installer.GetComponents<MonoBehaviour>())
+                {
+                    if (behaviour == null) continue;
+                    var so = new SerializedObject(behaviour);
+                    var slot = so.FindProperty("screens");
+                    if (slot == null) continue;
+                    slot.objectReferenceValue = screens;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                shots.TryGetValue(id, out var shot);
+                if (shot == null) done.Add($"{id}: the town FBX has no camera for this screen");
+                entries.Add((id, parent.gameObject, group, shot));
+            }
+
+            var screensSo = new SerializedObject(screens);
+            screensSo.FindProperty("config").objectReferenceValue = config;
+            screensSo.FindProperty("rig").objectReferenceValue = rig;
+            screensSo.FindProperty("brain").objectReferenceValue = brain;
+            var list = screensSo.FindProperty("screens");
+            list.arraySize = entries.Count;
+            for (var k = 0; k < entries.Count; k++)
+            {
+                var e = list.GetArrayElementAtIndex(k);
+                e.FindPropertyRelative("id").enumValueIndex = (int)entries[k].id;
+                e.FindPropertyRelative("root").objectReferenceValue = entries[k].root;
+                e.FindPropertyRelative("ui").objectReferenceValue = entries[k].ui;
+                e.FindPropertyRelative("shot").objectReferenceValue = entries[k].shot;
+            }
+            screensSo.ApplyModifiedPropertiesWithoutUndo();
+            done.Add($"{entries.Count} menu screens");
+        }
+
+        static Transform FindInScene(UnityEngine.SceneManagement.Scene scene, string objectName) =>
+            scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+                .FirstOrDefault(t => t.name == objectName);
+
+        /// D70, one time: moves the Recycling Guide, Achievements, Leaderboard and Settings screens (each scene's
+        /// `<Name>Canvas` and `<Name>Installer`) into MainMenu, points their canvases at its camera, takes the four
+        /// scenes out of Build Settings, then rebuilds the menu's rig and screens. Their cameras, event systems, lights,
+        /// post-processing and town copies stay behind; archive the four scene files afterwards (Archive/).
+        [MenuItem("Recreo/Tools/Menu screens/Merge the four menu screens into MainMenu (one time)")]
+        static void MergeMenuScreensMenu() => Debug.Log("Menu screens: " + MergeMenuScreens());
+
+        public static string MergeMenuScreens()
+        {
+            const string folder = "Assets/_Project/Scenes";
+            var main = EditorSceneManager.OpenScene($"{folder}/{MenuSceneName}.unity", OpenSceneMode.Single);
+            var camera = main.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Camera>(true))
+                .FirstOrDefault(c => c.CompareTag("MainCamera"));
+            if (camera == null) return "MainMenu has no Main Camera";
+            var report = new List<string>();
+            foreach (var id in OtherMenuScreens)
+            {
+                var path = $"{folder}/{id}.unity";
+                if (FindInScene(main, id + "Canvas") != null) { report.Add($"{id}: already in MainMenu"); continue; }
+                if (!System.IO.File.Exists(path)) { report.Add($"{id}: no scene"); continue; }
+                var other = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                var moved = 0;
+                foreach (var root in other.GetRootGameObjects())
+                {
+                    if (root.name != id + "Canvas" && root.name != id + "Installer") continue;
+                    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, main);
+                    var canvas = root.GetComponent<Canvas>();
+                    if (canvas != null) canvas.worldCamera = camera;
+                    moved++;
+                }
+                EditorSceneManager.CloseScene(other, true); // its file is left as it was
+                report.Add($"{id}: {moved} moved");
+            }
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes
+                .Where(s => !OtherMenuScreens.Any(id => s.path.EndsWith($"/{id}.unity"))).ToArray();
+            EditorSceneManager.MarkSceneDirty(main);
+            EditorSceneManager.SaveScene(main);
+            report.Add("rig: " + RebuildDioramaRigs());
+            return string.Join("; ", report);
+        }
+
+        /// D70: shows one menu screen in Edit Mode (to see or edit it), with the town camera at its spot. The game always
+        /// starts on the main menu (MenuScreens.Awake), so saving while previewing another screen is harmless.
+        [MenuItem("Recreo/Tools/Menu screens/Preview: Main menu")] static void PreviewMain() => PreviewScreen(MenuScreen.MainMenu);
+        [MenuItem("Recreo/Tools/Menu screens/Preview: Recycling Guide")] static void PreviewGuide() => PreviewScreen(MenuScreen.RecyclingGuide);
+        [MenuItem("Recreo/Tools/Menu screens/Preview: Achievements")] static void PreviewAchievements() => PreviewScreen(MenuScreen.Achievements);
+        [MenuItem("Recreo/Tools/Menu screens/Preview: Leaderboard")] static void PreviewLeaderboard() => PreviewScreen(MenuScreen.Leaderboard);
+        [MenuItem("Recreo/Tools/Menu screens/Preview: Settings")] static void PreviewSettings() => PreviewScreen(MenuScreen.Settings);
+
+        static void PreviewScreen(MenuScreen target)
+        {
+            var screens = Object.FindAnyObjectByType<MenuScreens>(FindObjectsInactive.Include);
+            if (screens == null) { Debug.LogWarning("Open MainMenu first (it has the menu screens)."); return; }
+            var so = new SerializedObject(screens);
+            var list = so.FindProperty("screens");
+            Transform shotTransform = null;
+            for (var k = 0; k < list.arraySize; k++)
+            {
+                var e = list.GetArrayElementAtIndex(k);
+                var id = (MenuScreen)e.FindPropertyRelative("id").enumValueIndex;
+                var root = e.FindPropertyRelative("root").objectReferenceValue as GameObject;
+                var shot = e.FindPropertyRelative("shot").objectReferenceValue as CinemachineCamera;
+                if (root != null) { Undo.RecordObject(root, "Preview menu screen"); root.SetActive(id == target); }
+                if (shot != null) { Undo.RecordObject(shot, "Preview menu screen"); shot.Priority = id == target ? 10 : 0; }
+                if (id == target && shot != null) shotTransform = shot.transform;
+            }
+            var brain = so.FindProperty("brain").objectReferenceValue as CinemachineBrain;
+            var rig = so.FindProperty("rig").objectReferenceValue as DioramaRig;
+            if (brain != null && shotTransform != null)
+            {
+                Undo.RecordObject(brain.transform, "Preview menu screen");
+                brain.transform.SetPositionAndRotation(shotTransform.position, shotTransform.rotation);
+            }
+            if (rig != null) rig.RenderNow();
+            EditorSceneManager.MarkSceneDirty(screens.gameObject.scene);
+        }
+
         static void SetArray(SerializedProperty property, Object[] values)
         {
             property.arraySize = values.Length;
@@ -730,18 +951,31 @@ namespace Recreo.EditorTools
             string objectName;
             int siblingIndex;
             var savedOn = true;
-            if (scene.name == "MainMenu")
+            if (scene.name == MenuSceneName)
             {
-                var canvas = scene.GetRootGameObjects().Select(r => r.GetComponent<Canvas>()).FirstOrDefault(c => c != null);
-                var background = canvas != null ? canvas.transform.Find("Background") : null;
+                // The menu scene: the picture goes on BackgroundCanvas, after the Background moved there from the main
+                // menu's canvas (see BackgroundCanvasName); the fallbacks stay on that canvas.
+                var canvas = MenuUiCanvas(scene);
+                if (canvas == null) return null;
+                var back = EnsureBackgroundCanvas(scene, canvas);
+                var background = back.transform.Find("Background");
                 if (background == null) return null;
+                // A picture made by the first version of this tool sits in the UI canvas: move it behind, and drop the
+                // CanvasGroup it had (it was meant to keep it out of the UI's fade, which doesn't work, see above).
+                var earlier = canvas.transform.Find("Diorama");
+                if (earlier != null)
+                {
+                    earlier.SetParent(back.transform, false);
+                    var group = earlier.GetComponent<CanvasGroup>();
+                    if (group != null) Object.DestroyImmediate(group);
+                }
                 var ground = canvas.transform.Find("Ground");
                 if (ground != null) { fallback.Add(ground.gameObject); ground.gameObject.SetActive(false); }
                 // Since 8 Nov 2026 the four bins stand inside the menu diorama (modelled in its Blender scene), so the
                 // UI bins (BinsDecor) show only with dioramas off.
                 var binsDecor = canvas.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "BinsDecor");
                 if (binsDecor != null) { fallback.Add(binsDecor.gameObject); binsDecor.gameObject.SetActive(false); }
-                parent = canvas.transform;
+                parent = back.transform;
                 objectName = "Diorama";
                 siblingIndex = background.GetSiblingIndex() + 1;
             }
@@ -789,6 +1023,53 @@ namespace Recreo.EditorTools
             raw.color = Color.white;
             viewObject.SetActive(savedOn);
             return raw;
+        }
+
+        /// D69/D70: the main menu's canvas (MainMenuCanvas, a root before D70, under MenuScreens/Screen_MainMenu since).
+        static Canvas MenuUiCanvas(UnityEngine.SceneManagement.Scene scene)
+        {
+            var t = FindInScene(scene, MenuSceneName + "Canvas");
+            return t != null ? t.GetComponent<Canvas>() : null;
+        }
+
+        /// D69: the canvas behind a menu screen's UI canvas, for its flat Background and the town picture. Same camera,
+        /// plane distance, scaling and sorting layer as the UI canvas, one step lower in the sorting order, so it is drawn
+        /// first; no GraphicRaycaster (nothing on it takes clicks). Moves the Background here. Idempotent.
+        static Canvas EnsureBackgroundCanvas(UnityEngine.SceneManagement.Scene scene, Canvas ui)
+        {
+            var go = scene.GetRootGameObjects().FirstOrDefault(r => r.name == BackgroundCanvasName);
+            if (go == null)
+            {
+                go = new GameObject(BackgroundCanvasName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                Undo.RegisterCreatedObjectUndo(go, "Diorama rigs");
+                if (go.scene != scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+            }
+            go.layer = ui.gameObject.layer;
+            if (ui.transform.parent == null) go.transform.SetSiblingIndex(ui.transform.GetSiblingIndex()); // above the UI canvas
+            var back = go.GetComponent<Canvas>();
+            back.renderMode = ui.renderMode;
+            back.worldCamera = ui.worldCamera;
+            back.planeDistance = ui.planeDistance;
+            back.sortingLayerID = ui.sortingLayerID;
+            back.sortingOrder = ui.sortingOrder - 1;
+            back.additionalShaderChannels = ui.additionalShaderChannels;
+            var scaler = go.GetComponent<CanvasScaler>();
+            var uiScaler = ui.GetComponent<CanvasScaler>();
+            if (uiScaler != null)
+            {
+                scaler.uiScaleMode = uiScaler.uiScaleMode;
+                scaler.referenceResolution = uiScaler.referenceResolution;
+                scaler.screenMatchMode = uiScaler.screenMatchMode;
+                scaler.matchWidthOrHeight = uiScaler.matchWidthOrHeight;
+                scaler.referencePixelsPerUnit = uiScaler.referencePixelsPerUnit;
+            }
+            var background = ui.transform.Find("Background");
+            if (background != null)
+            {
+                background.SetParent(go.transform, false);
+                background.SetSiblingIndex(0);
+            }
+            return back;
         }
 
         static Material EnsureDioramaViewMaterial()

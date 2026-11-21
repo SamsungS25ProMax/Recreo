@@ -14,7 +14,7 @@ namespace Recreo.Settings
         readonly IReadOnlyList<IResettableProgress> progress;
         readonly ILeaderboardStore leaderboard;
         readonly IMotionSettings motion;
-        readonly ISceneLoader scenes;
+        readonly IMenuScreens screens; // D70: Back shows the main menu screen of the menu scene
         // Which button opened the confirmation: Reset progress or Clear leaderboard.
         bool confirmingClear;
 
@@ -24,14 +24,14 @@ namespace Recreo.Settings
         /// also kept by Reset.
         public SettingsController(SettingsView view, ILocalizationService text,
             IReadOnlyList<IResettableProgress> progress, ILeaderboardStore leaderboard, IMotionSettings motion,
-            ISceneLoader scenes)
+            IMenuScreens screens)
         {
             this.view = view;
             this.text = text;
             this.progress = progress;
             this.leaderboard = leaderboard;
             this.motion = motion;
-            this.scenes = scenes;
+            this.screens = screens;
 
             view.ShowLanguage(text.Language);
             ShowReduceMotion();
@@ -85,7 +85,7 @@ namespace Recreo.Settings
             view.ShowStatus(text.Get(confirmingClear ? TextKeys.SettingsClearLeaderboardDone : TextKeys.SettingsResetDone));
         }
 
-        void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
+        void OnBackClicked() => screens.Show(MenuScreen.MainMenu);
 
         public void Dispose()
         {

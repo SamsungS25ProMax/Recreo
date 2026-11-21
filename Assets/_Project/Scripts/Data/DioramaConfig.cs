@@ -5,6 +5,13 @@ using UnityEngine.Serialization;
 
 namespace Recreo.Data
 {
+    /// D69: how a menu screen's title, buttons and text come in after a camera move.
+    public enum MenuAppearStyle { Fade, FadeAndRise, FadeAndGrow }
+
+    /// D69: the curve of that entrance. Smooth = ease out (fast, then slowing), Gentle = a softer ease out,
+    /// Springy = a small overshoot past the place, then back.
+    public enum MenuAppearEase { Smooth, Gentle, Springy }
+
     /// How often a diorama is drawn and which effects it uses (D66). One for PC, a lighter one for Web and Android.
     [Serializable]
     public class DioramaPreset
@@ -163,9 +170,11 @@ namespace Recreo.Data
         [SerializeField] bool dioramas = true;
         [Tooltip("On a PC (Windows, the Editor).")]
         [SerializeField] DioramaPreset pc = new(10f, true, true, 1440, 4, true);
-        [Tooltip("In the browser (Web) and on Android: drawn less often, no bloom, no shadows, so play stays smooth.")]
+        [Tooltip("The lighter preset: drawn less often, no bloom, no shadows. Used in the browser (Web) and on Android only when Web And Android Use PC Look is off.")]
         [SerializeField] DioramaPreset light = new(5f, false, false, 720, 2, true);
-        [Tooltip("Editor only: use the Web/Android preset in Play Mode, to see how it looks there.")]
+        [Tooltip("On: the browser (Web) and Android use the PC preset, the same look as on a PC (the developer's choice, 14 Nov 2026). Switch it off if a phone or browser lags: they then use the lighter preset above.")]
+        [SerializeField] bool webAndAndroidUsePcLook = true;
+        [Tooltip("Editor only: use the lighter preset in Play Mode, to see how it looks.")]
         [SerializeField] bool previewLightPreset;
 
         [Header("Motion")]
@@ -181,6 +190,36 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 2f)] float cameraSwayDegrees = 0.25f;
         [Tooltip("How fast fans turn (objects named Spin_*: the kitchen's ceiling fan), in turns per second. 0 = still. The background is drawn only a few times a second, so above about 1 the blades look jumpy.")]
         [SerializeField, Range(0f, 3f)] float fanSpeed = 0.5f;
+
+        [Header("Menu camera moves (D69)")]
+        [Tooltip("On: going from the main menu to Recycling Guide, Achievements, Leaderboard or Settings (and back) flies the camera through the town instead of fading to black. Off, or with Reduce animations on: the usual fade.")]
+        [SerializeField] bool menuCameraMoves = true;
+        [Tooltip("How long the camera takes to fly from one screen's spot to the next, in seconds (it eases in and out).")]
+        [SerializeField, Range(0.3f, 3f)] float moveSeconds = 1.2f;
+        [Tooltip("How long the screen's buttons and text take to fade out before the camera flies, in seconds.")]
+        [FormerlySerializedAs("uiFadeSeconds")]
+        [SerializeField, Range(0f, 1f)] float uiFadeOutSeconds = 0.25f;
+        [Tooltip("Recycling Guide, Achievements, Leaderboard and Settings: how much the town behind their text is blurred (mip levels), so the text reads well. It fades in with the screen's buttons after a move. 0 = sharp.")]
+        [SerializeField, Range(0f, 5f)] float screenBlur = 2f;
+        [Tooltip("The same screens: how far the town behind them is washed towards Screen Wash Colour, a light cream, so their dark text stands out (0 = as on the main menu).")]
+        [SerializeField, Range(0f, 0.8f)] float screenWash = 0.35f;
+        [SerializeField] Color screenWashColour = new(0.96f, 0.95f, 0.92f, 1f);
+
+        [Header("Menu screen entrance after a move (D69)")]
+        [Tooltip("How the next screen's title, buttons and text come in once the camera has arrived. Fade: they fade in. Fade And Rise: they fade in while sliding up into place, one after another from the top (the lists' rows already come in this way). Fade And Grow: they fade in while growing to full size.")]
+        [SerializeField] MenuAppearStyle appearStyle = MenuAppearStyle.FadeAndRise;
+        [Tooltip("The curve. Smooth: fast, then gently slowing. Gentle: softer. Springy: a small overshoot past the place, then back.")]
+        [SerializeField] MenuAppearEase appearEase = MenuAppearEase.Smooth;
+        [Tooltip("How long each element takes to come in, in seconds.")]
+        [SerializeField, Range(0.1f, 1.5f)] float appearSeconds = 0.5f;
+        [Tooltip("The gap between one element and the next, from the top of the screen down, in seconds. 0 = all together.")]
+        [SerializeField, Range(0f, 0.3f)] float appearStagger = 0.07f;
+        [Tooltip("Fade And Rise: how far below its place each element starts (UI units; the screen is about 1080 high).")]
+        [SerializeField, Range(0f, 120f)] float appearRise = 32f;
+        [Tooltip("Fade And Grow: the size each element starts at (1 = full size).")]
+        [SerializeField, Range(0.5f, 1f)] float appearGrowFrom = 0.92f;
+        [Tooltip("A short wait after the screen opens before it comes in, in seconds. The entrance also waits for the screen's first (often slow) frames to pass.")]
+        [SerializeField, Range(0f, 0.5f)] float appearDelay = 0.05f;
 
         [Header("Tilt-shift and softening (on the picture)")]
         [Tooltip("Where the sharp band is, from the bottom (0) to the top (1) of the screen.")]
@@ -213,12 +252,26 @@ namespace Recreo.Data
         public DioramaPreset Pc => pc;
         public DioramaPreset Light => light;
         public bool PreviewLightPreset => previewLightPreset;
+        public bool WebAndAndroidUsePcLook => webAndAndroidUsePcLook;
         public float SwayDegrees => swayDegrees;
         public float SwaySpeed => swaySpeed;
         public float DriftMetres => driftMetres;
         public float DriftSpeed => driftSpeed;
         public float CameraSwayDegrees => cameraSwayDegrees;
         public float FanSpeed => fanSpeed;
+        public bool MenuCameraMoves => menuCameraMoves;
+        public float MoveSeconds => Mathf.Clamp(moveSeconds, 0.3f, 3f);
+        public float UiFadeOutSeconds => Mathf.Clamp(uiFadeOutSeconds, 0f, 1f);
+        public MenuAppearStyle AppearStyle => appearStyle;
+        public MenuAppearEase AppearEase => appearEase;
+        public float AppearSeconds => Mathf.Clamp(appearSeconds, 0.1f, 1.5f);
+        public float AppearStagger => Mathf.Clamp(appearStagger, 0f, 0.3f);
+        public float AppearRise => Mathf.Clamp(appearRise, 0f, 120f);
+        public float AppearGrowFrom => Mathf.Clamp(appearGrowFrom, 0.5f, 1f);
+        public float AppearDelay => Mathf.Clamp(appearDelay, 0f, 0.5f);
+        public float ScreenBlur => Mathf.Clamp(screenBlur, 0f, 5f);
+        public float ScreenWash => Mathf.Clamp(screenWash, 0f, 0.8f);
+        public Color ScreenWashColour => screenWashColour;
         public float FocusCenter => focusCenter;
         public float FocusBand => focusBand;
         public float FocusFalloff => focusFalloff;
@@ -229,12 +282,14 @@ namespace Recreo.Data
         public Color SoftTint => softTint;
         public float SoftTintAmount => softTintAmount;
 
-        /// The preset for a platform: Web and Android get the light one; in the Editor, the light one only when
+        /// The preset for a platform. Web and Android get the PC one while Web And Android Use PC Look is on (the
+        /// default since 14 Nov 2026), and the light one when it is off; in the Editor, the light one only when
         /// Preview Light Preset is on.
         public DioramaPreset PresetFor(RuntimePlatform platform, bool inEditor)
         {
             if (inEditor) return previewLightPreset ? light : pc;
-            return platform is RuntimePlatform.WebGLPlayer or RuntimePlatform.Android ? light : pc;
+            var webOrAndroid = platform is RuntimePlatform.WebGLPlayer or RuntimePlatform.Android;
+            return webOrAndroid && !webAndAndroidUsePcLook ? light : pc;
         }
 
         /// A diorama's look, or null if it has none (its saved materials, light and profile then apply as they are).

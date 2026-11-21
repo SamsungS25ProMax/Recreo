@@ -29,7 +29,13 @@ namespace Recreo.Leaderboard
 
         public void ClearRows()
         {
-            for (var i = rowContainer.childCount - 1; i >= 0; i--) Destroy(rowContainer.GetChild(i).gameObject);
+            for (var i = rowContainer.childCount - 1; i >= 0; i--)
+            {
+                // switched off at once (D70: the screen is rebuilt on each visit), so the layout ignores it before it goes
+                var row = rowContainer.GetChild(i).gameObject;
+                row.SetActive(false);
+                Destroy(row);
+            }
         }
 
         public LeaderboardRowView AddRow(int rank, string nickname, string score, string date, bool highlight)

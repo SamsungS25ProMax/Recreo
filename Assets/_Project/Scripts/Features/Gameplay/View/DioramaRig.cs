@@ -1,4 +1,5 @@
 using Recreo.Data;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -22,6 +23,9 @@ namespace Recreo.Gameplay
         static readonly int FocusBandId = Shader.PropertyToID("_FocusBand");
         static readonly int FocusFalloffId = Shader.PropertyToID("_FocusFalloff");
         static readonly int BlurId = Shader.PropertyToID("_BlurMax");
+        static readonly int BlurMinId = Shader.PropertyToID("_BlurMin");
+        static readonly int WashId = Shader.PropertyToID("_Wash");
+        static readonly int WashColorId = Shader.PropertyToID("_WashColor");
         static readonly int SaturationId = Shader.PropertyToID("_Saturation");
         static readonly int ContrastId = Shader.PropertyToID("_Contrast");
         static readonly int BrightnessId = Shader.PropertyToID("_Brightness");
@@ -48,6 +52,10 @@ namespace Recreo.Gameplay
         [SerializeField] GameObject[] fallbackOnly;
         [Tooltip("This diorama's name in the config's fog list (Menu, Campus, Kitchen, GotongRoyong).")]
         [SerializeField] string dioramaName;
+        [Tooltip("Menu screens only (D69): the CinemachineBrain on the camera, which places it at the screen's shot and flies it between shots. The rig updates it every frame (Manual Update), then draws. Empty in the levels.")]
+        [SerializeField] CinemachineBrain brain;
+        [Tooltip("This rig's DioramaMotion; with a brain, its tiny camera sway is added after the brain has placed the camera.")]
+        [SerializeField] DioramaMotion motion;
 
         static readonly int InkWidthId = Shader.PropertyToID("_OutlineWidth");
         static readonly int PictureId = Shader.PropertyToID("_BaseMap");
@@ -79,7 +87,26 @@ namespace Recreo.Gameplay
             untilNext = 0f;
             // The camera is saved switched off (the tool does it); this only guards a rig edited by hand.
             if (Application.isPlaying && dioramaCamera != null) dioramaCamera.enabled = false;
+            if (motion != null) motion.CameraFollowsBrain = brain != null;
         }
+
+        // Menu screens (D69): the brain places the camera at the live shot (or between two during a move), then the
+        // motion adds its sway. Once a frame, before drawing.
+        void PlaceCamera()
+        {
+            if (brain == null) return;
+            // At most 1/30 s a frame (like the menu's fades): a slow frame (a screen building its list) then slows the
+            // flight a little instead of making the camera jump ahead.
+            brain.ManualUpdate(Time.frameCount, Mathf.Min(Time.unscaledDeltaTime, 1f / 30f));
+            if (motion != null) motion.SwayCamera();
+        }
+
+        /// True while the camera flies between two menu screens' shots (D69): the diorama is then drawn every frame.
+        public bool Moving => brain != null && brain.IsBlending;
+
+        /// D69: 0 = the picture as on the main menu; 1 = blurred and washed light behind a menu screen's text
+        /// (DioramaConfig → Screen Blur, Screen Wash). Set by MenuCameraMoves, which fades it with the screen's buttons.
+        public float Calm { get; set; }
 
         void OnDisable()
         {
@@ -105,6 +132,8 @@ namespace Recreo.Gameplay
         {
             if (this == null || Application.isPlaying || dioramaCamera == null || texture == null) return;
             if (RenderPipelineManager.currentPipeline == null) return;
+            // No brain update here: the tool saves the camera at the scene's own shot, and moving it from code would
+            // mark the scene as changed every time it opens (seen 14 Nov 2026).
             ApplyLook();
             RenderNow();
         }
@@ -120,10 +149,12 @@ namespace Recreo.Gameplay
             ApplyPreset(config.Current);
             ApplyView();
             ApplyLook();
+            PlaceCamera();
 
-            // Real time, so the background keeps its gentle life while the game is paused.
+            // Real time, so the background keeps its gentle life while the game is paused. During a camera move it is
+            // drawn every frame, so the flight is smooth.
             untilNext -= Time.unscaledDeltaTime;
-            if (untilNext > 0f) return;
+            if (untilNext > 0f && !Moving) return;
             untilNext = 1f / config.RefreshFor(dioramaName, config.Current);
             RenderNow();
         }
@@ -149,6 +180,7 @@ namespace Recreo.Gameplay
             {
                 ApplyPreset(config.Current);
                 ApplyLook();
+                PlaceCamera();
                 RenderNow();
                 untilNext = 1f / config.RefreshFor(dioramaName, config.Current);
             }
@@ -301,9 +333,12 @@ namespace Recreo.Gameplay
             viewMaterial.SetFloat(FocusBandId, config.FocusBand);
             viewMaterial.SetFloat(FocusFalloffId, config.FocusFalloff);
             viewMaterial.SetFloat(BlurId, config.Blur);
+            viewMaterial.SetFloat(BlurMinId, config.ScreenBlur * Calm);
             viewMaterial.SetFloat(SaturationId, config.Saturation);
             viewMaterial.SetFloat(ContrastId, config.Contrast);
             viewMaterial.SetFloat(BrightnessId, config.Brightness);
+            viewMaterial.SetFloat(WashId, config.ScreenWash * Calm);
+            viewMaterial.SetColor(WashColorId, config.ScreenWashColour);
             viewMaterial.SetColor(SoftTintId, config.SoftTint);
             viewMaterial.SetFloat(SoftTintAmountId, config.SoftTintAmount);
         }

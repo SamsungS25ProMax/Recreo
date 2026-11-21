@@ -51,3 +51,11 @@ CLAUDE.md
 /Screenshots/
 /*.png
 /*.jpg
+
+# Blender automatic backups (the .blend files are the source; added 14 Nov 2026)
+*.blend1
+*.blend2
+
+# Python caches made when Blender runs the scripts in BlenderSource/ (added 21 Nov 2026)
+__pycache__/
+*.pyc

@@ -109,3 +109,35 @@ Added on the same day (Iteration 29, the menu's older parts; `Dioramas/fix_menu_
 More props for this are in `Dioramas/yard_props.py` (bags, leaf piles, brooms, rakes, wheelbarrow, banner, playground
 equipment, council bin, post box, clothes rack, satellite dish, planter, handrail, bunting, tree pit, recycling sign,
 utility pole and wire).
+
+Added on 14 Nov 2026 (Iteration 37, the main menu's town reworked for the v1.8 camera shots; `Dioramas/build_menu_closeups.py`,
+props in `Dioramas/menu_props.py`):
+
+- **Ask the developer before going over a triangle limit.** The town's is about 450k (it was about 342k); it ended at
+  427,745.
+- **Build and check each new prop in a preview row first**, close up, one by one, before placing it in the scene.
+- **`dio.assemble` resets the rotation of a prop's first part.** Bake each part's rotation into its mesh before
+  assembling (`menu_props._bake`), and turn the whole prop with `assemble`'s `rot` or `lean`.
+- **Start ground rays below anything tall** (1.2 m for the town). A ray from 3 m landed on a stack of folding doors and
+  stood a pot on top of them. Remove what a script built last time before it measures the ground again.
+- **Grow plants and tree crowns away from walls** (`facing` for potted plants, `wall_y` for the far street trees);
+  fronds and limbs that reach a wall pass through it.
+- **Glass you can't see through looks like a wall.** The display case and the fridge door are frames only, with the
+  things inside them visible.
+- **Stack in layers of the exact height** (a twine-tied cardboard bundle: 0.103 m); `clash_report` lists resting
+  contacts, which are fine.
+- **Export triangulated** (`dio_kit.export` does it since this day). Unity dropped about 370 bent, many-cornered faces
+  as "self-intersecting" and left holes.
+- **Shot cameras** (`DioramaCamera_<Screen>`) are saved in the .blend and exported with the main `DioramaCamera`; Unity's
+  rig copies only `DioramaCamera` and keeps the others off.
+
+Added later the same day (Iteration 38, from the developer's screenshots of the boxes and the canopies):
+
+- **An open container must be hollow.** A box with flaps on a solid top reads as a block ("the box doesn't have a
+  hole"). Build walls with a thickness, a darker inside, and put something in it.
+- **Copy the real object's proportions:** a box's four flaps are each half the box's depth, so they meet in the middle
+  when shut.
+- **Every part must hang on something real.** The shop signs were held only by the old canopies; replacing a part
+  means checking what it was holding up (`float_report` after removing it).
+- **Awnings go under the sign and curve down towards the street,** fixed to the building (here the pillars' fronts),
+  never across the sign.

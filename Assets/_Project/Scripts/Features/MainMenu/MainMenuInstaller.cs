@@ -1,4 +1,5 @@
 using System;
+using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 using Recreo.Gameplay;
@@ -9,6 +10,8 @@ namespace Recreo.MainMenu
     public class MainMenuInstaller : MonoBehaviour
     {
         [SerializeField] MainMenuView view;
+        [Tooltip("The menu scene's screens (D70): the four icon buttons show them.")]
+        [SerializeField] MenuScreens screens;
 
         [Header("Menu 3D bins (D59, optional)")]
         [Tooltip("The menu's model stage. Empty = the bins stay still pictures.")]
@@ -20,9 +23,9 @@ namespace Recreo.MainMenu
 
         void Start()
         {
-            if (!References.AllAssigned(this, (nameof(view), view))) return;
+            if (!References.AllAssigned(this, (nameof(view), view), (nameof(screens), screens))) return;
 
-            controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>());
+            controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>(), screens);
             ShowBins();
         }
 

@@ -80,7 +80,17 @@ namespace Recreo.Gameplay
         [SerializeField, Min(0f)] float lifeLostSeconds = 0.35f;
         [SerializeField, Min(1f)] float timerPulseScale = 1.18f;
 
+        [Header("Lives as hearts (Challenge, v1.8)")]
+        [Tooltip("The heart images, left to right (HUD/Lives in Challenge). Leave empty where there are no lives (Gameplay): the lives would then show as text in the level label, as before v1.8.")]
+        [SerializeField] Image[] lifeHearts;
+        [SerializeField] Sprite heartFull;
+        [SerializeField] Sprite heartEmpty;
+        [Tooltip("How big a heart pops when its life is lost (not with Reduce animations).")]
+        [SerializeField, Min(1f)] float heartPopScale = 1.35f;
+
         int shownScore = -1;
+        int heartsShown = -1;
+        int heartJustLost = -1;
         Coroutine scoreCount;
         Coroutine lifeLost;
         Color levelColor;
@@ -220,13 +230,43 @@ namespace Recreo.Gameplay
             scoreCount = StartCoroutine(UiTween.CountUp(scoreLabel, format, from, score, scoreCountSeconds, false));
         }
 
-        /// Challenge: a life was lost. The lives label shakes and flashes red.
+        /// Whether this HUD shows the lives as hearts (Challenge since v1.8).
+        public bool HasHearts => lifeHearts != null && lifeHearts.Length > 0;
+
+        /// Challenge (v1.8): one full heart for each life left, an empty one for each lost; the level label is hidden.
+        /// Lives above the number of hearts are not shown (the scene has three; ChallengeConfig starts with three).
+        public void ShowLives(int left)
+        {
+            if (!HasHearts) return;
+            heartJustLost = heartsShown > left ? left : -1; // the heart that has just been emptied
+            heartsShown = left;
+            for (var i = 0; i < lifeHearts.Length; i++)
+                if (lifeHearts[i] != null) lifeHearts[i].sprite = i < left ? heartFull : heartEmpty;
+            levelLabel.gameObject.SetActive(false);
+        }
+
+        /// Challenge: a life was lost. With hearts, the emptied heart pops and the row shakes; without, the lives label
+        /// shakes and flashes red.
         public void ShowLifeLost()
         {
             if (!isActiveAndEnabled) return;
 
             if (lifeLost != null) StopCoroutine(lifeLost);
-            lifeLost = StartCoroutine(LifeLost());
+            lifeLost = StartCoroutine(HasHearts ? HeartLost() : LifeLost());
+        }
+
+        IEnumerator HeartLost()
+        {
+            var row = lifeHearts[0] != null ? lifeHearts[0].transform.parent as RectTransform : null;
+            if (heartJustLost >= 0 && heartJustLost < lifeHearts.Length && lifeHearts[heartJustLost] != null && !UiTween.Reduced)
+                StartCoroutine(UiTween.Scale(lifeHearts[heartJustLost].transform, heartPopScale, 1f, lifeLostSeconds));
+            if (row != null)
+            {
+                var home = row.anchoredPosition;
+                yield return UiTween.Shake(row, 8f, lifeLostSeconds);
+                row.anchoredPosition = home;
+            }
+            lifeLost = null;
         }
 
         IEnumerator LifeLost()

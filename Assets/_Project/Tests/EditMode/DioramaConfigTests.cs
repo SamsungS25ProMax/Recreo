@@ -13,10 +13,23 @@ namespace Recreo.Tests
         [TearDown] public void TearDown() => Object.DestroyImmediate(config);
 
         [Test]
-        public void WebAndAndroid_GetTheLightPreset()
+        public void WebAndAndroid_GetThePcPreset_ByDefault()
         {
+            Assert.IsTrue(config.WebAndAndroidUsePcLook, "the developer's choice, 14 Nov 2026");
+            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.WebGLPlayer, false));
+            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.Android, false));
+        }
+
+        [Test]
+        public void WebAndAndroid_GetTheLightPreset_WhenTheSwitchIsOff()
+        {
+            var so = new UnityEditor.SerializedObject(config);
+            so.FindProperty("webAndAndroidUsePcLook").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
             Assert.AreSame(config.Light, config.PresetFor(RuntimePlatform.WebGLPlayer, false));
             Assert.AreSame(config.Light, config.PresetFor(RuntimePlatform.Android, false));
+            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.WindowsPlayer, false), "a PC is never affected");
         }
 
         [Test]

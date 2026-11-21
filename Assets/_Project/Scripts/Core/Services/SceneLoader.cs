@@ -6,6 +6,8 @@ namespace Recreo.Core
 {
     public interface ISceneLoader
     {
+        /// Loads a scene behind a fade to black (D37). (The menu's five screens are panels of one scene since D70 and
+        /// switch without loading: MenuScreens.)
         void Load(string sceneName);
     }
 

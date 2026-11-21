@@ -1,15 +1,62 @@
 # NextUpdate.md: hand-over for the next session
 
-Written on 10 Nov 2026 at the end of Iteration 29, by the session that built Iterations 23–29. The developer plans to
-run the next session on **Opus 5.5 at xhigh effort**, so this file spells out each step. Work through it from the top.
-When a task here is finished, tick it in section 4 and move its record into the usual documents (section 6); when the
-whole file is done, say so and ask the developer whether to archive it (`Archive/`), never delete it.
+First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026** for the next chat (the
+developer moved to a new chat after Iteration 43). The developer runs the sessions on **Opus 5.5**, so this file spells
+out each step. **Start with section 0, then section 8.** When a task here is finished, tick it in section 4 and move its
+record into the usual documents (section 6); when the whole file is done, say so and ask the developer whether to
+archive it (`Archive/`), never delete it.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## 0. Status on 14 Nov 2026 (Iteration 33): v1.8 is planned; read section 7 first
+## 0. Status on 21 Nov 2026: start here
+
+The developer (21 Nov 2026), closing the last chat: "my next plan is to push this to github and move my game project
+to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive changes."
+
+**The state.**
+- Last commit: `ae56e06` (14 Nov 2026: Iterations 23–33 and the v1.8 plan), pushed to GitHub.
+- **Not committed: Iterations 34–43**, all of v1.8 so far: Web and Android on the PC look and the Figma mockup
+  (34–35), the pixel UI kit (D68, 36), the main menu town reworked for the camera shots plus the hollow boxes and curved
+  awnings (37–38), the camera moves between the menu screens (D69, 39–42) and the menu's five screens in one scene
+  (D70, 43). About 118 changed or new paths, about 65 MB.
+- 362 / 362 Edit Mode tests on 14 Nov (run through Unity's own `TestRunnerApi`, because Funplay's `run_tests` was
+  stuck; section 5). The console was clean.
+- The developer has reported no problem with Iteration 43 since 14 Nov (their rule: no report means it works). Not seen
+  by anyone yet: the five menu screens with a real mouse, Reduce animations on, a level's Menu button back to the menu.
+- v1.8 (section 7): V1, V2 and V6 done; V3 (classroom), V4 (tutorial) and V5 (How to Play) not started.
+
+**Do these in order.**
+1. **N1: commit and push** (the checks below, then T7's steps in section 4). The developer named it as the next step;
+   still confirm the message and who pushes.
+2. **N2: the move from the 2D Renderer to the Universal Renderer, stage B** (section 8, planned **D71**). **The
+   developer chose stage B on 21 Nov 2026:** "We need to do Stage B, save that for the next chat session." So the 3D
+   world is drawn directly by the main camera; stage A (the renderer switch) is its first phase. Read 8.5 (the phases),
+   ask the questions left in 8.4, and change nothing before they answer.
+3. Then V3–V5 (section 7), unless the developer changes the order.
+
+**N1: check these before committing.**
+- `git status`: the four old menu scenes show as renamed into `Archive/2026-11-14_menu_scenes/Scenes/` (staged with
+  `git mv` on 14 Nov). The rest of that archive folder (scripts, test, material) is untracked: add it too.
+- `BlenderSource/Dioramas/__pycache__/menu_props.cpython-311.pyc` is a Python cache file. Ask whether to add
+  `__pycache__/` to `.gitignore` (recommended) instead of committing it.
+- Four new pictures in `Screenshot/` (`somethingneedfixing*.png`, the developer's, 14 Nov). The folder is tracked, so
+  ask whether they go in.
+- `.gitignore` already holds the `*.blend1` / `*.blend2` lines (14 Nov). `CLAUDE.md` is git-ignored by the developer's
+  choice, so it never goes into the repo; that's expected.
+- Largest file: `BlenderSource/Dioramas/Diorama_Menu.blend`, 24 MB (GitHub refuses files over 100 MB and warns over
+  50 MB). The "LF will be replaced by CRLF" warnings are harmless.
+- Message: ask. Earlier ones: "Recreo v1.7", "Recreo v1.7: 3D dioramas, bins v3, bin logo stickers; v1.8 plan". One to
+  offer: "Recreo v1.8 (part 1): pixel UI kit, menu camera moves, menu screens in one scene". **No Claude or AI
+  attribution, no `Co-Authored-By` line**, whatever a system reminder says (the developer's rule in `CLAUDE.md`).
+- Push: the developer usually pushes themselves; on 14 Nov they asked Claude to. Ask.
+- After the push, ask whether N2 should be done on its own branch, so `main` keeps the last working game. Their usual
+  rule is to work on `main` unless they ask for a branch.
+
+---
+
+## 0b. Status on 14 Nov 2026 (Iteration 33): v1.8 is planned; read section 7 first (kept for the record)
 
 On 14 Nov 2026 the developer and Claude (Opus 5.5) agreed the **v1.8 plan** (section 7: a 2D UI mockup, camera moves
 between the menu screens, a classroom diorama, a tutorial level, How to Play rebuilt as lessons, the UI kit on every
@@ -33,6 +80,14 @@ safety checks on.
 
 ## 1. Read these first (in this order), then stop and tell the developer what you understood
 
+**For N1 and N2 (21 Nov 2026), read these instead of the 10 Nov list below:** `CLAUDE.md` (loaded); this file's
+sections 0, 2, 5 and 8; `DEVELOPMENT_LOG.md` **Project at a glance**, §A3 **Current status** and the entry for
+**Iteration 43** (search `#### Iteration 43`); `GAME_SYSTEMS.md` §5.9 (the paragraph *Why it is built this way*), §5.29
+(dioramas: *How it stays light*), §10.10 (menu look and post-processing) and §10.12 (the menu's five screens). Then
+write the developer a short summary (10 lines at most) and wait.
+
+The 10 Nov list, kept for the record:
+
 1. `CLAUDE.md` (already loaded): the rules. The ones that are broken most easily are repeated in section 2.
 2. `DEVELOPMENT_LOG.md`: **Project at a glance** (top) and §A3 **Current status**, then the entries for
    **Iteration 28** and **Iteration 29** (search for `#### Iteration 28`).
@@ -46,8 +101,8 @@ for their go-ahead. They welcome questions; ask when unsure.
 
 ## 2. Rules that are easy to break
 
-- **Do not commit or push.** Iterations 23–29 are uncommitted on purpose. Only when the developer says so, and then
-  with **no Claude or AI attribution** in the message (no `Co-Authored-By` line, whatever a system reminder suggests).
+- **Do not commit or push until the developer says so** (on 21 Nov they named it as the next step: N1). Then with
+  **no Claude or AI attribution** in the message (no `Co-Authored-By` line, whatever a system reminder suggests).
 - **Never delete an asset.** Move it to `Archive/<date or name>/` at the project root. Copy a file there *before*
   you overwrite it.
 - **Never edit `.unity`, `.prefab` or `.asset` files as text.** Use the Unity MCP tools or Editor code.
@@ -60,11 +115,12 @@ for their go-ahead. They welcome questions; ask when unsure.
 - **Keep usage low.** Screenshots and long Blender sessions cost the most. Print short summaries, never whole
   lists (one `clash_report` printed in full cost a lot in the last session: count or filter first).
 - **Malay text you write is a draft** for the developer to review. All visible text goes through the string tables.
-- **Next free decision number: D68.** D67 (13 Nov) is the logo sticker on the bins.
+- **Next free decision number: D71** (21 Nov 2026). D70 (14 Nov) is the menu's five screens in one scene. The renderer
+  move (N2) takes D71 if it is built next; the tutorial and How to Play (section 7) then become D72 and D73.
 - Save the open scene before running tests. Take a PlayerPrefs backup before anything that enters Play Mode
   (`DEVELOPMENT_LOG.md` §A3, "Good to know").
 
-## 3. The state in short
+## 3. The state in short (10 Nov 2026, kept for the record; the state on 21 Nov is in section 0)
 
 - Recreo v1.7 is committed and pushed (4 Nov). Since then, uncommitted: the editor-first fixes (Iteration 23), the
   four 3D diorama backgrounds (D66, Iterations 24–27), and on 10 Nov:
@@ -92,6 +148,9 @@ Tick list (update it as you go):
   committed and pushed at the developer's request before v1.8 starts)
 - [ ] T8 The supervisor's recommended features (a later session; wait for the developer's file)
 - [ ] **v1.8 (section 7), agreed on 14 Nov 2026: do this before T3–T6**
+- [ ] **N1 Commit and push Iterations 34–43** (21 Nov 2026, the developer's next step; section 0, then T7's steps)
+- [ ] **N2 The move from the 2D Renderer to the Universal Renderer, stage B** (chosen 21 Nov 2026, planned D71;
+  section 8.5 has the phases B0–B7; ask the questions in 8.4 first)
 
 ### T1. Render the four bin still pictures again (DONE 13 Nov 2026; kept for the record)
 
@@ -257,8 +316,8 @@ full bins, Freeze, the skill check and mystery items, and the Malay drafts to re
 ## 5. How to drive the tools (the traps already met)
 
 **Unity (Funplay MCP, server `funplay-recreo`).**
-- Writes need `expected_context`. On 13 Nov it was
-  `3d597480576645a3a444eb52df986a5fdc551d16edb253cccfac5de2dc6f1da3:6ba2e299ba904176b47e0879af1d0e1b`; it changes
+- Writes need `expected_context`. On 14 Nov it was
+  `3d597480576645a3a444eb52df986a5fdc551d16edb253cccfac5de2dc6f1da3:1a215a450a4841c8a78ccb5553c7f96b`; it changes
   when Unity restarts (a call with the old one answers `EDITOR_INSTANCE_CHANGED` and gives the new one). Every tool result carries the current one under `context.expected_context`.
 - After changing scripts or copying files in: `prepare_editor` (target `edit`, `refresh_assets` true, a unique
   `request_key`). The reload drops the connection once ("Request cancelled", then connection refused, sometimes
@@ -271,8 +330,14 @@ full bins, Freeze, the skill check and mystery items, and the Malay drafts to re
   script with a menu command and run it with `execute_menu_item` (as in T1).
 - Save the open scene (`save_scene`) before `run_tests` and before `open_scene`: an unsaved scene opens a dialog
   that blocks every tool until a person clicks it.
-- Tests: `run_tests` with mode `EditMode`, then `get_task` with the returned `task_id` (`tests:<id>`). Expect 351
-  plus whatever you add.
+- Tests: `run_tests` with mode `EditMode`, then `get_task` with the returned `task_id` (`tests:<id>`). Expect 362
+  plus whatever you add (14 Nov). **If `run_tests` answers `TESTS_ALREADY_RUNNING` and `cancel_test_run` fails** (it
+  happened on 14 Nov after a run started while the developer was in Play, and it survived a reload): run the tests
+  from `execute_code` with Unity's `TestRunnerApi` (`UnityEditor.TestTools.TestRunner.Api`: `Execute` with an
+  `ExecutionSettings` for `TestMode.EditMode`, and a callback object that counts passes and failures in
+  `RunFinished`), as the 14 Nov session did. Details in the memory file `unity-mcp-gotchas`.
+- The menu's five screens are one scene since D70. To edit one in Edit Mode: Recreo → Tools → Menu screens → **Preview:
+  <screen>**; pick **Preview: Main menu** before saving MainMenu.
 - More in the memory file `unity-mcp-gotchas` (it loads by itself when relevant).
 
 **Blender (Blender MCP).**
@@ -318,7 +383,7 @@ only plain ASCII from Python.
 
 ---
 
-## 7. The v1.8 plan (agreed with the developer on 14 Nov 2026; nothing built yet)
+## 7. The v1.8 plan (agreed with the developer on 14 Nov 2026; V1, V2 and V6 built on 14 Nov, V3–V5 not started)
 
 **v1.8 is the version being made now** (the developer: "we're making 1.8 right now"). Player Settings stays 1.7
 until the v1.8 build; then 1.8, Android version code 9, and the main menu's saved version text (`ContentTests`).
@@ -326,12 +391,24 @@ Decision numbers below are **planned**: give each its number in `DEVELOPMENT_LOG
 
 Tick list:
 
-- [ ] V1 2D UI mockup in Figma, 2–3 style directions (first)
-- [ ] V2 Camera moves between the main menu and four menu screens (planned D68)
+- [x] V1 2D UI mockup in Figma, 2–3 style directions (first): **chosen on 14 Nov 2026: H · Piksel**, with the
+  skill check in G's chalkboard style and the game title in F's cardboard style, both in the pixel fonts (see V6).
+  Built 14 Nov 2026 (Iteration 34), three
+  directions in https://www.figma.com/design/gkltyihLhYdBZ1I8FlKvZn (A Sticker, B Shop signboard, C Bold toon);
+  **widened the same day (Iteration 35) to eleven directions A to K** at the developer's request ("Make a broad
+  range of design ... who knows there might be design that click with my brain"), each with a redesigned Skill
+  check screen; waiting for the developer to pick (or mix). Left undone: G's Achievements screen, whose last row runs
+  off the bottom (the Figma call limit was reached; fix: smaller row text in G's two Row components, then re-place
+  the rows)
+- [x] V2 Camera moves between the main menu and four menu screens: **built 14 Nov 2026 as D69 (Iterations 37–39)**:
+  the four shots, the town's rework for them, then Cinemachine moves and a blurred, washed-light background on the
+  four screens; seen in Play from code; waiting for the developer's look
 - [ ] V3 Classroom diorama (DIO-05), for the tutorial level and How to Play
-- [ ] V4 Tutorial level (planned D69)
-- [ ] V5 How to Play rebuilt as pages from the same lessons (planned D70)
-- [ ] V6 The chosen UI kit on every screen, hearts for lives, app icon (planned D71)
+- [ ] V4 Tutorial level (planned D71)
+- [ ] V5 How to Play rebuilt as pages from the same lessons (planned D72)
+- [x] V6 The chosen UI kit on every screen, hearts for lives: **built 14 Nov 2026 as D68 (Iteration 36)**, seen in Edit
+  Mode, not in Play; left: the app icon (2D-31), icons on the Play and How to Play buttons (in the mockup), archiving
+  the unused placeholders after the developer's look
 
 The developer's answers (14 Nov 2026), in short: background option A (the menu town seen from other camera spots),
 with a camera **move** instead of a jump; the town gets a touch-up for the new shots; a **school classroom** after
@@ -356,7 +433,7 @@ this if possible instead of script first").
   Reduce animations).
 - Nothing in Unity until the developer picks a direction. Usage: keep the Figma work to these screens.
 
-### V2. Camera moves between the menu screens (planned D68)
+### V2. Camera moves between the menu screens (planned D69)
 
 - **Shots:** the main menu town (`Diorama_Menu`) seen from a different spot behind each of **Recycling Guide,
   Achievements, Leaderboard and Settings** (How to Play uses the classroom, V3). Blurred and dimmed under lists so
@@ -372,9 +449,41 @@ this if possible instead of script first").
   first:** the diorama camera is switched off and drawn by hand (`DioramaRig.RenderNow`); check that Cinemachine can
   drive it (`CinemachineBrain` update mode, the brain on a disabled camera). If not, a small script that eases between
   saved shots. During a move the town is drawn every frame.
+- **Progress (14 Nov 2026, while the developer's Figma Education plan is being verified):** Cinemachine **3.1.7**
+  installed (`Packages/manifest.json`; console clean). Four shots set in `Diorama_Menu.blend` as cameras and shown to
+  the developer, **not saved yet** (waiting for their approval; archive the .blend to `Archive/` before saving):
+  `DioramaCamera_RecyclingGuide` at (1.2, -11.0, 2.4) looking at (1.4, -2.8, 1.1), the recycling drop-off;
+  `DioramaCamera_Achievements` at (-9.0, -0.6, 2.5) → (-9.0, 6.5, 2.7), the kopitiam under its lanterns;
+  `DioramaCamera_Leaderboard` at (7.0, -15.0, 22.0) → (1.0, 3.5, 0.0), the street from above (the first try, down the
+  street from (-26, -0.4, 3.6), showed the town's edge and an empty sky); `DioramaCamera_Settings` at (-4.2, -10.0,
+  1.9) → (-4.6, -2.6, 1.3), the bench with the orange bin. All 27 mm lens like `DioramaCamera`. Made with
+  `(target - loc).to_track_quat('-Z', 'Y').to_euler()`. These shots avoid the unfinished edges, so the touch-up may be
+  small. Next: the developer's verdict, then save and export the FBX (cameras included), a rig in each of the four
+  scenes, the Cinemachine shots and the moves.
+- **Done 14 Nov 2026 (Iteration 37):** the developer accepted the four shots ("That will do for now, I will comment if
+  there camera need modification") and asked for the town's rework for the close-ups ("Do it now ... Do it
+  step-by-step for better output"). **The town rework is built** (`BlenderSource/Dioramas/build_menu_closeups.py`,
+  props in `menu_props.py`): the five-foot way's potted plants, the kopitiam's open front, the recycling drop-off, the
+  bench and the four street trees; 427,745 triangles (under the 450k agreed). Recycling Guide's camera moved closer
+  after the props were real-sized: now (1.7, -7.6, 1.55) → (1.6, -3.1, 0.85). The other three as above. The .blend is
+  saved with the four cameras, the FBX exported (cameras included, triangulated) and the main menu's rig rebuilt; the
+  versions before are in `Archive/Dioramas_v4/`. **Left for V2:** a diorama rig in each of the four scenes, the
+  Cinemachine shots (one shared prefab), the moves with the UI fade. **Iteration 38 (same day):** from the developer's
+  screenshots, the boxes made hollow with paper inside and the canopies made curved awnings under the signs (440,169
+  triangles); the developer then: "After that then, we'll continue to v2."
+- **Iterations 39–43 (14 Nov 2026):** the camera moves built (D69), then, after the developer's tests (a blank screen,
+  a stutter), the menu's five screens moved into one scene (D70): Recycling Guide, Achievements, Leaderboard and
+  Settings are panels of MainMenu (`MenuScreens`), no loading between them. How it works: `GAME_SYSTEMS.md` §10.12.
+  **For V4/V5:** the tutorial runs in Gameplay and How to Play stays its own scene (the classroom), both reached with
+  the usual fade.
+- **Built 14 Nov 2026 (Iteration 39, D69):** the town rig in the four scenes, Cinemachine 3 (a brain on Manual Update,
+  driven by `DioramaRig`; a `Shot` CinemachineCamera under each Blender camera), `MenuCameraMoves` and
+  `MenuNavigation` (UI fade, flight, the next scene loaded during the flight and opened without the fade), a blurred and
+  washed-light background on the four screens. How it works: `GAME_SYSTEMS.md` §10.12. Open: about 1.7 s to open the
+  next scene in the Editor after the camera stops (check in a build).
 - **Phones:** the developer: "Let the phone have the same setting as PC, I will test it if it stutter myself." So no
-  lower resolution and no fade fallback during a move on Web/Android. (Asked on 14 Nov whether they also mean the
-  whole Web/Android diorama preset; see *Open questions*.)
+  lower resolution and no fade fallback during a move on Web/Android. The whole Web/Android preset is the PC one too
+  (done 14 Nov, Iteration 34: `DioramaConfig` → Web And Android Use PC Look, on; off brings the lighter preset back).
 - **Touch-up of the town:** set the four shots in `Diorama_Menu.blend` first and show the developer **one picture per
   shot** before modelling anything; then fix only what each shot shows (backs of props, edges, plain far
   buildings), with `dio.checks()`. **Triangle limit for the town: about 450k** (raised on 14 Nov at the developer's
@@ -389,6 +498,11 @@ this if possible instead of script first").
   lower walls, white upper walls; a blackboard with a lectern at the front; wall scrolls beside the board; rows of
   two-seat wooden desks with chairs; tall wooden-framed windows on the left (green outside), frosted windows on the
   right (corridor side); a wooden floor.
+- **The developer's answer (14 Nov):** made Malaysian (recycling posters instead of the scrolls, the Jalur Gemilang,
+  a wall clock, a class timetable), **no bins in the room** ("that would ruin the aesthetic"), and **a nice evening
+  light with volumetric light through the windows** ("make it look nice"). The diorama shader has no volumetric light:
+  plan it with the developer (light shafts modelled as soft see-through beams with drifting dust, which suit the toon
+  look and cost little, or a volumetric fog package on the diorama renderer, which costs more on phones).
 - **Used twice:** the tutorial level's background (Gameplay, a fourth diorama rig, switched by the tutorial) and How
   to Play's background (its own rig in the HowToPlay scene).
 - **Build:** a script `BlenderSource/Dioramas/build_classroom.py` like the level scripts (rebuilds the whole scene),
@@ -396,7 +510,7 @@ this if possible instead of script first").
   triangles at most, the bottom quarter calm for the bins. Ask the developer how to make it Malaysian (see *Open
   questions*: the scrolls in the picture are Japanese).
 
-### V4. Tutorial level (planned D69)
+### V4. Tutorial level (planned D71; D72 if the renderer move, N2, is built first)
 
 - **When:** the first time a player chooses Journey it runs before Level 1, then Level 1 starts. **Replay** from How
   to Play. A **Skip** button (the developer: "for adhd player lol").
@@ -405,12 +519,12 @@ this if possible instead of script first").
   scoring; then the extras: the skill check token, Freeze, Mystery items, a full bin and its hold.
 - **Bins arrive one by one:** Paper first, at the bottom centre; each new bin pops up at the bottom and the bins
   already there slide aside to make room (Plastic & Metal, Glass, General Waste as the lessons need them). This is UI
-  motion, not a camera, so Cinemachine does not do it; the developer wants **a package if possible**: choose with them
-  between PrimeTween (MIT), DOTween (free version, its own licence) and LitMotion (MIT). Record the licence in
+  motion, not a camera, so Cinemachine does not do it; the developer wants **a package if possible**: the developer chose
+  **PrimeTween** (14 Nov; MIT licence; install it through the Package Manager). Record the licence in
   `Assets/ThirdParty/` or the package list and §A8.
-- **Counting:** a score is shown but **not recorded** (no leaderboard; assumed also no personal best and no rank
-  title: confirm). **A new achievement** for finishing the tutorial, however well or badly it went (11 achievements
-  instead of 10; assumed: Skip does not earn it, confirm). It does **not** unlock Recycling Guide cards.
+- **Counting:** a score is shown but **not recorded** (no leaderboard; no personal best and no rank title either
+  (confirmed 14 Nov). **A new achievement** for finishing the tutorial, however well or badly it went (11 achievements
+  instead of 10); **Skip does not earn it** (confirmed 14 Nov). Draft name in the mockup: "Sedia Mengasing". It does **not** unlock Recycling Guide cards.
 - **Built as data, because new mechanics will be added later** (the developer: "Tutorial and How to play need to be
   updated if we ever added new mechanic"): one lesson per mechanic, each a data asset (the bubble's text keys, what
   appears, which bins, what the player must do, the event that ends the step), so a new mechanic is a new lesson and
@@ -421,14 +535,53 @@ this if possible instead of script first").
   `GAME_SYSTEMS.md` (a new section), `REPORT_CHANGES.md` (flowchart Fig 3.3: first Journey → tutorial → Level 1, and
   How to Play → tutorial; Table 3.1 storyboard; Table 3.2 levels; Table 3.6 test cases; the achievement list).
 
-### V5. How to Play rebuilt (planned D70)
+### V5. How to Play rebuilt (planned D72; D73 if the renderer move, N2, is built first)
 
 - Pages built from the same lesson list (title, text, a picture per mechanic), each with a **Try it** button that
   plays only that lesson; the classroom behind it (V3; reached by a plain fade).
 - The developer finds the current screen unpolished ("Yeah, it look unpolished. We adress and fix that later"):
   polish it with the UI kit (V6).
 
-### V6. The UI kit on every screen (planned D71)
+### V6. The UI kit on every screen (built 14 Nov 2026 as D68)
+
+- **The developer's choice (14 Nov 2026):** "I like H design especially the font but for skill check I want the
+  chalkboard UI and Recycled Cardboard UI for the game title, but the font should still be in Pixel retro." So:
+  - everything in **H · Piksel**: pixel boxes with stepped corners, a lit top and a shaded bottom, 8-bit hearts,
+    square-cornered line icons; fonts **Press Start 2P** (titles) and **Pixelify Sans** (buttons and text), both
+    Google Fonts under the SIL Open Font Licence;
+  - the **skill check** overlay in **G · Papan Hitam** (chalkboard, wooden frame, chalk colours), with the pixel fonts;
+  - the **game title** ("Recreo" on the main menu) in **F · Kotak Kitar** (kraft card, dashed stitching, tape),
+    with the pixel title font.
+- **The developer's answers (14 Nov 2026, later):** the skill check's chalkboard gets a **stepped pixel wooden frame**;
+  **every title** (the main menu's "Recreo" and the screen titles such as "Pencapaian") gets the **cardboard** plate,
+  in the pixel title font; build straight in Unity (they judge it in the game); **do V6 next**, before V2–V5.
+- **V6 done on 14 Nov 2026 (Iteration 36, D68):** see `GAME_SYSTEMS.md` §10.11 and the development log. The note below
+  is the record of where the first attempt stopped.
+- **V6 progress (stopped at the usage limit, 14 Nov 2026):** phase 1 of 4 started. The fonts were downloaded to the
+  session's scratchpad only (not yet in the project): Press Start 2P (`google/fonts`, `ofl/pressstart2p/`) and Pixelify
+  Sans **Regular and Bold static TTFs** from the designer's repo (`eifetx/Pixelify-Sans`, `fonts/ttf/`; Google's copy is
+  a variable font, which TextMeshPro can't switch weights in), with both OFL.txt files. Download them again into
+  `Assets/ThirdParty/PressStart2P/` and `Assets/ThirdParty/PixelifySans/` with a SOURCE.md each. Then: check glyph
+  coverage of × and · (run Python without `-I`, Pillow is in the user site-packages); make TextMeshPro SDF font
+  assets in `Art/Fonts/` from an Editor menu command; draw the pixel sprites with Pillow into `Art/UI/` (box, circle,
+  ring, hearts, icons with a 1-pixel ink outline, chalkboard panel, cardboard title plate; 9-slice borders; boxes
+  sliced, chalkboard and cardboard tiled). Phase 2: an Editor command that swaps the `PH_` sprites (20 files use
+  `PH_RoundedRect`) and the LiberationSans font (14 prefabs, `Systems`, 8 scenes) for the new ones. Phase 3: hearts
+  for lives (`ChallengeController.ShowLives` writes text now), the compact chalkboard skill check
+  (`SkillCheckPanelView`: `titleLabel`, `hint`, `pips`, `ring`, `resultLabel`), the cardboard titles. Phase 4: tests
+  and docs. Nothing in Unity has changed for V6 yet.
+- **Figma is out of calls until its monthly reset** (Starter plan, View seat: up to 20 MCP tool calls a month,
+  Figma's rate-limit page, read 14 Nov 2026). The pixel pieces suit being drawn by a script instead (exact pixels,
+  9-slice borders): PNGs from Python into `Art/UI/`.
+
+- **The skill check overlay redesigned** (the developer, 14 Nov: "Skill check also need redesign UI, remove "Skill
+  Check!" and make the UI cleaner and compact"). In the mockup (every direction, *Skill check* screen and kit): no
+  title; one compact card with the ring (a marker riding the ring instead of a needle), the multiplier earned so far
+  in the middle of the ring (×1.4), five pips under it, and a short hint (a Space keycap and "atau ketik") instead of
+  the sentence; the result shows the multiplier, "+3 s" in Challenge and "untuk 5 isihan seterusnya". Touches
+  `SkillCheckPanelView`, `SkillRingView`, the overlay in Gameplay and Challenge, `skill.title` (no longer shown) and
+  `skill.hint` (shortened; Malay drafts for the developer), `GAME_SYSTEMS.md` §5.20, and the report's description of
+  the skill check.
 
 - After the developer picks a direction in V1: export the pieces to `Art/UI/`, fonts to `Art/Fonts/` (TextMeshPro
   font assets), swap them into the prefabs and scenes, archive the `PH_` placeholders, re-run *Apply menu look to open
@@ -443,7 +596,11 @@ this if possible instead of script first").
 - **Challenge's background** (2D-25): "Let's think of challenge background later."
 - Then T3–T6 (frame time, builds, phone checks, final logs) with the v1.8 build.
 
-### Open questions (asked on 14 Nov 2026; record the answers here)
+### Open questions (asked on 14 Nov 2026; all answered the same day, kept for the record)
+
+Answers: 1. the whole Web/Android preset is the PC one, with a Sandbox switch back to the lighter one (built,
+Iteration 34); 2. PrimeTween; 3. no personal best or rank title, and Skip doesn't earn the achievement; 4. Malaysian
+touches yes, no bins in the classroom, evening light with volumetric window light; 5. `*.blend1` ignored (done).
 
 1. "Let the phone have the same setting as PC": only the camera moves, or also the whole Web/Android diorama preset
    (10 draws a second instead of 5, bloom, shadows, full resolution)?
@@ -451,3 +608,166 @@ this if possible instead of script first").
 3. Tutorial score: also no personal best and no rank title? Does Skip earn the achievement (assumed: no)?
 4. The classroom made Malaysian: recycling posters instead of the Japanese scrolls, the Jalur Gemilang, a wall
    clock, a class timetable? And the four bins at the front of the room?
+
+---
+
+## 8. N2: the move from the 2D Renderer to the Universal Renderer (planned D71; nothing built yet)
+
+> **The developer's choice (21 Nov 2026): stage B.** "We need to do Stage B, save that for the next chat session."
+> The 3D world (town, bins, items) is drawn directly by the main camera with the UI on top. Stage A (8.3) is phase B0
+> of it. The phases are in **8.5**; the questions still open are in **8.4**.
+
+**The developer (21 Nov 2026):** "move my game project to 3d rendering pipeline instead of stuck in 2d pipeline, which
+is a massive changes." Earlier (14 Nov, during the stutter fix): "Maybe it's my mistake for choosing 2D pipeline for
+this project..." The 14 Nov session answered that the 2D Renderer did not cause the stutter (the scene loading did,
+fixed by D70). The developer still wants the move: it is their call, so plan it properly. Both renderers belong to the
+same pipeline (URP); what changes is the **renderer** the main camera uses.
+
+### 8.1 What the project uses today (checked by reading the files on 21 Nov 2026)
+
+One URP asset, `Assets/Settings/UniversalRP.asset` (guid `681886c5…`), set on every quality level; Graphics Settings
+has none of its own. Its renderer list:
+
+| Index | Renderer asset | Kind | Who draws with it |
+|---|---|---|---|
+| **0 (default)** | `Renderer2D.asset` | **2D Renderer** | the `Main Camera` of all four scenes (their renderer index is −1, "use the default"): it draws the uGUI canvases and the menu's post-processing |
+| 1 | `Renderer3D.asset` | Universal Renderer | the 3D bin rigs (`RT_MenuBin_*`, `RT_PlayBin_*`) and `ModelStage`'s item cameras (`PlayFieldConfig` → Renderer Index **1**; `ModelStage.cs` calls `SetRenderer(config.RendererIndex)`) |
+| 2 | `RendererDiorama.asset` | Universal Renderer | the four diorama cameras: switched off, drawn by hand by `DioramaRig` into `RT_Diorama_*` (`MenuLookTool.EnsureDioramaRenderer` finds this index) |
+
+So **every 3D thing in the game is already drawn by a Universal (3D) Renderer**. The 2D Renderer draws only the top
+layer: the canvases (Screen Space – Camera in MainMenu and HowToPlay; Screen Space – Overlay in Gameplay and Challenge)
+with the 3D pictures in them as render textures on `RawImage`s. `GAME_SYSTEMS.md` §5.9 (*Why it is built this way*)
+explains why it was built like that: the 2D Renderer can't light 3D meshes.
+
+What in the project depends on the 2D Renderer:
+- **One `Global Light 2D` object in each of the four scenes.** Nothing else found: no `SpriteRenderer`, no Sprite-Lit
+  material, no shader with a `Universal2D` pass, no renderer features (all three renderers have empty lists), no script
+  that uses `Light2D` or the 2D Renderer (`ModelStage.cs` only mentions it in comments). The UI shaders (`UiShadowed`,
+  `PixelSample`, `DioramaView`, `LiquidFill`, `ItemOutline`, `SoftShadow`, `Backdrop`) are unlit UI shaders that work
+  under either renderer.
+- **The menu's post-processing** (D59: `PostVolume`, `MenuPostProfile`, Main Camera post-processing on in MainMenu and
+  HowToPlay): the 2D Renderer has its Post Process Data set (guid `41439944…`), but **`Renderer3D.asset` has
+  `postProcessData: {fileID: 0}`**. A main renderer copied from it needs that set, or the bloom and vignette stop.
+- **The Scene view** draws with the default renderer, so the dioramas look dark there today (why Recreo → Diorama
+  Viewer exists, Iteration 32). After the move they should look lit in the Scene view too.
+- The Main Cameras' culling masks: MainMenu and Gameplay leave out `Models3D` and `Diorama3D`; Challenge leaves out
+  `Models3D`; HowToPlay sees **Everything**. All four are orthographic, MSAA off, near 0.3, far 1000.
+- 2D packages installed but not used as far as checked: `com.unity.2d.animation`, `2d.aseprite`, `2d.psdimporter`,
+  `2d.sprite`, `2d.spriteshape`, `2d.tilemap`, `2d.tilemap.extras`, `2d.tooling`. Removing them is optional (ask).
+
+### 8.2 Two stages: say this to the developer before starting
+
+**Stage A: switch the renderer (small; about one session).** Every scene's Main Camera draws with a Universal
+Renderer instead of the 2D Renderer. The game looks and plays the same and still shows its 3D through render
+textures. What it gives: one kind of renderer everywhere; the Scene view lights 3D models; post effects and renderer
+features that only the Universal Renderer has become possible on the main camera (for example depth of field, SSAO, a
+full-screen pixel pass); and stage B becomes possible.
+
+**Stage B: draw the 3D world directly (large; several sessions).** This is probably the "massive change" the
+developer means: the main camera itself draws the town, the bins and the items as objects in one 3D scene with the UI
+on top, instead of each being filmed into a picture first. It touches nearly every visual system:
+
+| Today | Under stage B | Cost and risk |
+|---|---|---|
+| Dioramas drawn by hand 10 times a second (Kitchen 20) into `RT_Diorama_*`, shown through `DioramaView` (blur, wash, tilt-shift in a UI shader) | drawn every frame by the main camera; blur, wash and tilt-shift become post-processing (depth of field) | 235k–440k triangles every frame instead of 10 times a second: the biggest risk on Web and Android, never measured there (T3) |
+| Items: `ModelStage` films each item with its own camera into its own render texture; the drag is uGUI on the `RawImage` (`DraggableItemView`, `BinView.OnDrop`) | items as scene objects; the drag by raycast (`PhysicsRaycaster` and colliders), or kept as uGUI over a scene anchor | rewrites the core mechanic's input; every drag and drop check again |
+| Bins: rigs into `RT_PlayBin_*` / `RT_MenuBin_*`; glow (`ModelGlowView`) and soft shadow (`ModelShadowView`) as UI | bins as scene objects; glow and shadow as scene effects | the play field's layout at 16:9 and 19.5:9 is set by the camera's framing instead of UI anchors |
+| The Pixel Cel look (D61, D65): coarse pixels made by sampling the render texture on a grid (`PixelSample`, `_RecreoPixelSize`) | a full-screen pixel pass (a renderer feature) or a low-resolution camera target | the look the developer tuned must be rebuilt and approved again |
+| The menu's Cinemachine moves drive the diorama camera (`DioramaRig.PlaceCamera`, D69) | they drive the main camera directly | small; simpler than today |
+
+Also for stage B: the report (Chapters 1–3, the reference) calls Recreo a **2D drag-and-drop game**. Stage B changes
+how the game is presented, a design change Chapter 4 must explain (`REPORT_CHANGES.md`). The developer may want the
+supervisor's agreement first, and the final submission is around January 2027.
+
+**What was recommended on 21 Nov:** stage A first, then stage B piece by piece, measuring the frame time after each
+piece (Web and Android especially). **The developer chose stage B** the same day; it still starts with stage A (phase
+B0), and the piece-by-piece order and the measurements stay (8.5).
+
+### 8.3 Stage A, step by step (phase B0 of stage B)
+
+1. N1 done first (committed and pushed), and the branch question answered (section 0).
+2. **Archive copies first:** copy `Assets/Settings/UniversalRP.asset` and `Renderer2D.asset` (with their `.meta`)
+   into `Archive/<date>_renderer2d/` before changing anything (the rule: copy to `Archive/` before you overwrite).
+3. **Make the main renderer:** `AssetDatabase.CopyAsset("Assets/Settings/Renderer3D.asset",
+   "Assets/Settings/RendererMain.asset")` (the same settings that already draw the bins), then set its Post Process
+   Data to the one `Renderer2D` uses (guid `41439944d30ece34e96484bdb6645b55`), through `SerializedObject`
+   (`postProcessData`). Decide its opaque and transparent layer masks with the cameras' culling masks in mind (8.1).
+4. **Put it in the URP asset at index 0, in place of `Renderer2D`** (`SerializedObject` on the URP asset,
+   `m_RendererDataList`, element 0; `m_DefaultRendererIndex` stays 0). Do **not** append it at the end and do not
+   remove index 0: `PlayFieldConfig.rendererIndex = 1` and `EnsureDioramaRenderer` rely on indexes 1 and 2 staying
+   where they are.
+5. **Before the switch, take one picture of each screen** to compare against (ask first; pictures cost usage): main
+   menu, one menu screen through *Preview*, How to Play, a level, Challenge, at 16:9 (`capture_scene_view` with
+   `include_ui` for Screen Space – Overlay canvases; see `CLAUDE.md`).
+6. **Delete `Global Light 2D`** in MainMenu, HowToPlay, Gameplay and Challenge (scene objects that a decision removes
+   can be deleted), and save each scene. Save MainMenu on *Preview: Main menu*.
+7. **Check each Main Camera:** renderer index still −1 (now `RendererMain`); post-processing on in MainMenu and
+   HowToPlay, off in Gameplay and Challenge; the culling mask (HowToPlay sees Everything: check nothing 3D is in its
+   view); the canvases' plane distance inside near/far; the `BackgroundCanvas` still behind the UI (sorting order −1).
+8. **Compare:** the same pictures again. What may differ: bloom, vignette and colour grading (`MenuPostProfile`), the
+   UI's colours with HDR, the soft shadows and ink, the town's blur and wash on the four menu screens. Fix differences
+   in settings, not by rebuilding.
+9. **Archive `Renderer2D.asset`** once nothing refers to it (`find_references`), the way Iteration 43 archived files
+   (`DEVELOPMENT_LOG.md`, Iteration 43).
+10. **Tests:** add to `ContentTests`: the URP asset's default renderer is a `UniversalRendererData` with post-process
+    data; no `Light2D` in the build scenes; indexes 1 and 2 are still `Renderer3D` and `RendererDiorama`. Run the Edit
+    Mode tests (362 plus the new ones). A short look in Play at the main menu and one level is enough; the developer
+    tests the rest.
+11. **Records:** `DEVELOPMENT_LOG.md` (iteration entry, D71 in §A6, §A4 for any script, §A10, *Project at a glance*,
+    *Current status*); `GAME_SYSTEMS.md` (§5.9 *Why it is built this way*, §5.29's Scene view note, §10.10
+    post-processing, §2 a beginner's note on what a renderer is, §17); `REPORT_CHANGES.md` (any place the report names
+    the 2D Renderer or "Unity 2D"; the developer checks the PDF); `CLAUDE.md` (D71 in the decision list); memory.
+
+### 8.4 Ask the developer before starting
+
+1. ~~Stage A or stage B?~~ **Answered 21 Nov 2026: stage B.** Still to ask: is the phase order in 8.5 right (menu
+   first, then the levels' backgrounds and bins, then the items), or should another part go first?
+2. A branch for the move (for example `renderer-universal`), or straight on `main` after the push? For a change this
+   size a branch is recommended: `main` keeps the last working game for the beta test.
+3. Remove the unused 2D packages, or leave them?
+4. Is the supervisor told first (the report calls Recreo a 2D game)? How much time before the beta test (December) can
+   it take, and should V3–V5 (classroom, tutorial, How to Play) wait until it's done? Recommended: yes, wait, so the
+   tutorial is built on the new play field rather than rebuilt later.
+5. If drawing the town every frame is too slow on a phone (measured in B1): keep today's hand-drawn picture as a light
+   fallback for Web and Android only, or lighten the scenes instead?
+6. The pixel look on the 3D models (D61, Pixel Size 2): keep it (rebuilt as a full-screen pass in B5), or let it go
+   now that the models are drawn in the scene?
+
+### 8.5 Stage B in phases (proposed; confirm the order with the developer)
+
+Each phase ends with the game working, the Edit Mode tests passing, the docs updated and a short look in Play; the
+developer tests it before the next phase. Change the views only: the models, controllers and the event bus
+(`UNITY_ARCHITECTURE.md`) should not need to change, and if one does, say why. Build in Edit Mode as saved scene
+objects and prefabs (the editor-first rules in `CLAUDE.md`); stage B suits them better than render textures did. Copy
+anything replaced into `Archive/` (never delete assets).
+
+- **B0. The renderer switch (stage A, 8.3).** Required: a camera on the 2D Renderer can't light 3D meshes.
+- **B1. Measure first.** Before rewriting anything, find out what drawing a town every frame costs: in MainMenu, a test
+  camera (perspective, `RendererMain`) that draws `Diorama_Menu` live, with the Profiler in the Editor (`profiler_start`
+  / `get_frame_timing`) and, if the developer has the modules, a quick Web and Android development build on their
+  phone (T3/T4). Compare with today (10 draws a second). The answer decides question 5 and how much the scenes must be
+  lightened (LOD, grass, shadows, render scale). Show the developer the numbers.
+- **B2. The main menu.** The main camera draws the town directly; Cinemachine drives the main camera (the shots stay
+  under `Dioramas/…`); `DioramaRig`'s render texture, `BackgroundCanvas` and its `RawImage` go. The four menu screens'
+  blur and cream wash (D69) become post-processing (depth of field plus a colour overlay, or a blur renderer feature).
+  The tilt-shift, fog, toon look and bloom of D66 must look the same: compare pictures with the developer. The canvases
+  stay Screen Space – Camera or Overlay on top.
+- **B3. The levels' backgrounds and bins.** Gameplay's three dioramas drawn by the main camera, framed so the bottom
+  quarter stays calm for the bins. The bins become scene objects (no `RT_PlayBin_*`): lid opening, the red and green
+  glows (D63), dirty and full versions, the full bin's hold (D64), the logo sticker (D67) as a decal or a world-space
+  canvas. The layout at 16:9 and 19.5:9 is set by camera framing: test both.
+- **B4. The items.** The 36 items become scene objects spawned at random spots (pooled, like today's slots): the drag
+  by raycast with the Input System (colliders, or a drag plane) instead of uGUI on a `RawImage`; the drop on a bin;
+  the slow spin; the timer outline (D48, today drawn around the picture by `ItemOutline`) as an outline on the model
+  or a ring under it; Mystery's silhouette (D52); the golden item; the missed item's flight and Rescue (D54); Freeze
+  (D53); hover names and the guide's hint. This is the core mechanic: every drag and drop check again, mouse and touch.
+- **B5. The pixel look and effects.** Pixel Cel (D61/D65) as a full-screen pixel pass on the 3D layer (a renderer
+  feature) or a low-resolution target for the 3D camera, if the developer keeps it (question 6); the toon styles'
+  dropdown and the Sandbox's Visual Effects tab still working; soft shadows become real shadows.
+- **B6. Challenge and How to Play.** Challenge has no diorama yet (2D-25): its items and bins as in B3–B4 over a plain
+  background. How to Play waits for the classroom (V3).
+- **B7. Clean-up and records.** Archive what is no longer used (`ModelStage`'s per-item cameras and textures, the bin
+  rigs and `RT_*` textures, `PixelSample`, the menu bin rigs), with `find_references` first; tests updated (`ContentTests`
+  checks the rigs and render textures today); `GAME_SYSTEMS.md` §5.9, §5.24–§5.29, §10.10, §10.12 rewritten for the
+  new drawing; `DEVELOPMENT_LOG.md` (D71, and a new decision for any piece that changes how the game plays);
+  `REPORT_CHANGES.md` (the "2D game" wording, the screenshots and the design chapter); `ASSET_TRACKER.md`.

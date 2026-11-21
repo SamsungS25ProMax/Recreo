@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 
@@ -13,15 +14,15 @@ namespace Recreo.Leaderboard
         readonly LeaderboardView view;
         readonly ILeaderboardStore store;
         readonly IPlayerProfileStore profile;
-        readonly ISceneLoader scenes;
+        readonly IMenuScreens screens; // D70: Back shows the main menu screen of the menu scene
 
         public LeaderboardController(LeaderboardView view, ILeaderboardStore store, IPlayerProfileStore profile,
-            ISceneLoader scenes)
+            IMenuScreens screens)
         {
             this.view = view;
             this.store = store;
             this.profile = profile;
-            this.scenes = scenes;
+            this.screens = screens;
 
             Refresh();
 
@@ -42,7 +43,7 @@ namespace Recreo.Leaderboard
             view.ShowEmpty(board.Entries.Count == 0);
         }
 
-        void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
+        void OnBackClicked() => screens.Show(MenuScreen.MainMenu);
 
         public void Dispose()
         {

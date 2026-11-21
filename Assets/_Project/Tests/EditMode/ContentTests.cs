@@ -348,7 +348,7 @@ namespace Recreo.Tests
                     .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
             var post = Guid("MenuPostView");
             var backdrop = Guid("BackdropView");
-            foreach (var scene in new[] { "MainMenu", "HowToPlay", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            foreach (var scene in new[] { "MainMenu", "HowToPlay" }) // the four icon screens are in MainMenu since D70
             {
                 var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
                 StringAssert.Contains(post, yaml, $"{scene} has no MenuPostView on its camera.");
@@ -520,6 +520,43 @@ namespace Recreo.Tests
             StringAssert.Contains("m_Sun: {fileID: 0}", yaml, "Gameplay should leave RenderSettings.sun empty.");
         }
 
+        // D69/D70 (v1.8): the menu scene holds the five screens over one town, each with its shot; switching screens loads
+        // nothing (Recreo → Tools → Menu screens → Merge, then Rebuild diorama rigs with MainMenu open).
+        [Test]
+        public void MenuScene_HasTheFiveScreens_OverOneTown()
+        {
+            static string Guid(string script) =>
+                AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets($"t:MonoScript {script}")
+                    .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            const string hint = " (Recreo → Tools → Rebuild diorama rigs with MainMenu open).";
+            Assert.AreEqual(1, Regex.Matches(yaml, Guid("DioramaRig")).Count, "The menu scene needs exactly one town" + hint);
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture"),
+                yaml, "The menu scene doesn't use the town's picture" + hint);
+            StringAssert.Contains(Guid("MenuScreens"), yaml, "The menu scene has no MenuScreens" + hint);
+            StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
+            Assert.AreEqual(5, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the five screens" + hint);
+            Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
+                "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
+            // The town picture must not be on a canvas that fades: at alpha 0 Unity stops drawing that whole canvas.
+            StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The town picture needs its own canvas behind the screens" + hint);
+            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            {
+                StringAssert.Contains($"m_Name: Screen_{id}", yaml, $"Screen_{id} is missing" + hint);
+                StringAssert.Contains($"m_Name: {id}Canvas", yaml, $"{id}Canvas is missing from the menu scene.");
+                StringAssert.Contains($"m_Name: {id}Installer", yaml, $"{id}Installer is missing from the menu scene.");
+            }
+            Assert.AreEqual(5, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count,
+                "Every screen's installer needs MenuScreens in its Screens slot" + hint);
+            foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            {
+                Assert.IsFalse(File.Exists($"Assets/_Project/Scenes/{gone}.unity"),
+                    $"{gone}.unity is a panel of MainMenu since D70: archive the old scene (Archive/2026-11-14_menu_scenes/).");
+                Assert.IsFalse(EditorBuildSettings.scenes.Any(s => s.path.EndsWith($"/{gone}.unity")),
+                    $"{gone} is still in Build Settings.");
+            }
+        }
+
         // Editor-first (8 Nov 2026): the play scenes show their real look in Edit Mode too.
         [TestCase("Gameplay")]
         [TestCase("Challenge")]
@@ -583,7 +620,7 @@ namespace Recreo.Tests
 
             var backdrop = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Materials/M_Backdrop.mat");
             const string rawImageScript = "1344c3c82d62a2a41a3576d8abb8e3ea"; // UnityEngine.UI.RawImage
-            foreach (var scene in new[] { "MainMenu", "HowToPlay", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            foreach (var scene in new[] { "MainMenu", "HowToPlay" }) // the four icon screens are in MainMenu since D70
             {
                 var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
                 StringAssert.Contains(backdrop, yaml, $"{scene}: the Backdrop has no saved M_Backdrop material (it would draw white).");
@@ -674,6 +711,31 @@ namespace Recreo.Tests
 
             Assert.IsNotEmpty(keys, "No LocalizedText keys found; the regex may be out of date.");
             foreach (var key in keys) AssertKeyInBothTables(key);
+        }
+
+        // v1.8 pixel UI kit (direction H, 14 Nov 2026): the fonts, the bold weight and the restyled skill check overlay.
+        [Test]
+        public void PixelUiKit_FontsAndSkillCheckAreWired()
+        {
+            var body = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PixelifySans SDF.asset");
+            var bold = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PixelifySans Bold SDF.asset");
+            var title = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PressStart2P SDF.asset");
+            Assert.IsNotNull(body, "PixelifySans SDF is missing (Recreo → Tools → UI kit → Create pixel font assets).");
+            Assert.IsNotNull(bold, "PixelifySans Bold SDF is missing.");
+            Assert.IsNotNull(title, "PressStart2P SDF is missing.");
+            var weight700 = new SerializedObject(body).FindProperty("m_FontWeightTable").GetArrayElementAtIndex(7)
+                .FindPropertyRelative("regularTypeface").objectReferenceValue;
+            Assert.AreSame(bold, weight700, "Pixelify Sans' bold text must use the real Bold face.");
+
+            var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_SkillCheckPanel.prefab");
+            Assert.IsNotNull(panel, "UI_SkillCheckPanel is missing.");
+            var card = panel.transform.Find("Card")?.GetComponent<UnityEngine.UI.Image>();
+            Assert.IsNotNull(card, "UI_SkillCheckPanel has no Card image.");
+            Assert.AreEqual("Px_Chalkboard", card.sprite != null ? card.sprite.name : null, "The skill check card is the chalkboard (v1.8).");
+            var view = new SerializedObject(panel.GetComponent<Recreo.Gameplay.SkillCheckPanelView>());
+            Assert.IsNotNull(view.FindProperty("valueLabel").objectReferenceValue, "The ring's middle (valueLabel) is not wired.");
+            var titleLabel = view.FindProperty("titleLabel").objectReferenceValue as UnityEngine.Component;
+            Assert.IsTrue(titleLabel == null || !titleLabel.gameObject.activeSelf, "The \"Skill check!\" title must be saved off (shown only for a bin check).");
         }
     }
 }

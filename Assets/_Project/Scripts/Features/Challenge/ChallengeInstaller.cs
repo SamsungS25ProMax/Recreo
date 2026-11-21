@@ -64,7 +64,7 @@ namespace Recreo.Challenge
             var profile = Services.Get<IPlayerProfileStore>();
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             var freeze = new FreezeController(playField, hud, presenter);
-            skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random);
+            skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random) { Multipliers = config.SkillMultipliers };
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
             challenge = new ChallengeController(items.Items, config, score, presenter, bins, categories, hud, timers,
                 streak, countdown, results, Services.Get<IChallengeBestStore>(), Services.Get<ILeaderboardStore>(),

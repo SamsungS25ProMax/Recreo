@@ -29,7 +29,7 @@ depends on as few other scripts as possible, and can be changed without breaking
 | **View** | `MonoBehaviour`s that display things and report input | Its own child components | Models, Controllers, other Views, game rules |
 | **Controller** | Plain C# class that connects a Model to its Views and reacts to input | Model, Views, Services, Data | Other features' Models or Views |
 | **Service** | Long-lived, cross-cutting systems (audio, scene loading, saving) behind an interface | Core | Gameplay Models or Views |
-| **Installer** | One `MonoBehaviour` per scene, the *composition root*. Creates Models and wires Controllers to the scene's Views | Everything in its scene | Game rules (it only wires) |
+| **Installer** | One `MonoBehaviour` per scene (or per screen, when one scene holds several screens: the menu since D70), the *composition root*. Creates Models and wires Controllers to the scene's Views | Everything in its scene | Game rules (it only wires) |
 
 Views are **passive**: they never read a Model. Controllers push data into them. (Strictly speaking this
 is the MVP flavour of MVC, which suits Unity's UI well.)
@@ -557,7 +557,10 @@ constructor, so Views and Models never see the registry.
 
 ## 8. Scenes, prefabs and placeholders
 
-- **One scene per major screen.** Overlays (pause, results) are panels inside a scene,
+- **One scene per major screen**, except the menu: since D70 (14 Nov 2026) the main menu, Recycling Guide,
+  Achievements, Leaderboard and Settings are panels of one scene over one 3D town (`MenuScreens`), so moving between
+  them loads nothing; each screen keeps its own installer, built when the screen is shown (`OnEnable`) and tidied when
+  it is hidden (`OnDisable`). Overlays (pause, results) are panels inside a scene,
   shown and hidden by their controller.
 - **Scene names live in one place**, never as string literals scattered around the code:
   ```csharp

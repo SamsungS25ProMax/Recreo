@@ -32,6 +32,12 @@ namespace Recreo.Common
 
             group.alpha = 0f;
             yield return null;
+            // D69/D70: a menu screen is switched on hidden and comes in after the camera's flight (MenuScreens); wait
+            // until it can be seen, so the rows come in where the player sees them (at most ten seconds).
+            var parentCanvas = GetComponentInParent<Canvas>();
+            var screen = parentCanvas != null ? parentCanvas.rootCanvas.GetComponent<CanvasGroup>() : null;
+            for (var waited = 0f; screen != null && screen.alpha < 0.05f && waited < 10f; waited += Time.unscaledDeltaTime)
+                yield return null;
             Canvas.ForceUpdateCanvases();
 
             var items = new List<RectTransform>();

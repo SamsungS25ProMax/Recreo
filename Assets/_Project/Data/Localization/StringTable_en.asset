@@ -422,9 +422,9 @@ MonoBehaviour:
   - key: skill.hint
     value: Press Space or tap when the needle is in the green
   - key: skill.result
-    value: "{0}/{1} \xB7 \xD7{2} for the next {3} sorts"
+    value: for the next {3} sorts
   - key: skill.resultTime
-    value: "{0}/{1} \xB7 \xD7{2} for the next {3} sorts, +{4} s"
+    value: "for the next {3} sorts \xB7 +{4} s"
   - key: skill.none
     value: "{0}/{1} \xB7 No bonus this time"
   - key: hud.multiplier
@@ -439,3 +439,7 @@ MonoBehaviour:
     value: Still full. Hold it again
   - key: feedback.binFull
     value: Full!
+  - key: skill.orTap
+    value: or tap
+  - key: skill.key
+    value: Space

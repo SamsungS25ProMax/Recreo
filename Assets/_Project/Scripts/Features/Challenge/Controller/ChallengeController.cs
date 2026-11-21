@@ -362,7 +362,12 @@ namespace Recreo.Challenge
             _ => string.Empty
         };
 
-        void ShowLives() => hud.ShowLevel(text.Format(TextKeys.ChallengeLives, model.LivesLeft));
+        // v1.8: hearts when the HUD has them (the Challenge scene does), otherwise the lives as text, as before.
+        void ShowLives()
+        {
+            if (hud.HasHearts) hud.ShowLives(model.LivesLeft);
+            else hud.ShowLevel(text.Format(TextKeys.ChallengeLives, model.LivesLeft));
+        }
 
         void OnCountdownStepped(int index, bool isGo) => EventBus<CountdownTicked>.Publish(new CountdownTicked(isGo));
 
