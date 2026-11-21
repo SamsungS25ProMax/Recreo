@@ -117,8 +117,8 @@ for their go-ahead. They welcome questions; ask when unsure.
 - **Keep usage low.** Screenshots and long Blender sessions cost the most. Print short summaries, never whole
   lists (one `clash_report` printed in full cost a lot in the last session: count or filter first).
 - **Malay text you write is a draft** for the developer to review. All visible text goes through the string tables.
-- **Next free decision number: D72** (21 Nov 2026). D71 is the renderer move (N2); the tutorial and How to Play
-  (section 7) take D72 and D73.
+- **Next free decision number: D72** (21 Nov 2026), planned for the 30/60 fps choice in Settings. D71 is the renderer
+  move (N2); the tutorial and How to Play (section 7) take D73 and D74.
 - Save the open scene before running tests. Take a PlayerPrefs backup before anything that enters Play Mode
   (`DEVELOPMENT_LOG.md` §A3, "Good to know").
 
@@ -159,9 +159,24 @@ Tick list (update it as you go):
 - [ ] **N2 The move from the 2D Renderer to the Universal Renderer, stage B** (chosen 21 Nov 2026, **D71**;
   section 8.5 has the phases B0–B7; the questions in 8.4 were answered on 21 Nov). Work on the branch
   `renderer-universal`. Progress:
-  - [x] **B0 the renderer switch: built 21 Nov 2026 (Iteration 44); the developer played it: "Looks the same".** Not committed yet; was waiting for the
-    developer's test in Play. `GAME_SYSTEMS.md` §10.13.
-  - [ ] B1 measure · [ ] B2 main menu · [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
+  - [x] **B0 the renderer switch: built 21 Nov 2026 (Iteration 44); the developer played it: "Looks the same".**
+    Committed as `6c52fc1` on `renderer-universal`. `GAME_SYSTEMS.md` §10.13.
+  - [x] **B1 measure (Iteration 45, 21 Nov 2026): done.** The developer's phone with the town drawn every frame: about
+    30 fps (Unity's default cap for mobile; the game sets no target frame rate), ≈ 5 ms CPU and ≈ 5 ms GPU a frame,
+    so no fallback and no lightening are needed before B2. Details: `GAME_SYSTEMS.md` §10.13. Editor: one draw of the
+    town ≈ 3.5 ms GPU + 0.9 ms CPU (RTX 2050 laptop). Test scene `Scenes/Tests/B1_TownLive.unity`, build
+    `Builds/B1_Android/Recreo_B1_TownLive.apk` (68 MB). Committed on `renderer-universal` with `.utmp/` added to
+    `.gitignore`; Unity's own setting changes from the Android switch (URP prefiltering, global settings, Android
+    batching) left out.
+  - [ ] **The developer's answers for what comes next (21 Nov 2026):**
+    - **B2's blur, wash and tilt-shift: URP's Depth of Field** (and colour adjustments for the wash), not a port of the
+      `DioramaView` UI shader. The developer accepts that it looks different (a real lens blur; Bokeh is the heavier
+      mode on phones, Gaussian the lighter one: measure in B2's phone build).
+    - **A frame-rate choice in Settings: 30 or 60 fps, default 60** (new decision **D72**; the tutorial and How to Play
+      move to D73 and D74). Phones are held at 30 fps today because the game never sets `Application.targetFrameRate`.
+      New text in both string tables; the saved choice applied on every platform (on a PC with V Sync on, 60 is the
+      screen's rate anyway).
+  - [ ] B2 main menu · [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
     [ ] B6 Challenge and How to Play · [ ] B7 clean-up and records
 
 ### T1. Render the four bin still pictures again (DONE 13 Nov 2026; kept for the record)

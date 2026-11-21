@@ -4266,6 +4266,64 @@ Renderer3D, RendererDiorama. Select a scene's `Main Camera`: *Renderer* says *De
 | A build; Web and Android | ⚠️ not seen |
 | The Scene view now shows the dioramas lit (it uses `RendererMain`) | ⚠️ not looked at |
 
+**Phase B1: measuring first (21 Nov 2026, Iteration 45).** Before anything is rebuilt, B1 measures what drawing the
+main menu's town **every frame** costs (B2 will draw it that way, instead of 10 times a second into a picture).
+
+*In the Editor* (the developer's laptop: NVIDIA GeForce RTX 2050, AMD Ryzen 5 7535HS, Direct3D 12; Play Mode, the
+main menu idle, the town's picture 2560 × 1440 with 4× anti-aliasing, as on a PC):
+
+| The town drawn | Graphics card time a frame (average / 95th percentile) | Main thread |
+|---|---|---|
+| 10 times a second (today) | 2.4 ms / 5.8 ms | 5.2 ms a frame |
+| every frame | 5.7–6.2 ms / 8.7–9.3 ms | 6.0 ms a frame; the extra draw itself 0.9 ms of CPU |
+
+So on this PC one draw of the town costs about 3.5 ms of graphics time and 0.9 ms of CPU, well inside the 16.7 ms a
+frame has at 60 frames a second. The real question is a phone, measured with the test build below. (*95th
+percentile:* 95 frames in 100 were at least this fast; it shows the slow frames an average hides.)
+
+*On a phone:* the test scene `Assets/_Project/Scenes/Tests/B1_TownLive.unity` (not in the game's Build Settings) holds a
+copy of the main menu's town (439,437 triangles) with its camera drawing straight to the screen every frame, with bloom
+(renderer `RendererDiorama`), which is what B2 will do. Its `DioramaRig` is switched off, because that script draws the
+camera by hand into a render texture; so the town has no fog or camera sway there and may look slightly different from
+the game: it is a speed test, not a look test. An Android development build of this one scene is made for the
+developer's phone; there, **URP's Rendering Debugger** shows the frame time: tap the screen with three fingers twice
+(or press Ctrl+Backspace on a keyboard), open **Display Stats**. *New concept, development build:* a build with Unity's
+debugging tools left in (slower to start, never sent to players); the Rendering Debugger only exists in these.
+
+The build: `Builds/B1_Android/Recreo_B1_TownLive.apk` (68 MB, 21 Nov 2026; not in Git). How it was made, to repeat it
+later: switch the Editor to Android (File → Build Profiles → Android → Switch Platform, about 2 minutes the first
+time), tick **Development Build**, put only `Scenes/Tests/B1_TownLive` in the scene list, turn on Player Settings →
+Other Settings → **Frame Timing Stats** (for the GPU times), build an .apk (not an App Bundle), then switch back to
+Windows and turn Frame Timing Stats off again. In Iteration 45 this was done from code in about 8 minutes.
+
+| B1 check | Status |
+|---|---|
+| Editor numbers (table above) | ✅ 21 Nov 2026 (Play Mode, measured from code) |
+| The test scene draws the town (rendered once in Edit Mode: sky, roofs, pavement) | ✅ 21 Nov 2026 |
+| The .apk builds without errors | ✅ 21 Nov 2026 |
+| The town on the developer's phone: frame rate, frame time, GPU time | ✅ 21 Nov 2026 (the developer's screenshot of Display Stats; numbers below) |
+| The same at 60 frames a second, and after a few minutes (a warm phone) | ⚠️ not measured |
+
+*The phone's numbers* (the developer's phone, model not given; the town drawn every frame, about 10 seconds in):
+
+| Frame Stats | Average | Min | Max |
+|---|---|---|---|
+| Frame rate | 34.8 fps | 23.9 | 178.8 |
+| Frame time | 32.75 ms | 5.59 | 41.84 |
+| CPU main thread | 4.55 ms | 1.61 | 31.84 |
+| CPU render thread | 1.72 ms | 1.25 | 8.83 |
+| CPU present wait | 28.18 ms | 0.01 | 38.86 |
+| GPU frame | 4.74 ms | 3.99 | 6.88 |
+
+**How to read them.** The phone runs at about **30 frames a second because Unity caps phones at 30 by default**:
+the game never sets a target frame rate (`Application.targetFrameRate`), and on Android Unity then aims for 30 (the
+Quality level's V Sync setting doesn't apply there). That is why "present wait" is 28 ms: of each 33 ms frame, the phone
+spends about 5 ms working (CPU) and then waits for its turn to show the frame. The graphics card's time, 4.7 ms on
+average and 6.9 ms at most, fits a 60 fps frame (16.7 ms) on paper; URP warns that GPU timings on phones' tile-based
+graphics chips may not be accurate, so this is a good sign, not a promise. **Conclusion for B1:** drawing the whole town
+every frame is not too slow for this phone; no fallback is needed for now (question 5 in `NextUpdate.md` 8.4), and
+the town doesn't need lightening before B2. The full game also runs at 30 fps on Android today, for the same reason.
+
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
@@ -4450,6 +4508,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-21 | **Iteration 45 (D71, phase B1): measuring the town drawn every frame.** Editor numbers (one draw ≈ 3.5 ms GPU + 0.9 ms CPU on the developer's laptop); a test scene with the town drawn straight to the screen every frame, built as an Android development build for the developer's phone (Rendering Debugger → Display Stats). Section 10.13 (*Phase B1*) | New `Assets/_Project/Scenes/Tests/B1_TownLive.unity`; build `Builds/B1_Android/Recreo_B1_TownLive.apk` | 364 / 364 tests. **The phone's numbers: waiting for the developer** |
 | 2026-11-21 | **Iteration 44 (D71, phase B0): the main cameras on a Universal Renderer.** New `RendererMain` (a copy of `Renderer3D` with URP's Post Process Data and Intermediate Texture *Auto*) replaces the 2D Renderer at index 0 of `UniversalRP.asset`; indexes 1 and 2 unchanged; the Global Light 2D removed from the four scenes; `Renderer2D` and the old URP asset archived. The game looks the same (before/after pictures compared). Sections 10.13 (new), 2 (*Render pipeline renderers*), 1 (folders, scenes), 5.9, 5.29 (Scene view), 10.10 | New `Assets/Settings/RendererMain.asset`; changed `UniversalRP.asset`, scenes MainMenu, HowToPlay, Gameplay, Challenge; `ContentTests` +2; archived `Renderer2D.asset` | 364 / 364 tests; Edit Mode only. **Not seen in Play** (the developer tests it) |
 | 2026-11-14 | **Iteration 43 (D70): the menu's five screens in one scene.** Recycling Guide, Achievements, Leaderboard and Settings became panels of MainMenu (`MenuScreens/Screen_<Name>`) over one town; switching loads nothing (worst frame 13–36 ms instead of ~0.4 s); the four screens' installers build on `OnEnable`, dispose on `OnDisable`; lists clear before refilling; the camera's step per frame capped; Preview commands for Edit Mode; the four scenes archived | New `MenuScreens` (+ `MenuScreen`, `IMenuScreens`), `MenuScreensTests`; changed: the five menu controllers and installers, `AchievementsView`, `RecyclingGuideView`, `LeaderboardView`, `ListStagger`, `DioramaRig`, `SceneLoader`, `SceneNames`, `MenuLookTool`, `ContentTests`; MainMenu; archived: `MenuCameraMoves`, `MenuNavigation`, `MenuNavigationTests`, `M_DioramaView_Screen.mat`, four scenes | §1.6, §3.4, §10.12 rewritten. Seen in Play from code; ⚠️ a real mouse, a build |
 | 2026-11-14 | **Iteration 42: load first, fly after.** The stutter after the flight was the scene switch's long frame (Profiler: the new scene's set-up and the clean-up of unused assets, about 0.4 s in the Editor). The screen being left now only fades its buttons; the next screen opens (its long frame on a still picture) and flies its camera from the previous screen's spot to its own, then its elements come in | `MenuCameraMoves` (`Move`, `Awake`, `Arrive`, `Settle`, static `flyFrom`), `MenuNavigation` (comments) | §10.12 (execution flow, design decisions, checks). Seen in Play from code (timeline); ⚠️ by eye, in a build |

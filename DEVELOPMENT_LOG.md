@@ -127,7 +127,7 @@ build yet.
 2. The Web and Android builds and the phone checks (v1.4 step 7, on hold; a Windows build of v1.6 was made on 31 Oct
    for the lecturer): the developer's phone (touch, keyboard, layout, Android Back button) and the 3D frame time.
 3. The final logs pass (v1.4 step 8, on hold).
-4. Then the beta test (December; the build is due early December) and Chapters 4–6. Next free decision number: D72 (D71 is the renderer move, 21 Nov; the tutorial and How to Play take D72 and D73).
+4. Then the beta test (December; the build is due early December) and Chapters 4–6. Next free decision number: D72, planned for the 30/60 fps choice in Settings (D71 is the renderer move, 21 Nov; the tutorial and How to Play take D73 and D74).
 
 **Open threads (updated 21 Nov 2026).**
 - **Renderer move (D71), in progress on the branch `renderer-universal`.** Phase **B0 built on 21 Nov (Iteration 44)**: the main cameras on `RendererMain`, a Universal Renderer; the game should look the same; Edit Mode only, waiting for the developer's test. Next: **B1, measure** the cost of drawing the town live. The developer's answers to `NextUpdate.md` 8.4 (all six recommendations) and the beta-test deadline (early December 2026) are in 8.4. Iterations 34–43 were **committed on 21 Nov as `be8679e`** (192 files; Python caches and `.blend1` backups now kept out of the repo); the developer pushes it. Background: the move from the 2D Renderer to the Universal Renderer: **the developer chose stage B** (the 3D world drawn directly; the report calls Recreo a 2D game, so it is a Chapter 4 design change). Findings, phases B0–B7 and the open questions (order, branch, 2D packages, the supervisor, a phone fallback, the pixel look): `NextUpdate.md` section 8.
@@ -327,7 +327,8 @@ Iteration 3 was planning only, so it has no version.
 
 **As of 2026-11-21, after Iteration 44 (on the branch `renderer-universal`, not committed; v1.7 committed and pushed on 4 Nov; Iterations 23–33 committed and pushed on 14 Nov; Iterations 34–43 committed on 21 Nov as `be8679e`, pushed by the developer). v1.8 is in progress: `NextUpdate.md` section 7. v1.4's steps 7–8 (builds, final logs) are on hold.**
 
-- **Iteration 44 (21 Nov, branch `renderer-universal`, not committed; Edit Mode only): D71 phase B0, the main cameras on a Universal Renderer.** New `RendererMain` at index 0 of `UniversalRP.asset` instead of the 2D Renderer; the four Global Light 2D removed; `Renderer2D` archived. Before/after pictures compared in Edit Mode; 364 / 364 tests; **the developer played it on 21 Nov: "Looks the same".** Next: B1 (measure).
+- **Iteration 45 (21 Nov, branch `renderer-universal`, not committed): D71 phase B1, measuring.** In the Editor one draw of the menu town costs ≈ 3.5 ms GPU + 0.9 ms CPU (RTX 2050 laptop). A test scene `Scenes/Tests/B1_TownLive.unity` (the town drawn to the screen every frame) built as an Android development build, `Builds/B1_Android/Recreo_B1_TownLive.apk`. **The developer's phone:** about 30 fps (Unity's mobile cap; the game sets no target frame rate), ≈ 5 ms CPU and ≈ 5 ms GPU a frame with the town drawn every frame: fine, no fallback needed. Next: B2.
+- **Iteration 44 (21 Nov, branch `renderer-universal`, committed `6c52fc1`): D71 phase B0, the main cameras on a Universal Renderer.** New `RendererMain` at index 0 of `UniversalRP.asset` instead of the 2D Renderer; the four Global Light 2D removed; `Renderer2D` archived. Before/after pictures compared in Edit Mode; 364 / 364 tests; **the developer played it on 21 Nov: "Looks the same".** Next: B1 (measure).
 - **21 Nov: Iterations 34–43 committed as `be8679e`** ("Recreo v1.8 (part 1): pixel UI kit, menu camera moves, menu screens in one scene"); **the developer pushes it themselves**. With it: `__pycache__/` and `*.pyc` in `.gitignore`, the old cache files and the seven `.blend1` backups out of the repo (both still on disk). Next: the questions in `NextUpdate.md` 8.4, then phase B0.
 - **21 Nov: hand-over to a new chat (no project change).** The developer's next steps: commit and push Iterations 34–43, then move from the 2D Renderer to the Universal Renderer (planned D71); **they chose stage B**, the 3D world drawn directly by the main camera. `NextUpdate.md` section 0 has the commit checks, section 8 the findings, the phases B0–B7 (8.5) and the questions to ask first (8.4). No problem reported with Iteration 43 since 14 Nov.
 
@@ -2581,6 +2582,36 @@ Iteration 3 was planning only, so it has no version.
 - **The developer's test (21 Nov 2026, in Play):** "Looks the same".
 - **Not seen:** the Scene view's new lighting of the dioramas, a build, Web and Android.
 - **Next:** **B1, measure first** (the cost of drawing the town live every frame).
+- **Committed** on 21 Nov 2026 as `6c52fc1` on `renderer-universal`, at the developer's request (the three font assets
+  whose glyph atlases Unity filled while drawing the scenes were left out).
+
+#### Iteration 45: phase B1, measuring the cost of drawing the town every frame (2026-11-21, D71)
+- **Goal:** the developer chose "Editor + Android phone" for B1: measure in the Editor, and give them an Android
+  development build to measure on their phone, before B2 rebuilds the main menu.
+- **In the Editor** (Play Mode, main menu idle; laptop GPU NVIDIA GeForce RTX 2050, CPU AMD Ryzen 5 7535HS, Direct3D
+  12; the town's picture 2560 × 1440, 4× MSAA, HDR): town drawn 10 times a second, GPU 2.4 ms a frame on average (95th
+  percentile 5.8 ms); drawn every frame, GPU 5.7–6.2 ms (p95 8.7–9.3 ms), the extra draw 0.9 ms of CPU. One draw of
+  the town ≈ 3.5 ms of GPU on this PC. Saved progress unchanged afterwards (only Unity's own session counters moved).
+- **For the phone:** new test scene `Assets/_Project/Scenes/Tests/B1_TownLive.unity` (a copy of MainMenu's `Dioramas`,
+  439,437 triangles, its `DioramaRig` off and the camera drawing to the screen every frame with bloom), checked in Edit
+  Mode by rendering its camera (sky, roofs and pavement, nothing black). Not in the game's Build Settings.
+- **The Android build:** the Editor was switched to Android (101 s of re-import), a **development build of that one
+  scene** made from code (IL2CPP, ARM64, an .apk; 483 s; 0 errors) with Frame Timing Stats on for the build only (so the
+  Rendering Debugger shows GPU times), then switched back to Windows (10 s) and Frame Timing Stats saved off again:
+  `Builds/B1_Android/Recreo_B1_TownLive.apk` (68 MB; `Builds/` is not in Git). Its package id is still Unity's template
+  `com.DefaultCompany.urp_2d` (to settle before a real Android build, T4).
+- **Unity's own changes from the switch, not committed:** URP's shader prefiltering values in `UniversalRP.asset`
+  (recomputed at each build), a resource entry in `UniversalRenderPipelineGlobalSettings.asset`, Android's batching
+  defaults in `ProjectSettings.asset`, and a `.utmp/` temp folder at the project root.
+- **Tested:** 364 / 364 Edit Mode tests after the round trip (MainMenu open again).
+- **The developer's phone** (21 Nov 2026, their screenshot of Display Stats; model not given; the town drawn every
+  frame): 34.8 fps average (min 23.9), frame time 32.75 ms, CPU main thread 4.55 ms, render thread 1.72 ms, **present
+  wait 28.18 ms**, GPU 4.74 ms average (max 6.88; URP warns that GPU timings on tile-based phone GPUs may be inexact).
+  Reading: the phone is held at about 30 fps by Unity's default for mobile (the game never sets
+  `Application.targetFrameRate`), and spends most of each frame waiting; the work itself (≈ 5 ms CPU, ≈ 5 ms GPU)
+  would fit 60 fps on paper. **Result:** drawing the whole town every frame is fine on this phone; no fallback and no
+  lightening needed before B2 (question 5 answered by the measurement). Not measured: 60 fps, a warm phone after a
+  few minutes. Found on the way: the whole game runs at 30 fps on Android today, for the same reason.
 
 <!-- Template for new entries:
 #### Iteration N: <title> (YYYY-MM-DD)
