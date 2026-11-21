@@ -104,8 +104,10 @@ Assets/_Project/
   Editor/                     Editor-only tools (assembly Recreo.Editor, never in a build): the Sandbox window
                               (Recreo → Sandbox (tuning), section 4.1)
   Tests/EditMode/             unit tests (assembly Recreo.Tests.EditMode)
-Assets/Settings/              the URP assets: UniversalRP (the pipeline), Renderer2D (UI), Renderer3D (the item and bin
-                              cameras), RendererDiorama (the diorama cameras, with post-processing for bloom, D66)
+Assets/Settings/              the URP assets: UniversalRP (the pipeline), RendererMain (the main cameras: UI and the
+                              menus' post-processing; replaced Renderer2D on 21 Nov 2026, D71, §10.13), Renderer3D (the
+                              item and bin cameras), RendererDiorama (the diorama cameras, with post-processing for
+                              bloom, D66)
 BlenderSource/                outside Assets: the Blender working files (Recreo3DAssets/, Dioramas/) and the briefs
                               (PROMPT_bins_v3_logos_dirty_full.md, PROMPT_dioramas.md)
 ```
@@ -172,8 +174,9 @@ Until 14 Nov 2026 the Recycling Guide, Achievements, Settings and Leaderboard we
 D70 they are panels of the menu scene, so switching to them loads nothing. Their old scene files are in
 `Archive/2026-11-14_menu_scenes/Scenes/`.
 
-Every scene has a Main Camera, a Global Light 2D and an EventSystem with an `InputSystemUIInputModule` (this module
-turns mouse and touch input into UI events); the menu scene has one canvas per screen and the town's `BackgroundCanvas`.
+Every scene has a Main Camera and an EventSystem with an `InputSystemUIInputModule` (this module turns mouse and touch
+input into UI events); the menu scene has one canvas per screen and the town's `BackgroundCanvas`. (Until 21 Nov 2026
+each scene also had a Global Light 2D, a light for the 2D Renderer; D71 removed it, §10.13.)
 
 ---
 
@@ -364,10 +367,13 @@ texture (an `Image` only shows Sprites). So "a small camera looking at a 3D bin,
 RawImage" puts a live 3D model inside a 2D UI. If the camera clears to a colour with alpha 0, the picture is see-through
 around the model.
 
-**Render pipeline renderers (URP).** `Assets/Settings/UniversalRP.asset` lists the *renderers* the cameras may use.
-Index 0 is the 2D Renderer (sprites and 2D lights; it can't light 3D meshes); index 1, `Renderer3D.asset`, is a
-Universal (Forward) renderer that lights 3D models with ordinary lights. A camera picks one in its
-`UniversalAdditionalCameraData` (`SetRenderer(1)`); the main camera keeps the default.
+**Render pipeline renderers (URP).** `Assets/Settings/UniversalRP.asset` lists the *renderers* the cameras may use; a
+renderer is the recipe a camera follows to draw a frame. All three are **Universal (Forward)** renderers, which light
+3D models with ordinary lights: index 0, `RendererMain.asset`, is the default (the main cameras, the Scene view);
+index 1, `Renderer3D.asset`, draws the items and bins; index 2, `RendererDiorama.asset`, the dioramas. A camera picks
+one in its `UniversalAdditionalCameraData` (`SetRenderer(1)`); the main camera keeps the default. Until 21 Nov 2026
+index 0 was the **2D Renderer** (made for sprites and 2D lights; it can't light 3D meshes), which is why the 3D was
+filmed by separate cameras in the first place (§5.9, §10.13).
 
 **Layers and culling masks.** Every GameObject is on one of 32 layers. A camera's *culling mask* says which layers it
 draws, and a light's says which layers it lights. The 3D models live on their own layer, `Models3D` (8): the stage
@@ -1294,13 +1300,15 @@ drains like a clock, and a bin's lid opens while an item is dragged over it. The
 Renderer**. That renderer can't light 3D meshes, and an overlay canvas is always drawn on top of any camera. So the
 models are not put on the canvas: each one is filmed by its own small camera, far away from the UI, into a **render
 texture**, and the UI shows that texture in a `RawImage` (section 2). The item and bin cards stay ordinary UI, so
-dragging, dropping, hover, the guide and every animation work exactly as before.
+dragging, dropping, hover, the guide and every animation work exactly as before. *Since 21 Nov 2026 (D71, phase B0)
+the main camera draws with a Universal Renderer too (`RendererMain`, §10.13), so the reason above no longer holds;
+the models are still filmed into render textures until the later phases of the move (B3–B4) put them in the scene.*
 
 **Parts**
 
 | Part | Where | What it does |
 |---|---|---|
-| `Renderer3D.asset` | `Assets/Settings/`, renderer **index 1** of `UniversalRP.asset` | A URP Universal (Forward) renderer, no post-processing, so the stage cameras can light 3D models. The 2D renderer (index 0) stays the default for the main camera |
+| `Renderer3D.asset` | `Assets/Settings/`, renderer **index 1** of `UniversalRP.asset` | A URP Universal (Forward) renderer, no post-processing, so the stage cameras can light 3D models. Index 0 (`RendererMain`, a Universal Renderer since D71; the 2D Renderer before 21 Nov 2026) is the default for the main camera |
 | Visual effects (D58) | `VisualEffectsConfig`, `BackLight`, the toon and soft shadow shaders | Since 3 Nov 2026 the stage also applies toon shading, studio lighting, sharper pictures and the values for soft shadows: section 5.24 |
 | Layer `Models3D` | layer 8 (Project Settings → Tags and Layers) | Everything in the stage is on it; the stage cameras draw and the stage lights light only this layer; the main camera's culling mask leaves it out |
 | `ModelStage` | GameObject `ModelStage` in `Gameplay` and `Challenge`, at (5000, 0, 0), children `KeyLight` and `FillLight` (directional, no shadows, culling mask `Models3D`) | Rents a **slot** per item and per bin; spins the items; sets a flat ambient light in `Awake` |
@@ -2881,8 +2889,10 @@ going over about 450k triangles.
   other; the clash report lists resting contacts, which are fine.
 
 **Looking at a diorama in the Editor: the Diorama Viewer (13 Nov 2026, Iteration 32).** In the Scene view a diorama
-looks dark. Nothing is broken: the Scene view draws everything with the project's default renderer, the 2D one (the
-game's UI is 2D), and that renderer gives 3D models no sun. In the game each diorama is drawn by its own camera, which
+looked dark. Nothing was broken: the Scene view draws everything with the project's default renderer, which was the 2D
+one until 21 Nov 2026, and that renderer gives 3D models no sun. *Since D71 (phase B0, §10.13) the default is
+`RendererMain`, a Universal Renderer, so the Scene view should light the dioramas with their own Sun (⚠️ not looked at
+yet); the viewer still works and stays useful for turning around a diorama.* In the game each diorama is drawn by its own camera, which
 uses the diorama renderer and has its own Sun. Don't change the default renderer or add lights to brighten the Scene
 view: the items and bins would be lit differently in the game.
 
@@ -2897,8 +2907,8 @@ view: the items and bins would be lit differently in the game.
   previews; nothing in it is saved). It puts a copy of the diorama's FBX there, sets the camera to the diorama
   renderer and the light to the diorama's sun, and draws when you move. It changes no scene and no asset.
 - **One trap, kept in a comment in the code:** URP only honours a camera's own renderer choice for *Game* cameras. A
-  preview camera is drawn with the default (2D) renderer, so the first try was as dark as the Scene view; the window
-  sets its camera's type to Game.
+  preview camera is drawn with the default renderer (the 2D one until D71), so the first try was as dark as the Scene
+  view; the window sets its camera's type to Game.
 - **Saving a diorama's picture as a PNG (14 Nov 2026):** Recreo → Tools → **Save diorama pictures (open scene)**
   (`Editor/DioramaPictureExport.cs`). It draws each switched-on diorama of the open scene once and writes its picture to
   `Screenshots/Dioramas/<rig name>.png` at the project root (outside Assets, ignored by Git), for UI mock-ups and the
@@ -3808,7 +3818,9 @@ Settings), not in the levels or Challenge (their HUD, pause and results cards ar
 | **Post-processing** | Slightly more contrast and colour, and a soft bloom on the brightest parts | Each menu canvas is drawn by the scene's camera (*Screen Space – Camera*) so URP post-processing reaches it; a global `PostVolume` uses `Art/PostProcessing/MenuPostProfile.asset` (Color Adjustments: contrast +8, saturation +4; Bloom: threshold 0.95, intensity 0.3; Vignette: present but off, because the backdrop has one); `MenuPostView` on the camera switches it |
 
 All on by default. The switches and values are in `Data/Config/UiLookConfig.asset`, shown in the Sandbox's **Menu Look**
-tab together with the profile (each post-processing effect has its own checkbox there).
+tab together with the profile (each post-processing effect has its own checkbox there). Post-processing also needs
+the main camera's **renderer** to carry *Post Process Data*: since 21 Nov 2026 that renderer is `RendererMain` (D71,
+§10.13; before, the 2D Renderer), and `ContentTests` fails if its data is missing.
 
 **Why it won't get in the way of the final art.** Every effect reads whatever is there while the game runs:
 - the shadows take each element's own picture and size, so a new button sprite gets a matching shadow;
@@ -4188,6 +4200,72 @@ the same number of rows. Switch Reduce animations on in Settings: every switch i
 | Achievements and Settings seen in Play and in Edit Mode (Preview) | ✅ 14 Nov 2026 (screenshots) |
 | A real mouse; Reduce animations on; a level → Menu; a build; the phone | ⚠️ not seen (the developer tests it) |
 
+### 10.13 The renderers: from the 2D Renderer to the Universal Renderer (D71, phase B0, 21 Nov 2026)
+
+**Purpose.** The developer asked to move the game "to 3d rendering pipeline instead of stuck in 2d pipeline" and chose
+**stage B**: in the end the main camera itself will draw the town, the bins and the items as one 3D scene, with the UI
+on top. That is done in phases (B0–B7, `NextUpdate.md` 8.5), each tested by the developer before the next. **Phase B0
+only changes which renderer the main cameras use.** The game looks and plays the same: the 3D is still filmed into
+render textures (§5.9, §5.29) until the later phases. What B0 gives: one kind of renderer everywhere, and the
+Universal Renderer's features become possible on the main camera (depth of field, SSAO, full-screen passes), which the
+later phases need.
+
+*New concept, renderer:* URP (the Universal Render Pipeline) is the project's whole drawing system; a **renderer** is
+one recipe inside it that a camera follows to draw a frame. The **2D Renderer** is made for sprites and 2D lights and
+can't light 3D meshes; the **Universal Renderer** lights 3D meshes with ordinary lights (directional, point, spot) and
+draws UI and sprites just as well. Both belong to URP, so materials, shaders and post-processing stay the same.
+
+**The renderers now** (`Assets/Settings/UniversalRP.asset`, used by every quality level):
+
+| Index | Asset | Kind | Who draws with it |
+|---|---|---|---|
+| **0 (default)** | `RendererMain.asset` (new) | Universal (Forward) | the `Main Camera` of all four scenes (their Renderer is "default", index −1): the canvases, the menus' post-processing; also the Scene view and Editor previews |
+| 1 | `Renderer3D.asset` | Universal (Forward) | the item and bin cameras (`ModelStage`, the bin rigs; `PlayFieldConfig` → Renderer Index **1**) |
+| 2 | `RendererDiorama.asset` | Universal (Forward) | the four diorama cameras (`DioramaRig`; `MenuLookTool.EnsureDioramaRenderer` finds it by name) |
+
+`RendererMain` is a copy of `Renderer3D` with two changes: **Post Process Data** set to URP's own `PostProcessData`
+asset (without it the main menu's and How to Play's bloom and colour adjustments, §10.10, would stop) and
+**Intermediate Texture** set to *Auto* (`Renderer3D` uses *Always*; *Auto* skips an extra full-screen copy when a camera
+doesn't need it, cheaper on phones). Its layer masks are *Everything*; each camera's culling mask decides what it draws.
+
+**What changed in B0.**
+- The URP asset's index 0 points to `RendererMain` instead of `Renderer2D`. Indexes 1 and 2 stayed where they were, on
+  purpose: code and settings find them by number.
+- The `Global Light 2D` object in MainMenu, HowToPlay, Gameplay and Challenge was deleted (a 2D Renderer light; the
+  Universal Renderer ignores it). The UI never used it: uGUI is unlit.
+- `Renderer2D.asset` and the old `UniversalRP.asset` are in `Archive/2026-11-21_renderer2d/` (nothing referred to the
+  2D Renderer after the switch).
+- No script and no camera setting changed. The 2D packages are still installed (the developer's choice: they are
+  checked and the unused ones removed in B7; `com.unity.2d.sprite` stays for the Sprite Editor).
+
+**How to check it in the Editor.** Select `Assets/Settings/UniversalRP.asset`: *Renderer List* shows RendererMain,
+Renderer3D, RendererDiorama. Select a scene's `Main Camera`: *Renderer* says *Default Renderer (RendererMain)*.
+`ContentTests` checks both (`Urp_MainCamerasUseTheUniversalRenderer_AndIndexesOneAndTwoStay`,
+`BuildScenes_HaveNoLight2D`).
+
+**If something looks wrong (debugging).**
+- *The menus lost their bloom or colour:* `RendererMain` → Post-processing → Data is empty, or the Main Camera's
+  Post Processing box is off (MainMenu and HowToPlay have it on; Gameplay and Challenge off).
+- *A 3D item or bin looks black or a different colour:* it is drawn by renderer 1, not by `RendererMain`; check
+  `PlayFieldConfig` → Renderer Index is still 1 and the URP asset's index 1 is still `Renderer3D`.
+- *A diorama is missing or unlit:* the same for index 2 (`RendererDiorama`).
+- *Something 3D appears in front of the UI:* a camera's culling mask now matters more, because the main camera can
+  light 3D. MainMenu and Gameplay leave out `Models3D` and `Diorama3D`; Challenge leaves out `Models3D`; HowToPlay sees
+  Everything but has no 3D object in its view.
+- *To go back:* copy the two files from `Archive/2026-11-21_renderer2d/` over the current ones (with the Editor
+  closed), or put `Renderer2D` back at index 0 and re-add a Global Light 2D.
+
+**Checks**
+
+| Check | Status |
+|---|---|
+| Each Main Camera draws with the Universal Renderer (read from the camera in the open scene) | ✅ 21 Nov 2026 (Edit Mode) |
+| Before/after pictures of the main menu, Achievements (Preview), How to Play, Level 1 and Challenge at 960 × 540, compared pixel by pixel: How to Play identical; the others differ only where the town's trees, flags and the Freeze button move between the two captures (0.02–3.4 % of pixels, no colour shift) | ✅ 21 Nov 2026 (Edit Mode) |
+| 364 / 364 Edit Mode tests; console clean | ✅ 21 Nov 2026 |
+| The game in Play: the main menu and its camera moves, How to Play, a level, Challenge | ✅ 21 Nov 2026, the developer's test: "Looks the same" |
+| A build; Web and Android | ⚠️ not seen |
+| The Scene view now shows the dioramas lit (it uses `RendererMain`) | ⚠️ not looked at |
+
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
@@ -4372,6 +4450,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-21 | **Iteration 44 (D71, phase B0): the main cameras on a Universal Renderer.** New `RendererMain` (a copy of `Renderer3D` with URP's Post Process Data and Intermediate Texture *Auto*) replaces the 2D Renderer at index 0 of `UniversalRP.asset`; indexes 1 and 2 unchanged; the Global Light 2D removed from the four scenes; `Renderer2D` and the old URP asset archived. The game looks the same (before/after pictures compared). Sections 10.13 (new), 2 (*Render pipeline renderers*), 1 (folders, scenes), 5.9, 5.29 (Scene view), 10.10 | New `Assets/Settings/RendererMain.asset`; changed `UniversalRP.asset`, scenes MainMenu, HowToPlay, Gameplay, Challenge; `ContentTests` +2; archived `Renderer2D.asset` | 364 / 364 tests; Edit Mode only. **Not seen in Play** (the developer tests it) |
 | 2026-11-14 | **Iteration 43 (D70): the menu's five screens in one scene.** Recycling Guide, Achievements, Leaderboard and Settings became panels of MainMenu (`MenuScreens/Screen_<Name>`) over one town; switching loads nothing (worst frame 13–36 ms instead of ~0.4 s); the four screens' installers build on `OnEnable`, dispose on `OnDisable`; lists clear before refilling; the camera's step per frame capped; Preview commands for Edit Mode; the four scenes archived | New `MenuScreens` (+ `MenuScreen`, `IMenuScreens`), `MenuScreensTests`; changed: the five menu controllers and installers, `AchievementsView`, `RecyclingGuideView`, `LeaderboardView`, `ListStagger`, `DioramaRig`, `SceneLoader`, `SceneNames`, `MenuLookTool`, `ContentTests`; MainMenu; archived: `MenuCameraMoves`, `MenuNavigation`, `MenuNavigationTests`, `M_DioramaView_Screen.mat`, four scenes | §1.6, §3.4, §10.12 rewritten. Seen in Play from code; ⚠️ a real mouse, a build |
 | 2026-11-14 | **Iteration 42: load first, fly after.** The stutter after the flight was the scene switch's long frame (Profiler: the new scene's set-up and the clean-up of unused assets, about 0.4 s in the Editor). The screen being left now only fades its buttons; the next screen opens (its long frame on a still picture) and flies its camera from the previous screen's spot to its own, then its elements come in | `MenuCameraMoves` (`Move`, `Awake`, `Arrive`, `Settle`, static `flyFrom`), `MenuNavigation` (comments) | §10.12 (execution flow, design decisions, checks). Seen in Play from code (timeline); ⚠️ by eye, in a build |
 | 2026-11-14 | **Iteration 41: a smooth entrance after a move, with Sandbox settings.** The next screen's elements fade in while rising into place one after another (style, curve, time, stagger, rise, grow, delay in `DioramaConfig`); it waits for the slow first frames and caps each frame's step, which had made the 0.25 s fade look instant; lists wait until their screen is visible; UI Fade Seconds renamed UI Fade Out Seconds | `MenuCameraMoves`, `MenuEntrance` (new), `DioramaConfig`, `ListStagger`, `MenuEntranceTests` (new), `MenuNavigationTests` | §10.12 (execution flow, scripts, settings, debugging, checks). Seen in Play from code (values); ⚠️ by eye |

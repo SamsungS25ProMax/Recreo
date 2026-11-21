@@ -28,9 +28,11 @@ to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive cha
 - v1.8 (section 7): V1, V2 and V6 done; V3 (classroom), V4 (tutorial) and V5 (How to Play) not started.
 
 **Do these in order.**
-1. **N1: commit and push** (the checks below, then T7's steps in section 4). The developer named it as the next step;
-   still confirm the message and who pushes.
-2. **N2: the move from the 2D Renderer to the Universal Renderer, stage B** (section 8, planned **D71**). **The
+1. ~~**N1: commit and push**~~ **Committed on 21 Nov 2026 as `be8679e`; the developer pushes it** (section 4, N1).
+   The checks below are kept for the record.
+2. **N2: the move from the 2D Renderer to the Universal Renderer, stage B** (section 8, **D71**). **Update 21 Nov
+   2026: the 8.4 questions are answered, the work is on the branch `renderer-universal`, phase B0 is built (Iteration
+   44) and waits for the developer's test; next is B1 (measure). The beta-test build is due early December 2026.** The
    developer chose stage B on 21 Nov 2026:** "We need to do Stage B, save that for the next chat session." So the 3D
    world is drawn directly by the main camera; stage A (the renderer switch) is its first phase. Read 8.5 (the phases),
    ask the questions left in 8.4, and change nothing before they answer.
@@ -115,8 +117,8 @@ for their go-ahead. They welcome questions; ask when unsure.
 - **Keep usage low.** Screenshots and long Blender sessions cost the most. Print short summaries, never whole
   lists (one `clash_report` printed in full cost a lot in the last session: count or filter first).
 - **Malay text you write is a draft** for the developer to review. All visible text goes through the string tables.
-- **Next free decision number: D71** (21 Nov 2026). D70 (14 Nov) is the menu's five screens in one scene. The renderer
-  move (N2) takes D71 if it is built next; the tutorial and How to Play (section 7) then become D72 and D73.
+- **Next free decision number: D72** (21 Nov 2026). D71 is the renderer move (N2); the tutorial and How to Play
+  (section 7) take D72 and D73.
 - Save the open scene before running tests. Take a PlayerPrefs backup before anything that enters Play Mode
   (`DEVELOPMENT_LOG.md` §A3, "Good to know").
 
@@ -148,9 +150,19 @@ Tick list (update it as you go):
   committed and pushed at the developer's request before v1.8 starts)
 - [ ] T8 The supervisor's recommended features (a later session; wait for the developer's file)
 - [ ] **v1.8 (section 7), agreed on 14 Nov 2026: do this before T3–T6**
-- [ ] **N1 Commit and push Iterations 34–43** (21 Nov 2026, the developer's next step; section 0, then T7's steps)
-- [ ] **N2 The move from the 2D Renderer to the Universal Renderer, stage B** (chosen 21 Nov 2026, planned D71;
-  section 8.5 has the phases B0–B7; ask the questions in 8.4 first)
+- [x] **N1 Commit and push Iterations 34–43**: **committed on 21 Nov 2026 as `be8679e`** "Recreo v1.8 (part 1): pixel
+  UI kit, menu camera moves, menu screens in one scene" (192 files); **the developer pushes it themselves**. Also:
+  `__pycache__/` and `*.pyc` added to `.gitignore`, and the eight cache files committed earlier taken out of the repo
+  (still on disk); the seven `.blend1` backups taken out of the repo (still on disk); `Archive/Dioramas_v4/`,
+  `ArtSource/UI/make_pixel_ui.py` and the four `Screenshot/somethingneedfixing*.png` committed. Left in the repo: a stray
+  `BlenderSource/Recreo3DAssets/Scripts/__pycache__.meta` (harmless)
+- [ ] **N2 The move from the 2D Renderer to the Universal Renderer, stage B** (chosen 21 Nov 2026, **D71**;
+  section 8.5 has the phases B0–B7; the questions in 8.4 were answered on 21 Nov). Work on the branch
+  `renderer-universal`. Progress:
+  - [x] **B0 the renderer switch: built 21 Nov 2026 (Iteration 44); the developer played it: "Looks the same".** Not committed yet; was waiting for the
+    developer's test in Play. `GAME_SYSTEMS.md` §10.13.
+  - [ ] B1 measure · [ ] B2 main menu · [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
+    [ ] B6 Challenge and How to Play · [ ] B7 clean-up and records
 
 ### T1. Render the four bin still pictures again (DONE 13 Nov 2026; kept for the record)
 
@@ -611,7 +623,7 @@ touches yes, no bins in the classroom, evening light with volumetric window ligh
 
 ---
 
-## 8. N2: the move from the 2D Renderer to the Universal Renderer (planned D71; nothing built yet)
+## 8. N2: the move from the 2D Renderer to the Universal Renderer (D71; B0 built 21 Nov 2026, Iteration 44)
 
 > **The developer's choice (21 Nov 2026): stage B.** "We need to do Stage B, save that for the next chat session."
 > The 3D world (town, bins, items) is drawn directly by the main camera with the UI on top. Stage A (8.3) is phase B0
@@ -685,6 +697,10 @@ B0), and the piece-by-piece order and the measurements stay (8.5).
 
 ### 8.3 Stage A, step by step (phase B0 of stage B)
 
+> **Done on 21 Nov 2026 (Iteration 44)**, all eleven steps, with two differences: `RendererMain`'s Intermediate Texture
+> is *Auto* (not *Always* like `Renderer3D`), and the "short look in Play" was left to the developer (their rule). The
+> before/after pictures are in `Library/FunplayMcp/Screenshots/B0_*.png` (not in Git).
+
 1. N1 done first (committed and pushed), and the branch question answered (section 0).
 2. **Archive copies first:** copy `Assets/Settings/UniversalRP.asset` and `Renderer2D.asset` (with their `.meta`)
    into `Archive/<date>_renderer2d/` before changing anything (the rule: copy to `Archive/` before you overwrite).
@@ -719,6 +735,15 @@ B0), and the piece-by-piece order and the measurements stay (8.5).
     the 2D Renderer or "Unity 2D"; the developer checks the PDF); `CLAUDE.md` (D71 in the decision list); memory.
 
 ### 8.4 Ask the developer before starting
+
+> **All six answered on 21 Nov 2026** ("Yes, all six", to these recommendations): (1) the order in 8.5 stays; (2) the
+> work goes on a branch, `renderer-universal`, so `main` keeps the last working game; (3) the 2D packages stay until
+> B7, then the unused ones go after a check, and `com.unity.2d.sprite` stays either way (the Sprite Editor); (4) the
+> developer tells the supervisor before the look changes (B0 keeps the look, B2 onwards changes it), and V3–V5 wait
+> until N2 is done; the beta test's deadline is still to be given; (5) if the live town is too slow on a phone, Web and
+> Android keep today's 10-a-second picture as a fallback (decided for good after B1's numbers); (6) the pixel look is
+> decided at B5, after the developer sees the items drawn directly (today it covers the items and bins only, not the
+> town, so a full-screen pass must leave the town out).
 
 1. ~~Stage A or stage B?~~ **Answered 21 Nov 2026: stage B.** Still to ask: is the phase order in 8.5 right (menu
    first, then the levels' backgrounds and bins, then the items), or should another part go first?

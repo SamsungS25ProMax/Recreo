@@ -737,5 +737,43 @@ namespace Recreo.Tests
             var titleLabel = view.FindProperty("titleLabel").objectReferenceValue as UnityEngine.Component;
             Assert.IsTrue(titleLabel == null || !titleLabel.gameObject.activeSelf, "The \"Skill check!\" title must be saved off (shown only for a bin check).");
         }
+
+        // D71 phase B0 (21 Nov 2026): every camera draws with a Universal Renderer. The main cameras use RendererMain
+        // (index 0, the default), which needs post-processing data for the menus' bloom; indexes 1 and 2 must stay
+        // where they are, because PlayFieldConfig and MenuLookTool.EnsureDioramaRenderer rely on them.
+        [Test]
+        public void Urp_MainCamerasUseTheUniversalRenderer_AndIndexesOneAndTwoStay()
+        {
+            var urp = AssetDatabase.LoadMainAssetAtPath("Assets/Settings/UniversalRP.asset");
+            Assert.IsNotNull(urp, "Assets/Settings/UniversalRP.asset is missing.");
+            var settings = new SerializedObject(urp);
+            Assert.AreEqual(0, settings.FindProperty("m_DefaultRendererIndex").intValue, "The default renderer must be index 0 (RendererMain).");
+            var list = settings.FindProperty("m_RendererDataList");
+            string[] expected = { "RendererMain", "Renderer3D", "RendererDiorama" };
+            Assert.AreEqual(expected.Length, list.arraySize, "The URP asset should list exactly three renderers.");
+            for (int i = 0; i < expected.Length; i++)
+            {
+                var data = list.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.IsNotNull(data, $"Renderer index {i} is empty.");
+                Assert.AreEqual(expected[i], data.name, $"Renderer index {i} should be {expected[i]}.");
+                Assert.AreEqual("UniversalRendererData", data.GetType().Name, $"{data.name} must be a Universal Renderer, not a 2D Renderer.");
+            }
+            var main = new SerializedObject(list.GetArrayElementAtIndex(0).objectReferenceValue);
+            Assert.IsNotNull(main.FindProperty("postProcessData").objectReferenceValue,
+                "RendererMain has no post-processing data, so the menus' bloom and colour adjustments would stop.");
+            Assert.AreEqual(1, PlayField().RendererIndex, "The item and bin cameras use renderer index 1 (Renderer3D).");
+            Assert.IsFalse(File.Exists("Assets/Settings/Renderer2D.asset"), "Renderer2D was archived in B0 (Archive/2026-11-21_renderer2d/).");
+        }
+
+        // D71 phase B0: the 2D Renderer's Global Light 2D did nothing under the Universal Renderer, so it was removed.
+        [Test]
+        public void BuildScenes_HaveNoLight2D()
+        {
+            const string light2DScriptGuid = "073797afb82c5a1438f328866b10b3f0"; // URP's Light2D.cs
+            Assert.IsNotEmpty(EditorBuildSettings.scenes, "No scenes in Build Settings.");
+            foreach (var scene in EditorBuildSettings.scenes)
+                StringAssert.DoesNotContain(light2DScriptGuid, File.ReadAllText(scene.path),
+                    $"{scene.path} still has a Light2D (a 2D Renderer light; remove it).");
+        }
     }
 }
