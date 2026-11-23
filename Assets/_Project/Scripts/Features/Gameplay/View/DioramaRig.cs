@@ -16,6 +16,12 @@ namespace Recreo.Gameplay
     /// Web/Android preset), so between draws the background costs no more than a picture. In Edit Mode it is drawn once
     /// when the scene opens (as ModelRig does), so the menu shows its real background without pressing Play. A diorama
     /// that is switched off in the config hides its picture and shows the scene's fallback objects instead.
+    ///
+    /// Draws To Screen (D71 phase B2, 21 Nov 2026; the main menu): no picture at all. The camera is the scene's base
+    /// camera and draws the diorama straight to the screen every frame, in Edit Mode too, with the UI's camera stacked
+    /// on top (Main Camera, an Overlay camera). The tilt-shift is the town Volume's Depth of Field, and the four menu
+    /// screens' blur and wash are a second Volume (Calm Volume) whose weight follows Calm. With dioramas switched off
+    /// the camera draws nothing (culling mask 0) but still runs, because the UI camera needs a base camera to draw on.
     [ExecuteAlways]
     public class DioramaRig : MonoBehaviour
     {
@@ -56,6 +62,10 @@ namespace Recreo.Gameplay
         [SerializeField] CinemachineBrain brain;
         [Tooltip("This rig's DioramaMotion; with a brain, its tiny camera sway is added after the brain has placed the camera.")]
         [SerializeField] DioramaMotion motion;
+        [Tooltip("D71 B2 (the main menu): the camera draws the diorama straight to the screen every frame as the scene's base camera, with the UI's camera stacked on top; no texture and no picture. Off: it draws into the texture a few times a second for a RawImage (the levels until B3).")]
+        [SerializeField] bool drawsToScreen;
+        [Tooltip("Draws To Screen only: the Volume whose weight follows Calm, i.e. the blur and wash behind the Recycling Guide, Achievements, Leaderboard and Settings (Art/PostProcessing/DioramaCalm_Menu). Its weight is saved at 0.")]
+        [SerializeField] Volume calmVolume;
 
         static readonly int InkWidthId = Shader.PropertyToID("_OutlineWidth");
         static readonly int PictureId = Shader.PropertyToID("_BaseMap");
@@ -71,9 +81,11 @@ namespace Recreo.Gameplay
         Renderer[] renderers;
         MaterialPropertyBlock lookBlock;
         RenderTexture liveTexture; // Play only: the picture at the preset's resolution, when it differs from the saved one
+        int townMask;              // Draws To Screen: the camera's saved culling mask (the Diorama3D layer), put back when shown
 
         public RenderTexture Texture => texture;
         public RawImage View => view;
+        public bool DrawsToScreen => drawsToScreen;
 
         void OnEnable()
         {
@@ -85,10 +97,16 @@ namespace Recreo.Gameplay
             }
 #endif
             untilNext = 0f;
-            // The camera is saved switched off (the tool does it); this only guards a rig edited by hand.
-            if (Application.isPlaying && dioramaCamera != null) dioramaCamera.enabled = false;
+            if (dioramaCamera != null)
+            {
+                if (drawsToScreen) { if (dioramaCamera.cullingMask != 0) townMask = dioramaCamera.cullingMask; }
+                // The camera is saved switched off (the tool does it); this only guards a rig edited by hand.
+                else if (Application.isPlaying) dioramaCamera.enabled = false;
+            }
             if (motion != null) motion.CameraFollowsBrain = brain != null;
         }
+
+        int TownMask => townMask != 0 ? townMask : 1 << LayerMask.NameToLayer("Diorama3D");
 
         // Menu screens (D69): the brain places the camera at the live shot (or between two during a move), then the
         // motion adds its sway. Once a frame, before drawing.
@@ -122,7 +140,10 @@ namespace Recreo.Gameplay
         // It also redraws when the look is changed in the Sandbox, so Edit Mode shows the new fog or sun at once.
         void RedrawIfReleased()
         {
-            if (this == null || Application.isPlaying || texture == null) return;
+            if (this == null || Application.isPlaying) return;
+            // Draws To Screen: the camera draws itself in the Game view; only a Sandbox change of the look is applied.
+            if (drawsToScreen) { if (LookChanged()) ApplyLook(); return; }
+            if (texture == null) return;
             if (texture.IsCreated() && !LookChanged()) return;
             RenderOnceInEditor();
         }
@@ -130,7 +151,9 @@ namespace Recreo.Gameplay
         // As ModelRig: only when the render pipeline is running (drawing during a script reload breaks URP).
         void RenderOnceInEditor()
         {
-            if (this == null || Application.isPlaying || dioramaCamera == null || texture == null) return;
+            if (this == null || Application.isPlaying || dioramaCamera == null) return;
+            if (drawsToScreen) { ApplyLook(); return; }
+            if (texture == null) return;
             if (RenderPipelineManager.currentPipeline == null) return;
             // No brain update here: the tool saves the camera at the scene's own shot, and moving it from code would
             // mark the scene as changed every time it opens (seen 14 Nov 2026).
@@ -147,9 +170,10 @@ namespace Recreo.Gameplay
             if (!shown) return;
 
             ApplyPreset(config.Current);
-            ApplyView();
+            if (drawsToScreen) ApplyCalm(); else ApplyView();
             ApplyLook();
             PlaceCamera();
+            if (drawsToScreen) return; // the camera draws itself, every frame
 
             // Real time, so the background keeps its gentle life while the game is paused. During a camera move it is
             // drawn every frame, so the flight is smooth.
@@ -162,7 +186,7 @@ namespace Recreo.Gameplay
         /// Draws the diorama now (also used when the scene has just changed a lot, e.g. a new level).
         public void RenderNow()
         {
-            if (dioramaCamera == null || texture == null) return;
+            if (drawsToScreen || dioramaCamera == null || texture == null) return;
             // URP only gives a camera the lights whose culling mask shares its layers, so this camera's main light is the
             // diorama's Sun (Diorama3D) and the item and bin cameras keep their key light (Models3D). Checked 8 Nov 2026:
             // drawing with the scene's sun set to the key light gave the same picture, pixel for pixel.
@@ -193,6 +217,14 @@ namespace Recreo.Gameplay
             shownApplied = true;
             shown = on;
             if (view != null) view.gameObject.SetActive(on);
+            if (drawsToScreen && dioramaCamera != null)
+            {
+                // Off: the camera keeps running (the UI camera is stacked on it) but draws only its clear colour, under
+                // the fallbacks (the flat Background, the Ground strip, the UI bins).
+                dioramaCamera.cullingMask = on ? TownMask : 0;
+                if (volume != null) volume.enabled = on;
+                if (calmVolume != null) calmVolume.enabled = on;
+            }
             if (fallbackOnly != null)
                 foreach (var go in fallbackOnly)
                     if (go != null) go.SetActive(!on);
@@ -201,7 +233,7 @@ namespace Recreo.Gameplay
 
         void ApplyPreset(DioramaPreset preset)
         {
-            ApplyResolution(preset);
+            if (!drawsToScreen) ApplyResolution(preset); // on screen, the screen sets the size
             var key = (preset.Bloom ? 1 : 0) | (preset.Shadows ? 2 : 0) | (preset.Grass ? 4 : 0);
             if (key == presetApplied) return;
             presetApplied = key;
@@ -341,6 +373,38 @@ namespace Recreo.Gameplay
             viewMaterial.SetColor(WashColorId, config.ScreenWashColour);
             viewMaterial.SetColor(SoftTintId, config.SoftTint);
             viewMaterial.SetFloat(SoftTintAmountId, config.SoftTintAmount);
+        }
+
+        // Draws To Screen: the four menu screens' blur and wash fade in with Calm (0 on the main menu).
+        void ApplyCalm()
+        {
+            if (calmVolume != null) calmVolume.weight = Mathf.Clamp01(Calm);
+        }
+
+#if UNITY_EDITOR
+        /// Editor (Recreo → Tools → Menu screens → Preview): shows a screen's blur and wash in Edit Mode.
+        public void PreviewCalm(float calm)
+        {
+            Calm = calm;
+            if (calmVolume == null) return;
+            UnityEditor.Undo.RecordObject(calmVolume, "Preview menu screen");
+            calmVolume.weight = Mathf.Clamp01(calm);
+        }
+#endif
+
+        /// Draws the diorama alone (no UI) into a texture, e.g. to save it as a picture (Recreo → Tools → Save diorama
+        /// pictures). With Draws To Screen the UI cameras stacked on this one are left out for that one draw.
+        public void RenderPictureInto(RenderTexture target)
+        {
+            if (dioramaCamera == null || target == null) return;
+            var data = dioramaCamera.GetUniversalAdditionalCameraData();
+            var stacked = data.cameraStack != null ? new System.Collections.Generic.List<Camera>(data.cameraStack) : null;
+            data.cameraStack?.Clear();
+            var saved = dioramaCamera.targetTexture;
+            dioramaCamera.targetTexture = target;
+            dioramaCamera.Render();
+            dioramaCamera.targetTexture = saved;
+            if (stacked != null) data.cameraStack.AddRange(stacked);
         }
 
         void OnDestroy()

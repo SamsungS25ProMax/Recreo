@@ -176,7 +176,9 @@ Tick list (update it as you go):
       move to D73 and D74). Phones are held at 30 fps today because the game never sets `Application.targetFrameRate`.
       New text in both string tables; the saved choice applied on every platform (on a PC with V Sync on, 60 is the
       screen's rate anyway).
-  - [ ] B2 main menu · [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
+  - [x] **B2 main menu (Iteration 46, 21 Nov 2026): built; docs written and committed and pushed on 23 Nov 2026** (the developer: "Commit and push to github first for v1.8"). The town's camera draws to the screen every frame with Main Camera stacked on it as an Overlay; Depth of Field for the tilt-shift; `CalmVolume` (`DioramaCalm_Menu`) for the side screens' blur and wash. `GAME_SYSTEMS.md` §10.13 *Phase B2*. Waiting for the developer's test (mouse on every button, Reduce animations, dioramas off, 19.5:9).
+  - [ ] **New on 23 Nov 2026 (the developer):** the supervisor wants the How to Play button the same size as the Play button; a 2D UI redesign as a Figma mockup ("Nice looking design"; Canva → Figma in the report, `REPORT_CHANGES.md` U92); discuss the tutorial level (V4, not built). The 30/60 fps setting (D72) is still to do.
+  - [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
     [ ] B6 Challenge and How to Play · [ ] B7 clean-up and records
 
 ### T1. Render the four bin still pictures again (DONE 13 Nov 2026; kept for the record)

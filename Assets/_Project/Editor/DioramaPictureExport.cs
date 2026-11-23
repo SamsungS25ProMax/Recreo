@@ -13,7 +13,9 @@ namespace Recreo.EditorTools
     /// scene once and saves its picture as a PNG in the project's Screenshots/Dioramas folder (outside Assets, ignored by
     /// Git). For UI mock-ups over the real background and for the report's figures. It reads the rig's saved texture,
     /// so the picture is the diorama camera's (fog, light, bloom), without the tilt-shift and colour softening that the
-    /// on-screen picture adds. Nothing in the scene or in any asset changes.
+    /// on-screen picture adds. Since D71 B2 the main menu's town, which is drawn straight to the screen, is drawn once
+    /// into a Full HD texture for this (with its Depth of Field, without the UI). Nothing in the scene or in any asset
+    /// changes.
     public static class DioramaPictureExport
     {
         const string Folder = "Screenshots/Dioramas";
@@ -36,15 +38,30 @@ namespace Recreo.EditorTools
             var skipped = new List<string>();
             foreach (var rig in rigs)
             {
-                if (rig.Texture == null || !rig.gameObject.activeInHierarchy)
+                if (!rig.gameObject.activeInHierarchy || (!rig.DrawsToScreen && rig.Texture == null))
                 {
                     // A rig saved off (Gameplay keeps only Level 1's on) has nothing drawn in its texture.
                     skipped.Add(rig.name);
                     continue;
                 }
-                rig.RenderNow();
                 var file = Path.Combine(folder, rig.name + ".png");
-                File.WriteAllBytes(file, ToPng(rig.Texture));
+                if (rig.DrawsToScreen)
+                {
+                    // D71 B2: the main menu's town has no picture of its own; draw it once, without the UI, into a
+                    // Full HD texture of the same kind (half-float, linear) as the levels' pictures.
+                    var once = RenderTexture.GetTemporary(1920, 1080, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+                    try
+                    {
+                        rig.RenderPictureInto(once);
+                        File.WriteAllBytes(file, ToPng(once));
+                    }
+                    finally { RenderTexture.ReleaseTemporary(once); }
+                }
+                else
+                {
+                    rig.RenderNow();
+                    File.WriteAllBytes(file, ToPng(rig.Texture));
+                }
                 saved.Add(Path.Combine(Folder, rig.name + ".png"));
             }
 

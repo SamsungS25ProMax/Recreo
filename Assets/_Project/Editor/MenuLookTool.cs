@@ -634,16 +634,20 @@ namespace Recreo.EditorTools
                 // The menu scene (D69, D70) starts on the main menu: DioramaCamera, the same as the levels.
                 var menuScene = scene.name == MenuSceneName;
                 var homeCamera = fbxCamera;
+                // D71 B2 (21 Nov 2026): the menu's town is drawn straight to the screen every frame, the UI stacked on
+                // top; the levels keep their picture until B3.
+                var drawsToScreen = menuScene;
 
-                var texture = DioramaTexture(name);
+                var texture = drawsToScreen ? null : DioramaTexture(name);
                 var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
                 cameraObject.layer = layer;
                 cameraObject.transform.SetParent(rigObject.transform, false);
                 cameraObject.transform.SetPositionAndRotation(homeCamera.transform.position, homeCamera.transform.rotation);
                 var cam = cameraObject.GetComponent<Camera>();
                 // Blender's camera arrives as a physical camera (lens and sensor, fitted to the width); the picture is
-                // 16:9, so the vertical angle comes from the lens and the sensor's width.
-                var aspect = (float)texture.width / texture.height;
+                // 16:9, so the vertical angle comes from the lens and the sensor's width. On screen the same angle is
+                // kept, so a wider screen (19.5:9) shows a little more of the town at the sides.
+                var aspect = texture != null ? (float)texture.width / texture.height : 16f / 9f;
                 cam.fieldOfView = fbxCamera.usePhysicalProperties && fbxCamera.focalLength > 0f
                     ? 2f * Mathf.Atan(fbxCamera.sensorSize.x * 0.5f / fbxCamera.focalLength / aspect) * Mathf.Rad2Deg
                     : fbxCamera.fieldOfView;
@@ -655,15 +659,17 @@ namespace Recreo.EditorTools
                 cam.cullingMask = 1 << layer;
                 cam.targetTexture = texture;
                 cam.allowHDR = true;
-                cam.allowMSAA = true;
+                // The picture has 4× MSAA; on screen the pipeline's MSAA is off, so the camera smooths edges with SMAA.
+                cam.allowMSAA = !drawsToScreen;
                 cam.useOcclusionCulling = false;
-                cam.enabled = false; // DioramaRig draws it a few times a second
+                cam.enabled = drawsToScreen; // on screen it draws itself every frame; a picture is drawn by DioramaRig
                 var data = cameraObject.GetComponent<UniversalAdditionalCameraData>();
                 data.SetRenderer(rendererIndex);
                 data.renderPostProcessing = true;
                 data.renderShadows = true;
                 data.volumeLayerMask = 1 << layer;
-                data.antialiasing = AntialiasingMode.None;
+                data.antialiasing = drawsToScreen ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.None;
+                if (drawsToScreen) StackMenuUiCamera(scene, cam, done);
 
                 var sunObject = new GameObject("Sun", typeof(Light));
                 sunObject.layer = layer;
@@ -685,7 +691,23 @@ namespace Recreo.EditorTools
                 volume.priority = 10f;
                 volume.sharedProfile = DioramaProfile(name);
 
-                var view = DioramaView(scene, name, i, texture, viewMaterial, out var fallback);
+                Volume calm = null;
+                List<GameObject> fallback;
+                RawImage view = null;
+                if (drawsToScreen)
+                {
+                    EnsureMenuDepthOfField(volume.sharedProfile);
+                    var calmObject = new GameObject("CalmVolume", typeof(Volume));
+                    calmObject.layer = layer;
+                    calmObject.transform.SetParent(rigObject.transform, false);
+                    calm = calmObject.GetComponent<Volume>();
+                    calm.isGlobal = true;
+                    calm.priority = 20f; // above the town's own Volume, so it wins as its weight rises
+                    calm.weight = 0f;    // the main menu; DioramaRig fades it with Calm
+                    calm.sharedProfile = EnsureMenuCalmProfile();
+                    MenuFallbacks(scene, out fallback);
+                }
+                else view = DioramaView(scene, name, i, texture, viewMaterial, out fallback);
                 var brain = menuScene ? MenuShots(scene, rigObject, cam, fbxCameras, config, done) : null;
 
                 var rigSo = new SerializedObject(rigObject.GetComponent<DioramaRig>());
@@ -698,6 +720,8 @@ namespace Recreo.EditorTools
                 rigSo.FindProperty("dioramaName").stringValue = name; // its fog in DioramaConfig
                 rigSo.FindProperty("brain").objectReferenceValue = brain;
                 rigSo.FindProperty("motion").objectReferenceValue = rigObject.GetComponent<DioramaMotion>();
+                rigSo.FindProperty("drawsToScreen").boolValue = drawsToScreen;
+                rigSo.FindProperty("calmVolume").objectReferenceValue = calm;
                 var fallbackProp = rigSo.FindProperty("fallbackOnly");
                 fallbackProp.arraySize = fallback.Count;
                 for (var f = 0; f < fallback.Count; f++) fallbackProp.GetArrayElementAtIndex(f).objectReferenceValue = fallback[f];
@@ -928,7 +952,12 @@ namespace Recreo.EditorTools
                 Undo.RecordObject(brain.transform, "Preview menu screen");
                 brain.transform.SetPositionAndRotation(shotTransform.position, shotTransform.rotation);
             }
-            if (rig != null) rig.RenderNow();
+            if (rig != null)
+            {
+                rig.RenderNow();
+                // D71 B2: the town is drawn live; show the screen's blur and wash (saved at 0 on the main menu).
+                if (rig.DrawsToScreen) rig.PreviewCalm(MenuScreens.IsCalm(target) ? 1f : 0f);
+            }
             EditorSceneManager.MarkSceneDirty(screens.gameObject.scene);
         }
 
@@ -1183,6 +1212,101 @@ namespace Recreo.EditorTools
             }
             EditorUtility.SetDirty(profile);
             return profile;
+        }
+
+        // D71 B2: the main menu's tilt-shift is URP's Depth of Field on the town's own profile (DioramaPost_Menu). Added
+        // once with starting values; a rebuild keeps whatever was tuned since (Recreo → Sandbox → Visual Effects).
+        // Gaussian (the lighter mode for phones) blurs only what is far: the town's camera sees the street at about
+        // 20–35 m and the skyline and hills beyond 100 m (measured 21 Nov 2026).
+        static void EnsureMenuDepthOfField(VolumeProfile profile)
+        {
+            if (profile == null || profile.Has<DepthOfField>()) return;
+            var dof = profile.Add<DepthOfField>(true);
+            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.gaussianStart.Override(45f);
+            dof.gaussianEnd.Override(130f);
+            dof.gaussianMaxRadius.Override(1f);
+            dof.highQualitySampling.Override(true);
+            dof.name = nameof(DepthOfField);
+            AssetDatabase.AddObjectToAsset(dof, profile);
+            EditorUtility.SetDirty(profile);
+        }
+
+        const string MenuCalmProfilePath = "Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset";
+
+        // D71 B2: the blur and cream wash behind the Recycling Guide, Achievements, Leaderboard and Settings (before:
+        // DioramaView's Screen Blur and Screen Wash). A second Volume on the town whose weight DioramaRig fades with the
+        // screen's buttons; its Depth of Field blurs the whole town, its Color Adjustments lighten and soften it towards
+        // a light cream so dark text reads well. Made once; a rebuild keeps the tuned values.
+        static VolumeProfile EnsureMenuCalmProfile()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(MenuCalmProfilePath);
+            if (profile != null) return profile;
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, MenuCalmProfilePath);
+            var dof = profile.Add<DepthOfField>(true);
+            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.gaussianStart.Override(0f);
+            dof.gaussianEnd.Override(25f);
+            dof.gaussianMaxRadius.Override(1.5f);
+            dof.highQualitySampling.Override(true);
+            var wash = profile.Add<ColorAdjustments>(true);
+            wash.postExposure.Override(0.45f);
+            wash.contrast.Override(-30f);
+            wash.saturation.Override(-25f);
+            wash.colorFilter.Override(new Color(1f, 0.97f, 0.9f));
+            foreach (var component in profile.components)
+            {
+                component.name = component.GetType().Name;
+                AssetDatabase.AddObjectToAsset(component, profile);
+            }
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        // D71 B2: the menu scene's Main Camera (the UI) becomes an Overlay camera stacked on the town's camera, so the
+        // canvases are drawn on top of the live town, without its blur. Returns false if there is no Main Camera.
+        static bool StackMenuUiCamera(UnityEngine.SceneManagement.Scene scene, Camera town, List<string> done)
+        {
+            var ui = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Camera>(true))
+                .FirstOrDefault(c => c.CompareTag("MainCamera") && c.GetComponentInParent<DioramaRig>(true) == null);
+            if (ui == null) { done.Add("no Main Camera to stack on the town"); return false; }
+            var uiData = ui.GetUniversalAdditionalCameraData();
+            Undo.RecordObject(uiData, "Diorama rigs");
+            uiData.renderType = CameraRenderType.Overlay;
+            var townData = town.GetUniversalAdditionalCameraData();
+            townData.renderType = CameraRenderType.Base;
+            townData.cameraStack.Clear();
+            townData.cameraStack.Add(ui);
+            EditorUtility.SetDirty(uiData);
+            EditorUtility.SetDirty(townData);
+            return true;
+        }
+
+        // D71 B2: the menu scene has no town picture any more. Removes the `Diorama` RawImage (the first tool version's
+        // inside the UI canvas, or on BackgroundCanvas) and makes the flat Background, the Ground strip and the UI bins
+        // the fallbacks, shown only with dioramas off (otherwise the Background would cover the town).
+        static void MenuFallbacks(UnityEngine.SceneManagement.Scene scene, out List<GameObject> fallback)
+        {
+            fallback = new List<GameObject>();
+            var canvas = MenuUiCanvas(scene);
+            if (canvas == null) return;
+            var back = EnsureBackgroundCanvas(scene, canvas);
+            foreach (var parent in new[] { canvas.transform, back.transform })
+            {
+                var picture = parent.Find("Diorama");
+                if (picture != null) Undo.DestroyObjectImmediate(picture.gameObject);
+            }
+            var background = back.transform.Find("Background");
+            var ground = canvas.transform.Find("Ground");
+            var binsDecor = canvas.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "BinsDecor");
+            foreach (var t in new[] { background, ground, binsDecor })
+            {
+                if (t == null) continue;
+                Undo.RecordObject(t.gameObject, "Diorama rigs");
+                t.gameObject.SetActive(false);
+                fallback.Add(t.gameObject);
+            }
         }
 
         // A named layer (the first free user slot if it doesn't exist yet). -1 if there is no free slot.

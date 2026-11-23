@@ -2653,6 +2653,10 @@ arousal). **Built (8 Nov 2026):** the main menu (a recycling corner in a Malaysi
 university campus, Level 2 a Malaysian home kitchen (a cut-away room), Level 3 a gotong-royong clean-up in a taman. A
 level's photo is now only the fallback (dioramas switched off). Challenge stays plain (the developer's choice).
 
+*Since 21 Nov 2026 (D71 phase B2) the main menu's town is no longer a picture: its camera draws it straight to the
+screen every frame, with the menu on top (§10.13, Phase B2). What follows still describes the three level dioramas
+until B3, and the menu's town before B2.*
+
 **How it stays light.** The diorama has its own camera, which is switched off and drawn by hand only **10 times a
 second** (not every frame). Between draws the background is one picture, as cheap as the old photo. One draw costs
 about 0.7 ms of CPU in the Editor (8 Nov; the graphics card's cost on a phone and in a browser is not measured yet).
@@ -4097,7 +4101,9 @@ itself, not from the town. D70 removed the swap: one menu scene, five panels.
 6. Every frame, `DioramaRig.Update` calls `brain.ManualUpdate` with at most 1/30 s (a slow frame, such as a screen
    building its 36 cards at the click, then slows the flight a little instead of making the camera jump), then
    `DioramaMotion.SwayCamera()` (the tiny sway on top), then draws: every frame while `Moving`, otherwise 10 times a
-   second.
+   second. **Since D71 B2 (21 Nov 2026)** the town's camera draws itself every frame, straight to the screen, and the
+   blur and wash behind the four screens are the Calm Volume's weight (= `Calm`) instead of the picture's shader
+   values (§10.13, Phase B2). `MenuScreens` itself did not change.
 
 **Scripts.**
 - `MenuScreens` (View, `Features/Common/MenuScreens.cs`, on the root `MenuScreens` object of MainMenu), implements
@@ -4324,6 +4330,52 @@ graphics chips may not be accurate, so this is a good sign, not a promise. **Con
 every frame is not too slow for this phone; no fallback is needed for now (question 5 in `NextUpdate.md` 8.4), and
 the town doesn't need lightening before B2. The full game also runs at 30 fps on Android today, for the same reason.
 
+**Phase B2: the main menu over the live town (21 Nov 2026, Iteration 46).** The developer asked for the menu to show "the
+real 3D diorama instead of through 2d plane like a TV". Since B2 the menu scene has no town picture at all: the town's
+own camera draws the 3D town straight to the screen every frame, and the menu's canvases are drawn on top of it by a
+second camera. The levels keep their picture until B3.
+
+*New concept, camera stacking:* in URP a **Base** camera draws a frame from scratch (it clears the screen first); an
+**Overlay** camera listed in a Base camera's *Stack* draws on top of what the Base camera drew, without clearing it.
+Here the town's camera (`Dioramas/Diorama_Menu/Camera`, perspective, the one Cinemachine flies between the screens) is
+the Base camera, and `Main Camera` (orthographic, drawing the five screens' canvases, Screen Space – Camera) is its
+Overlay. Each camera's own post-processing applies to what has been drawn up to that point: the town's Volumes (bloom,
+colour, Depth of Field) only touch the town, so the text is never blurred; the menu's `PostVolume` (§10.10) applies
+over both, as it did over the town picture before.
+
+| Piece | Where | What it does |
+|---|---|---|
+| `DioramaRig` → **Draws To Screen** (ticked) | `Dioramas/Diorama_Menu` | The camera stays switched on and draws itself every frame, in Edit Mode too (no texture, no `RenderNow`). The rig still flies it (Cinemachine brain), sways it, applies the look (fog, sun, bloom, shadows) and fades the calm Volume |
+| Town camera | `Dioramas/Diorama_Menu/Camera` | Render Type **Base**, Stack: `Main Camera`; renderer `RendererDiorama`; **SMAA** anti-aliasing (the picture had 4× MSAA; the pipeline's MSAA is off, so on screen edges are smoothed after drawing) |
+| `Main Camera` | menu scene root | Render Type **Overlay**; draws the canvases; its post-processing (`MenuPostView`) as before |
+| Town Volume | `Diorama_Menu/Volume`, profile `Art/PostProcessing/DioramaPost_Menu` | Its bloom, colour and tonemapping as before, plus a new **Depth of Field** (Gaussian: start 45 m, end 130 m, radius 1): the far rooftops, skyline and hills soften, the street and bins stay sharp. It replaces the picture's tilt-shift (the developer chose URP's Depth of Field, 21 Nov) |
+| **Calm Volume** (new) | `Diorama_Menu/CalmVolume`, profile `Art/PostProcessing/DioramaCalm_Menu` (new) | The blur and cream wash behind Recycling Guide, Achievements, Leaderboard and Settings: Depth of Field over the whole town (Gaussian 0–25 m, radius 1.5) and Color Adjustments (exposure +0.45, contrast −30, saturation −25, a cream colour filter). Priority 20 (above the town's 10); its **weight** is saved at 0 and follows `DioramaRig.Calm`, which `MenuScreens` fades with the screen's buttons exactly as before (§10.12) |
+| Fallbacks | `BackgroundCanvas/Background`, `MainMenuCanvas/Ground`, `BinsDecor` | Shown only with dioramas switched off. The flat Background is now a fallback too, otherwise it would cover the town. With dioramas off the town's camera keeps running (the UI camera needs a Base camera) but its culling mask is 0, so it draws only its clear colour |
+
+*Tuning:* Recreo → Sandbox → **Visual Effects**, at the bottom: both profiles, each override with its own tick box.
+Gaussian blurs only what is far; **Bokeh** blurs near and far (closer to the old tilt-shift) but costs more on phones.
+The old *Tilt-shift and softening* and *Screen Blur / Screen Wash* values in `DioramaConfig` now apply to the levels'
+pictures only (their tooltips say so). In Edit Mode, Recreo → Tools → Menu screens → **Preview:** a side screen also
+sets the calm Volume's weight to 1, so the blur shows; **Preview: Main menu** puts it back to 0 (choose it before
+saving MainMenu).
+
+*Made by the tool:* Recreo → Tools → **Rebuild diorama rigs** with MainMenu open builds all of this (and keeps the
+Depth of Field and calm values already tuned). *Save diorama pictures* draws the town once into a Full HD texture
+without the UI.
+
+*If something looks wrong:* the town is missing behind the menu → the town camera is switched off or not Base, or
+`Main Camera` is not in its Stack; the menu text is blurred → the Depth of Field is in a Volume on the Default layer
+(the UI camera's) instead of `Diorama3D`; the side screens are not blurred → `CalmVolume`'s profile is empty or the
+rig's Calm Volume slot is empty; the flat Background covers the town → it is not in the rig's Fallback Only list.
+
+| B2 check | Status |
+|---|---|
+| The rebuilt scene read back: Draws To Screen on, Base + Overlay stack, both Volumes and profiles, the `Diorama` RawImage gone, the fallbacks off | ✅ 21 Nov 2026 |
+| Play: the main menu over the live town with the menu on top; Achievements reached by its camera move, with the town blurred and washed | ✅ 21 Nov 2026 (screenshots, from code) |
+| 365 / 365 Edit Mode tests | ✅ 21 Nov 2026 |
+| A real mouse on every icon button and Back; Reduce animations on; dioramas off in the Sandbox; 19.5:9 (a wider screen shows a little more town at the sides) | ⚠️ the developer tests it |
+| The Depth of Field's look and cost on a phone (Gaussian vs Bokeh) | ⚠️ not measured |
+
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
@@ -4508,6 +4560,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-21 | **Iteration 46 (D71, phase B2): the main menu over the live 3D town.** The town's camera draws to the screen every frame as a Base camera with `Main Camera` (the UI) stacked on it as an Overlay; the town picture is gone; the tilt-shift is Depth of Field in `DioramaPost_Menu`; the side screens' blur and wash are a new Calm Volume (`DioramaCalm_Menu`) faded with `Calm`; the flat Background became a fallback. Sections 10.13 (*Phase B2*), 2 (camera stacking, in 10.13) | Changed: `DioramaRig` (Draws To Screen, Calm Volume, `PreviewCalm`, `RenderPictureInto`), `Editor/MenuLookTool.cs` (builds it), `Editor/DioramaPictureExport.cs`, `Editor/SandboxWindow.cs`, `DioramaConfig` (tooltips), `ContentTests` (+1, 2 updated); MainMenu rebuilt; new `Art/PostProcessing/DioramaCalm_Menu.asset`; `DioramaPost_Menu` (+Depth of Field) | 365 / 365 tests; seen in Play from code. The developer's test pending |
 | 2026-11-21 | **Iteration 45 (D71, phase B1): measuring the town drawn every frame.** Editor numbers (one draw ≈ 3.5 ms GPU + 0.9 ms CPU on the developer's laptop); a test scene with the town drawn straight to the screen every frame, built as an Android development build for the developer's phone (Rendering Debugger → Display Stats). Section 10.13 (*Phase B1*) | New `Assets/_Project/Scenes/Tests/B1_TownLive.unity`; build `Builds/B1_Android/Recreo_B1_TownLive.apk` | 364 / 364 tests. **The phone's numbers: waiting for the developer** |
 | 2026-11-21 | **Iteration 44 (D71, phase B0): the main cameras on a Universal Renderer.** New `RendererMain` (a copy of `Renderer3D` with URP's Post Process Data and Intermediate Texture *Auto*) replaces the 2D Renderer at index 0 of `UniversalRP.asset`; indexes 1 and 2 unchanged; the Global Light 2D removed from the four scenes; `Renderer2D` and the old URP asset archived. The game looks the same (before/after pictures compared). Sections 10.13 (new), 2 (*Render pipeline renderers*), 1 (folders, scenes), 5.9, 5.29 (Scene view), 10.10 | New `Assets/Settings/RendererMain.asset`; changed `UniversalRP.asset`, scenes MainMenu, HowToPlay, Gameplay, Challenge; `ContentTests` +2; archived `Renderer2D.asset` | 364 / 364 tests; Edit Mode only. **Not seen in Play** (the developer tests it) |
 | 2026-11-14 | **Iteration 43 (D70): the menu's five screens in one scene.** Recycling Guide, Achievements, Leaderboard and Settings became panels of MainMenu (`MenuScreens/Screen_<Name>`) over one town; switching loads nothing (worst frame 13–36 ms instead of ~0.4 s); the four screens' installers build on `OnEnable`, dispose on `OnDisable`; lists clear before refilling; the camera's step per frame capped; Preview commands for Edit Mode; the four scenes archived | New `MenuScreens` (+ `MenuScreen`, `IMenuScreens`), `MenuScreensTests`; changed: the five menu controllers and installers, `AchievementsView`, `RecyclingGuideView`, `LeaderboardView`, `ListStagger`, `DioramaRig`, `SceneLoader`, `SceneNames`, `MenuLookTool`, `ContentTests`; MainMenu; archived: `MenuCameraMoves`, `MenuNavigation`, `MenuNavigationTests`, `M_DioramaView_Screen.mat`, four scenes | §1.6, §3.4, §10.12 rewritten. Seen in Play from code; ⚠️ a real mouse, a build |

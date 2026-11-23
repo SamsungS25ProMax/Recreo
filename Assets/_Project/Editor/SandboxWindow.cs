@@ -18,6 +18,11 @@ namespace Recreo.EditorTools
         const string DataFolder = "Assets/_Project/Data";
         const string ItemCardPrefab = "Assets/_Project/Prefabs/UI/UI_ItemCard.prefab";
         const string BinPrefab = "Assets/_Project/Prefabs/UI/UI_Bin.prefab";
+        static readonly string[] MenuTownProfiles =
+        {
+            "Assets/_Project/Art/PostProcessing/DioramaPost_Menu.asset",  // the town's bloom, colour and Depth of Field
+            "Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset",  // the four menu screens' blur and wash
+        };
         // Images dropped on a diorama's picture box from outside the project are copied here (10 Nov 2026).
         const string PhotosFolder = "Assets/_Project/Art/Dioramas/Photos";
         // The dioramas that have a picture frame (an object named Photo_* in their Blender scene).
@@ -122,6 +127,18 @@ namespace Recreo.EditorTools
                     {
                         DrawPictureDrop(asset);
                         DrawAsset(asset, true);
+                    }
+                    // D71 B2 (21 Nov 2026): the main menu draws its town directly, so its tilt-shift, blur and wash are
+                    // post-processing on the town's camera instead of the picture's settings above.
+                    Help("Main menu town (D71 B2): drawn live, so the tilt-shift above no longer applies to it. Its " +
+                         "blur is the Depth of Field in DioramaPost_Menu (Gaussian = lighter, blurs what is far; " +
+                         "Bokeh = blurs both near and far, heavier on phones). The blur and cream wash behind Recycling " +
+                         "Guide, Achievements, Leaderboard and Settings are DioramaCalm_Menu, faded in with the screen. " +
+                         "Changes show at once in Play Mode and in the Game view.");
+                    foreach (var path in MenuTownProfiles)
+                    {
+                        var profile = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(path);
+                        if (profile != null) DrawAsset(profile, false); else Help(path + " not found (Recreo → Tools → Rebuild diorama rigs with MainMenu open).");
                     }
                     break;
                 case 2:

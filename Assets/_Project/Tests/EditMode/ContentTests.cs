@@ -451,9 +451,9 @@ namespace Recreo.Tests
             StringAssert.Contains(ScriptGuid("DioramaMotion"), menu, "The main menu's diorama has no DioramaMotion.");
             foreach (var path in new[]
                      {
-                         "Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture",
-                         "Assets/_Project/Art/Materials/M_DioramaView.mat",
+                         // D71 B2: the town is drawn live (no RT_Diorama_Menu, no M_DioramaView in the menu scene).
                          "Assets/_Project/Art/PostProcessing/DioramaPost_Menu.asset",
+                         "Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset",
                          "Assets/_Project/Data/Config/DioramaConfig.asset",
                      })
             {
@@ -531,15 +531,15 @@ namespace Recreo.Tests
             var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
             const string hint = " (Recreo → Tools → Rebuild diorama rigs with MainMenu open).";
             Assert.AreEqual(1, Regex.Matches(yaml, Guid("DioramaRig")).Count, "The menu scene needs exactly one town" + hint);
-            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture"),
-                yaml, "The menu scene doesn't use the town's picture" + hint);
+            StringAssert.Contains("drawsToScreen: 1", yaml, "The menu's town must be drawn straight to the screen (D71 B2)" + hint);
             StringAssert.Contains(Guid("MenuScreens"), yaml, "The menu scene has no MenuScreens" + hint);
             StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
             Assert.AreEqual(5, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the five screens" + hint);
             Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
                 "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
-            // The town picture must not be on a canvas that fades: at alpha 0 Unity stops drawing that whole canvas.
-            StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The town picture needs its own canvas behind the screens" + hint);
+            // The flat Background (shown only with dioramas off since D71 B2) must not be on a canvas that fades: at alpha 0
+            // Unity stops drawing that whole canvas.
+            StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The flat background needs its own canvas behind the screens" + hint);
             foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
             {
                 StringAssert.Contains($"m_Name: Screen_{id}", yaml, $"Screen_{id} is missing" + hint);
@@ -736,6 +736,30 @@ namespace Recreo.Tests
             Assert.IsNotNull(view.FindProperty("valueLabel").objectReferenceValue, "The ring's middle (valueLabel) is not wired.");
             var titleLabel = view.FindProperty("titleLabel").objectReferenceValue as UnityEngine.Component;
             Assert.IsTrue(titleLabel == null || !titleLabel.gameObject.activeSelf, "The \"Skill check!\" title must be saved off (shown only for a bin check).");
+        }
+
+        // D71 phase B2 (21 Nov 2026): the main menu draws its town live, straight to the screen, with the UI's camera
+        // stacked on top; the tilt-shift is Depth of Field and the four screens' blur and wash are a second Volume.
+        [Test]
+        public void MainMenu_DrawsItsTownLive_WithTheUiStackedOnTop()
+        {
+            const string hint = " (Recreo → Tools → Rebuild diorama rigs with MainMenu open).";
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains("drawsToScreen: 1", yaml, "The town's rig must draw to the screen" + hint);
+            StringAssert.Contains("m_CameraType: 1", yaml, "The Main Camera (the UI) must be an Overlay camera" + hint);
+            Assert.IsTrue(Regex.IsMatch(yaml, @"m_Cameras:\s*\r?\n\s*- \{fileID: [1-9]"),
+                "The town's camera must have the UI camera in its stack" + hint);
+            Assert.IsFalse(Regex.IsMatch(yaml, @"m_Name: Diorama\r?\n"), "The old town picture (Diorama RawImage) is still in the scene" + hint);
+            StringAssert.DoesNotContain(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture"),
+                yaml, "The menu's town no longer draws into RT_Diorama_Menu" + hint);
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset"),
+                yaml, "The calm Volume (DioramaCalm_Menu) is missing" + hint);
+            string[] Overrides(string path) => AssetDatabase.LoadAllAssetsAtPath(path).Where(o => o != null).Select(o => o.GetType().Name).ToArray();
+            CollectionAssert.Contains(Overrides("Assets/_Project/Art/PostProcessing/DioramaPost_Menu.asset"), "DepthOfField",
+                "The town's profile needs its Depth of Field (the tilt-shift)" + hint);
+            var calm = Overrides("Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset");
+            CollectionAssert.Contains(calm, "DepthOfField", "DioramaCalm_Menu needs a Depth of Field (the blur)" + hint);
+            CollectionAssert.Contains(calm, "ColorAdjustments", "DioramaCalm_Menu needs Color Adjustments (the wash)" + hint);
         }
 
         // D71 phase B0 (21 Nov 2026): every camera draws with a Universal Renderer. The main cameras use RendererMain
