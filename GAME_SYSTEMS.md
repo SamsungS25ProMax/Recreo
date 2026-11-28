@@ -4477,6 +4477,93 @@ rig's Calm Volume slot is empty; the flat Background covers the town → it is n
 | A real mouse on every icon button and Back; Reduce animations on; dioramas off in the Sandbox; 19.5:9 (a wider screen shows a little more town at the sides) | ⚠️ the developer tests it |
 | The Depth of Field's look and cost on a phone (Gaussian vs Bokeh) | ⚠️ not measured |
 
+### 10.14 The walkable town (D76, D78; 28 Nov 2026, Iterations 50–52)
+
+*A summary for the beta week (the developer agreed the full write-up comes after the beta). Scripts in
+`Scripts/Features/Town/`, the editor tool in `Editor/TownTool.cs`.*
+
+**What it is.** Play → Journey no longer starts Level 1 straight away: it opens the main menu's 3D town as a sixth
+menu screen (`MenuScreen.Town`). A fixed three-quarter camera follows a player figure who walks where the player taps
+(Unity's NavMesh), like an isometric room game; there is no camera control. Four **spots** lead into the game: Campus
+Bus Stop → Level 1, The House → Level 2, Community Yard → Level 3, Recycling Corner → Challenge. Each spot has a litter
+pile that disappears once its level is finished with at least **Clean Stars** (default 1), so the town gets visibly
+cleaner (ARCS Satisfaction); a spot opens once the level before it is finished, the corner after Level 3. Results'
+Next becomes "Ke Bandar / To Town" and comes back to the town.
+
+**How a visit runs.**
+1. `MainMenuController` (Play → Journey) shows `MenuScreen.Town`; `MenuScreens` flies the camera to the town shot.
+2. `TownInstaller.OnEnable` (on `MenuScreens/Screen_Town`) sets the camera from `TownConfig`, turns on the border fog,
+   builds a `TownController` and calls `Open`: every spot shows its state (`TownRules`), the star total and hint are
+   written, the player is placed (at the spot they come back from, or at `StartPoint`), and a spot just cleaned plays
+   its burst.
+3. Each frame `TownController.Tick` reads a tap (Input System pointer; taps on the interface are ignored), raycasts the
+   `Diorama3D` layer: a spot's tap area walks the player to its stand point; anywhere else walks there
+   (`TownPlayerView.WalkTo`, a NavMeshAgent). On arrival the spot's card opens (title, level, stars, clean or not,
+   locked text); Enter stores the choice in `JourneyRoute` and loads Gameplay (or Challenge).
+4. After the level, Results' "Ke Bandar" calls `JourneyRoute.ReturnToTown`; the menu scene opens the town at once
+   (`MenuScreens.ShowNow`) and celebrates the spot if it turned clean.
+5. Back (or leaving the screen) clears the route; `TownInstaller.OnDisable` hides the path, the fog and every spot's
+   finding aids, so the main menu's own view of the town shows none of them.
+
+**Scripts.**
+
+| Script | Kind | Job |
+|---|---|---|
+| `Model/TownRules.cs` | plain C# | `ForLevel` / `ForChallenge`: a spot's state (Unlocked, Finished, Cleaned, Stars) from the saved bests; `NextSpot`: the first open dirty spot in play order (the path's target) |
+| `Model/JourneyRoute.cs` | plain C# service (registered by `SystemsInstaller`) | Remembers that a level was entered from the town, which level, and the spot to celebrate on return |
+| `Controller/TownController.cs` | plain C# | Taps, walking, the spot card, Enter/Back, the stars total, the path's target (`UpdateGuide`) |
+| `TownInstaller.cs` | MonoBehaviour (composition root) | Builds the controller when the screen opens; camera from `TownConfig` (Camera Offset, Aim Offset, Field Of View, Follow Damping); fog on/off |
+| `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs` | views | The NavMeshAgent walk and arrival; the figure's swinging arms and legs and bob (no Animator) |
+| `View/TownSpotView.cs` | view | One spot: litter, sign name, ring (pulsing green open / grey locked / hidden clean), bobbing "!", tape when locked, clean-up burst; `HideAids` |
+| `View/TownPathView.cs` | view | The dotted green line to the next spot: `NavMesh.CalculatePath` five times a second, drawn by a saved LineRenderer whose dots drift toward the spot |
+| `View/TownBorderFog.cs` | view (`[ExecuteAlways]`) | Sets the Diorama shader's two globals `_TownFogBox`, `_TownFogParams`: past Half Length (26 m) along the street or Near Edge (16 m) toward the camera, the town fades into its haze colour over Fade (10 m); fades in and out over 1 s with the screen; Preview In Edit Mode to tune it |
+| `View/TownHudView.cs` | view | Back, hint (on a kraft chip), star plate, the spot card |
+| `Data/TownConfig.cs` | ScriptableObject (`Data/Config/TownConfig.asset`) | Clean Stars, Arrive Distance, walking speed and swing, camera, **Preview All Dirty** (testing only: every spot open and dirty) |
+
+**Scene objects (MainMenu).** `Dioramas/Diorama_Menu/Town`: `Player`, `StartPoint`, `Spots/Spot_*` (each: `Mess`,
+`Sign` with its `Label`, `Marker`, `Ring`, `Tape`, `StandPoint`, a trigger BoxCollider as tap area), `NextPath`
+(LineRenderer + TownPathView), `TapFloor` (a trigger the taps hit), `TownWalk` (NavMeshSurface, baked to
+`Scenes/MainMenu/NavMesh_Town.asset`; volume x ±20, z −8 to 13: the pavements, the road and the arcade), `TownShot`
+(CinemachineCamera + CinemachineFollow), and `TownBorderFog` on `Town` itself. `Dioramas/Diorama_Menu/Town_Walk`: the
+walk models (`Town_Walk.fbx`: row ends, kerb and hedge, trees and grass, the four `Landmark_*`, a hidden source tape).
+`MenuScreens/Screen_Town`: `TownCanvas` (TownHudView) and `TownInstaller` (references: hud, ui, player, spots,
+startPoint, townCamera, tapMask = Diorama3D, config, screens, shot, path, borderFog). All saved in Edit Mode; only the
+path's points and the aids' pulse change at run time.
+
+**Models and where they come from.** Litter and signpost: `Art/Models/Town/Props_Town.fbx` (`BlenderSource/Town/
+build_town_props.py`). Row ends, edge, tape, trees, grass, landmarks: `Art/Models/Town/Town_Walk.fbx`
+(`build_town_walk.py`). The menu town's own fixes (bins grouped, scooters removed, paving): `BlenderSource/Dioramas/
+menu_walk_fixes.py`. Player: `PH_Character_Player.fbx` (placeholder). Ring: `Mesh_SpotRing.asset` and
+`Art/Materials/Town/TOWN_SpotRing.mat` (URP Unlit, transparent); path: `TOWN_PathDot.png` and `TOWN_PathDots.mat`.
+
+**Editor commands** (Recreo → Tools → Town): *Build town in MainMenu* (everything from scratch), *Add finding aids*,
+*Place walk models (… and rebake)*; the last two are safe to run again and save the scene.
+
+**How to test.** Take a PlayerPrefs backup. Enter Play in MainMenu, Play → Journey. Walk with clicks; check the path
+leads to the next dirty spot, a locked spot's card says which level opens it, Enter starts the level, "Ke Bandar"
+returns to the town at that spot. Walk to both ends of the street (the fog) and past each landmark (the player goes
+round them). To see every spot dirty on a finished save, tick `TownConfig` → Preview All Dirty (untick before a build).
+
+**Debugging.** Taps do nothing → `TownInstaller` → Tap Mask must be Diorama3D, the screen's CanvasGroup must be
+interactable, `TapFloor` must exist. The player won't move or walks through things → run *Place walk models* (rebakes;
+the landmarks' NavMeshModifiers must not be set to Ignore). No path → `TownInstaller` → Path, and is any spot open and
+dirty? Rings or "!" on the main menu → `HideAids` runs in `TownSpotView.Awake` and `TownInstaller.OnDisable`. No fog →
+`TownInstaller` → Border Fog; the shader globals are zero whenever `TownBorderFog` is off (so the levels never get it).
+A sign hidden or unreadable → its local place is `TownTool` → SpotDef Sign At (The House's was moved out from under the
+awnings).
+
+**Limitations.** The street trees' crowns can hide the player at the far corners of the walking area. The town adds
+about 115k triangles of walk models to the menu town (about 440k); not measured on a phone. The CC BY credit for the
+forest pack has no place in the game yet. The player figure is a placeholder.
+
+| Check | Status |
+|---|---|
+| Walking, the spot card, Enter → Level 1, "Ke Bandar" back to the town | ✅ 28 Nov 2026 (the developer, Iteration 50) |
+| Camera, rings, "!", path, tape, signs, hint chip, fog at the street's end, grouped bins, landmarks, the main menu without aids | ✅ 28 Nov 2026 (screenshots in Play, from code) |
+| `TownRules` (including `NextSpot`) and `JourneyRoute` | 🧪 `TownTests` (9) |
+| Every spot's stand point reachable after the landmarks | ✅ 28 Nov 2026 (path check from code) |
+| Real taps on a phone, the frame time with the walk models, Malay text on the signs in Play | ⚠️ not tested |
+
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,

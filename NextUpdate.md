@@ -1,8 +1,9 @@
 # NextUpdate.md: hand-over for the next session
 
-First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026 and again on 28 Nov 2026** for the next chat (the
-developer moved to a new chat after Iteration 43). The developer runs the sessions on **Opus 5.5**, so this file spells
-out each step. **Start with section 0 (28 Nov: the beta week plan), then section 8.** When a task here is finished, tick it in section 4 and move its
+First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026 and again on 28 Nov 2026
+(end of the day, after Iteration 52)** for the next chat (the developer moves to a new chat after each long session).
+The developer runs the sessions on **Opus 5.5**, so this file spells out each step. **Start with section 0.0 (where
+things stand), then 0.3 (the beta week plan), then section 8 (the renderer phases, for B3).** When a task here is finished, tick it in section 4 and move its
 record into the usual documents (section 6); when the whole file is done, say so and ask the developer whether to
 archive it (`Archive/`), never delete it.
 
@@ -10,7 +11,60 @@ If anything here disagrees with what you find in the project, **the project wins
 
 ---
 
-## 0. Status on 28 Nov 2026 (Saturday): start here
+## 0. Status on 28 Nov 2026 (Saturday, end of the day): start here
+
+### 0.0 Where things stand at the end of 28 Nov (read this first)
+
+- **Branch `renderer-universal`, last commit `7d6b6fd`** "Recreo v1.8: walkable town touch-up and spot landmarks (D78)",
+  **committed and pushed** at the developer's request ("Commit this first", then "Push it for me"). Edit Mode tests
+  **375/375**. Before it: `a6e2352` (Iteration 50, the walkable town). Fallback beta build: tag `v1.8-beta-fallback`.
+- **Uncommitted on purpose** (leave them out of commits unless the developer says otherwise): `Assets/Settings/
+  UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset` (Unity's own change from the Android switch) and the
+  four TextMeshPro font assets in `Art/Fonts/` (dynamic glyph atlases that grow whenever new text is drawn).
+- **Done today:** Iteration 50 (D76 walkable town, D77 beta scope), Iteration 51 (D78: the town's touch-up for the
+  walking camera, border fog, grouped bins, completed paving, purepoly forest pack) and Iteration 52 (a landmark at each
+  spot). Details: `DEVELOPMENT_LOG.md` Iterations 50–52, `GAME_SYSTEMS.md` §10.14 (the walkable town) and §17.
+- **Waiting for the developer:** (1) their own play-test of the touched-up town (walk to both ends of the street, the
+  path, a locked spot, each landmark, the House's sign); no report means it's fine; (2) **where the CC BY credit for
+  "Free Low Poly Forest" by purepoly goes in the game** (there is no credits screen; Settings is one option; the exact
+  credit text is in `Assets/ThirdParty/free-low-poly-forest/SOURCE.md`); (3) the 14 town strings' Malay drafts.
+- **Next, in order:** the week plan in 0.3 below from item 2: **black bin lids**, then **B3 live levels**, contamination
+  with the Results verdict, How to Play pages and 30/60 fps (D73), the night rooftop diorama if time allows, builds on
+  Thursday 3 Dec, beta on Friday 4 Dec.
+- **Next free decision number: D79.**
+
+### 0.1 How to pick the town work up again
+
+- **Unity:** open `Scenes/MainMenu.unity`. The town lives under `Dioramas/Diorama_Menu/Town` (player, spots, NextPath,
+  TownWalk, TapFloor, TownShot; `TownBorderFog` on `Town`) and `Dioramas/Diorama_Menu/Town_Walk` (the walk models). Its
+  screen is `MenuScreens/Screen_Town`. Tuning: `Data/Config/TownConfig.asset` (camera, walking, Clean Stars, Preview All
+  Dirty for testing).
+- **Rebuild commands** (Recreo → Tools → Town; each safe to run again, each saves the scene): *Add finding aids*
+  (rings, path, sign names and sizes, hint chip, border fog component); *Place walk models* (reimports
+  `Town_Walk.fbx` with the menu town's materials, places it, a tape under each spot, landmarks as obstacles, **rebakes
+  the walking area**). *Build town in MainMenu* rebuilds everything from scratch (it also runs the two above).
+- **Blender:** the walk models come from `BlenderSource/Town/build_town_walk.py` (open `Town_Walk.blend` in the Blender
+  MCP, `exec(open(...).read())`, then `add_forest()`, `add_landmarks()` or the full `build()`, then `export_walk()`;
+  a full build takes 1–2 min and the MCP call times out while Blender finishes: check `bpy.data.is_dirty` / the
+  collections afterwards). The menu town's own edits of 28 Nov are in `BlenderSource/Dioramas/menu_walk_fixes.py`
+  (export with `dio.export('Menu')`). After any export, run *Place walk models* in Unity.
+- **Coordinates:** the Blender files use the menu town's frame (x along the street, +y toward the shophouses); in Unity
+  (x, z) = (−x, −y). The town rig sits at Unity (0, −1000, 0).
+
+### 0.2 How the tools behaved on 28 Nov (traps)
+
+- `prepare_editor` failed with `OPERATION_JOURNAL_UNAVAILABLE`; an `execute_code` call (it refreshes and compiles by
+  default) works instead. After a script change, the first `execute_code` usually comes back "Request cancelled"
+  (Unity reloads): read it with `get_task` (kind execution + request_key); if it says `not_executed`, run it again with
+  a **new** request key. Never replay a call whose status is unknown.
+- In Play, set `Application.runInBackground = true` first, open the town with `MenuScreens.ShowNow(MenuScreen.Town)`,
+  move the player with `TownPlayerView.Place(...)`; `capture_game_view` with `save_to_file` for big pictures.
+- Bash heredocs with nested quotes broke once: write a Python patch to the scratchpad and run it instead.
+- The developer plays the game in the Editor between and during sessions: their saved progress changes (on 28 Nov
+  Level 3 got finished with 0 stars, which opened the Recycling Corner). Take a fresh PlayerPrefs backup at the start
+  and never restore an older one.
+
+### 0.3 The beta week plan and the 28 Nov record
 
 **The beta test is on Friday 4 December 2026; the build must be frozen on Thursday 3 December.** The developer and
 Claude (Opus 5.5) agreed the beta scope on 28 Nov (read `Gameplan/` for the background: the 26 Nov brainstorm with the
@@ -72,12 +126,12 @@ implemented", "I want an area where player can walk though ... tap to move", the
    Blender 5.3; the developer runs **4.4.3**, so check API calls (Poly Pizza is off in the Blender MCP; Poly Haven and
    Sketchfab are on).
 
-**Done later on 28 Nov (Iteration 51, D78, committed with Iteration 52 on 28 Nov, not pushed; 375/375 tests; checked in Play from code): the walkable
+**Done later on 28 Nov (Iteration 51, D78, committed with Iteration 52 as `7d6b6fd` and pushed; 375/375 tests; checked in Play from code): the walkable
 town's touch-up.** Higher walking camera that looks ahead; finding aids on the town screen (rings, bobbing "!", a path
 to the next spot, tape round locked spots, bigger signs named in Edit Mode, the hint on a chip); the world closed off
 (kerb, verge, hedge, three more shophouses at each end, **border fog**, purepoly trees and grass, CC BY 4.0); the menu
 town's four bins grouped under the recycling sign, the right-hand scooters removed, the paving grid completed. Details:
-`DEVELOPMENT_LOG.md` Iteration 51. **Then Iteration 52 (same day, committed with 51, not pushed): a landmark at each spot** (bus
+`DEVELOPMENT_LOG.md` Iteration 51. **Then Iteration 52 (same day, committed with 51 and pushed): a landmark at each spot** (bus
 shelter, a shophouse dressed as a home, a gotong-royong khemah, a recycling drop-off cage; `build_town_walk.py` →
 `add_landmarks()`). **Open:** a place in the game for the CC BY credit (there is no credits screen); the developer's own
 play-test of all of it; then the week plan below from item 2 (black bin lids, B3, contamination, ...). The paragraph below is the state before
@@ -88,10 +142,9 @@ Iteration 51.
 **Fixed after the developer's play test on 28 Nov:** the spot card's text sat inside the title plate (the plate lines its children up in a row), now under it in Archivo; the town looked clean because the developer's save already has all three levels and a Challenge score (stars 9/9), which is correct, so `TownConfig` → **Preview All Dirty** (testing only, leave off in builds) shows every spot dirty and open. Then (the developer's second test): the card's "Clean up" label is centred; Results for a level entered from the town show only **Ke Bandar / To Town** and Retry (no Menu button, which had taken the developer to the main menu and cleared the route); coming back opens the town **at once** (`MenuScreens.ShowNow`, no flight from the main menu's shot). Checked in Play from code: the return lands on the town. **Committed and pushed on 28 Nov 2026** (see `git log`); `Props_Town.blend` is saved compressed (43 MB; uncompressed it was 132 MB, over GitHub's 100 MB limit: keep `compress=True` when saving it).
 
 **Next, in order (the week plan; the developer tests each step the same day):**
-1. **Play-test the town again** after the diorama fix (enter Play from MainMenu, Play → Journey): the camera flight to the town, tap-to-walk, the spot
-   card, Enter → Level 1, Results → "Ke Bandar" back to the town with the Campus spot clean. Likely fixes: the spot card's
-   layout (copied from the mode card blindly; check its title, body and Enter button), the player's facing, the Back
-   button, the hint text. Take a PlayerPrefs backup first (`DEVELOPMENT_LOG.md` §A3 "Good to know").
+1. ~~Fix the diorama~~ **done (Iterations 51–52)**. The developer play-tests the touched-up town (enter Play from
+   MainMenu, Play → Journey): the camera, tap-to-walk, the path, the spot card, Enter → a level, Results → "Ke Bandar"
+   back to the town. Fix what they report. Take a PlayerPrefs backup first (`DEVELOPMENT_LOG.md` §A3 "Good to know").
 2. The developer's earlier request: **make the 3D trash bins' lids black** (the bins in `Art/Models/Bins/` from
    `BlenderSource/Recreo3DAssets/recreo_bins_v3.blend`; also the menu town's modelled bins).
 3. **B3: live levels** — Gameplay's dioramas drawn live by the main camera (as the menu since B2, `NextUpdate.md` 8.5),
