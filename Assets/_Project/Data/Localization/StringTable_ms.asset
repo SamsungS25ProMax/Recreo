@@ -628,3 +628,31 @@ MonoBehaviour:
       tidak boleh dikitar semula bersama kertas.
   - key: item.used_tissue.note
     value: Semoga lekas sembuh.
+  - key: town.hint
+    value: Ketik jalan untuk berjalan. Ketik timbunan sampah untuk membersihkannya.
+  - key: town.stars
+    value: Bintang {0}/{1}
+  - key: town.enter
+    value: Bersihkan
+  - key: town.locked
+    value: Bersihkan {0} dahulu untuk membuka tempat ini.
+  - key: town.levelBody
+    value: "Tahap {0} \xB7 Bintang terbaik: {1}/3"
+  - key: town.clean
+    value: Tempat ini sudah bersih. Main lagi untuk lebih banyak bintang.
+  - key: town.dirty
+    value: Dapatkan sekurang-kurangnya {0} bintang untuk membersihkan tempat ini.
+  - key: town.challengeBody
+    value: 'Sudut kitar semula: isih sebanyak mungkin sebelum masa atau nyawa habis.'
+  - key: town.spot.campus
+    value: Hentian Bas Kampus
+  - key: town.spot.kitchen
+    value: Rumah
+  - key: town.spot.gotongRoyong
+    value: Laman Komuniti
+  - key: town.spot.challenge
+    value: Sudut Kitar Semula
+  - key: town.back
+    value: Kembali
+  - key: results.backToTown
+    value: Ke Bandar

@@ -1,8 +1,8 @@
 # NextUpdate.md: hand-over for the next session
 
-First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026** for the next chat (the
+First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026 and again on 28 Nov 2026** for the next chat (the
 developer moved to a new chat after Iteration 43). The developer runs the sessions on **Opus 5.5**, so this file spells
-out each step. **Start with section 0, then section 8.** When a task here is finished, tick it in section 4 and move its
+out each step. **Start with section 0 (28 Nov: the beta week plan), then section 8.** When a task here is finished, tick it in section 4 and move its
 record into the usual documents (section 6); when the whole file is done, say so and ask the developer whether to
 archive it (`Archive/`), never delete it.
 
@@ -10,7 +10,100 @@ If anything here disagrees with what you find in the project, **the project wins
 
 ---
 
-## 0. Status on 21 Nov 2026: start here
+## 0. Status on 28 Nov 2026 (Saturday): start here
+
+**The beta test is on Friday 4 December 2026; the build must be frozen on Thursday 3 December.** The developer and
+Claude (Opus 5.5) agreed the beta scope on 28 Nov (read `Gameplan/` for the background: the 26 Nov brainstorm with the
+supervisor's critique in `Critique/`; `FYP Report v14.pdf` is the latest report). The developer's words: "the 3D must be
+implemented", "I want an area where player can walk though ... tap to move", then "Walk + live levels".
+
+**Decisions taken on 28 Nov (log them as D76–D77 in `DEVELOPMENT_LOG.md` §A6 if not yet there):**
+- **D76, the walkable town (Journey's way into the levels).** Play → Journey opens the main menu's 3D town as a
+  screen of `MenuScreens` (`MenuScreen.Town`): a fixed three-quarter camera follows a player figure who walks where the
+  player taps (NavMesh), like an isometric room game: **not first- or third-person, no camera control**. Four spots
+  with litter piles lead into the levels: Campus bus stop → Level 1, the house → Level 2, community yard → Level 3,
+  recycling corner → Challenge. **Messy → clean** (the developer's choice): a spot's litter disappears once its level
+  is finished with at least 1 star (`TownConfig` → Clean Stars); a later spot opens once the level before it is
+  finished; the corner opens after Level 3. Results' Next becomes "Ke Bandar / To Town" and goes back to the town.
+- **D77, the beta scope** (after the beta: items as 3D objects (B4), 3D inspect and rotate, the tutorial level and
+  classroom diorama, new levels, the walkable town's extras; dropped: the "when in doubt, use General" option, the
+  SWCorp-style fine joke and RM buy-back values): the walkable town; **live levels**: the level dioramas drawn live behind the play field
+  and the bins as 3D scene objects (phase B3), **items keep today's on-screen drag** (B4 after the beta); the
+  supervisor's **batch contamination** (2 wrong drops, or 1 dirty item, contaminate a bin; off in Level 1) with a
+  Results line and a mistakes list; **How to Play** as pages for every mechanic; the **30/60 fps** setting (D73; the
+  report already claims it); Windows + Android builds. **Web is dropped** (the v14 report scope is Windows + Android).
+  Challenge's background: **a night-time diorama, a rooftop view over a city** (the developer's idea), if time allows.
+  Docs are kept light this week (a short log entry a day; the full write-up after the beta: the developer agreed).
+
+**Done on 28 Nov (Iteration 50, committed and pushed at the end of the session):**
+1. Committed: Iterations 47–49 + version 1.8 (`7e011c7`), then Android landscape-only (`4c67958`), tagged
+   **`v1.8-beta-fallback`** = the backup beta build if the 3D work isn't stable by Thursday. Its APK:
+   `Builds/v1.8_fallback/Recreo_v1.8_fallback.apk` (73 MB). Package ID now **`com.recreo.game`**, version 1.8, Android
+   code 9. **Unity's build target is now Android.**
+2. Player figure: `BlenderSource/Characters/build_player.py` → `Character_Player.blend` → `Art/Models/Characters/
+   Character_Player.fbx` (toy-like young adult, green T-shirt, backpack, ~5k tris; arms and legs are separate parts
+   swung by `CharacterWalkMotion`, no Animator).
+3. Litter piles: `BlenderSource/Town/build_town_props.py` (+ `town_props_v4.py`, `weathering.py`) → `Props_Town.blend`
+   (full detail, ~2.1 M tris, for close-ups/report renders) and `Art/Models/Town/Props_Town.fbx` (**game copies reduced
+   to 45k tris each with Decimate Collapse**, 180k total; the developer asked whether many triangles would lag: yes on
+   mid-range phones, hence the copies). Many passes after the developer's screenshots: bin bags with folds into a
+   twisted, cinched neck and a ruffled top; bubble tea in a clear cup with see-through tea and pearls inside; cans with a
+   ring-pull; an empty hinged polystyrene clamshell; a cardboard bundle with corrugated edges, two-ply twine, a real knot
+   and an ISO 780 "this way up" mark; T-shirt carrier bags; crumpled paper; flyers; teh ikat. **Grime, dust, stains and
+   wear are painted into the vertex colours** (`weathering.py`, after the `blender-texturing` skill's layer method).
+   Rebuilding all four piles takes ~2–3 min in Blender (the MCP call times out but the build finishes; check that
+   `Props_Town.blend` is saved, then run `export_props()` separately).
+4. Shader: `Art/Shaders/Diorama.shader` got an optional **See-through** mode (`_Clear`, vertex alpha; off by default, so
+   every existing material is unchanged) and a new material `Art/Materials/Dioramas/Menu/DIO_Clear.mat`.
+5. Code (Edit Mode tests 374/374): `Scripts/Features/Town/` (`Model/JourneyRoute.cs`, `Model/TownRules.cs`,
+   `Controller/TownController.cs`, `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs`, `View/TownSpotView.cs`,
+   `View/TownHudView.cs`, `TownInstaller.cs`), `Data/TownConfig.cs` (+ asset `Data/Config/TownConfig.asset`),
+   `MenuScreen.Town`, Journey routed through the town (`MainMenuController`, `LevelFlowController`, `ChallengeController`,
+   `SystemsInstaller` registers `JourneyRoute`), `TextKeys` + 14 strings in both tables (**Malay drafts for the
+   developer to review**), `Tests/EditMode/TownTests.cs` (8 tests), `ContentTests` now expects six menu screens.
+   Package **AI Navigation 2.0.17** installed.
+6. Scene: **Recreo → Tools → Town → Build town in MainMenu (open scene)** (`Editor/TownTool.cs`) built and saved, under
+   `Dioramas/Diorama_Menu/Town`: `Player` (NavMeshAgent + TownPlayerView + CharacterWalkMotion + the FBX), `Spots/Spot_*`
+   (Mess, Sign with a TMP label, Marker "!", StandPoint, a trigger BoxCollider), `TapFloor` (trigger), `TownWalk`
+   (NavMeshSurface, baked to `Scenes/MainMenu/NavMesh_Town.asset`), `TownShot` (CinemachineCamera + Follow); and
+   `MenuScreens/Screen_Town` (TownCanvas: Back, Hint, StarPlate, SpotCard copied from the mode card; TownInstaller).
+   Seen in the Scene view from the game camera's angle (it looks right); **not yet seen in Play.**
+7. Blender skills installed in `.claude/skills/` (28 `blender-*` skills, MIT, scanned: no network calls). They target
+   Blender 5.3; the developer runs **4.4.3**, so check API calls (Poly Pizza is off in the Blender MCP; Poly Haven and
+   Sketchfab are on).
+
+**First thing in the next session (the developer, 28 Nov): fix the diorama before anything else.** Ask the developer what to change (they will show screenshots); they played the town on 28 Nov and saw it from the new walking camera, which shows the menu town far closer than it was built for (it was made for the far main-menu shot). **The player figure is a placeholder** (`PH_Character_Player.fbx`, ASSET_TRACKER ENC-10).
+
+**Fixed after the developer's play test on 28 Nov:** the spot card's text sat inside the title plate (the plate lines its children up in a row), now under it in Archivo; the town looked clean because the developer's save already has all three levels and a Challenge score (stars 9/9), which is correct, so `TownConfig` → **Preview All Dirty** (testing only, leave off in builds) shows every spot dirty and open. Then (the developer's second test): the card's "Clean up" label is centred; Results for a level entered from the town show only **Ke Bandar / To Town** and Retry (no Menu button, which had taken the developer to the main menu and cleared the route); coming back opens the town **at once** (`MenuScreens.ShowNow`, no flight from the main menu's shot). Checked in Play from code: the return lands on the town. **Committed and pushed on 28 Nov 2026** (see `git log`); `Props_Town.blend` is saved compressed (43 MB; uncompressed it was 132 MB, over GitHub's 100 MB limit: keep `compress=True` when saving it).
+
+**Next, in order (the week plan; the developer tests each step the same day):**
+1. **Play-test the town again** after the diorama fix (enter Play from MainMenu, Play → Journey): the camera flight to the town, tap-to-walk, the spot
+   card, Enter → Level 1, Results → "Ke Bandar" back to the town with the Campus spot clean. Likely fixes: the spot card's
+   layout (copied from the mode card blindly; check its title, body and Enter button), the player's facing, the Back
+   button, the hint text. Take a PlayerPrefs backup first (`DEVELOPMENT_LOG.md` §A3 "Good to know").
+2. The developer's earlier request: **make the 3D trash bins' lids black** (the bins in `Art/Models/Bins/` from
+   `BlenderSource/Recreo3DAssets/recreo_bins_v3.blend`; also the menu town's modelled bins).
+3. **B3: live levels** — Gameplay's dioramas drawn live by the main camera (as the menu since B2, `NextUpdate.md` 8.5),
+   the bins as 3D scene objects in front of them; items keep their current drag.
+4. **Contamination** (`BinContaminationState` model + tests, `EventBus<BinContaminated>`, the bin's dirty model, clear by
+   holding) + the **Results verdict line and mistakes list**; the level's diorama gets a little brighter as you sort
+   well (DioramaLook values).
+5. **How to Play pages** for every mechanic; **D73** 30/60 fps in Settings.
+6. Challenge's **night rooftop diorama** (Blender) if time allows; otherwise Challenge keeps its current background.
+7. Thursday 3 Dec: Windows + Android builds, phone test (the developer's S25; a borrowed mid-range phone if possible),
+   fixes, freeze, commit when the developer says so. Friday: beta.
+
+**How the tools behaved (28 Nov):** the Funplay MCP was not connected when the session started (Unity was closed); it
+answers over HTTP (`NextUpdate.md` §0b) and the native tools came back after a reconnect. Funplay's `execute_code`
+safety check blocks snippets that write files (leave it on; use `capture_scene_view` for pictures). A test run can hang
+behind Unity's "save scene?" dialog: save the scene first. Importing the big FBX takes a while; wait for
+`prepare_editor` to report ready.
+
+**Left out of the commit on purpose:** `Assets/Settings/UniversalRP.asset` and `UniversalRenderPipelineGlobalSettings.asset` (Unity's own changes from the Android switch) and `Assets/ThirdParty/free-low-poly-forest/` (the developer's download, not used yet; it needs a LICENSE and SOURCE.md before it goes in).
+
+---
+
+## 0a. Status on 21 Nov 2026 (kept for the record)
 
 The developer (21 Nov 2026), closing the last chat: "my next plan is to push this to github and move my game project
 to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive changes."

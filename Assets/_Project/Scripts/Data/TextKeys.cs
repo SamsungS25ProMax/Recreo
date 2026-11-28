@@ -59,6 +59,23 @@ namespace Recreo.Data
         public const string ResultsFinish = "results.finish";
         public const string ResultsBest = "results.best";             // {0} the level's best total (D38)
         public const string ResultsRankUp = "results.rankUp";         // {0} the new rank title (D38)
+        /// The results' Next button when the level was entered from a town spot (28 Nov 2026).
+        public const string ResultsBackToTown = "results.backToTown";
+
+        // The walkable town (28 Nov 2026)
+        public const string TownHint = "town.hint";
+        public const string TownStars = "town.stars";                 // {0} stars earned, {1} stars possible
+        public const string TownEnter = "town.enter";
+        public const string TownLocked = "town.locked";               // {0} the spot to finish first
+        public const string TownLevelBody = "town.levelBody";         // {0} level number, {1} best stars
+        public const string TownClean = "town.clean";
+        public const string TownDirty = "town.dirty";                 // {0} stars needed
+        public const string TownChallengeBody = "town.challengeBody";
+        public const string TownSpotCampus = "town.spot.campus";
+        public const string TownSpotKitchen = "town.spot.kitchen";
+        public const string TownSpotGotongRoyong = "town.spot.gotongRoyong";
+        public const string TownSpotChallenge = "town.spot.challenge";
+        public const string TownBack = "town.back";
 
         // Rank titles (D38); the keys themselves are listed in RankConfig.asset
         public const string AchievementsRank = "achievements.rank";   // {0} title, {1} best stars, {2} most stars

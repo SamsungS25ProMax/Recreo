@@ -6,6 +6,7 @@ using Recreo.Data;
 using Recreo.Leaderboard;
 using Recreo.Progress;
 using Recreo.RecyclingGuide;
+using Recreo.Town;
 using UnityEngine;
 
 namespace Recreo.Systems
@@ -42,6 +43,8 @@ namespace Recreo.Systems
             Services.Register<IPersonalBestStore>(new PlayerPrefsPersonalBestStore(personalBestsPrefsKey));
             Services.Register<ILeaderboardStore>(new PlayerPrefsLeaderboardStore(leaderboardPrefsKey));
             Services.Register<IPlayerProfileStore>(new PlayerPrefsPlayerProfileStore(nicknamePrefsKey, journeyFinishedPrefsKey));
+            // The walkable town's link to the levels (28 Nov 2026): kept across scene loads, never saved.
+            if (!Services.TryGet<JourneyRoute>(out _)) Services.Register(new JourneyRoute());
             if (uiLook != null) Services.Register(uiLook);
             else Debug.LogWarning("SystemsInstaller: 'uiLook' is not assigned in the Inspector; the menus show no visual effects.");
 

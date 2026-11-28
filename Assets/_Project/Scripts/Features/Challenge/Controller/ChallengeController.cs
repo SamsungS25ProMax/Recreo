@@ -48,13 +48,16 @@ namespace Recreo.Challenge
         bool runOver;
         float finishDelay = -1f;
 
+        readonly Recreo.Town.JourneyRoute route;
+
         public ChallengeController(IReadOnlyList<WasteItemData> pool, ChallengeConfig config, ScoreModel score,
             ItemFieldPresenter presenter, IReadOnlyList<BinView> bins, CategoryCatalog catalog, HudView hud,
             TimerController timers, StreakView streakView, CountdownView countdown, ResultsView results,
             IChallengeBestStore best, ILeaderboardStore leaderboard, IPlayerProfileStore profile,
             NicknamePrompt nickname, FreezeController freeze, SkillCheckController skill, BinFillController binFill,
-            ILocalizationService text, ISceneLoader scenes, Random random)
+            ILocalizationService text, ISceneLoader scenes, Random random, Recreo.Town.JourneyRoute route = null)
         {
+            this.route = route;
             this.pool = pool;
             this.config = config;
             this.score = score;
@@ -371,7 +374,13 @@ namespace Recreo.Challenge
 
         void OnCountdownStepped(int index, bool isGo) => EventBus<CountdownTicked>.Publish(new CountdownTicked(isGo));
 
-        void OnMenuClicked() => scenes.Load(SceneNames.MainMenu);
+        // From the town's recycling corner (28 Nov 2026), Menu goes back to the town.
+        void OnMenuClicked()
+        {
+            if (route != null && route.ChallengeFromTown) route.ReturnToTown(0);
+            else route?.Clear();
+            scenes.Load(SceneNames.MainMenu);
+        }
 
         public void Dispose()
         {

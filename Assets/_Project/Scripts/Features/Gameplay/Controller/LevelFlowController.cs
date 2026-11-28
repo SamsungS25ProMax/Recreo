@@ -5,6 +5,7 @@ using Recreo.Core;
 using Recreo.Data;
 using Recreo.Leaderboard;
 using Recreo.Progress;
+using Recreo.Town;
 
 namespace Recreo.Gameplay
 {
@@ -33,6 +34,7 @@ namespace Recreo.Gameplay
         readonly IPlayerProfileStore profile;
         readonly NicknamePrompt nickname;
         readonly Random random;
+        readonly JourneyRoute route; // 28 Nov 2026: a level entered from a town spot goes back to the town
         int levelIndex;
         bool playing;
         bool levelDone;
@@ -42,8 +44,9 @@ namespace Recreo.Gameplay
             SortingController sorting, TimerController timers, HudView hud, SceneryView scenery,
             CountdownView countdown, IReadOnlyList<BinView> bins, CategoryCatalog catalog, ResultsView results,
             ILocalizationService text, ISceneLoader scenes, PersonalBests bests, RankConfig ranks,
-            IPlayerProfileStore profile, NicknamePrompt nickname, Random random)
+            IPlayerProfileStore profile, NicknamePrompt nickname, Random random, JourneyRoute route = null)
         {
+            this.route = route;
             this.levels = levels;
             this.scoring = scoring;
             this.score = score;
@@ -77,10 +80,13 @@ namespace Recreo.Gameplay
 
         bool IsFinalLevel => levelIndex >= levels.Count - 1;
 
+        /// True when this level was entered from a spot in the walkable town (its results lead back there).
+        bool FromTown => route != null && route.FromTown;
+
         public void Begin()
         {
             EventBus<PlayStarted>.Publish(new PlayStarted());
-            StartLevel(0);
+            StartLevel(FromTown ? Math.Clamp(route.StartLevelIndex, 0, levels.Count - 1) : 0);
         }
 
         /// Every frame: the clock and the items move only while a level is being played (not during the 3-2-1).
@@ -186,14 +192,32 @@ namespace Recreo.Gameplay
                 Missed = text.Format(TextKeys.ResultsMissed, result.Missed),
                 Stars = result.Stars,
                 Fact = text.Get(level.Data.FactKey),
-                NextLabel = text.Get(IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
-                ShowMenuButton = !IsFinalLevel,
+                NextLabel = text.Get(FromTown ? TextKeys.ResultsBackToTown
+                    : IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
+                // From the town the way out is "To Town" (the town has its own Back to the main menu), so a tester
+                // can't land on the main menu by mistake (the developer's test, 28 Nov 2026)
+                ShowMenuButton = !IsFinalLevel && !FromTown,
                 ShowRetryButton = true
             });
         }
 
         void OnNextClicked()
         {
+            // From the town: back to the town, where this level's spot may now be clean. The last level still asks for a
+            // nickname first after a real finish (D41).
+            if (FromTown)
+            {
+                var number = levels[levelIndex].LevelNumber;
+                void Back()
+                {
+                    route.ReturnToTown(number);
+                    scenes.Load(SceneNames.MainMenu);
+                }
+                if (IsFinalLevel && !lastEndedEarly) nickname.Open(TextKeys.NicknameTitle, _ => Back());
+                else Back();
+                return;
+            }
+
             // After every finished Journey: choose or confirm a nickname, then the menu (D41). An ended Level 3 isn't a
             // finished Journey (D49), so it goes straight to the menu.
             if (!IsFinalLevel) StartLevel(levelIndex + 1);
@@ -204,7 +228,11 @@ namespace Recreo.Gameplay
         // Play the same level again (D34). Not a new play: "in one play" achievement counts carry on.
         void OnRetryClicked() => StartLevel(levelIndex);
 
-        void OnMenuClicked() => scenes.Load(SceneNames.MainMenu);
+        void OnMenuClicked()
+        {
+            route?.Clear();
+            scenes.Load(SceneNames.MainMenu);
+        }
 
         // The results card reveals its stars and badges one by one (D37); each lit star and badge has a sound.
         void OnStarShown(bool lit)

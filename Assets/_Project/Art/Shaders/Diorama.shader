@@ -10,6 +10,9 @@
 // - A picture (_BaseMap, 10 Nov 2026): multiplied into the colour through the mesh's UVs. White by default, so every
 //   vertex-coloured material is unchanged; DIO_Photo uses it for a picture in a frame (DioramaRig sets the image and
 //   its crop from DioramaConfig).
+// - See-through (_Clear on, 28 Nov 2026, the walkable town): the vertex colour's alpha is the opacity (clear plastic cups,
+//   tea, the tied tea bag). Off by default, so every existing material is unchanged; DIO_Clear turns it on together with
+//   alpha blending, no depth writing and the Transparent queue (set on the material, see _SrcBlend/_DstBlend/_ZWrite).
 // It is separate from the item shaders, so its haze and wind never touch the items and bins. Every value is on the
 // saved materials in Art/Materials/Dioramas/ (Edit Mode shows the real look).
 Shader "Recreo/3D/Diorama"
@@ -39,6 +42,10 @@ Shader "Recreo/3D/Diorama"
         _WindSpeed ("Wind Speed", Range(0, 5)) = 1.3
         _Emission ("Glow (0 = none)", Range(0, 8)) = 0
         [Toggle] _Unlit ("Unlit (sky)", Float) = 0
+        [Toggle] _Clear ("See-through (vertex alpha)", Float) = 0
+        [HideInInspector] _SrcBlend ("Src Blend", Float) = 1
+        [HideInInspector] _DstBlend ("Dst Blend", Float) = 0
+        [HideInInspector] _ZWrite ("Z Write", Float) = 1
     }
 
     SubShader
@@ -76,6 +83,7 @@ Shader "Recreo/3D/Diorama"
             half _WindSpeed;
             half _Emission;
             half _Unlit;
+            half _Clear;
         CBUFFER_END
 
         // The wind: a slow sway of the whole plant plus a quicker flutter, more towards the top.
@@ -96,6 +104,8 @@ Shader "Recreo/3D/Diorama"
         {
             Name "DioramaForward"
             Tags { "LightMode"="UniversalForward" }
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -167,7 +177,8 @@ Shader "Recreo/3D/Diorama"
                 float distance = length(input.positionWS - GetCameraPositionWS());
                 half haze = saturate((distance - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
                 colour = lerp(colour, _HazeColor.rgb, haze);
-                return half4(colour, 1.0);
+                half alpha = _Clear > 0.5 ? input.color.a * _BaseColor.a : 1.0;
+                return half4(colour, alpha);
             }
             ENDHLSL
         }

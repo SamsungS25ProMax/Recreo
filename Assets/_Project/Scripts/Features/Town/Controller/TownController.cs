@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Recreo.Challenge;
+using Recreo.Common;
+using Recreo.Core;
+using Recreo.Data;
+using Recreo.Progress;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace Recreo.Town
+{
+    /// The walkable town (28 Nov 2026): tap (or click) anywhere on the street and the player walks there; tap a spot's
+    /// sign or litter and the player walks to it and its card opens; Enter on the card loads that spot's level (or
+    /// Challenge at the recycling corner). Spots are dirty until their level's goal is reached (TownRules), so the town
+    /// visibly gets cleaner as the player sorts well. Built by TownInstaller each time the town screen opens.
+    public class TownController : IDisposable
+    {
+        readonly TownHudView hud;
+        readonly TownPlayerView player;
+        readonly IReadOnlyList<TownSpotView> spots;
+        readonly Camera townCamera;
+        readonly LayerMask tapMask;
+        readonly IMenuScreens screens;
+        readonly ISceneLoader scenes;
+        readonly JourneyRoute route;
+        readonly IPersonalBestStore bests;
+        readonly IChallengeBestStore challengeBest;
+        readonly ILocalizationService text;
+        readonly TownConfig config;
+        readonly int lastLevelNumber;
+        readonly List<RaycastResult> uiHits = new();
+
+        TownSpotView target;
+        TownSpotView cardSpot;
+
+        public TownController(TownHudView hud, TownPlayerView player, IReadOnlyList<TownSpotView> spots, Camera townCamera,
+            LayerMask tapMask, IMenuScreens screens, ISceneLoader scenes, JourneyRoute route, IPersonalBestStore bests,
+            IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config)
+        {
+            this.hud = hud;
+            this.player = player;
+            this.spots = spots;
+            this.townCamera = townCamera;
+            this.tapMask = tapMask;
+            this.screens = screens;
+            this.scenes = scenes;
+            this.route = route;
+            this.bests = bests;
+            this.challengeBest = challengeBest;
+            this.text = text;
+            this.config = config;
+            lastLevelNumber = spots.Where(s => s != null && !s.IsChallenge).Select(s => s.LevelNumber).DefaultIfEmpty(1).Max();
+
+            player.Configure(config.WalkSpeed);
+            player.Arrived += OnArrived;
+            hud.BackClicked += OnBack;
+            hud.EnterClicked += OnEnter;
+            hud.CloseClicked += OnClose;
+            text.LanguageChanged += Refresh;
+        }
+
+        /// Shows every spot's state, the star total and the hint; places the player (at the spot they come back to, or
+        /// at the start) and plays the clean-up of a spot that has just turned clean.
+        public void Open(Vector3 start)
+        {
+            hud.HideCard();
+            Refresh();
+            var back = route != null ? route.TakeCelebration() : 0;
+            var spot = back > 0 ? spots.FirstOrDefault(s => s != null && s.LevelNumber == back) : null;
+            if (spot != null)
+            {
+                player.Place(spot.StandPoint, spot.Position);
+                if (StateOf(spot).Cleaned) spot.Celebrate();
+            }
+            else player.Place(start);
+        }
+
+        void Refresh()
+        {
+            var total = 0;
+            foreach (var spot in spots)
+            {
+                if (spot == null) continue;
+                var state = StateOf(spot);
+                total += state.Stars;
+                spot.Show(text.Get(spot.NameKey), state);
+            }
+            hud.ShowStars(text.Format(TextKeys.TownStars, total, lastLevelNumber * 3));
+            hud.ShowHint(text.Get(TextKeys.TownHint));
+            if (cardSpot != null && hud.CardOpen) ShowCard(cardSpot);
+        }
+
+        SpotState StateOf(TownSpotView spot)
+        {
+            bool Finished(int n) => bests != null && bests.All.ContainsKey(n);
+            int Stars(int n) => bests != null && bests.All.TryGetValue(n, out var best) ? best.Stars : 0;
+            var state = spot.IsChallenge
+                ? TownRules.ForChallenge(lastLevelNumber, Finished, challengeBest?.Best ?? 0)
+                : TownRules.ForLevel(spot.LevelNumber, Finished, Stars, config.CleanStars);
+            // TownConfig → Preview All Dirty (testing): every spot open with its litter, whatever the save says
+            return config.PreviewAllDirty ? new SpotState(true, state.Finished, false, state.Stars) : state;
+        }
+
+        /// Every frame while the town is shown and its buttons work.
+        public void Tick()
+        {
+            var pointer = Pointer.current;
+            if (pointer == null || townCamera == null || !pointer.press.wasPressedThisFrame) return;
+            var screen = pointer.position.ReadValue();
+            if (OverInterface(screen)) return;
+
+            var ray = townCamera.ScreenPointToRay(screen);
+            if (!Physics.Raycast(ray, out var hit, 500f, tapMask, QueryTriggerInteraction.Collide)) return;
+
+            hud.HideCard();
+            cardSpot = null;
+            target = spots.FirstOrDefault(s => s != null && s.TapArea == hit.collider);
+            if (target != null)
+            {
+                if (Vector3.Distance(Flat(player.Position), Flat(target.StandPoint)) <= config.ArriveDistance) OnArrived();
+                else if (!player.WalkTo(target.StandPoint)) target = null;
+            }
+            else player.WalkTo(hit.point);
+        }
+
+        static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+
+        // A tap on a button or card goes to the interface, not the street.
+        bool OverInterface(Vector2 screen)
+        {
+            var events = EventSystem.current;
+            if (events == null) return false;
+            uiHits.Clear();
+            events.RaycastAll(new PointerEventData(events) { position = screen }, uiHits);
+            return uiHits.Count > 0;
+        }
+
+        void OnArrived()
+        {
+            if (target == null) return;
+            var spot = target;
+            target = null;
+            ShowCard(spot);
+        }
+
+        void ShowCard(TownSpotView spot)
+        {
+            cardSpot = spot;
+            var state = StateOf(spot);
+            var title = text.Get(spot.NameKey);
+            string body;
+            if (!state.Unlocked)
+            {
+                var before = spots.FirstOrDefault(s => s != null && !s.IsChallenge &&
+                                                       s.LevelNumber == (spot.IsChallenge ? lastLevelNumber : spot.LevelNumber - 1));
+                body = text.Format(TextKeys.TownLocked, before != null ? text.Get(before.NameKey) : string.Empty);
+            }
+            else if (spot.IsChallenge) body = text.Get(TextKeys.TownChallengeBody);
+            else
+            {
+                body = text.Format(TextKeys.TownLevelBody, spot.LevelNumber, state.Stars) + "\n" +
+                       (state.Cleaned ? text.Get(TextKeys.TownClean) : text.Format(TextKeys.TownDirty, Math.Max(1, config.CleanStars)));
+            }
+            hud.ShowCard(title, body, text.Get(TextKeys.TownEnter), state.Unlocked);
+        }
+
+        void OnEnter()
+        {
+            if (cardSpot == null || !StateOf(cardSpot).Unlocked) return;
+            if (cardSpot.IsChallenge)
+            {
+                route?.EnterChallenge();
+                scenes.Load(SceneNames.Challenge);
+            }
+            else
+            {
+                route?.EnterLevel(cardSpot.LevelNumber - 1);
+                scenes.Load(SceneNames.Gameplay);
+            }
+        }
+
+        void OnClose()
+        {
+            hud.HideCard();
+            cardSpot = null;
+        }
+
+        void OnBack()
+        {
+            player.Stop();
+            route?.Clear();
+            screens.Show(MenuScreen.MainMenu);
+        }
+
+        public void Dispose()
+        {
+            player.Arrived -= OnArrived;
+            hud.BackClicked -= OnBack;
+            hud.EnterClicked -= OnEnter;
+            hud.CloseClicked -= OnClose;
+            text.LanguageChanged -= Refresh;
+        }
+    }
+}

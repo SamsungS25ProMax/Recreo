@@ -328,6 +328,9 @@ Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
 
+**As of 2026-11-28, after Iteration 50 (branch `renderer-universal`). Iterations 47–49 and version 1.8 committed (`7e011c7`, `4c67958`, tag `v1.8-beta-fallback`, a backup APK built); Iteration 50 committed and pushed on 28 Nov. The beta test is on Friday 4 Dec 2026; the week plan is `NextUpdate.md` section 0.**
+
+- **Iteration 50 (28 Nov, committed and pushed; Edit Mode tests 374/374; the developer played the town; the return from a level checked in Play from code): D76, the walkable town, and D77, the beta scope.** Journey opens the menu town as a screen: tap to walk, four spots with litter piles that lead into the levels and turn clean (messy → clean). New player figure and litter models (Blender, vertex-colour grime, game copies reduced to 180k triangles), the Diorama shader's See-through mode, `Editor/TownTool.cs`, AI Navigation package, 14 strings (Malay drafts). **For the developer:** play Journey from the menu (walk, the spot card, Level 1, back to the town), review the Malay, say how the litter and the figure look in the game.
 **As of 2026-11-23, after Iteration 48 (on the branch `renderer-universal`; Iterations 47–48 not committed; v1.7 committed and pushed on 4 Nov; Iterations 23–33 committed and pushed on 14 Nov; Iterations 34–43 committed on 21 Nov as `be8679e`, pushed by the developer). v1.8 is in progress: `NextUpdate.md` section 7. v1.4's steps 7–8 (builds, final logs) are on hold.**
 
 - **Iteration 49 (23 Nov, not committed): D72, the Recycling Guide as in the mockup.** Bin tabs, a 6 × 2 grid,
@@ -2831,6 +2834,30 @@ Iteration 3 was planning only, so it has no version.
   models; the flat picture is only a fallback for a scene without a `ModelStage`).
 
 <!-- Template for new entries:
+#### Iteration 50: the beta scope, the walkable town and its litter (2026-11-28, D76, D77)
+
+**Why.** The developer read `Gameplan/` (26 Nov, with the supervisor's critique) and decided for the Friday 4 Dec beta:
+"the 3D must be implemented", then "I want an area where player can walk though ... tap to move" (an isometric,
+tap-to-move town, not first- or third-person), then "Walk + live levels" (items keep today's drag until after the beta).
+Scope and plan: `NextUpdate.md` section 0. Docs are light this week (the developer agreed); the full GAME_SYSTEMS.md
+write-up follows after the beta.
+
+**Built.** (1) Committed Iterations 47–49 with version 1.8 / Android code 9 / package `com.recreo.game`, Android
+landscape-only, tag `v1.8-beta-fallback` and a backup APK. (2) Player figure in Blender (`BlenderSource/Characters/`).
+(3) Four litter piles (`BlenderSource/Town/`), revised after the developer's screenshots (bags, bubble tea, cans,
+clamshell, cardboard bundle, carrier bags), with grime, dust, stains and wear painted into the vertex colours following
+the `blender-texturing` skill, and game copies reduced to 45k triangles each with the `blender-game-optimization`
+skill's budgets (the full ones ~2.1 M triangles, which the developer rightly feared would lag). (4) The Diorama shader's
+optional See-through mode and `DIO_Clear.mat`. (5) `Features/Town` (route, rules, controller, views, installer),
+`TownConfig`, Journey routed through the town, `TownTests` (8), 14 strings. (6) `TownTool` built the town into MainMenu
+(player, spots, NavMesh, follow shot, Screen_Town). (7) 28 Blender skills installed in `.claude/skills/`.
+
+**Tests.** Edit Mode 374/374 (28 Nov). The developer played the town on 28 Nov and reported three faults, fixed the same
+day: the spot card's text inside the title plate, the "Clean up" label off centre, Results' Menu button leaving the town
+(now only "To Town" and Retry; the town opens at once on return). The litter looked missing because the developer's
+save already cleans every spot (correct); `TownConfig` → Preview All Dirty shows it for testing. The player figure is a
+placeholder (ASSET_TRACKER ENC-10).
+
 #### Iteration N: <title> (YYYY-MM-DD)
 - **Goal:**
 - **Built:**
@@ -3368,6 +3395,8 @@ Decided where Chapter 3 is silent:
 | D70 | **The menu's five screens in one scene (v1.8)** (the developer's suggestion after the stutter, 14 Nov 2026: "Isn't it a better practice to just use all in one single scene menu? Make it easier and less complex." and "Yes. Proceed"; ARCS: **Attention**, the moves stay smooth). The main menu, Recycling Guide, Achievements, Leaderboard and Settings are no longer five scenes, each with its own copy of the 3D town, but panels of one menu scene over one town, one shown at a time. Going between them loads nothing, so the pause when a screen opened (about 0.4 s in the Editor) is gone; the camera flies from one screen's spot to the next and the screen comes in. Each screen is still built fresh each time it is shown, so its numbers are always current. How to Play, the levels and Challenge stay separate scenes | 2026-11-14 |
 | D71 | **The move from the URP 2D Renderer to the Universal Renderer, stage B (v1.8)** (the developer, 21 Nov 2026: "move my game project to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive changes", then "We need to do Stage B"; ARCS: **Attention**, a livelier 3D world). In the end the main camera draws the town, the bins and the items as one 3D scene with the UI on top, instead of each being filmed into a picture first; built in phases B0–B7, each tested by the developer before the next, on the branch `renderer-universal`. **B0 (21 Nov 2026, Iteration 44):** the main cameras use a Universal Renderer (`RendererMain`) instead of the 2D Renderer; the game looks and plays the same. **B1 (Iteration 45):** measured: the town drawn every frame costs a phone about 5 ms CPU and 5 ms GPU. **B2 (Iteration 46):** the main menu's town is drawn live, straight to the screen, with the menu on top (camera stacking); its tilt-shift became URP's Depth of Field and the side screens' blur and wash a second Volume (the developer chose Depth of Field, accepting a different look). The later phases change how the game is presented (the report calls Recreo a 2D drag-and-drop game): a Chapter 4 design change, and the developer tells the supervisor before the look changes (B2 onwards) | 2026-11-21 |
 | D72 | **The cardboard UI (v1.9 look)** (the developer's pick from the Figma directions L–V, 23 Nov 2026: "I want UI that look mature, because this game target audience is for 18 years old and above", "I want an intuitive UI like v1.8 UI mockup recycled cardboard", then "V · Kotak Stensil" and "move the title down a bit since it's overlapping with the top right button"; ARCS: **Relevance**, familiarity (recycled cardboard for a recycling game, a grown-up look for adults), and **Attention**). Replaces the pixel look of D68 on every screen: kraft-cardboard panels and buttons with a dark edge and a dashed cut line, like a shipping box; titles printed in a stencil face (Saira Stencil One) on cardboard plates, everything else in Archivo with capital button labels; green = go (Play, Resume, Next), blue = again or learn (Retry, Restart, How to Play), red = stop (End Game, Clear leaderboard), kraft for everything else; the HUD's score, timer and level on small kraft chips; the main menu's title moved down, clear of the icon buttons. The chalkboard skill check (D68) stays, with the new fonts. **Then (Iteration 49):** the Recycling Guide as in the mockup: one bin per tab, locked cards a blank circle and "?", the details in a pop-up card with a description and an editable developer's note for every item, no count line; every Back button a small arrow button | 2026-11-23 |
+| D76 | **The walkable town** (the developer, 28 Nov 2026: "I want an area where player can walk though... like habbo hotel, tap to move", "Not fps or thirdperson"; ARCS: **Attention**, inquiry, and **Satisfaction**, a town that visibly gets cleaner). Play → Journey opens the menu's 3D town as a screen; a fixed three-quarter camera follows a player figure who walks where the player taps (NavMesh); four spots with litter piles lead into Level 1–3 and Challenge; a spot turns clean when its level is finished with at least 1 star (messy → clean, the developer's choice, after the name recreō, "restore"); a later spot opens when the previous level is finished; Results lead back to the town | 2026-11-28 |
+| D77 | **The beta scope** (the developer, 28 Nov 2026, beta on Friday 4 Dec): the walkable town, the level dioramas drawn live with 3D bins (phase B3), the supervisor's batch contamination with a Results verdict and mistakes list, How to Play pages, the 30/60 fps setting (D73), Windows and Android builds (Web dropped, as in report v14); items as 3D objects (B4), 3D inspect, the tutorial level and new levels after the beta; dropped: "when in doubt, use General", a fine joke, RM values | 2026-11-28 |
 | D36 | The Level 2 results fact is now "an estimated 38,427 tonnes of solid waste a day, about 1.17 kg per person" (MIDA, 2021), to match Chapter 2 §2.1.2 of the refined report. It replaces the 11 October "about 39,000 tonnes" (Zainal, 2024). The Levels 1 and 3 facts already match the report | 2026-10-22 |
 
 No open design decisions. The item counts and time limits (6 / 12 / 18, 45 / 60 / 80 s), and the items at once

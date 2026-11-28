@@ -5,6 +5,7 @@ using Recreo.Core;
 using Recreo.Data;
 using Recreo.Leaderboard;
 using Recreo.Progress;
+using Recreo.Town;
 using UnityEngine;
 
 namespace Recreo.Gameplay
@@ -73,7 +74,7 @@ namespace Recreo.Gameplay
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,
                 categories, results, text, scenes, new PersonalBests(Services.Get<IPersonalBestStore>()), ranks, profile,
-                nickname, random);
+                nickname, random, Services.TryGet<JourneyRoute>(out var route) ? route : null);
             var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
             pauseController.RestartRequested += flow.Restart;

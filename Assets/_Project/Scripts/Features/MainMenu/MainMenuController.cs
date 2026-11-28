@@ -2,6 +2,7 @@ using System;
 using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Town;
 using UnityEngine;
 
 namespace Recreo.MainMenu
@@ -11,12 +12,17 @@ namespace Recreo.MainMenu
         readonly MainMenuView view;
         readonly ISceneLoader scenes;
         readonly IMenuScreens screens; // D70: the four icon screens are panels of this scene
+        readonly JourneyRoute route;   // 28 Nov 2026: Journey goes through the walkable town
+        readonly bool hasTown;
 
-        public MainMenuController(MainMenuView view, ISceneLoader scenes, ILocalizationService text, IMenuScreens screens)
+        public MainMenuController(MainMenuView view, ISceneLoader scenes, ILocalizationService text, IMenuScreens screens,
+            JourneyRoute route = null, bool hasTown = false)
         {
             this.view = view;
             this.scenes = scenes;
             this.screens = screens;
+            this.route = route;
+            this.hasTown = hasTown;
 
             // Application.version is the Version in Player Settings, so the label always matches the build.
             view.ShowVersion(text.Format(TextKeys.MenuVersion, Application.version));
@@ -34,6 +40,10 @@ namespace Recreo.MainMenu
             view.LeaderboardClicked += OnLeaderboardClicked;
             view.SettingsClicked += OnSettingsClicked;
             view.QuitClicked += OnQuitClicked;
+
+            // Back from a level entered from the town: open the town at once (no flight from the main menu's shot, so
+            // the player never sees the main menu in between).
+            if (route != null && route.TakeOpenTown() && hasTown) screens.ShowNow(MenuScreen.Town);
         }
 
         // The four icon screens are panels of this scene over the same town: the camera flies there (D69, D70). How
@@ -41,8 +51,23 @@ namespace Recreo.MainMenu
         // Play doesn't start a game directly: it asks which mode first.
         void OnPlayClicked() => view.ShowModeChoice(true);
         void OnModeCloseClicked() => view.ShowModeChoice(false);
-        void OnJourneyClicked() => scenes.Load(SceneNames.Gameplay);
-        void OnChallengeClicked() => scenes.Load(SceneNames.Challenge);
+        // Journey opens the walkable town (28 Nov 2026), where each spot leads into a level. Without the town (dioramas
+        // switched off in the Sandbox) it starts Level 1 as before.
+        void OnJourneyClicked()
+        {
+            view.ShowModeChoice(false);
+            if (hasTown) screens.Show(MenuScreen.Town);
+            else
+            {
+                route?.Clear();
+                scenes.Load(SceneNames.Gameplay);
+            }
+        }
+        void OnChallengeClicked()
+        {
+            route?.Clear();
+            scenes.Load(SceneNames.Challenge);
+        }
         void OnHowToPlayClicked() => scenes.Load(SceneNames.HowToPlay);
         void OnRecyclingGuideClicked() => screens.Show(MenuScreen.RecyclingGuide);
         void OnAchievementsClicked() => screens.Show(MenuScreen.Achievements);

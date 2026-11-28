@@ -3,6 +3,7 @@ using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 using Recreo.Gameplay;
+using Recreo.Town;
 using UnityEngine;
 
 namespace Recreo.MainMenu
@@ -12,6 +13,8 @@ namespace Recreo.MainMenu
         [SerializeField] MainMenuView view;
         [Tooltip("The menu scene's screens (D70): the four icon buttons show them.")]
         [SerializeField] MenuScreens screens;
+        [Tooltip("The shared diorama settings: the walkable town needs the dioramas switched on (Sandbox → Visual Effects).")]
+        [SerializeField] DioramaConfig dioramas;
 
         [Header("Menu 3D bins (D59, optional)")]
         [Tooltip("The menu's model stage. Empty = the bins stay still pictures.")]
@@ -25,7 +28,10 @@ namespace Recreo.MainMenu
         {
             if (!References.AllAssigned(this, (nameof(view), view), (nameof(screens), screens))) return;
 
-            controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>(), screens);
+            Services.TryGet<JourneyRoute>(out var route);
+            var hasTown = screens.Has(MenuScreen.Town) && (dioramas == null || dioramas.Dioramas);
+            controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>(), screens,
+                route, hasTown);
             ShowBins();
         }
 

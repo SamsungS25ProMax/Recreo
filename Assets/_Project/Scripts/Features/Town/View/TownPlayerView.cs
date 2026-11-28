@@ -1,0 +1,76 @@
+using System;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Recreo.Town
+{
+    /// The player's character in the walkable town (28 Nov 2026). Walks with Unity's NavMeshAgent over the town's baked
+    /// walking area (TownWalk → NavMeshSurface), so it goes round bins, benches and trees by itself and can never leave
+    /// the street. The town controller tells it where to go; it says when it has arrived.
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class TownPlayerView : MonoBehaviour
+    {
+        [Tooltip("The agent on this object (walks the baked town NavMesh).")]
+        [SerializeField] NavMeshAgent agent;
+
+        bool moving;
+
+        /// Raised once when the player reaches the point it was sent to.
+        public event Action Arrived;
+
+        /// The player's position on the ground.
+        public Vector3 Position => transform.position;
+
+        /// How fast the player is walking now (metres per second).
+        public float Speed => agent != null ? agent.velocity.magnitude : 0f;
+
+        public void Configure(float walkSpeed)
+        {
+            if (agent == null) return;
+            agent.speed = walkSpeed;
+            agent.acceleration = walkSpeed * 6f;
+            agent.angularSpeed = 720f;
+        }
+
+        /// Puts the player on the walking area at once (no walk), facing `facing` when given.
+        public void Place(Vector3 point, Vector3? facing = null)
+        {
+            if (agent == null) return;
+            if (NavMesh.SamplePosition(point, out var hit, 3f, NavMesh.AllAreas)) point = hit.position;
+            agent.Warp(point);
+            moving = false;
+            if (facing.HasValue)
+            {
+                var flat = facing.Value - point;
+                flat.y = 0f;
+                if (flat.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(flat);
+            }
+        }
+
+        /// Walks to the nearest reachable point to `point`. Returns false when there is no walking area near it.
+        public bool WalkTo(Vector3 point)
+        {
+            if (agent == null || !agent.isOnNavMesh) return false;
+            if (!NavMesh.SamplePosition(point, out var hit, 2.5f, NavMesh.AllAreas)) return false;
+            if (!agent.SetDestination(hit.position)) return false;
+            moving = true;
+            return true;
+        }
+
+        public void Stop()
+        {
+            if (agent != null && agent.isOnNavMesh) agent.ResetPath();
+            moving = false;
+        }
+
+        void Update()
+        {
+            if (!moving || agent == null || agent.pathPending) return;
+            if (agent.remainingDistance > agent.stoppingDistance + 0.05f) return;
+            moving = false;
+            Arrived?.Invoke();
+        }
+
+        void Reset() => agent = GetComponent<NavMeshAgent>();
+    }
+}

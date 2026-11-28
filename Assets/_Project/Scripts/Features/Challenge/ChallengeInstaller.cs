@@ -68,7 +68,8 @@ namespace Recreo.Challenge
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
             challenge = new ChallengeController(items.Items, config, score, presenter, bins, categories, hud, timers,
                 streak, countdown, results, Services.Get<IChallengeBestStore>(), Services.Get<ILeaderboardStore>(),
-                profile, nickname, freeze, skill, binFill, text, scenes, random);
+                profile, nickname, freeze, skill, binFill, text, scenes, random,
+                Services.TryGet<Recreo.Town.JourneyRoute>(out var route) ? route : null);
             var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
             pauseController.RestartRequested += challenge.Begin; // a fresh run, like Play Again

@@ -550,19 +550,20 @@ namespace Recreo.Tests
             StringAssert.Contains("drawsToScreen: 1", yaml, "The menu's town must be drawn straight to the screen (D71 B2)" + hint);
             StringAssert.Contains(Guid("MenuScreens"), yaml, "The menu scene has no MenuScreens" + hint);
             StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
-            Assert.AreEqual(5, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the five screens" + hint);
+            // five menu screens plus the walkable town's follow shot (Town/TownShot, 28 Nov 2026)
+            Assert.AreEqual(6, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the six screens" + hint);
             Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
                 "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
             // The flat Background (shown only with dioramas off since D71 B2) must not be on a canvas that fades: at alpha 0
             // Unity stops drawing that whole canvas.
             StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The flat background needs its own canvas behind the screens" + hint);
-            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "Town" })
             {
                 StringAssert.Contains($"m_Name: Screen_{id}", yaml, $"Screen_{id} is missing" + hint);
                 StringAssert.Contains($"m_Name: {id}Canvas", yaml, $"{id}Canvas is missing from the menu scene.");
                 StringAssert.Contains($"m_Name: {id}Installer", yaml, $"{id}Installer is missing from the menu scene.");
             }
-            Assert.AreEqual(5, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count,
+            Assert.AreEqual(6, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count,
                 "Every screen's installer needs MenuScreens in its Screens slot" + hint);
             foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
             {
