@@ -117,8 +117,9 @@ for their go-ahead. They welcome questions; ask when unsure.
 - **Keep usage low.** Screenshots and long Blender sessions cost the most. Print short summaries, never whole
   lists (one `clash_report` printed in full cost a lot in the last session: count or filter first).
 - **Malay text you write is a draft** for the developer to review. All visible text goes through the string tables.
-- **Next free decision number: D72** (21 Nov 2026), planned for the 30/60 fps choice in Settings. D71 is the renderer
-  move (N2); the tutorial and How to Play (section 7) take D73 and D74.
+- **Next free decision number: D73** (23 Nov 2026), planned for the 30/60 fps choice in Settings. D71 is the renderer
+  move (N2), D72 the cardboard UI (Figma direction V, Iteration 48); the tutorial and How to Play (section 7) take D74
+  and D75.
 - Save the open scene before running tests. Take a PlayerPrefs backup before anything that enters Play Mode
   (`DEVELOPMENT_LOG.md` §A3, "Good to know").
 
@@ -172,12 +173,12 @@ Tick list (update it as you go):
     - **B2's blur, wash and tilt-shift: URP's Depth of Field** (and colour adjustments for the wash), not a port of the
       `DioramaView` UI shader. The developer accepts that it looks different (a real lens blur; Bokeh is the heavier
       mode on phones, Gaussian the lighter one: measure in B2's phone build).
-    - **A frame-rate choice in Settings: 30 or 60 fps, default 60** (new decision **D72**; the tutorial and How to Play
-      move to D73 and D74). Phones are held at 30 fps today because the game never sets `Application.targetFrameRate`.
+    - **A frame-rate choice in Settings: 30 or 60 fps, default 60** (new decision **D73**; the tutorial and How to Play
+      move to D74 and D75). Phones are held at 30 fps today because the game never sets `Application.targetFrameRate`.
       New text in both string tables; the saved choice applied on every platform (on a PC with V Sync on, 60 is the
       screen's rate anyway).
   - [x] **B2 main menu (Iteration 46, 21 Nov 2026): built; docs written and committed and pushed on 23 Nov 2026** (the developer: "Commit and push to github first for v1.8"). The town's camera draws to the screen every frame with Main Camera stacked on it as an Overlay; Depth of Field for the tilt-shift; `CalmVolume` (`DioramaCalm_Menu`) for the side screens' blur and wash. `GAME_SYSTEMS.md` §10.13 *Phase B2*. Waiting for the developer's test (mouse on every button, Reduce animations, dioramas off, 19.5:9).
-  - [ ] **New on 23 Nov 2026 (the developer):** the supervisor wants the How to Play button the same size as the Play button; a 2D UI redesign as a Figma mockup ("Nice looking design"; Canva → Figma in the report, `REPORT_CHANGES.md` U92); discuss the tutorial level (V4, not built). The 30/60 fps setting (D72) is still to do.
+  - [x] **New on 23 Nov 2026 (the developer):** ~~the supervisor wants the How to Play button the same size as the Play button~~ (done, Iteration 47); ~~a 2D UI redesign as a Figma mockup~~ **built 23 Nov (Iteration 47): nine directions L–T (the mature ones, after the developer asked for a mature look for 18+: R Majalah, S Kaca Gelap, T Papan Tanda Awam) and, after "I want an intuitive UI like v1.8 UI mockup recycled cardboard", **U Kotak Kitar** (F refined) and **V Kotak Stensil** (cardboard, stencil titles), on the page "v1.9 UI directions" of the developer's own copy **Recreo - UI mockup v1.8 (Copy)** (https://www.figma.com/design/DbXwJNShXhvWpHKIFiGp2E?node-id=25-2882; the original sits in someone else's Starter folder and hit the MCP limit); waiting for the developer's pick**, then build it in Unity; Canva → Figma in the report (`REPORT_CHANGES.md` U92); the tutorial level waits for the tutorial diorama (the developer, 23 Nov). The 30/60 fps setting (D72) is still to do. **The developer picked V "Kotak Stensil"; built in Unity on every screen on 23 Nov (Iteration 48, D72), not committed; the developer tests it (Malay, phone, Challenge, the nickname card).** **Then Iteration 49: the Recycling Guide as in the mockup (bin tabs, "?" cards, a pop-up with a description and an editable note for every item in the string tables), Back buttons as arrow icons.** Then the same day: flat items on one baseline, the Figma trophy, the item pictures filmed in the toon style, and the cropped pictures fixed (each sprite now covers the whole picture).
   - [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
     [ ] B6 Challenge and How to Play · [ ] B7 clean-up and records
 
@@ -434,7 +435,7 @@ Tick list:
   four screens; seen in Play from code; waiting for the developer's look
 - [ ] V3 Classroom diorama (DIO-05), for the tutorial level and How to Play
 - [ ] V4 Tutorial level (planned D71)
-- [ ] V5 How to Play rebuilt as pages from the same lessons (planned D72)
+- [ ] V5 How to Play rebuilt as pages from the same lessons (planned D75)
 - [x] V6 The chosen UI kit on every screen, hearts for lives: **built 14 Nov 2026 as D68 (Iteration 36)**, seen in Edit
   Mode, not in Play; left: the app icon (2D-31), icons on the Play and How to Play buttons (in the mockup), archiving
   the unused placeholders after the developer's look
@@ -539,7 +540,7 @@ this if possible instead of script first").
   triangles at most, the bottom quarter calm for the bins. Ask the developer how to make it Malaysian (see *Open
   questions*: the scrolls in the picture are Japanese).
 
-### V4. Tutorial level (planned D71; D72 if the renderer move, N2, is built first)
+### V4. Tutorial level (planned D74)
 
 - **When:** the first time a player chooses Journey it runs before Level 1, then Level 1 starts. **Replay** from How
   to Play. A **Skip** button (the developer: "for adhd player lol").
@@ -564,7 +565,7 @@ this if possible instead of script first").
   `GAME_SYSTEMS.md` (a new section), `REPORT_CHANGES.md` (flowchart Fig 3.3: first Journey → tutorial → Level 1, and
   How to Play → tutorial; Table 3.1 storyboard; Table 3.2 levels; Table 3.6 test cases; the achievement list).
 
-### V5. How to Play rebuilt (planned D72; D73 if the renderer move, N2, is built first)
+### V5. How to Play rebuilt (planned D75)
 
 - Pages built from the same lesson list (title, text, a picture per mechanic), each with a **Try it** button that
   plays only that lesson; the classroom behind it (V3; reached by a plain fade).

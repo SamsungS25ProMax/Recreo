@@ -67,7 +67,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: ee7ea3488017b8548b02b69b84f6f60e, type: 3}
-  m_Type: 1
+  m_Type: 2
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -126,9 +126,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -46}
-  m_SizeDelta: {x: 50, y: 50}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -26}
+  m_SizeDelta: {x: 150, y: 150}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8675129242769696279
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -201,8 +201,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 4}
-  m_SizeDelta: {x: -14, y: 44}
+  m_AnchoredPosition: {x: 0, y: 24}
+  m_SizeDelta: {x: -32, y: 66}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &7045872565297169589
 CanvasRenderer:
@@ -234,15 +234,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: Name
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ad91922552093134a9515321c15d6b97, type: 2}
-  m_sharedMaterial: {fileID: 5850463805714015109, guid: ad91922552093134a9515321c15d6b97, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f61500f855861af468485713ade2303d, type: 2}
+  m_sharedMaterial: {fileID: 2498035485381589642, guid: f61500f855861af468485713ade2303d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.14901961, g: 0.23921569, b: 0.29803923, a: 1}
+  m_fontColor: {r: 0.16470589, g: 0.11372549, b: 0.06666667, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -259,12 +259,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 12
-  m_fontSizeMax: 19
+  m_fontSizeMin: 14
+  m_fontSizeMax: 24
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -347,7 +347,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 170, y: 114}
+  m_SizeDelta: {x: 230, y: 272}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5997925565472052707
 MonoBehaviour:
@@ -422,12 +422,12 @@ MonoBehaviour:
   icon: {fileID: 800341167765223997}
   nameLabel: {fileID: 7602993838264600403}
   selectedFrame: {fileID: 8372776298312703598}
-  lockedIcon: {fileID: 21300000, guid: 9e15d36939d80d24ebdee1b0b0bbf681, type: 3}
+  lockedIcon: {fileID: 21300000, guid: e84fa561a076b0244b2b1841a722851c, type: 3}
   unlockedBackground: {r: 1, g: 1, b: 1, a: 1}
-  lockedBackground: {r: 0.86, g: 0.88, b: 0.9, a: 1}
-  lockedStrip: {r: 0.7, g: 0.72, b: 0.75, a: 1}
-  unlockedIconColor: {r: 0.7, g: 0.74, b: 0.78, a: 1}
-  lockedIconColor: {r: 0.45, g: 0.48, b: 0.52, a: 1}
+  lockedBackground: {r: 0.8666667, g: 0.8352941, b: 0.8352941, a: 0.8039216}
+  lockedStrip: {r: 0.68235296, g: 0.56078434, b: 0.38431373, a: 1}
+  unlockedIconColor: {r: 0.7019608, g: 0.59607846, b: 0.45490196, a: 1}
+  lockedIconColor: {r: 0.7019608, g: 0.59607846, b: 0.45490196, a: 0.5882353}
 --- !u!114 &8128251867409901618
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -476,7 +476,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6011700912817840611
 RectTransform:
   m_ObjectHideFlags: 0
@@ -592,7 +592,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.91063833, b: 0.042553194, a: 1}
+  m_Color: {r: 0.98723406, g: 0.7574468, b: 0.2638298, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -600,7 +600,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: 9c6c1f0eea442f242a0d92372dd6e954, type: 3}
-  m_Type: 1
+  m_Type: 2
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4

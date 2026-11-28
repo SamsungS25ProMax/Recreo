@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_glass_bottle_0
       rect:
         serializedVersion: 2
-        x: 194
-        y: 57
-        width: 124
-        height: 386
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: d2c275f7ff8a9f247a720416c9a5eacc
     internalID: 0
     vertices: []
     indices: 

@@ -1,0 +1,51 @@
+Read `CLAUDE.md`, `UNITY_ARCHITECTURE.md`, `DEVELOPMENT_LOG.md` (Project at a glance + Current status), `GAME_SYSTEMS.md` (§5.9, §5.28, §5.29), and `NextUpdate.md` (section 2) first. Do NOT edit any files or open Blender yet—review this proposal against the current project, ask clarifying questions, and give me a phased plan to approve first.
+
+## Context & Goal
+My FYP supervisor requested a clear **educational consequence when players repeatedly sort waste incorrectly**—something tangible must happen in the game to show the real-world impact of poor sorting, not just "-0 points" and the item bouncing back.
+
+Because my beta test build is due in early December, we are **pausing Stage B (B3–B7)** for now and implementing this cleanly inside the current architecture (Data / Model / View / Controller / EventBus / Sandbox).
+
+## Feature Proposal: 3-Layer Wrong-Sorting Consequence System
+
+### Part 1: Real-World Batch Contamination (Gameplay Mechanic)
+Currently, wrong drops bounce back with no lasting consequence in Journey mode (and only cost a life in Challenge). Instead, make wrong sorting cause actual **recycling batch contamination**:
+- **Scope:** Applies to the three **recyclable** bins only (`Paper`, `PlasticMetal`, `Glass`). Dropping a recyclable into `General` is still a normal wrong drop (wasted recyclable), not a batch contamination—or let's discuss if `General` should just penalize the verdict.
+- **Trigger:** Track wrong drops per recyclable bin (e.g., `BinContaminationState` or an extension of `BinFill` in plain C#, unit-tested).
+  - After **N wrong drops** into the same recyclable bin (default: **2**; tunable in `PlayFieldConfig` / `LevelData`, with **1** instant contamination if a *dirty/food/greasy* item like `dirty_food_container`, `greasy_pizza_box`, `banana_peel`, `leftover_rice`, `used_tissue`, `used_paper_towel`, `disposable_diaper` is dropped into a recyclable bin—let's confirm whether instant-contaminate on dirty items should be toggleable).
+- **What happens when a bin becomes contaminated:**
+  1. The bin immediately swaps to its `_Full` / `_Dirty` 3D model (reusing `CategoryCatalog` and `ModelStage.SwapModel`) with a distinct contaminated visual/tag (e.g., `"Tercemar! Buang beg"` / `"Contaminated! Clear bag"`).
+  2. The bin refuses drops (same non-penalizing refusal as `BinFillController` / `ItemFieldPresenter.Refuse`) and **forfeits any clean items already sorted into that batch** (tracked for the end-of-level Collection Verdict, e.g., *"4 clean recyclables ruined & sent to landfill"*).
+  3. **Clearing a contaminated bin:** Reuse the hold-to-empty flow on `BinView`. **Important:** Add a `PlayFieldConfig` toggle for **Live Bin Clearing** (clearing happens via a live hold while items keep ticking, no `Time.timeScale = 0` pause, creating real tension and giving Freeze strategic value) vs. the existing paused 1-round skill check, so I can test which feels better in Sandbox.
+  4. Publish a new `EventBus` event (e.g., `BinContaminated`) for `GameAudio` and diorama degradation to listen to without coupling gameplay to scenery.
+- **Level progression:** Off or gentler in Level 1 (or active from Level 2 onwards, controlled per `LevelData` like `BinCapacity`, plus a toggle in `ChallengeConfig`).
+
+### Part 2: Progressive Messy Diorama & Atmospheric Shift (Visual Consequence)
+As the player makes wrong drops, misses items, or contaminates bins during a Journey level, the 3D level diorama visibly degrades:
+- **Layer A — Live Atmosphere Shift (Unity-only, fast win):**
+  - Add a **Degradation Level (0 to 3)** driven by mistakes/contaminations (tunable thresholds in `DioramaConfig` / `PlayFieldConfig`).
+  - As degradation rises from 0 → 3, `DioramaRig.ApplyLook` smoothly interpolates the diorama's `DioramaLook` toward a "polluted" target: lower saturation, slightly heavier/greyer fog, dimmer/murkier exposure, and subtle sun shift—so the player feels the mood sour even in peripheral vision behind the HUD.
+  - Resets cleanly on level start, retry, and restart.
+- **Layer B — 3 Pre-Placed Mess Prop Groups per Level Diorama (Blender MCP):**
+  - In `build_campus.py` (`Diorama_Campus`), `build_kitchen.py` (`Diorama_Kitchen`), and `build_gotongroyong.py` (`Diorama_GotongRoyong`), add three named parent groups exported separately from `Static_Solid`: **`Mess_1`**, **`Mess_2`**, and **`Mess_3`** (each stage adds more clutter, e.g., overflowing black rubbish bags, scattered takeaway containers, stray bottles/boxes near walkways, counters, or drains).
+  - Keep every diorama strictly within its existing ~350k triangle budget (use `dio.LOD = 'far'` or lightweight props, run `dio.checks()`, and ask me before raising any triangle limit).
+  - In Unity, `MenuLookTool.RebuildDioramaRigs` wires `Mess_1..3` into `DioramaRig` (saved inactive in Edit Mode so levels start clean). As degradation rises during play, `DioramaRig` toggles them on in order (`Mess_1` → `Mess_2` → `Mess_3`) and forces a diorama refresh.
+
+### Part 3: Post-Level "Aftermath" Beat & Collection Verdict (Educational Payoff)
+Because players focus on items and bins during gameplay, make sure they actually *see* and understand the consequence when the level finishes:
+- **Aftermath Beat:** When the last item is sorted or missed, clear remaining cards and wait briefly (tunable in `PlayFieldConfig`, e.g., 1.2 s) while temporarily easing the diorama blur/tint slightly so the player sees the clean or trashed scene before `ResultsView` pops in.
+- **Collection Verdict on `ResultsView` (`UI_ResultsPanel`):**
+  - Add one concise, real-world verdict line summarizing batch impact:
+    - Clean run (0 contaminations): e.g., *"Verdict: 100% of your recyclables made it to the recycling plant!"*
+    - Contaminated run: e.g., *"Verdict: X contaminated bin(s) rejected — Y clean recyclables lost to the landfill."*
+  - Fits the D72 cardboard UI (`Kotak Stensil`, Archivo font) cleanly in both Malay (`StringTable_ms`, drafts for my review) and English (`StringTable_en`).
+
+## Architecture & Workflow Rules
+1. Follow `UNITY_ARCHITECTURE.md`: keep new rules in plain C# Models with Edit Mode unit tests (`Recreo.Tests.EditMode`), views passive, cross-feature links on `EventBus<T>`, and all thresholds/colours/timings tunable in **Recreo → Sandbox (tuning)**.
+2. Follow editor-first rules: permanent scene objects and prefabs authored in Edit Mode, `[SerializeField]` references, no text-editing `.unity`/`.prefab`/`.asset` files, archive replaced assets to `Archive/`.
+3. Do NOT enter Play Mode to test levels—run Edit Mode tests, verify clean Console, and give me a short manual test checklist.
+4. Do NOT commit or push until I ask. Tell me which decision number(s) (D73+) this will take and what needs updating in `DEVELOPMENT_LOG.md`, `GAME_SYSTEMS.md`, and `REPORT_CHANGES.md`.
+
+## Before Starting, Please Confirm:
+1. Should we split this into **Phase 1 (Unity: Batch Contamination + Atmosphere Shift + Collection Verdict)** first so I can play-test the feel immediately, followed by **Phase 2 (Blender: `Mess_1..3` props for Campus, Kitchen, Gotong-Royong)**?
+2. Any conflicts with the current `BinFillController` / `DioramaRig` / D72 cardboard `UI_ResultsPanel` layout that we should resolve upfront?
+3. What exact open design questions do you need me to decide before you write code?

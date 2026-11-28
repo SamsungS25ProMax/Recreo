@@ -1570,6 +1570,184 @@ namespace Recreo.EditorTools
             return string.Join(", ", done);
         }
 
+        const string ItemsFolder = "Assets/_Project/Data/Items";
+        const float ItemPictureMargin = 1.06f; // air round the item, so nothing touches the picture's edge
+
+        [MenuItem("Recreo/Tools/Render item pictures (toon style)")]
+        static void RenderItemPicturesMenu() => Debug.Log("Item pictures: " + RenderItemPictures());
+
+        /// D72 follow-up (23 Nov 2026, the developer: "scrap the live card model. Only picture of item with shading."):
+        /// films each of the 36 item models once, the way the levels show them (the item's rest angle and view direction
+        /// from PlayFieldConfig, the selected toon style through ModelStage.StyledCopy, lit by the open scene's ModelStage
+        /// lights), and writes the picture over the item's Icon PNG (Art/Items/Item_<id>.png, 512 × 512), so the Recycling
+        /// Guide's cards and pop-up show the items with the game's shading. A still doesn't turn, so it is framed tightly
+        /// from the model's corners. The PNG files keep their import settings. Run it again after a model or the toon
+        /// style changes. The Blender renders it replaced are in Archive/2026-11-23_item_renders/. Nothing in the open
+        /// scene is changed.
+        public static string RenderItemPictures()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            var stage = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ModelStage>(true)).FirstOrDefault();
+            var playField = AssetDatabase.LoadAssetAtPath<PlayFieldConfig>(PlayFieldPath);
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>(VisualEffectsPath);
+            if (stage == null) return "no ModelStage in the open scene (open Gameplay, Challenge or MainMenu: its lights light the items)";
+            if (playField == null || effects == null) return "a config asset is missing";
+            if (RenderPipelineManager.currentPipeline == null)
+                return "the render pipeline is not running yet: click the Game view once, then run this again";
+            var layer = LayerMask.NameToLayer(playField.LayerName);
+            if (layer < 0) return $"no '{playField.LayerName}' layer";
+            const int size = BinStillSize;
+
+            var picture = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32)
+            {
+                name = "ItemPicture (temporary)",
+                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(playField.AntiAliasing), 1, 8),
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            picture.Create();
+            var root = new GameObject("ItemPicture (temporary)") { hideFlags = HideFlags.HideAndDontSave };
+            root.transform.position = stage.transform.position + new Vector3(0f, 340f, 0f); // away from every rig and slot
+
+            // As for the bins: the toon shaders' shared values, and the ink outline and pixel size scaled to this
+            // picture's size (an item's picture in a level is ItemTextureSize wide).
+            ModelStage.SetToonGlobals(effects);
+            var scaleId = Shader.PropertyToID(ModelStage.PictureScaleProperty);
+            var oldScale = Shader.GetGlobalFloat(scaleId);
+            Shader.SetGlobalFloat(scaleId, size / (float)Mathf.Max(1, playField.ItemTextureSize));
+
+            var style = effects.SelectedStyle;
+            var styled = effects.ToonShading && !(style != null && style.Template == null); // as ModelStage.ApplyMaterials
+            var done = new List<string>();
+            var copies = new List<Material>();
+            var items = AssetDatabase.FindAssets("t:WasteItemData", new[] { ItemsFolder }).Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<WasteItemData>).Where(i => i != null).OrderBy(i => i.Id).ToList();
+            try
+            {
+                foreach (var item in items)
+                {
+                    var path = item.Icon != null ? AssetDatabase.GetAssetPath(item.Icon) : null;
+                    if (item.Model == null || string.IsNullOrEmpty(path) || !path.EndsWith(".png"))
+                    {
+                        done.Add($"{item.Id}: skipped (no model, or its Icon is not a PNG)");
+                        continue;
+                    }
+
+                    var pivot = new GameObject("Pivot") { hideFlags = HideFlags.HideAndDontSave }.transform;
+                    pivot.SetParent(root.transform, false);
+                    pivot.localRotation = Quaternion.Euler(0f, playField.ItemRestYaw, 0f);
+                    var model = Object.Instantiate(item.Model, pivot);
+                    foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                    {
+                        t.gameObject.layer = layer;
+                        t.gameObject.hideFlags = HideFlags.HideAndDontSave;
+                    }
+                    var bounds = ModelStage.Bounds(model);
+                    model.transform.position += pivot.position - bounds.center;
+
+                    if (styled)
+                        foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+                        {
+                            var own = renderer.sharedMaterials;
+                            var swapped = new Material[own.Length];
+                            for (var m = 0; m < own.Length; m++)
+                            {
+                                swapped[m] = ModelStage.StyledCopy(effects, own[m]);
+                                if (swapped[m] != null) copies.Add(swapped[m]);
+                            }
+                            renderer.sharedMaterials = swapped;
+                        }
+
+                    var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData))
+                        { hideFlags = HideFlags.HideAndDontSave };
+                    cameraObject.transform.SetParent(root.transform, false);
+                    var cam = cameraObject.GetComponent<Camera>();
+                    ConfigureBinCamera(cam, layer, playField, picture); // the same camera settings as every model picture
+                    cam.enabled = false; // drawn once, by hand
+
+                    // The levels' view direction, aimed at the model's middle; the size from its corners as seen.
+                    var box = ModelStage.Bounds(model);
+                    var radius = box.extents.magnitude;
+                    var distance = radius * 4f + 1f;
+                    cam.transform.position = box.center + playField.ItemViewDirection.normalized * distance;
+                    cam.transform.LookAt(box.center);
+                    cam.nearClipPlane = 0.01f;
+                    cam.farClipPlane = distance + radius * 4f;
+                    float halfHeight = 0f, halfWidth = 0f;
+                    for (var corner = 0; corner < 8; corner++)
+                    {
+                        var world = box.center + Vector3.Scale(box.extents,
+                            new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f, (corner & 4) == 0 ? -1f : 1f));
+                        var seen = cam.transform.InverseTransformPoint(world);
+                        halfHeight = Mathf.Max(halfHeight, Mathf.Abs(seen.y));
+                        halfWidth = Mathf.Max(halfWidth, Mathf.Abs(seen.x));
+                    }
+                    cam.orthographicSize = Mathf.Max(0.01f, Mathf.Max(halfHeight, halfWidth) * ItemPictureMargin);
+                    cam.Render();
+
+                    var resolved = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32);
+                    Graphics.Blit(picture, resolved);
+                    var previous = RenderTexture.active;
+                    RenderTexture.active = resolved;
+                    var image = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                    image.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+                    RenderTexture.active = previous;
+                    RenderTexture.ReleaseTemporary(resolved);
+                    var solid = Unpremultiply(image);
+                    System.IO.File.WriteAllBytes(path, image.EncodeToPNG());
+                    Object.DestroyImmediate(image);
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                    var widened = FullSpriteRect(path);
+
+                    cam.targetTexture = null;
+                    Object.DestroyImmediate(cameraObject);
+                    Object.DestroyImmediate(pivot.gameObject);
+                    done.Add($"{item.Id} ({solid * 100f:0}%{(widened ? ", sprite rect widened" : "")})");
+                }
+            }
+            finally
+            {
+                Shader.SetGlobalFloat(scaleId, oldScale);
+                foreach (var copy in copies)
+                    if (copy != null) Object.DestroyImmediate(copy);
+                Object.DestroyImmediate(root);
+                picture.Release();
+                Object.DestroyImmediate(picture);
+            }
+            return $"{done.Count} pictures: " + string.Join(", ", done);
+        }
+
+        /// The item pictures are imported as "Multiple" sprites whose one rectangle was cut to the old Blender render's
+        /// visible part; a new picture framed differently was sliced by it (the developer, 23 Nov 2026: "Some of the item
+        /// look like it's been badly cropped"). This sets every sprite rectangle of the texture to the whole picture,
+        /// keeping each sprite's name and ID, so WasteItemData's Icon references stay. True if anything changed.
+        public static bool FullSpriteRect(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return false;
+            var factory = new UnityEditor.U2D.Sprites.SpriteDataProviderFactories();
+            factory.Init();
+            var provider = factory.GetSpriteEditorDataProviderFromObject(importer);
+            if (provider == null) return false;
+            provider.InitSpriteEditorDataProvider();
+            var size = provider.GetDataProvider<UnityEditor.U2D.Sprites.ITextureDataProvider>();
+            if (size == null) return false;
+            size.GetTextureActualWidthAndHeight(out var width, out var height);
+            var whole = new Rect(0f, 0f, width, height);
+            var rects = provider.GetSpriteRects();
+            var changed = false;
+            foreach (var r in rects)
+            {
+                if (r.rect == whole) continue;
+                r.rect = whole;
+                changed = true;
+            }
+            if (!changed) return false;
+            provider.SetSpriteRects(rects);
+            provider.Apply();
+            importer.SaveAndReimport();
+            return true;
+        }
+
         // The camera draws on transparent black, so a half-covered edge pixel holds its colour times its coverage; a
         // sprite wants the plain colour with the coverage as alpha. Returns the share of pixels that are not empty.
         static float Unpremultiply(Texture2D image)

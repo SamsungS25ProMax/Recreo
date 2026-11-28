@@ -88,6 +88,8 @@ namespace Recreo.Data
         public const string GuideBin = "recyclingGuide.bin";            // {0} bin name
         public const string GuideLocked = "recyclingGuide.locked";
         public const string GuidePick = "recyclingGuide.pick";
+        /// What a locked card shows instead of the item's name (D72: "?").
+        public const string GuideLockedName = "recyclingGuide.lockedName";
 
         // Achievements
         public const string AchievementsCount = "achievements.count";   // {0} unlocked, {1} total
@@ -102,6 +104,11 @@ namespace Recreo.Data
 
         public static string ItemName(WasteItemData item) => $"item.{item.Id}";
         public static string ItemHint(WasteItemData item) => $"item.{item.Id}.hint";
+        /// The item's description in the Recycling Guide's pop-up (D72; every item has one).
+        public static string ItemDescription(WasteItemData item) => $"item.{item.Id}.desc";
+        /// The developer's own note about the item, shown small under the description (D72; optional, the developer
+        /// edits it in the string tables).
+        public static string ItemNote(WasteItemData item) => $"item.{item.Id}.note";
         public static string CategoryName(WasteCategory category) => $"category.{Stem(category)}";
         public static string CategoryReason(WasteCategory category) => $"category.{Stem(category)}.reason";
         public static string AchievementName(string id) => $"achievement.{id}.name";

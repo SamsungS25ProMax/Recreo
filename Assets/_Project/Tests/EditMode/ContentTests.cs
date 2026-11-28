@@ -114,6 +114,22 @@ namespace Recreo.Tests
             }
         }
 
+        // D72 (23 Nov 2026): the Recycling Guide's pop-up shows every item's description; the developer's note is
+        // optional but must not exist in one language only; a locked card shows the "?" key.
+        [Test]
+        public void EveryItem_HasADescription_AndNotesExistInBoth()
+        {
+            var ms = Table("ms").ToDictionary();
+            var en = Table("en").ToDictionary();
+            foreach (var item in LoadAll<WasteItemData>(ItemsFolder))
+            {
+                AssertKeyInBothTables(TextKeys.ItemDescription(item));
+                Assert.AreEqual(ms.ContainsKey(TextKeys.ItemNote(item)), en.ContainsKey(TextKeys.ItemNote(item)),
+                    $"The note for '{item.Id}' exists in only one language.");
+            }
+            AssertKeyInBothTables(TextKeys.GuideLockedName);
+        }
+
         [Test]
         public void TrickyItems_AreTheTenLookAlikes()
         {
@@ -713,19 +729,35 @@ namespace Recreo.Tests
             foreach (var key in keys) AssertKeyInBothTables(key);
         }
 
-        // v1.8 pixel UI kit (direction H, 14 Nov 2026): the fonts, the bold weight and the restyled skill check overlay.
+        // The UI kit: since D72 (23 Nov 2026) the cardboard kit, direction V; until then the v1.8 pixel kit (D68). The
+        // fonts, the bold weight, nothing left on the pixel fonts, and the chalkboard skill check overlay (kept, D72).
         [Test]
-        public void PixelUiKit_FontsAndSkillCheckAreWired()
+        public void UiKit_FontsAndSkillCheckAreWired()
         {
-            var body = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PixelifySans SDF.asset");
-            var bold = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PixelifySans Bold SDF.asset");
-            var title = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PressStart2P SDF.asset");
-            Assert.IsNotNull(body, "PixelifySans SDF is missing (Recreo → Tools → UI kit → Create pixel font assets).");
-            Assert.IsNotNull(bold, "PixelifySans Bold SDF is missing.");
-            Assert.IsNotNull(title, "PressStart2P SDF is missing.");
+            const string fonts = "Assets/_Project/Art/Fonts/";
+            var body = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "Archivo Medium SDF.asset");
+            var bold = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "Archivo Bold SDF.asset");
+            var button = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "Archivo ExtraBold SDF.asset");
+            var title = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "SairaStencilOne SDF.asset");
+            Assert.IsNotNull(body, "Archivo Medium SDF is missing (Recreo → Tools → UI kit → Create font assets).");
+            Assert.IsNotNull(bold, "Archivo Bold SDF is missing.");
+            Assert.IsNotNull(button, "Archivo ExtraBold SDF is missing.");
+            Assert.IsNotNull(title, "SairaStencilOne SDF is missing.");
             var weight700 = new SerializedObject(body).FindProperty("m_FontWeightTable").GetArrayElementAtIndex(7)
                 .FindPropertyRelative("regularTypeface").objectReferenceValue;
-            Assert.AreSame(bold, weight700, "Pixelify Sans' bold text must use the real Bold face.");
+            Assert.AreSame(bold, weight700, "Archivo's bold text must use the real Bold face.");
+
+            // No scene or prefab may still point at the v1.8 pixel fonts (they are archived).
+            var files = Directory.GetFiles("Assets/_Project/Scenes", "*.unity")
+                .Concat(Directory.GetFiles("Assets/_Project/Prefabs", "*.prefab", SearchOption.AllDirectories));
+            foreach (var old in new[] { "PixelifySans SDF", "PixelifySans Bold SDF", "PressStart2P SDF" })
+            {
+                var guid = AssetDatabase.AssetPathToGUID(fonts + old + ".asset");
+                if (string.IsNullOrEmpty(guid)) continue; // archived: nothing can point at it
+                foreach (var file in files)
+                    StringAssert.DoesNotContain(guid, File.ReadAllText(file),
+                        $"{file} still uses {old} (Recreo → Tools → UI kit → Apply the cardboard look).");
+            }
 
             var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_SkillCheckPanel.prefab");
             Assert.IsNotNull(panel, "UI_SkillCheckPanel is missing.");

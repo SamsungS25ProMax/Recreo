@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_leftover_rice_0
       rect:
         serializedVersion: 2
-        x: 66
-        y: 181
-        width: 380
-        height: 148
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 57add6b9a35ad8145961a1b8be9e5729
     internalID: 0
     vertices: []
     indices: 

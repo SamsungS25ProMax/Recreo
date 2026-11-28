@@ -21,6 +21,14 @@ namespace Recreo.Common
 
         void OnEnable() => StartCoroutine(Play());
 
+        /// Plays the entrance again for the list's current items (D72: the Recycling Guide's cards after a tab
+        /// change). The items of the earlier run are expected to be gone (destroyed), so stopping their motion is safe.
+        public void Replay()
+        {
+            StopAllCoroutines();
+            StartCoroutine(Play());
+        }
+
         IEnumerator Play()
         {
             var group = GetComponent<CanvasGroup>();

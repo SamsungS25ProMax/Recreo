@@ -552,7 +552,19 @@ tilt-shift reads a smaller copy the further a pixel is from the sharp band.
 menu bar. `Editor.CreateEditor(asset)` makes the same Inspector Unity would show for that asset, and
 `editor.OnInspectorGUI()` draws it inside the window, with undo and saving working as usual.
 
+**Sprite Mode and the sprite rectangle (§7.2).** A PNG becomes usable in UI as a *sprite*. With Sprite Mode
+**Single** the sprite is the whole picture; with **Multiple** the PNG can hold several sprites, each a rectangle
+inside the picture with its own name and ID (you see them in the Sprite Editor, from the PNG's Inspector). An Image
+or a ScriptableObject field stores the sprite's ID, so a rectangle can change without breaking any reference, but
+only the part inside the rectangle is drawn. In code, the Editor reads and writes these rectangles through
+`ISpriteEditorDataProvider` (package `com.unity.2d.sprite`, assembly `Unity.2D.Sprite.Editor`).
+
 ---
+
+**Added with the item picture fix (23 Nov 2026, §7.2):** Sprite Mode and the sprite rectangle.
+
+**Added with the cardboard UI (D72, 23 Nov 2026, §10.11):** sibling order (draw order in a canvas), TMP font style
+flags (capitals on screen only), Tiled images for repeating dashes.
 
 **Added with the v1.8 UI kit (14 Nov 2026, §10.11):** 9-slice and tiled images, SDF font assets, AssetPostprocessor.
 
@@ -1728,6 +1740,7 @@ restores `timeScale = 1` when the scene closes.
 |---|---|---|
 | `GameplayInstaller` | `GameplayInstaller` | levels = Level_1, 2, 3; scoring = `ScoringConfig`; categories = `CategoryCatalog`; ranks = `RankConfig`; playField = `PlayFieldConfig` (since 30 Oct); hud; scenery; itemLayer = `PlayArea/ItemLayer`; bins = 4 `BinView`s; hint = `PlayArea/HintBanner`; streak = `HUD/StreakLabel`; countdown = `GameplayCanvas/Countdown`; results; pause; pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; nicknamePanel = `GameplayCanvas/NicknamePanel` (D41); since v1.6 skillToken = `PlayArea/ItemLayer/SkillToken`, skillPanel = `GameplayCanvas/SkillCheckPanel` (D56) |
 | `GameplayCanvas/HUD` | `HudView` | scoreLabel, levelLabel, settingLabel, timerLabel, timeUpLabel, pauseButton; scoreCountSeconds 0.3, lifeLostColor red, lifeLostSeconds 0.35, timerPulseScale 1.18; since v1.6 freezeButton = `HUD/FreezeButton`, freezeIcon = `HUD/FreezeButton/Icon`, freezeLabel = `HUD/FreezeButton/Countdown`, freezeMeter = `HUD/FreezeButton/Meter` (D57; freezeChargingIcon, freezeReadyIcon, freezeReadyPulse 1.08), multiplierLabel = `HUD/MultiplierLabel` (D56) (sections 5.20, 5.22) |
+| `GameplayCanvas/HUD/ScoreLabelChip`, `TimerLabelChip`, `LevelLabelChip` (D72, 23 Nov 2026; Challenge has no level chip) | `Image` (`Px_Card`, Tiled, raycast off) | Kraft chips just before (behind) their labels, sized for the longest text; made by Recreo → Tools → UI kit → *Add HUD chips* (§10.11). Not referenced by any script |
 | `GameplayCanvas/HUD/MultiplierLabel` (off; shown by code) | `TextMeshProUGUI` | top-left anchored at (580, −80), 360 × 56, 40 pt bold orange, left-aligned, on the score row ("×1.6 · 5 lagi") |
 | `GameplayCanvas/HUD/FreezeButton` (saved on since 8 Nov 2026 so it can be edited in the Scene view; `HudView.Awake` hides it in Play until the meter shows) | `Image`, `Button`, `UiClickSound`, `HoverFeedback` (a copy of `PauseButton`) | 110 × 110 at (−95, −205), under the pause button; ice blue (0.55, 0.85, 1); `MeterTrack` (150 × 150 `PH_Ring`, pale) and `Meter` (150 × 150 `PH_Ring`, blue, Filled, Radial 360, top, clockwise) behind the icon; `Icon` = `PH_Snowflake` in dark blue; `Countdown` = a TMP label filling the button, 60 pt bold, off until a Freeze runs |
 | `GameplayCanvas/HUD/StreakLabel` | `StreakView` + `CanvasGroup` | label (orange, at 320, −150); showSeconds 1.1, fadeSeconds 0.3 |
@@ -3383,13 +3396,17 @@ hearts), drop an item in a wrong bin (the third heart empties with a pop), let o
 
 *Since D70 (14 Nov 2026) the Recycling Guide screen is a panel of the MainMenu scene (`MenuScreens/Screen_RecyclingGuide`, holding `RecyclingGuideCanvas` and `RecyclingGuideInstaller`), shown by `MenuScreens` (§10.12); its installer builds its controller each time the screen is shown. Where this section says "scene", read "screen".*
 
-Scene `RecyclingGuide`; tracker on the Systems prefab. Folder `Scripts/Features/RecyclingGuide/`.
-Decision D21.
+Tracker on the Systems prefab. Folder `Scripts/Features/RecyclingGuide/`. Decisions D21, D72 (tabs and pop-up).
 
 ### 7.1 Purpose
 
 A collection of 36 item cards. A card unlocks the first time its item is sorted **right on the first try**,
-in a level or in Challenge mode. An unlocked card shows the bin, the bin's sentence and the item's hint.
+in a level or in Challenge mode. Since D72 (23 Nov 2026, the cardboard UI; the developer: "Update the Recycling guide
+to be like this too please, along with the back button", with the Figma mockup) the screen shows **one bin at a
+time**: four tabs (Kertas, Plastik & Logam, Kaca, Sisa Am) over a 6 × 2 grid of that bin's cards. A locked card shows
+only a blank circle and "?"; a click on any card opens a **pop-up card** with the item's picture, name, bin, its
+**description**, the bin's reason, its hint and the developer's **note**. There is no count line any more (the
+developer's choice).
 
 ### 7.2 Scripts
 
@@ -3399,9 +3416,38 @@ in a level or in Challenge mode. An unlocked card shows the bin, the bin's sente
 | `GuideCardUnlocked` | Event | Item id, unlocked count, total; `IsComplete` when all are unlocked |
 | `IRecyclingGuideStore` / `PlayerPrefsRecyclingGuideStore` | Model | Unlocked ids saved in PlayerPrefs `recyclingGuide.unlocked`, through `PlayerPrefsIdSet` |
 | `RecyclingGuideInstaller` | Installer | Builds the controller |
-| `RecyclingGuideController` | Controller | Makes one card per catalog item, shows the count, handles selection |
-| `RecyclingGuideView` (+ `GuideCardDetail`) | View | The count label, the card grid, the detail panel, Back |
-| `GuideCardView` | View (`UI_GuideCard.prefab`) | One card: locked (grey, lock, name only) or unlocked (white, bin-colour strip); click → `Clicked` |
+| `RecyclingGuideController` | Controller | Opens on the Paper tab; on a tab click (`TabClicked(index)`) clears the grid and makes one card per item of that bin (catalog order), "?" for a locked one; on a card click fills a `GuideCardDetail` and opens the pop-up; on `DetailClosed` clears the selection; Back → `IMenuScreens.Show(MainMenu)`; `Dispose` closes the pop-up |
+| `RecyclingGuideView` (+ `GuideCardDetail`) | View | The tabs (`ShowTab(index, binColor)`: the open tab is `Px_Box` tinted with its bin colour, cream label; the others the kraft card, ink label), the card grid (`AddCard`, `ClearCards`, `ReplayCardEntrance`), the pop-up (`ShowDetail`, `CloseDetail`; the ✕ and the cream backdrop close it), Back |
+| `GuideCardView` | View (`UI_GuideCard.prefab`) | One portrait card: picture on top, name below; locked = a blank circle (`Px_Circle`, muted brown) and "?" on a darker, slightly see-through card; click → `Clicked`. Every item picture rests on the same baseline (`pictureBaseline`, 4 units above the picture box's bottom): the sprite's tight outline (`Sprite.vertices`) says where its visible part ends, and the picture is lowered by the difference, so flat items (rice, banana peel, trays, envelope, egg tray) no longer float above the bottles (the developer's screenshots, 23 Nov 2026) |
+| `ListStagger` | Common | `Replay()` plays the cards' entrance again after a tab change |
+| `GuideScreenTool` | Editor | Recreo → Tools → UI kit → *Recycling Guide: tabs, grid and pop-up (D72)* builds the saved objects below (safe to run again); *Back buttons as icons (D72)* |
+
+*Item pictures (23 Nov 2026, the developer: "scrap the live card model. Only picture of item with shading."):* the
+cards and the pop-up show each item's `Icon` (`Art/Items/Item_<id>.png`), which is now filmed from the item's 3D model
+in the game's toon style by Recreo → Tools → **Render item pictures (toon style)** (`MenuLookTool.RenderItemPictures`):
+the levels' rest angle and view direction (`PlayFieldConfig`), the selected toon style's materials
+(`ModelStage.StyledCopy`), the open scene's `ModelStage` lights, the ink outline scaled to the picture, framed tightly
+(a still doesn't turn), 512 × 512, written over the PNG so its import settings stay. Open MainMenu, Gameplay or
+Challenge first (their `ModelStage` lights the items). **Run it again after changing the toon style** in Sandbox →
+Visual Effects or an item model: the pictures don't follow by themselves. The Blender renders they replaced are in
+`Archive/2026-11-23_item_renders/`.
+
+*Why a picture can look cropped, and the fix (23 Nov 2026, the developer: "Some of the item look like it's been badly
+cropped"):* the item PNGs are imported with **Sprite Mode: Multiple**, so each PNG holds one sprite (for example
+`Item_drink_can_0`) with its own rectangle inside the picture, and `WasteItemData.icon` points to that sprite by its
+ID. Writing a new picture over the PNG keeps the old rectangle, which had been cut around the old render, so it sliced
+the new picture. `MenuLookTool.FullSpriteRect(path)` sets the rectangle to the whole picture (0, 0, 512 × 512) and
+keeps the sprite's name and ID, so nothing has to be wired again. `RenderItemPictures` calls it for every picture it
+writes. **If a picture looks cut again:** select the PNG, open the Sprite Editor and check that the sprite's
+rectangle covers the whole picture, or run *Render item pictures (toon style)* again.
+
+*Text keys (`TextKeys`):* `item.<id>.desc` (every item, both languages: `ContentTests` checks), `item.<id>.note` (the
+developer's note: optional, but in both languages or neither), `recyclingGuide.lockedName` ("?"). **To edit a
+description or a note:** open `Data/Localization/StringTable_ms` and `StringTable_en` in the Inspector, find the
+key (for example `item.drink_can.note`) and change its value; the game shows it the next time the pop-up opens. To
+hide a note, delete its key from both tables. The 36 descriptions and notes were written on 23 Nov 2026 (the
+developer: "Use /humanizer skills for description of every item, along with comment about the item that I can edit
+myself"; the drink can's note is the developer's own example); the Malay ones are drafts for the developer to review.
 
 ### 7.3 Execution flow
 
@@ -3410,13 +3456,13 @@ Anywhere (level or Challenge): ItemSorted(correct, attempt 1, id)
   → RecyclingGuideTracker.OnItemSorted → store.Unlock(id) (only the first time)
   → EventBus: GuideCardUnlocked(id, count, 36) → AchievementTracker (Guide Complete at 36/36)
 
-Main menu → Panduan Kitar Semula → RecyclingGuideInstaller.Start → RecyclingGuideController
-  ├─ for each item in WasteItemCatalog (level order): view.AddCard() → card.Show(name, icon, unlocked?, bin colour)
-  ├─ "N daripada 36 kad dibuka"
-  └─ the detail panel says "Pilih kad …"
-Click a card → Select → ShowDetail
-  ├─ unlocked: icon, name, "Tong: <bin>" pill in the bin colour, the bin's sentence, the item's hint
-  └─ locked: lock, name, "Isih item ini dengan betul pada cubaan pertama untuk membuka kad ini."
+Main menu → Panduan Kitar Semula → RecyclingGuideInstaller → RecyclingGuideController
+  └─ ShowBin(0): view.ShowTab(0, Paper blue); for each Paper item: AddCard → card.Show(name or "?", icon, unlocked?)
+Click a tab i → ShowBin(i): ShowTab, ClearCards, the bin's cards, ReplayCardEntrance
+Click a card → Select → view.ShowDetail → PopupPanel opens (grows in, the cream backdrop fades in)
+  ├─ unlocked: picture, name, "Tong: <bin>" pill in the bin colour, description, the bin's reason, hint, note
+  └─ locked: blank circle, "?", "Isih item ini dengan betul pada cubaan pertama untuk membuka kad ini."
+✕ or a click on the backdrop → CloseDetail → DetailClosed → the selection is cleared
 ```
 
 ### 7.4 Required GameObjects and Inspector references
@@ -3424,36 +3470,52 @@ Click a card → Select → ShowDetail
 | GameObject | Component | Inspector references |
 |---|---|---|
 | `RecyclingGuideInstaller` | `RecyclingGuideInstaller` | items = `WasteItemCatalog`; categories = `CategoryCatalog`; view |
-| `RecyclingGuideCanvas` | `RecyclingGuideView` | countLabel; cardContainer = `Cards`; **cardPrefab = `UI_GuideCard.prefab`**; backButton; pickLabel; detailContent = `Detail/Content`; detailGroup = the `CanvasGroup` on `Detail/Content` (fades in on each pick, 0.2 s, D37); detailIcon; detailName; binPill and binPillBackground = `Content/BinPill`; binLabel; explanationLabel; hintLabel; lockedIcon = `PH_Lock` |
-| `RecyclingGuideCanvas/Cards` | `GridLayoutGroup`, `CanvasGroup`, `ListStagger` | 6 columns, cells 170 × 114, spacing 10 (fits 36 cards without scrolling); the cards come in one by one (section 3.8) |
-| `UI_GuideCard.prefab` | `Button`, `UiClickSound`, `GuideCardView` | background, binStrip, icon, nameLabel, selectedFrame, lockedIcon |
+| `RecyclingGuideCanvas` | `RecyclingGuideView` | cardContainer = `Cards`; **cardPrefab = `UI_GuideCard.prefab`**; cardEntrance = `Cards`' `ListStagger`; backButton; tabs = the four `Tabs/Tab_*` buttons in WasteCategory order and tabLabels = their `Label`s; openTabSprite = `Px_Box`, closedTabSprite = `Px_Card`; detailPopup = `DetailPopup`; closeButton = `DetailPopup/Card/CloseButton`; backdropButton = `DetailPopup/Backdrop`; detailIcon = `Card/Icon`; detailName, binPill (+ binPillBackground, binLabel), descriptionLabel, explanationLabel, hintLabel, noteLabel = `Card/Text/...`; lockedIcon = `Px_Circle` |
+| `RecyclingGuideCanvas/Tabs` | `HorizontalLayoutGroup`, `ContentSizeFitter` | Top centre at y −248, 64 high, 22 apart; each `Tab_<bin>` is a Tiled kraft `Image`, `Button`, `UiClickSound`, `HoverFeedback`, a padding layout and a `Label` (`LocalizedText` key `category.<bin>`, Archivo ExtraBold 26, capitals). Saved with Paper open, as the screen opens |
+| `RecyclingGuideCanvas/Cards` | `GridLayoutGroup`, `CanvasGroup`, `ListStagger` | 1520 × 571 at (0, −100); 6 columns, cells 230 × 272, spacing 28 × 27 (the biggest bin, Plastic & Metal, has 11 items) |
+| `RecyclingGuideCanvas/DetailPopup` (saved **inactive**) | `CanvasGroup`, `PopupPanel` (card = `Card`) | `Backdrop` (full-screen cream #F6EBD6 at 60 %, a `Button` that closes); `Card` (1240 × 680, Tiled kraft, soft shadow) with `Icon` (360 × 360, left), `Text` (a `VerticalLayoutGroup`, middle left: `Name` Archivo Bold 52, `BinPill` that grows with its label, `Description` 32 ink, `Explanation` 28 muted, `Hint` Bold 28 green, `Note` 24 italic muted; a hidden line takes no space) and `CloseButton` (88 × 88, ✕) |
+| `UI_GuideCard.prefab` | `Button`, `UiClickSound`, `GuideCardView`, `HoverFeedback`, `CanvasGroup` | background (Tiled kraft), binStrip (saved off: the tab says the bin), icon (150 × 150, top), nameLabel (bottom, two lines, 14–24 pt), selectedFrame, lockedIcon = `Px_Circle`, lockedIconColor muted brown, lockedBackground a darker kraft, a little see-through |
 
 ### 7.5 Design decisions, limits and failure cases
 
 - **First try only:** a card can't be "earned" after the guide has given the answer.
-- **Cards in level order**, not grouped by bin, so a locked card's position doesn't reveal its bin.
-- **Limitation:** the grid has no scrolling. More than 36 items would run off the panel; a `ScrollRect`
-  would be needed.
-- **Limitation:** item icons are placeholders until the AI art is in.
-- **Failure case (has happened, defect #4):** if `cardPrefab` is empty, the screen stays empty and the
-  Console shows `The Object you want to instantiate is null`.
+- **One bin per tab (D72, the mockup):** a locked card's tab now tells its bin; the item itself stays a secret (no
+  name, no picture) until it is sorted right first time. Before D72 all 36 cards were in one grid in level order.
+- **The pop-up replaces the side panel** so the grid can be full width, as in the mockup; the teaching text (bin,
+  reason, hint) is kept and the item's description and the developer's note are new.
+- **The backdrop is a light cream wash**, like the menu screens' washed town. A dark dim was tried first: over the
+  menu it barely shows (seen 23 Nov 2026; the cause was not looked into; the other pop-ups have no dim either).
+- **Limitation:** a bin with more than 12 items would need a third row (or scrolling); today the most is 11.
+- **Failure case (has happened, defect #4):** if `cardPrefab` is empty, the screen stays empty and the Console shows
+  `The Object you want to instantiate is null`. If a tab does nothing, check the view's `tabs` array (four buttons in
+  WasteCategory order).
+
+*New concept.* **Layout groups that skip switched-off children**: a `VerticalLayoutGroup` only arranges active
+children, so hiding the hint or the note (`SetActive(false)`) closes the gap; that is why each line of the pop-up is
+its own object.
 
 ### 7.6 How to test and debug
 
-1. Note the count on the Recycling Guide screen.
-2. Play a level or a Challenge run and sort one new item right first time, and another one wrong first.
-3. Back on the Recycling Guide: the count went up by one; the first item is unlocked, the second is still
-   locked.
-4. Settings → Reset progress → all cards are locked again.
+1. Open the Recycling Guide: the Paper tab is open (blue) and its cards are shown, two rows at most.
+2. Click each tab: its colour fills the tab and the grid changes to that bin's cards, which come in one by one.
+3. Click an unlocked card: the pop-up shows the picture, name, bin, description, reason, hint (if any) and note.
+   Close it with ✕ and again by clicking outside the card.
+4. Click a locked card: the pop-up shows "?" and how to unlock it, nothing else.
+5. Play a level, sort one new item right first time, come back: that card now shows its picture and name.
+6. Settings → Reset progress → all cards show "?" again.
 
 ### 7.7 Verification
 
 | Check | Status |
 |---|---|
 | Tracker rules (first try only, known ids only, announced once, completion) | 🧪 |
-| A card unlocked by a Challenge sort; a wrongly sorted item stays locked; detail panel for both | ✅ 11 Oct 2026 |
-| Reset progress clears the cards | ⚠️ |
-| English text on this screen | ⚠️ |
+| A card unlocked by a Challenge sort; a wrongly sorted item stays locked; detail panel for both | ✅ 11 Oct 2026 (the old side panel) |
+| Tabs: Paper open first, Plastic & Metal opens in orange with its 11 cards; the pop-up with description, reason, hint and note; ✕ closes it and clears the selection | ✅ 23 Nov 2026 (Play, English, screenshots) |
+| A locked card's look (circle and "?") | ✅ 23 Nov 2026 (shown by hand in Play; no saved data changed) |
+| Flat items rest on the baseline like the tall ones (Paper, Plastic & Metal and General Waste tabs) | ✅ 23 Nov 2026 (Play, screenshots) |
+| The item pictures in the toon style with ink outlines (Paper tab; all 36 on a contact sheet) | ✅ 23 Nov 2026 |
+| No picture cropped: all four tabs and a pop-up (the greasy pizza box) | ✅ 23 Nov 2026 (Play, screenshots) |
+| A locked card's pop-up; the backdrop click; Malay; Reset progress clears the cards | ⚠️ not seen |
 | Guide Complete achievement in Play Mode (all 36) | ⚠️ |
 
 ---
@@ -3536,7 +3598,10 @@ Scene `Settings`. Folder `Scripts/Features/Settings/`.
 
 - **Language:** `SettingsView` raises `LanguageChosen("ms" / "en")` → `SettingsController` →
   `ILocalizationService.SetLanguage` saves PlayerPrefs `language` and raises `LanguageChanged` → every
-  `LocalizedText` refreshes at once. The chosen button is highlighted (#FFB803).
+  `LocalizedText` refreshes at once. The chosen button is green and its label cream; the other is a light kraft
+  track with an ink label (since D72, 23 Nov 2026: `SettingsView.selectedColor` / `unselectedColor` and the label slots
+  `malayLabel` / `englishLabel` with `selectedLabelColor` / `unselectedLabelColor`; before that the chosen button was
+  yellow #FFB803).
 - **Sound (v1.4, D44, the developer's request):** two sliders, **Muzik** and **Kesan bunyi** (0–100 %), in the shared
   prefab `UI_AudioSettings` (`AudioSettingsView`). The same prefab sits on this screen and on the pause menu's settings
   card. `AudioSettingsController` shows the saved volumes when the screen opens; a slider move sets
@@ -3703,7 +3768,7 @@ second one: two copies fight over the size and the button jitters.
 | `Title` | TMP text ("RECREO", 200 pt) | centre anchor at y 290 (was 330 before v1.4: moved down 40 px so the ? icon doesn't touch it at 16:9) |
 | `ModePanel` (off by default) | `Image` (55 % black, blocks clicks), `CanvasGroup`, `PopupPanel` (card = `Card`) | `Card` → `Title` (`menu.chooseMode`), `JourneyButton` (`Name` = `menu.journey`, `Description` = `menu.journeyDesc`), `ChallengeButton` (`menu.challenge`, `menu.challengeDesc`), `CloseButton` (`Icon` = `PH_Cross`) |
 
-`PlayButton` and `HowToPlayButton` are copies of `UI_Button.prefab`. The four icon buttons were **unpacked**
+`PlayButton` and `HowToPlayButton` are copies of `UI_Button.prefab`. **Since 23 Nov 2026 they are the same size** (the supervisor's request): both 560 × 150 with their label auto-sized up to 84 pt; How to Play sits 30 units below Play (anchored y −20 and −200); only the colour (yellow Play, blue How to Play) tells them apart. To change it yourself: open MainMenu (Recreo → Tools → Menu screens → Preview: Main menu), select `MenuScreens/Screen_MainMenu/MainMenuCanvas/MenuButtons/HowToPlayButton`, set its Rect Transform's Width and Height, and its child label's Auto Size Max on the TextMeshPro component, then save the scene. The four icon buttons were **unpacked**
 (no longer linked to the prefab), because their children had to change, which a prefab copy doesn't allow.
 So restyling `UI_Button` doesn't change them.
 
@@ -3998,65 +4063,101 @@ state.
 
 ---
 
-### 10.11 The pixel UI kit (D68, v1.8, 14 Nov 2026)
+### 10.11 The UI kit: cardboard (D72, 23 Nov 2026; before it the pixel kit, D68)
 
-**Purpose.** The developer chose direction H, "Piksel", from the eleven mockups in Figma
-(https://www.figma.com/design/gkltyihLhYdBZ1I8FlKvZn): "I like H design especially the font but for skill check I want
-the chalkboard UI and Recycled Cardboard UI for the game title, but the font should still be in Pixel retro", then the
-screen titles on cardboard too. It matches the Pixel Cel look of the 3D models (ARCS **Attention**). Every panel,
-button, icon and text of the game now comes from this kit; the placeholders it replaced are no longer used.
+**Purpose.** Every panel, button, icon and text of the game comes from one kit. Since 23 Nov 2026 it is Figma
+direction V, **"Kotak Stensil"** (https://www.figma.com/design/DbXwJNShXhvWpHKIFiGp2E?node-id=25-2882): recycled cardboard like a shipping box, chosen by the
+developer after asking for a mature look for adults and an intuitive one like the v1.8 cardboard mockup (D72; ARCS
+**Relevance**, familiarity, and **Attention**). It replaced the pixel kit of D68 (14 Nov), whose files are archived in
+`Archive/2026-11-23_pixel_ui_kit/`. The chalkboard skill check of D68 stays (the developer's choice), with the new
+fonts.
+
+**The look.** Kraft board #DFC497 with a dark brown edge #4E3A26, a 5-unit lip below and a dashed "cut line" just
+inside the edge. Colours by meaning: **green** #2F6B3F = go (Play, Resume, Next level, Save), **blue** #2F5F8A = again or
+learn (Retry, Restart, How to Play; the volume sliders), **red** #B23B2A = stop (End Game, Clear leaderboard, Confirm),
+**kraft** = everything else (Menu, Back, Settings, the icon buttons, the mode cards, Reset progress), **gold** #E8B23E
+for highlights and stars, light paper #F6EBD6 for the fact panel, the hint banner and the nickname box. Text in ink
+#2A1D11 (muted #6A5642 for second lines); labels on green, blue and red buttons in cream #F6EBD6. Titles in **Saira
+Stencil One** on cardboard plates (capitals, slightly spaced); everything else in **Archivo** (Medium, Bold for bold
+text, ExtraBold in capitals for button labels).
 
 **The pieces.**
 
 | Piece | Where | What it is |
 |---|---|---|
-| Sprite script | `ArtSource/UI/make_pixel_ui.py` (outside Assets) | Draws every sprite as pixel art and scales it up 6× (one art pixel = 6 × 6 texture pixels). Run `python ArtSource/UI/make_pixel_ui.py` to make them again |
-| Sprites | `Assets/_Project/Art/UI/Px_*.png` | `Px_Box` (light grey body, white top row, darker bottom row, ink edge, hard shadow: for tinted boxes), `Px_Card` (the same in cream: for white panels), `Px_Circle` (round base: tokens, knobs, Freeze), `Px_Ring` (white ring, drawn Filled/Radial), `Px_HeartFull` / `Px_HeartEmpty`, `Px_Chalkboard` (skill check card), `Px_Cardboard` (title plate), and 15 white icons `Px_Icon*` (pause, play, cross, check, lock, gear, book, trophy, podium, snowflake, star, back, help, skip, clock) |
-| Import rule | `Editor/UiKitTool.cs` → `PixelUiImport` | Every `Art/UI/Px_*.png` is imported as a sprite with its 9-slice borders (box and card 18/24/18/18 px, chalkboard 24/30/24/24, cardboard 48/24/48/36: left, bottom, right, top), no compression, point filtering for boxes (square pixels) and bilinear for icons (they are often shown smaller) |
-| Fonts | `Assets/ThirdParty/PixelifySans/` (Regular, Bold), `PressStart2P/`, each with OFL.txt and SOURCE.md | Pixelify Sans for all text, Press Start 2P for titles |
-| Font assets | `Art/Fonts/PixelifySans SDF`, `PixelifySans Bold SDF`, `PressStart2P SDF` | TextMeshPro font assets; bold text in Pixelify Sans uses the real Bold face (weight 700 of the Regular asset) |
-| Commands | Recreo → Tools → UI kit | Below |
+| Sprite script | `ArtSource/UI/make_cardboard_ui.py` (outside Assets) | Draws each sprite 4× larger and scales it down (smooth edges). Run `python ArtSource/UI/make_cardboard_ui.py`; it overwrites the PNGs under their old names, so nothing needs rewiring. It prints each box's borders |
+| Sprites | `Assets/_Project/Art/UI/Px_*.png` ("Px_" now just means "kit piece") | `Px_Box` (grey box, tinted by the game: its body is 235 grey, so a tint is divided by 0.92 to show the tint itself; the edge and cut line become a dark and a light shade of it), `Px_Card` and `Px_Cardboard` (kraft, used white), `Px_Paper` (light paper), all 64 × 69; `Px_Circle` (grey disc, tinted), `Px_Ring` (white ring, drawn Filled/Radial), `Px_HeartFull` (red) and `Px_HeartEmpty` (hollow kraft), 15 white line icons `Px_Icon*`, and `Px_Chalkboard` (still the v1.8 pixel art) |
+| Import rule | `Editor/UiKitTool.cs` → `PixelUiImport` | Every `Art/UI/Px_*.png` becomes a sprite with its 9-slice borders (boxes, cards, plates and paper 22/27/22/22: left, bottom, right, top; the bottom holds the lip; chalkboard 24/30/24/24), no compression, bilinear filtering (point only for the chalkboard) and a full-rect mesh (needed for Tiled drawing) |
+| Fonts | `Assets/ThirdParty/Archivo/` (Medium, Bold, ExtraBold), `SairaStencilOne/`, each with OFL.txt and SOURCE.md | SIL Open Font Licence |
+| Font assets | `Art/Fonts/Archivo Medium SDF`, `Archivo Bold SDF`, `Archivo ExtraBold SDF`, `SairaStencilOne SDF` | TextMeshPro, dynamic; weight 700 of Archivo Medium is the real Bold face |
+| Apply tool | `Editor/CardboardKitTool.cs` | Below |
+| Title tool | `UiKitTool.PutTitlesOnCardboard` | Below |
 
-**The commands (each is safe to run again).**
-1. *Create pixel font assets*: makes the three font assets (skips existing ones).
-2. *Apply pixel UI to prefabs and scenes*: opens every prefab under `Assets/_Project` and every scene in `Scenes/`, swaps
-   the placeholder sprites for the kit and LiberationSans for Pixelify Sans (a title, a text with the old *Title Shadow*
-   material, gets Press Start 2P), saves, and reopens the scene you had open. A white-tinted rounded box becomes
-   `Px_Card`; a coloured one becomes `Px_Box` with its colour made a little brighter (÷ 0.92), so its body keeps the old
-   colour. A round button becomes a square pixel button, except the Freeze button.
-3. *Put titles on cardboard (all scenes)*: every text in the title font gets a parent `TitlePlate` (a tiled `Px_Cardboard`
-   image, a Horizontal Layout Group with the plate's borders as padding, a Content Size Fitter), so the plate grows with
-   the text in either language. The title is dark brown, 120 on the main menu and 52 elsewhere, with its soft text
-   shadow off. The main menu's idle float (`MenuIdleMotion.title`) now moves the plate.
-4. *Restyle the skill check overlay (chalkboard)*: §5.20, *The overlay since v1.8*.
-5. *Add hearts to the Challenge HUD*: §6, *Lives as hearts*.
-6. *Round Freeze buttons (Gameplay, Challenge)*: puts the Freeze button back on `Px_Circle`.
+**The commands (Recreo → Tools → UI kit; each is safe to run again and writes a value only where it differs, so prefab
+instances in scenes keep inheriting from their prefab).**
+1. *Create font assets*: the four font assets (skips existing ones).
+2. *Apply the cardboard look (D72)* (`CardboardKitTool.ApplyAll`; *Report what the cardboard look would change* is the
+   dry run): opens every prefab under `Assets/_Project`, then every scene in `Scenes/`, and
+   - gives each tinted `Px_Box` its role from its v1.8 colour (table `BoxRoles`: yellow → green, mint → blue, coral →
+     red, pale blue and grey → the kraft card, cream → paper, dark blue-grey → ink), with the mockup's exceptions by
+     object name (`RoleByName`: EndButton red, ResetButton kraft, JourneyButton and ChallengeButton kraft, HowToPlayButton
+     blue, NewBestBadge gold); a slider's fill and background become blue and a light kraft track;
+   - draws boxes and cards **Tiled** (Sliced when smaller than 70 × 60);
+   - moves texts from the pixel fonts to Archivo (a button's `Label` to ExtraBold in capitals, a mode card's `Name` to
+     Bold) and Press Start 2P to Saira; colours a button's texts cream or ink by how dark its box is; moves other text
+     colours to V's (table `TextColours`; HUD accents, chalk and white-on-dark texts keep theirs);
+   - sets the colours the views apply at run time (table `Fields`: `ResultsView` stars, `LeaderboardView` rank badges,
+     `GuideCardView` and `RecyclingGuideView` locked colours, `HudView` timer colours, `AchievementRowView`,
+     `FeedbackView`, `SettingsView`); and wires `SettingsView`'s two label slots.
+3. *Put titles on cardboard*: every text in the title font gets a `TitlePlate` parent (a Tiled `Px_Cardboard`, a
+   Horizontal Layout Group, a Content Size Fitter) that grows with the text; since D72 also the headings of
+   `UI_PausePanel` (Card and SettingsCard), `UI_ResultsPanel` and `UI_NicknamePanel` (table `PanelTitles`). The title is
+   Saira in ink capitals, 128 on the main menu and 56 elsewhere, its line box trimmed (negative top and bottom margins)
+   so the plate hugs the word.
+4. *Add HUD chips (Gameplay, Challenge)*: a kraft chip (`HUD/ScoreLabelChip`, `TimerLabelChip`, `LevelLabelChip`) just
+   behind each label, sized for the longest text the label shows in either language ("Skor: 8888", "8:88",
+   "Tahap 3"), aligned with the text (left, centre or right). A label saved off gets no chip (Challenge's level label,
+   replaced by the hearts).
+5. *Restyle the skill check overlay (chalkboard)*, *Add hearts to the Challenge HUD*, *Round Freeze buttons*: as in v1.8
+   (§5.20, §6); they now use the Archivo fonts.
 
-*New concepts.* **9-slice** (Image type *Sliced*): the sprite's four corners keep their size and only the middle
-stretches, so one small box makes buttons of any size. **Tiled**: the middle and the edges repeat instead of
-stretching, which keeps the cardboard's stitching and the chalk dust even. **SDF font asset**: TextMeshPro stores each
-letter as a distance field, so text stays sharp at any size and can have outlines and shadows. **AssetPostprocessor**:
-Editor code that runs whenever Unity imports a file; here it sets the sprites' import settings.
+**Why some choices.** The sprites are redrawn under the old file names (not new files) so that every reference in every
+prefab and scene stays valid. The chips are siblings of the HUD labels, not their parents, because `HudView` moves the
+level label (`levelHome`) and switches labels on and off; a parent with a layout group would fight both. The tool
+reloads its sprites and fonts after opening each scene, because opening a scene unloads assets the closed one used and
+an old reference would no longer match; the pixel fonts are matched by name for the same reason.
 
-**To change the look.** Edit the drawing functions or colours in `make_pixel_ui.py` and run it: the PNGs are overwritten
-and reimported with the same settings, and every screen follows (they reference the files). To change a border size,
-change it both in the script and in `PixelUiImport.Borders`.
+*New concepts.* **Tiled** image: the corners stay fixed while the edges and the middle repeat, so the 20-unit dash
+pattern keeps its rhythm on any size of button (a Sliced image would stretch the dashes). **Sibling order**: inside a
+canvas, children are drawn in Hierarchy order, the later one on top, so a chip must come just before its label. **Font
+style flags** (TMP `FontStyles.UpperCase`): the text is shown in capitals while the string tables keep normal case.
 
-**Limits.** The Play and How to Play buttons have no icons yet (the mockup showed them). The D59 soft shadows and UI
-ink are still on; switch them in Sandbox → Menu Look if they clash with the pixel shadows. The app icon (2D-31) is not
-made yet. Press Start 2P is wide: a long title in English might need a smaller size.
+**To change the look.** Colours, edge, lip, cut line and icons: edit `make_cardboard_ui.py` and run it (the PNGs are
+reimported with the same settings). A border size: change it in the script and in `PixelUiImport.Borders`. A button's
+role: change its tint in the Inspector (Image colour = the wanted colour ÷ 0.92, or run the tool after adding its
+name to `RoleByName`). A chip's size: run *Add HUD chips* again after changing the label's font size.
 
-**Debugging.** *A white box:* the Image has no sprite (re-run *Apply pixel UI*, or set the sprite by dragging the
-`Px_` file's sprite, not the texture). *Blurry boxes:* the PNG lost its import settings; reimport it (the rule sets them).
-*A missing letter (a square):* add it to `UiKitTool.Characters` and remake the font assets, or it is added at run time.
-*A title plate too wide or narrow:* the plate follows the text; check the title's font size.
+**Limits.** Archivo ExtraBold capitals are wide: long labels shrink (auto-size) rather than wrap. The pixel-art
+chalkboard is the one piece in the old style (the developer's choice). The leaderboard's own-row highlight is a
+multiply tint on kraft (yellower, not lighter). The HUD chips do not grow at run time: a score above 8888 would reach the
+chip's edge. Malay labels are longer than English ones: check every screen in Malay.
+
+**Debugging.** *A box drawn white or square:* its Image has no sprite or lost Tiled mode; run *Apply the cardboard look*.
+*Dashes stretched:* the Image is Sliced, not Tiled. *A warning about Tiled and the sprite's mesh:* reimport the PNG (the
+rule sets a full-rect mesh). *Text drawn as boxes or garbled:* a text has the old font's material with the new font;
+re-run the apply tool (it fixes stale materials). *A chip in front of its text:* run *Add HUD chips* again (it fixes the
+order). *A label hard to read:* its button's box colour decides cream or ink; check the tint.
 
 | Check | Status |
 |---|---|
-| Fonts cover every character of the string tables | ✅ 14 Nov 2026 (checked with Pillow) |
-| The commands ran; no prefab or scene still uses the replaced placeholders or LiberationSans | ✅ 14 Nov 2026 (read back) |
-| Main menu, Achievements and Challenge in Edit Mode: pixel buttons and icons, the cardboard titles, the hearts | ✅ 14 Nov 2026 (Game view in Edit Mode) |
-| Every screen and pop-up in Play, both languages, 19.5:9; the skill check overlay; a heart emptying | ⚠️ not seen (the developer tests it) |
+| The tool ran on every prefab and scene; a second run changes nothing; no scene or prefab uses a pixel font | ✅ 23 Nov 2026 (read back; `ContentTests`) |
+| Main menu (title clear of the icon buttons), mode choice, Recycling Guide, Achievements, Leaderboard, Settings (the language buttons swap colours), How to Play, the Level 1 HUD with its chips, Pause, Results, the chalkboard skill check | ✅ 23 Nov 2026 (Play, English, 16:9, screenshots; the skill check shown by hand) |
+| The Recycling Guide's long item names inside their cards after the inset fix | ⚠️ not seen |
+| Every screen in Malay; 19.5:9 and a phone; Challenge with hearts; the nickname card; the feedback card; the hint banner; the achievement toast | ⚠️ not seen (the developer tests it) |
+
+**Before D72: the pixel kit (D68, 14 Nov 2026).** Direction H "Piksel": pixel boxes with stepped corners, pixel icons,
+Pixelify Sans and Press Start 2P, cardboard title plates; made by `make_pixel_ui.py` and *Apply pixel UI to prefabs and
+scenes* (still in the menu: it only swaps the old `PH_` placeholders, so it changes nothing now). Archived on 23 Nov 2026.
 
 ### 10.12 The menu's five screens and the camera moves (D69, D70, v1.8, 14 Nov 2026)
 
@@ -4560,6 +4661,12 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-11-23 | **Iteration 49, fix: some item pictures were cropped on the Recycling Guide** (the developer's screenshots). Each item PNG's sprite kept the rectangle of the old Blender render and cut the new picture; new `MenuLookTool.FullSpriteRect` sets every sprite rectangle to the whole picture (same name and ID), and *Render item pictures* calls it. §7.2, §7.7, §2 (Sprite Mode) | `Editor/MenuLookTool.cs`, `Editor/Recreo.Editor.asmdef` (+ `Unity.2D.Sprite.Editor`); the 36 `Art/Items/Item_*.png.meta` (sprite rectangles) | 36 widened and read back as 512 × 512; seen in Play on all four tabs and a pop-up; 366 / 366 tests |
+| 2026-11-23 | **Iteration 49: the item pictures in the toon style; the Figma trophy.** New Recreo → Tools → Render item pictures (toon style) films the 36 item models once, as the levels show them, and writes the pictures over `Art/Items/Item_<id>.png` (the Blender renders archived); `Px_IconTrophy` redrawn after the mockup (wide cup, two handles, a flaring stem, a base). §7.2, §10.11 | `Editor/MenuLookTool.cs`, `ArtSource/UI/make_cardboard_ui.py`, `Art/Items/Item_*.png` (36), `Art/UI/Px_IconTrophy.png` | Seen in Play (screenshots) |
+| 2026-11-23 | **Iteration 49, fix: the flat items sat too high on the Recycling Guide cards** (the developer: leftover rice, aluminium tray, envelope, egg tray, fruit tray). `GuideCardView` lowers each picture so its visible bottom rests on one baseline above the name, read from the sprite's tight outline; the art is unchanged. §7.2, §7.7 | `GuideCardView.cs` | Seen in Play on three tabs (screenshots) |
+| 2026-11-23 | **Iteration 49 (D72): the Recycling Guide as in the V mockup; Back buttons as icons.** Four bin tabs over a 6 × 2 grid of portrait cards; a locked card is a blank circle and "?"; a pop-up card instead of the side panel, with each item's new description and the developer's note (36 of each, both languages, written with the humanizer rules); no count line; every screen's Back button (four menu screens, How to Play) a small square button with the back arrow. §7 rewritten | `RecyclingGuideView.cs`, `RecyclingGuideController.cs`, `GuideCardView.cs`, `ListStagger.cs` (`Replay`), `TextKeys.cs`, `Editor/GuideScreenTool.cs` (new), `UiKitTool.cs` (`SetStrings` public), `ContentTests.cs` (+1); `UI_GuideCard.prefab`; scenes MainMenu, HowToPlay; both string tables | 366 / 366 tests; seen in Play (English); Malay and a locked card's pop-up ⚠️ not seen |
+| 2026-11-23 | **Iteration 48 (D72): the cardboard UI, Figma direction V "Kotak Stensil", on every screen.** Kit sprites redrawn as cardboard (dashed cut lines, Tiled), new `Px_Paper`; Archivo and Saira Stencil One instead of Pixelify Sans and Press Start 2P (archived); green / blue / red / kraft buttons by meaning; stencil titles on plates, now also on the Pause, Results and nickname cards; the main menu's title moved down below the icon buttons; kraft chips behind the HUD's score, timer and level; the language buttons' labels swap colour; the guide cards' names inside the cut line; the chalkboard skill check kept. §10.11 rewritten; §9 (language buttons), §5 HUD objects, §2 concepts | `ArtSource/UI/make_cardboard_ui.py` (new), `Art/UI/Px_*.png`, `Px_Paper.png` (new), fonts and font assets, `Editor/CardboardKitTool.cs` (new), `Editor/UiKitTool.cs`, `SettingsView.cs`, `ContentTests.cs`; every UI prefab; scenes MainMenu, HowToPlay, Gameplay, Challenge | 365 / 365 tests; seen in Play in English (screenshots); Malay, phone, Challenge and the nickname card ⚠️ not seen |
+| 2026-11-23 | **Iteration 47: How to Play the same size as Play (the supervisor's request).** `HowToPlayButton` 560 × 150 (was 400 × 96), label up to 84 pt (was 52), moved to y −200 to keep a 30-unit gap. Section 10 (main menu objects) | Scene MainMenu | Seen in Play (screenshot, 23 Nov 2026) |
 | 2026-11-21 | **Iteration 46 (D71, phase B2): the main menu over the live 3D town.** The town's camera draws to the screen every frame as a Base camera with `Main Camera` (the UI) stacked on it as an Overlay; the town picture is gone; the tilt-shift is Depth of Field in `DioramaPost_Menu`; the side screens' blur and wash are a new Calm Volume (`DioramaCalm_Menu`) faded with `Calm`; the flat Background became a fallback. Sections 10.13 (*Phase B2*), 2 (camera stacking, in 10.13) | Changed: `DioramaRig` (Draws To Screen, Calm Volume, `PreviewCalm`, `RenderPictureInto`), `Editor/MenuLookTool.cs` (builds it), `Editor/DioramaPictureExport.cs`, `Editor/SandboxWindow.cs`, `DioramaConfig` (tooltips), `ContentTests` (+1, 2 updated); MainMenu rebuilt; new `Art/PostProcessing/DioramaCalm_Menu.asset`; `DioramaPost_Menu` (+Depth of Field) | 365 / 365 tests; seen in Play from code. The developer's test pending |
 | 2026-11-21 | **Iteration 45 (D71, phase B1): measuring the town drawn every frame.** Editor numbers (one draw ≈ 3.5 ms GPU + 0.9 ms CPU on the developer's laptop); a test scene with the town drawn straight to the screen every frame, built as an Android development build for the developer's phone (Rendering Debugger → Display Stats). Section 10.13 (*Phase B1*) | New `Assets/_Project/Scenes/Tests/B1_TownLive.unity`; build `Builds/B1_Android/Recreo_B1_TownLive.apk` | 364 / 364 tests. **The phone's numbers: waiting for the developer** |
 | 2026-11-21 | **Iteration 44 (D71, phase B0): the main cameras on a Universal Renderer.** New `RendererMain` (a copy of `Renderer3D` with URP's Post Process Data and Intermediate Texture *Auto*) replaces the 2D Renderer at index 0 of `UniversalRP.asset`; indexes 1 and 2 unchanged; the Global Light 2D removed from the four scenes; `Renderer2D` and the old URP asset archived. The game looks the same (before/after pictures compared). Sections 10.13 (new), 2 (*Render pipeline renderers*), 1 (folders, scenes), 5.9, 5.29 (Scene view), 10.10 | New `Assets/Settings/RendererMain.asset`; changed `UniversalRP.asset`, scenes MainMenu, HowToPlay, Gameplay, Challenge; `ContentTests` +2; archived `Renderer2D.asset` | 364 / 364 tests; Edit Mode only. **Not seen in Play** (the developer tests it) |

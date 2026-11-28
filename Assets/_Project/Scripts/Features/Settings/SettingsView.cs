@@ -15,6 +15,11 @@ namespace Recreo.Settings
         [SerializeField] Button englishButton;
         [SerializeField] Color selectedColor = new(1f, 0.72f, 0.01f);
         [SerializeField] Color unselectedColor = new(0.85f, 0.87f, 0.89f);
+        [Tooltip("The buttons' labels (D72): the chosen language's label is light on its dark box, the other dark.")]
+        [SerializeField] TMP_Text malayLabel;
+        [SerializeField] TMP_Text englishLabel;
+        [SerializeField] Color selectedLabelColor = new(0.965f, 0.922f, 0.839f); // V's cream, F6EBD6
+        [SerializeField] Color unselectedLabelColor = new(0.165f, 0.114f, 0.067f); // V's ink, 2A1D11
 
         [Header("Reduce animations (D37)")]
         [Tooltip("The checkbox; ticked = Reduce animations on.")]
@@ -57,6 +62,8 @@ namespace Recreo.Settings
         {
             malayButton.image.color = language == "ms" ? selectedColor : unselectedColor;
             englishButton.image.color = language == "en" ? selectedColor : unselectedColor;
+            if (malayLabel != null) malayLabel.color = language == "ms" ? selectedLabelColor : unselectedLabelColor;
+            if (englishLabel != null) englishLabel.color = language == "en" ? selectedLabelColor : unselectedLabelColor;
         }
 
         /// Ticks or clears the Reduce animations checkbox without reporting it as the player's change.
