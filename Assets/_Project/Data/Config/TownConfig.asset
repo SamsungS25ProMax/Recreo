@@ -18,6 +18,8 @@ MonoBehaviour:
   swingDegrees: 30
   stepsPerMetre: 1.5
   bob: 0.035
-  cameraOffset: {x: -3.5, y: 9, z: 10}
-  fieldOfView: 28
+  cameraOffset: {x: -4, y: 12, z: 15}
+  aimOffset: {x: 0, y: 0.5, z: -4.5}
+  fieldOfView: 30
   followDamping: 0.35
+  previewAllDirty: 0

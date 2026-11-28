@@ -31,6 +31,9 @@ namespace Recreo.Town
         readonly ILocalizationService text;
         readonly TownConfig config;
         readonly int lastLevelNumber;
+        readonly TownPathView path;
+        readonly List<TownSpotView> playOrder;
+        readonly List<SpotState> playStates = new();
         readonly List<RaycastResult> uiHits = new();
 
         TownSpotView target;
@@ -38,8 +41,9 @@ namespace Recreo.Town
 
         public TownController(TownHudView hud, TownPlayerView player, IReadOnlyList<TownSpotView> spots, Camera townCamera,
             LayerMask tapMask, IMenuScreens screens, ISceneLoader scenes, JourneyRoute route, IPersonalBestStore bests,
-            IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config)
+            IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config, TownPathView path = null)
         {
+            this.path = path;
             this.hud = hud;
             this.player = player;
             this.spots = spots;
@@ -53,6 +57,8 @@ namespace Recreo.Town
             this.text = text;
             this.config = config;
             lastLevelNumber = spots.Where(s => s != null && !s.IsChallenge).Select(s => s.LevelNumber).DefaultIfEmpty(1).Max();
+            // play order for the path: Level 1, 2, 3, then the recycling corner
+            playOrder = spots.Where(s => s != null).OrderBy(s => s.IsChallenge ? int.MaxValue : s.LevelNumber).ToList();
 
             player.Configure(config.WalkSpeed);
             player.Arrived += OnArrived;
@@ -91,6 +97,23 @@ namespace Recreo.Town
             hud.ShowStars(text.Format(TextKeys.TownStars, total, lastLevelNumber * 3));
             hud.ShowHint(text.Get(TextKeys.TownHint));
             if (cardSpot != null && hud.CardOpen) ShowCard(cardSpot);
+            else UpdateGuide();
+        }
+
+        // The dotted path from the player to the next spot to clean (none while a card is open or all spots are clean).
+        void UpdateGuide()
+        {
+            if (path == null) return;
+            if (hud.CardOpen)
+            {
+                path.Hide();
+                return;
+            }
+            playStates.Clear();
+            foreach (var spot in playOrder) playStates.Add(StateOf(spot));
+            var next = TownRules.NextSpot(playStates);
+            if (next < 0) path.Hide();
+            else path.Guide(player.transform, playOrder[next].StandPoint);
         }
 
         SpotState StateOf(TownSpotView spot)
@@ -115,8 +138,10 @@ namespace Recreo.Town
             var ray = townCamera.ScreenPointToRay(screen);
             if (!Physics.Raycast(ray, out var hit, 500f, tapMask, QueryTriggerInteraction.Collide)) return;
 
+            var wasOpen = hud.CardOpen;
             hud.HideCard();
             cardSpot = null;
+            if (wasOpen) UpdateGuide();
             target = spots.FirstOrDefault(s => s != null && s.TapArea == hit.collider);
             if (target != null)
             {
@@ -165,6 +190,7 @@ namespace Recreo.Town
                        (state.Cleaned ? text.Get(TextKeys.TownClean) : text.Format(TextKeys.TownDirty, Math.Max(1, config.CleanStars)));
             }
             hud.ShowCard(title, body, text.Get(TextKeys.TownEnter), state.Unlocked);
+            path?.Hide();
         }
 
         void OnEnter()
@@ -186,11 +212,13 @@ namespace Recreo.Town
         {
             hud.HideCard();
             cardSpot = null;
+            UpdateGuide();
         }
 
         void OnBack()
         {
             player.Stop();
+            path?.Hide();
             route?.Clear();
             screens.Show(MenuScreen.MainMenu);
         }

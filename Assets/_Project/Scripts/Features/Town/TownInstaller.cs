@@ -29,6 +29,10 @@ namespace Recreo.Town
         [SerializeField] MenuScreens screens;
         [Tooltip("The town's Cinemachine shot: follows the player.")]
         [SerializeField] CinemachineCamera shot;
+        [Tooltip("The dotted path to the next spot to clean (Town/NextPath). Optional.")]
+        [SerializeField] TownPathView path;
+        [Tooltip("The fog that closes the town's border (on the Town rig); shown while this screen is open. Optional.")]
+        [SerializeField] TownBorderFog borderFog;
 
         TownController controller;
 
@@ -42,8 +46,9 @@ namespace Recreo.Town
             Services.TryGet<IChallengeBestStore>(out var challenge);
 
             ApplyCamera();
+            if (borderFog != null) borderFog.SetVisible(true);
             controller = new TownController(hud, player, spots, townCamera, tapMask, screens, scenes, route, bests, challenge,
-                text, config);
+                text, config, path);
             controller.Open(startPoint != null ? startPoint.position : player.transform.position);
         }
 
@@ -54,7 +59,9 @@ namespace Recreo.Town
             lens.FieldOfView = config.FieldOfView;
             shot.Lens = lens;
             var offset = config.CameraOffset;
-            if (offset.sqrMagnitude > 0.01f) shot.transform.rotation = Quaternion.LookRotation(-offset.normalized, Vector3.up);
+            // the camera sits at player + offset and looks at player + aim: a fixed angle that never turns
+            var look = config.AimOffset - offset;
+            if (look.sqrMagnitude > 0.01f) shot.transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
             if (shot.TryGetComponent<CinemachineFollow>(out var follow))
             {
                 follow.FollowOffset = offset;
@@ -76,6 +83,12 @@ namespace Recreo.Town
         {
             controller?.Dispose();
             controller = null;
+            // the town rig stays visible behind the other menu screens: its finding aids and fog belong to this screen
+            if (path != null) path.Hide();
+            if (borderFog != null) borderFog.SetVisible(false);
+            if (spots == null) return;
+            foreach (var spot in spots)
+                if (spot != null) spot.HideAids();
         }
     }
 }

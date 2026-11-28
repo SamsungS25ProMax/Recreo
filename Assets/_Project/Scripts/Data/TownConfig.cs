@@ -24,10 +24,12 @@ namespace Recreo.Data
         [Range(0f, 0.1f)] [SerializeField] float bob = 0.035f;
 
         [Header("Camera")]
-        [Tooltip("Where the camera sits relative to the player, in metres (the town is built to be seen from +z, so z stays positive). The camera looks down at the player from this offset at a fixed angle; it never turns.")]
-        [SerializeField] Vector3 cameraOffset = new(-3.5f, 9f, 10f);
+        [Tooltip("Where the camera sits relative to the player, in metres (the town is built to be seen from +z, so z stays positive). The camera looks down at the town from this offset at a fixed angle; it never turns.")]
+        [SerializeField] Vector3 cameraOffset = new(-4f, 12f, 15f);
+        [Tooltip("The point the camera looks at, relative to the player, in metres: a few metres ahead of them (toward the shophouses, -z), so the street in front fills the screen and little of the ground behind them shows. Its angle is fixed from this and Camera Offset.")]
+        [SerializeField] Vector3 aimOffset = new(0f, 0.5f, -4.5f);
         [Tooltip("The camera's field of view in degrees. Lower looks flatter, more like an isometric game.")]
-        [Range(10f, 60f)] [SerializeField] float fieldOfView = 28f;
+        [Range(10f, 60f)] [SerializeField] float fieldOfView = 30f;
         [Tooltip("How softly the camera follows (seconds to catch up). 0 = rigidly.")]
         [Range(0f, 2f)] [SerializeField] float followDamping = 0.35f;
 
@@ -43,6 +45,7 @@ namespace Recreo.Data
         public float StepsPerMetre => stepsPerMetre;
         public float Bob => bob;
         public Vector3 CameraOffset => cameraOffset;
+        public Vector3 AimOffset => aimOffset;
         public float FieldOfView => fieldOfView;
         public float FollowDamping => followDamping;
     }

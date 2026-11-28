@@ -328,8 +328,10 @@ Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
 
-**As of 2026-11-28, after Iteration 50 (branch `renderer-universal`). Iterations 47–49 and version 1.8 committed (`7e011c7`, `4c67958`, tag `v1.8-beta-fallback`, a backup APK built); Iteration 50 committed and pushed on 28 Nov. The beta test is on Friday 4 Dec 2026; the week plan is `NextUpdate.md` section 0.**
+**As of 2026-11-28, after Iteration 52 (branch `renderer-universal`). Iterations 47–49 and version 1.8 committed (`7e011c7`, `4c67958`, tag `v1.8-beta-fallback`, a backup APK built); Iteration 50 committed and pushed on 28 Nov; Iterations 51–52 committed on 28 Nov (not pushed; the URP settings and the font atlases left out, `NextUpdate.md` section 0). The beta test is on Friday 4 Dec 2026; the week plan is `NextUpdate.md` section 0.**
 
+- **Iteration 52 (28 Nov, committed; Edit Mode tests 375/375; checked in Play from code): a landmark at each town spot** (D78): a bus shelter with a recycling poster and a bus-stop sign, a shophouse dressed as a home (door, grille gate, shoes, laundry rack), a gotong-royong khemah with table, cooler and chairs, a green recycling drop-off cage; each an obstacle on the walking area; the House's sign moved out from under the awnings. **For the developer:** look at each landmark while walking.
+- **Iteration 51 (28 Nov, committed with 52; Edit Mode tests 375/375; checked in Play from code): D78, the walkable town's touch-up.** A higher, wider walking camera that looks ahead; finding aids (rings, a bobbing "!", a dotted path to the next spot, barrier tape on locked spots, bigger signs named in Edit Mode, the hint on a kraft chip); the world closed off (a kerb, verge and hedge behind the walking area, three more shophouses at each end of the row, border fog, trees and grass from the purepoly forest pack, CC BY 4.0); in the menu town the four bins grouped under the recycling sign, the right-hand scooters removed and the paving grid completed. **For the developer:** play the town (walk to each end, the path, a locked spot), say whether the rings, signs and fog look right, and choose where the CC BY credit goes in the game.
 - **Iteration 50 (28 Nov, committed and pushed; Edit Mode tests 374/374; the developer played the town; the return from a level checked in Play from code): D76, the walkable town, and D77, the beta scope.** Journey opens the menu town as a screen: tap to walk, four spots with litter piles that lead into the levels and turn clean (messy → clean). New player figure and litter models (Blender, vertex-colour grime, game copies reduced to 180k triangles), the Diorama shader's See-through mode, `Editor/TownTool.cs`, AI Navigation package, 14 strings (Malay drafts). **For the developer:** play Journey from the menu (walk, the spot card, Level 1, back to the town), review the Malay, say how the litter and the figure look in the game.
 **As of 2026-11-23, after Iteration 48 (on the branch `renderer-universal`; Iterations 47–48 not committed; v1.7 committed and pushed on 4 Nov; Iterations 23–33 committed and pushed on 14 Nov; Iterations 34–43 committed on 21 Nov as `be8679e`, pushed by the developer). v1.8 is in progress: `NextUpdate.md` section 7. v1.4's steps 7–8 (builds, final logs) are on hold.**
 
@@ -2858,6 +2860,71 @@ day: the spot card's text inside the title plate, the "Clean up" label off centr
 save already cleans every spot (correct); `TownConfig` → Preview All Dirty shows it for testing. The player figure is a
 placeholder (ASSET_TRACKER ENC-10).
 
+#### Iteration 51: the walkable town's touch-up (2026-11-28, D78)
+
+**Why.** The developer: "Since we're making a walkable environment now, the main menu need major touch up." The menu
+town was built for the main menu's far shot; the walking camera showed it from close up: mostly floor, four spots that
+looked alike on one strip of pavement, signs reading "Label" in Edit Mode, and the world ending in a flat green plane
+behind the walking area and past the shophouse row. Claude proposed a beta-sized pass (camera, readable spots, closing
+the world, landmarks if time allows); the developer: "Yes, start". During the work the developer added: "Use fog to close
+the world border. Also, the 4 coloured bin should be grouped together instead of seperated. The motorcycle at the right
+side should be removed", then the paving's missing cross lines ("Should it be fixed or remove the vertical strip?":
+Claude recommended fixing it), then "There's also asset from free-low-poly-forest folder that look suitable".
+
+**Built.** (1) Camera: `TownConfig` → Camera Offset (-4, 12, 15), new Aim Offset (0, 0.5, -4.5) (the camera looks a few
+metres ahead of the player), field of view 30. (2) Finding aids (`TownSpotView`, new `TownPathView`,
+`TownRules.NextSpot`): a dashed ring round each spot (pulsing green while open and dirty, grey while locked, gone when
+clean), the "!" bobbing, a dotted green path along the NavMesh to the next spot to clean, cones and barrier tape round a
+locked spot, signposts 1.7× with the Malay name saved in Edit Mode; shown only on the town screen. The hint sits on a
+kraft chip. (3) The world closed off: `BlenderSource/Town/build_town_walk.py` → `Town_Walk.blend` →
+`Art/Models/Town/Town_Walk.fbx`: three more shophouse units at each end of the row (two objects, so only the end in view
+is drawn), a kerb, a grass verge and a clipped Ixora hedge with gaps, bollards; the walking area now stops at the kerb.
+(4) Border fog: the Diorama shader fades everything past a line round the town into its haze colour (two global values;
+off by default, so the levels and the menu's own shots are unchanged); `TownBorderFog` on the town rig fades it in when
+the town screen opens. (5) Trees at both street ends (in the fog) and grass clumps in the hedge's gaps, from "Free Low
+Poly Forest" by purepoly (CC BY 4.0): six meshes, the palette texture baked into vertex colours. (6) Menu town
+(`BlenderSource/Dioramas/menu_walk_fixes.py`): the four bins in one row under the recycling sign (Paper, Plastic &
+Metal, Glass, General Waste), the drop-off pile and bicycle moved aside, the three right-hand scooters deleted, the
+paving's lines stopped at the pavement's edge and five more cross lines (2 × 1.2 m slabs throughout); the Recycling
+Corner spot moved 0.7 m forward with its sign on the right. (7) `TownTool`: Add finding aids, Place walk models (both safe
+to run again; Build runs them too).
+
+**Triangles.** Town_Walk: row ends 21.6k each, edge 18.5k, trees 10k each end, grass 20k, tape 2k per locked spot. Not
+measured on a phone yet.
+
+**Tests.** Edit Mode 375/375 (new: `TownTests.PathPointsToTheFirstOpenDirtySpotInPlayOrder`). Checked in Play from code
+(English): the main menu shows no rings, markers, path or fog; the town screen shows them by the save (Community Yard
+open and pulsing, Recycling Corner locked with its tape, the cleaned spots plain), the path to Community Yard, the fog at
+the street's end, the grouped bins. Not seen: a real tap walk, a phone, the Malay text on the signs in Play.
+
+**Not done.** Landmarks at the spots (a bus shelter, a house front, a community hall canopy, a recycling cage) were in
+the plan "as time allows" and wait for the developer. The CC BY credit needs a place in the game (there is no credits
+screen) and in the report.
+
+#### Iteration 52: a landmark at each town spot (2026-11-28, D78)
+
+**Why.** The developer, after Iteration 51: "Landmarks next". The four spots still read alike from the walking camera;
+each now has a landmark that says what its card says.
+
+**Built** (`BlenderSource/Town/build_town_walk.py` → `add_landmarks()`, exported in `Town_Walk.fbx` as one object each):
+- **Campus Bus Stop** (`Landmark_BusStop`, 0.8k triangles): a steel bus shelter at the kerb behind the spot, its bench
+  facing the road, a recycling poster (the four bins' colours) on the back panel the camera sees, a blue bus-stop sign
+  with a white bus.
+- **The House** (`Landmark_Home`, 1.4k): shophouse unit 2 lived in as a home: a wooden double door with a white grille
+  gate in front of its shutter, slippers on a doormat, a shoe rack, a laundry rack (ampaian) with clothes. Its signpost
+  moved forward onto the open pavement: at its old place the shop awnings hid the 1.7× board.
+- **Community Yard** (`Landmark_Khemah`, 7.1k, mostly the chairs): a white gotong-royong canopy (khemah) with a blue and
+  white valance, a folding table with a drinks cooler, bottles and a box of gloves, three plastic chairs.
+- **Recycling Corner** (`Landmark_Cage`, 1.3k): a green wire drop-off cage round the cardboard and bottle crate beside the
+  grouped bins, with a sign board in the four bins' colours.
+
+Each landmark is an obstacle on the walking area (`TownTool` → Place walk models gives each `Landmark_*` its own
+NavMeshModifier); every spot's stand point is still reachable from the start (path check from code: all complete).
+
+**Tests.** Edit Mode 375/375. Checked in Play from code from the walking camera (all four landmarks) and in Edit Mode
+(the House's sign). The developer's save now has Level 3 finished with 0 stars (played during the session), so the
+Recycling Corner shows open and Community Yard dirty, as the rules say. Not seen: a phone, the developer's own look.
+
 #### Iteration N: <title> (YYYY-MM-DD)
 - **Goal:**
 - **Built:**
@@ -3397,6 +3464,7 @@ Decided where Chapter 3 is silent:
 | D72 | **The cardboard UI (v1.9 look)** (the developer's pick from the Figma directions L–V, 23 Nov 2026: "I want UI that look mature, because this game target audience is for 18 years old and above", "I want an intuitive UI like v1.8 UI mockup recycled cardboard", then "V · Kotak Stensil" and "move the title down a bit since it's overlapping with the top right button"; ARCS: **Relevance**, familiarity (recycled cardboard for a recycling game, a grown-up look for adults), and **Attention**). Replaces the pixel look of D68 on every screen: kraft-cardboard panels and buttons with a dark edge and a dashed cut line, like a shipping box; titles printed in a stencil face (Saira Stencil One) on cardboard plates, everything else in Archivo with capital button labels; green = go (Play, Resume, Next), blue = again or learn (Retry, Restart, How to Play), red = stop (End Game, Clear leaderboard), kraft for everything else; the HUD's score, timer and level on small kraft chips; the main menu's title moved down, clear of the icon buttons. The chalkboard skill check (D68) stays, with the new fonts. **Then (Iteration 49):** the Recycling Guide as in the mockup: one bin per tab, locked cards a blank circle and "?", the details in a pop-up card with a description and an editable developer's note for every item, no count line; every Back button a small arrow button | 2026-11-23 |
 | D76 | **The walkable town** (the developer, 28 Nov 2026: "I want an area where player can walk though... like habbo hotel, tap to move", "Not fps or thirdperson"; ARCS: **Attention**, inquiry, and **Satisfaction**, a town that visibly gets cleaner). Play → Journey opens the menu's 3D town as a screen; a fixed three-quarter camera follows a player figure who walks where the player taps (NavMesh); four spots with litter piles lead into Level 1–3 and Challenge; a spot turns clean when its level is finished with at least 1 star (messy → clean, the developer's choice, after the name recreō, "restore"); a later spot opens when the previous level is finished; Results lead back to the town | 2026-11-28 |
 | D77 | **The beta scope** (the developer, 28 Nov 2026, beta on Friday 4 Dec): the walkable town, the level dioramas drawn live with 3D bins (phase B3), the supervisor's batch contamination with a Results verdict and mistakes list, How to Play pages, the 30/60 fps setting (D73), Windows and Android builds (Web dropped, as in report v14); items as 3D objects (B4), 3D inspect, the tutorial level and new levels after the beta; dropped: "when in doubt, use General", a fine joke, RM values | 2026-11-28 |
+| D78 | **The walkable town's touch-up** (the developer, 28 Nov 2026: "the main menu need major touch up", "Use fog to close the world border", "the 4 coloured bin should be grouped together", "The motorcycle at the right side should be removed", the forest pack "look suitable"; ARCS: **Attention**, a town worth looking at up close, and **Relevance**, the four Malaysian bins together as one recycling station). A higher camera that looks ahead; finding aids on the town screen only (rings, "!", a path to the next spot, tape round locked spots, bigger named signs); the world closed by a kerb, verge and hedge, longer shophouse row, border fog and trees; the menu town's bins grouped under the recycling sign, the right-hand scooters removed, the paving grid completed; trees and grass from "Free Low Poly Forest" by purepoly (CC BY 4.0, credit needed) | 2026-11-28 |
 | D36 | The Level 2 results fact is now "an estimated 38,427 tonnes of solid waste a day, about 1.17 kg per person" (MIDA, 2021), to match Chapter 2 §2.1.2 of the refined report. It replaces the 11 October "about 39,000 tonnes" (Zainal, 2024). The Levels 1 and 3 facts already match the report | 2026-10-22 |
 
 No open design decisions. The item counts and time limits (6 / 12 / 18, 45 / 60 / 80 s), and the items at once

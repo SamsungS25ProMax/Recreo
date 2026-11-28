@@ -61,6 +61,23 @@ namespace Recreo.Tests
         }
 
         [Test]
+        public void PathPointsToTheFirstOpenDirtySpotInPlayOrder()
+        {
+            SpotState S(bool unlocked, bool cleaned) => new(unlocked, cleaned, cleaned, 0);
+            Assert.That(TownRules.NextSpot(new[] { S(true, false), S(false, false), S(false, false), S(false, false) }), Is.EqualTo(0),
+                "a new device: Level 1");
+            Assert.That(TownRules.NextSpot(new[] { S(true, true), S(true, false), S(false, false), S(false, false) }), Is.EqualTo(1),
+                "Level 1 clean: Level 2");
+            Assert.That(TownRules.NextSpot(new[] { S(true, false), S(true, true), S(true, false), S(false, false) }), Is.EqualTo(0),
+                "Level 1 finished without a star stays first");
+            Assert.That(TownRules.NextSpot(new[] { S(true, true), S(true, true), S(true, true), S(true, false) }), Is.EqualTo(3),
+                "the recycling corner last");
+            Assert.That(TownRules.NextSpot(new[] { S(true, true), S(true, true), S(true, true), S(true, true) }), Is.EqualTo(-1),
+                "all clean: no path");
+            Assert.That(TownRules.NextSpot(null), Is.EqualTo(-1));
+        }
+
+        [Test]
         public void RouteStartsTheLevelASpotAskedFor()
         {
             var route = new JourneyRoute();

@@ -72,6 +72,17 @@ implemented", "I want an area where player can walk though ... tap to move", the
    Blender 5.3; the developer runs **4.4.3**, so check API calls (Poly Pizza is off in the Blender MCP; Poly Haven and
    Sketchfab are on).
 
+**Done later on 28 Nov (Iteration 51, D78, committed with Iteration 52 on 28 Nov, not pushed; 375/375 tests; checked in Play from code): the walkable
+town's touch-up.** Higher walking camera that looks ahead; finding aids on the town screen (rings, bobbing "!", a path
+to the next spot, tape round locked spots, bigger signs named in Edit Mode, the hint on a chip); the world closed off
+(kerb, verge, hedge, three more shophouses at each end, **border fog**, purepoly trees and grass, CC BY 4.0); the menu
+town's four bins grouped under the recycling sign, the right-hand scooters removed, the paving grid completed. Details:
+`DEVELOPMENT_LOG.md` Iteration 51. **Then Iteration 52 (same day, committed with 51, not pushed): a landmark at each spot** (bus
+shelter, a shophouse dressed as a home, a gotong-royong khemah, a recycling drop-off cage; `build_town_walk.py` →
+`add_landmarks()`). **Open:** a place in the game for the CC BY credit (there is no credits screen); the developer's own
+play-test of all of it; then the week plan below from item 2 (black bin lids, B3, contamination, ...). The paragraph below is the state before
+Iteration 51.
+
 **First thing in the next session (the developer, 28 Nov): fix the diorama before anything else.** Ask the developer what to change (they will show screenshots); they played the town on 28 Nov and saw it from the new walking camera, which shows the menu town far closer than it was built for (it was made for the far main-menu shot). **The player figure is a placeholder** (`PH_Character_Player.fbx`, ASSET_TRACKER ENC-10).
 
 **Fixed after the developer's play test on 28 Nov:** the spot card's text sat inside the title plate (the plate lines its children up in a row), now under it in Archivo; the town looked clean because the developer's save already has all three levels and a Challenge score (stars 9/9), which is correct, so `TownConfig` → **Preview All Dirty** (testing only, leave off in builds) shows every spot dirty and open. Then (the developer's second test): the card's "Clean up" label is centred; Results for a level entered from the town show only **Ke Bandar / To Town** and Retry (no Menu button, which had taken the developer to the main menu and cleared the route); coming back opens the town **at once** (`MenuScreens.ShowNow`, no flight from the main menu's shot). Checked in Play from code: the return lands on the town. **Committed and pushed on 28 Nov 2026** (see `git log`); `Props_Town.blend` is saved compressed (43 MB; uncompressed it was 132 MB, over GitHub's 100 MB limit: keep `compress=True` when saving it).
@@ -99,7 +110,7 @@ safety check blocks snippets that write files (leave it on; use `capture_scene_v
 behind Unity's "save scene?" dialog: save the scene first. Importing the big FBX takes a while; wait for
 `prepare_editor` to report ready.
 
-**Left out of the commit on purpose:** `Assets/Settings/UniversalRP.asset` and `UniversalRenderPipelineGlobalSettings.asset` (Unity's own changes from the Android switch) and `Assets/ThirdParty/free-low-poly-forest/` (the developer's download, not used yet; it needs a LICENSE and SOURCE.md before it goes in).
+**Left out of the commits on purpose:** `Assets/Settings/UniversalRP.asset` and `UniversalRenderPipelineGlobalSettings.asset` (Unity's own changes from the Android switch) and the four TextMeshPro font assets in `Art/Fonts/` (their dynamic glyph atlases grow by themselves whenever new text is drawn; Unity refills them on any machine). `Assets/ThirdParty/free-low-poly-forest/` went in with Iterations 51–52 (it is used now, with its LICENSE and SOURCE.md).
 
 ---
 

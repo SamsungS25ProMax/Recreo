@@ -57,5 +57,15 @@ namespace Recreo.Town
             var played = challengeBest > 0;
             return new SpotState(unlocked, played, played, 0);
         }
+
+        /// The spot the town's path points to (28 Nov 2026, Iteration 51): the first one, in play order (Level 1, 2, 3, then the
+        /// recycling corner), that is open and still dirty. -1 when every open spot is clean.
+        public static int NextSpot(System.Collections.Generic.IReadOnlyList<SpotState> inPlayOrder)
+        {
+            if (inPlayOrder == null) return -1;
+            for (var i = 0; i < inPlayOrder.Count; i++)
+                if (inPlayOrder[i].Unlocked && !inPlayOrder[i].Cleaned) return i;
+            return -1;
+        }
     }
 }

@@ -13,6 +13,8 @@
 // - See-through (_Clear on, 28 Nov 2026, the walkable town): the vertex colour's alpha is the opacity (clear plastic cups,
 //   tea, the tied tea bag). Off by default, so every existing material is unchanged; DIO_Clear turns it on together with
 //   alpha blending, no depth writing and the Transparent queue (set on the material, see _SrcBlend/_DstBlend/_ZWrite).
+// - Border fog (28 Nov 2026, the walkable town): past a line round the town everything fades into the haze colour
+//   (BorderFog below; off unless the town screen's TownBorderFog turns it on).
 // It is separate from the item shaders, so its haze and wind never touch the items and bins. Every value is on the
 // saved materials in Art/Materials/Dioramas/ (Edit Mode shows the real look).
 Shader "Recreo/3D/Diorama"
@@ -85,6 +87,21 @@ Shader "Recreo/3D/Diorama"
             half _Unlit;
             half _Clear;
         CBUFFER_END
+
+        // The walkable town's border fog (28 Nov 2026, Iteration 51): past a line round the town, surfaces fade into the
+        // haze colour wherever the camera is, so the world ends in fog instead of an edge. Two globals, set by
+        // TownBorderFog (MainMenu scene) while the town screen is open; zero everywhere else (strength 0 = off), so the
+        // levels and the main menu's own shots are unchanged. Kept outside UnityPerMaterial (SRP Batcher safe).
+        float4 _TownFogBox;      // x: the town's centre along the street (world x); y: half the clear length (m);
+                                 // z: the clear area's near edge (world z; the camera side); w: unused
+        float4 _TownFogParams;   // x: metres over which the fog thickens; y: strength (0 = off)
+
+        half BorderFog(float3 positionWS)
+        {
+            if (_TownFogParams.y <= 0.0) return 0.0;
+            float outside = max(abs(positionWS.x - _TownFogBox.x) - _TownFogBox.y, positionWS.z - _TownFogBox.z);
+            return saturate(outside / max(0.5, _TownFogParams.x)) * _TownFogParams.y;
+        }
 
         // The wind: a slow sway of the whole plant plus a quicker flutter, more towards the top.
         float3 Sway(float3 positionOS, float3 positionWS)
@@ -176,6 +193,7 @@ Shader "Recreo/3D/Diorama"
                 // Haze with distance.
                 float distance = length(input.positionWS - GetCameraPositionWS());
                 half haze = saturate((distance - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
+                haze = max(haze, BorderFog(input.positionWS));
                 colour = lerp(colour, _HazeColor.rgb, haze);
                 half alpha = _Clear > 0.5 ? input.color.a * _BaseColor.a : 1.0;
                 return half4(colour, alpha);
@@ -231,6 +249,7 @@ Shader "Recreo/3D/Diorama"
                 // The ink fades into the haze with distance, like the surfaces.
                 float distance = length(input.positionWS - GetCameraPositionWS());
                 half haze = saturate((distance - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
+                haze = max(haze, BorderFog(input.positionWS));
                 return half4(lerp(_OutlineColor.rgb, _HazeColor.rgb, haze), 1.0);
             }
             ENDHLSL

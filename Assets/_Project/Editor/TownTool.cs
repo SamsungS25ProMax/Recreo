@@ -35,14 +35,21 @@ namespace Recreo.EditorTools
             public int level;
             public Vector3 pos;      // local to the town rig (metres; the street runs along x, the camera looks along -z)
             public float yaw;
+            public Vector3? signAt;  // the signpost, local to the spot (default 1.5, 0, -1.4: left of the pile on screen)
         }
 
         static readonly SpotDef[] Spots =
         {
             new() { name = "Spot_Campus", mess = "Mess_Campus", key = TextKeys.TownSpotCampus, level = 1, pos = new Vector3(-11f, 0.2f, 8f), yaw = 20f },
-            new() { name = "Spot_Kitchen", mess = "Mess_Kitchen", key = TextKeys.TownSpotKitchen, level = 2, pos = new Vector3(4.5f, 0.2f, -5.6f), yaw = 160f },
+            // its signpost on the open pavement in front (28 Nov 2026, Iteration 52): at the usual place it stood under the
+            // shop awnings, which hid the (1.7x) board
+            new() { name = "Spot_Kitchen", mess = "Mess_Kitchen", key = TextKeys.TownSpotKitchen, level = 2, pos = new Vector3(4.5f, 0.2f, -5.6f), yaw = 160f,
+                    signAt = new Vector3(1.6f, 0f, 0.6f) },
             new() { name = "Spot_GotongRoyong", mess = "Mess_GotongRoyong", key = TextKeys.TownSpotGotongRoyong, level = 3, pos = new Vector3(11f, 0.2f, 9f), yaw = 250f },
-            new() { name = "Spot_Challenge", mess = "Mess_Challenge", key = TextKeys.TownSpotChallenge, level = 0, pos = new Vector3(-2.2f, 0.2f, 6.2f), yaw = 300f },
+            // 28 Nov 2026 (Iteration 51): in front of the four bins, now grouped under the recycling sign; its signpost on
+            // the right, so it doesn't hide the glass and general waste bins
+            new() { name = "Spot_Challenge", mess = "Mess_Challenge", key = TextKeys.TownSpotChallenge, level = 0, pos = new Vector3(-2.2f, 0.2f, 6.9f), yaw = 300f,
+                    signAt = new Vector3(-2.4f, 0f, -0.5f) },
         };
 
         [MenuItem("Recreo/Tools/Town/Build town in MainMenu (open scene)")]
@@ -134,6 +141,8 @@ namespace Recreo.EditorTools
             if (menuInstaller != null)
                 Set(menuInstaller, "dioramas", AssetDatabase.LoadAssetAtPath<DioramaConfig>("Assets/_Project/Data/Config/DioramaConfig.asset"));
             screenRoot.SetActive(false);
+            AddFindingAids(false);   // rings, bigger signs and marker, sign names, the path (Iteration 51)
+            PlaceWalkModels(false);  // the row's ends, the back edge, the locked spots' tape; rebakes the walking area
 
             var scene = rig.scene;
             EditorSceneManager.MarkSceneDirty(scene);
@@ -194,11 +203,12 @@ namespace Recreo.EditorTools
             mess.transform.localRotation = Quaternion.Euler(0f, d.yaw, 0f) * mess.transform.localRotation;
             var sign = CopyPart(props, "Spot_Sign", root.transform, solid, clear, leaves, layer);
             sign.name = "Sign";
-            sign.transform.localPosition = new Vector3(1.5f, 0f, -1.4f);
+            var signAt = d.signAt ?? new Vector3(1.5f, 0f, -1.4f);
+            sign.transform.localPosition = signAt;
             // the board faces the camera (+z): flip the sign if it was imported facing away
             var front = sign.GetComponent<Renderer>().bounds.center - sign.transform.position;
             if (front.z < 0f) sign.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * sign.transform.localRotation;
-            var label = Text3D("Label", sign.transform.parent, root.transform.position + new Vector3(1.5f, 1.42f, -1.4f + 0.085f),
+            var label = Text3D("Label", sign.transform.parent, root.transform.position + signAt + new Vector3(0f, 1.42f, 0.085f),
                 font, new Vector2(0.82f, 0.34f), 1.6f, new Color32(0x2f, 0x2a, 0x24, 0xff), layer);
             label.transform.SetParent(sign.transform, true);
             var marker = Text3D("Marker", root.transform, root.transform.position + new Vector3(0f, 1.9f, 0f), font,
@@ -207,8 +217,9 @@ namespace Recreo.EditorTools
             var stand = New("StandPoint", root.transform, new Vector3(0f, 0f, 2f), layer);
             var tap = root.AddComponent<BoxCollider>();
             tap.isTrigger = true;
-            tap.center = new Vector3(0.4f, 0.9f, -0.3f);
-            tap.size = new Vector3(3.6f, 1.9f, 3.4f);
+            // the tap area covers the pile and the signpost (0.4 and 3.6 m wide with the sign at its usual x 1.5)
+            tap.center = new Vector3(signAt.x * 0.27f, 0.9f, -0.3f);
+            tap.size = new Vector3(3.6f + Mathf.Max(0f, Mathf.Abs(signAt.x) - 1.5f), 1.9f, 3.4f);
 
             var view = root.AddComponent<TownSpotView>();
             var so = new SerializedObject(view);
@@ -373,6 +384,315 @@ namespace Recreo.EditorTools
             e.FindPropertyRelative("ui").objectReferenceValue = ui;
             e.FindPropertyRelative("shot").objectReferenceValue = shot;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ------------------------------------------------------------------ finding aids (Iteration 51, 28 Nov 2026)
+        const string RingMeshPath = "Assets/_Project/Art/Models/Town/Mesh_SpotRing.asset";
+        const string DotTexturePath = "Assets/_Project/Art/Models/Town/TOWN_PathDot.png";
+        const string TownMatDir = "Assets/_Project/Art/Materials/Town/";
+        const float SignScale = 1.7f;
+
+        [MenuItem("Recreo/Tools/Town/Add finding aids (rings, path, sign names)")]
+        public static void AddFindingAidsFromMenu() => Debug.Log(AddFindingAids(true));
+
+        /// Adds (or updates, safe to run again) what makes the spots easy to find from the walking camera: a dashed ring
+        /// on the ground round each spot, a bigger "!" marker, each sign's Malay name saved in Edit Mode, and the dotted
+        /// path to the next spot (Town/NextPath, wired into TownInstaller).
+        public static string AddFindingAids(bool save)
+        {
+            var town = GameObject.Find("Dioramas/Diorama_Menu/Town");
+            if (town == null) return "Open the MainMenu scene first (Dioramas/Diorama_Menu/Town missing).";
+            var layer = LayerMask.NameToLayer("Diorama3D");
+            var ringMesh = RingMesh();
+            var ringMat = UnlitMaterial("TOWN_SpotRing", null, new Color(0.33f, 0.86f, 0.50f, 0.9f));   // TownSpotView's Ring Open
+            var props = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFbx);
+            var dots = AssetDatabase.LoadAssetAtPath<Texture2D>(DotTexturePath);
+            var dotMat = UnlitMaterial("TOWN_PathDots", dots, new Color(0.22f, 0.72f, 0.40f, 1f));   // the ring's green, a shade darker
+            var malay = AssetDatabase.LoadAssetAtPath<Recreo.Core.StringTable>("Assets/_Project/Data/Localization/StringTable_ms.asset");
+            var names = malay != null ? malay.ToDictionary() : new System.Collections.Generic.Dictionary<string, string>();
+
+            var spots = town.GetComponentsInChildren<TownSpotView>(true);
+            foreach (var view in spots)
+            {
+                var ringGo = Child(view.transform, "Ring", layer);
+                ringGo.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+                ringGo.transform.localRotation = Quaternion.identity;
+                var filter = Comp<MeshFilter>(ringGo);
+                filter.sharedMesh = ringMesh;
+                var renderer = Comp<MeshRenderer>(ringGo);
+                renderer.sharedMaterial = ringMat;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                if (ringGo.GetComponent<NavMeshModifier>() == null) ringGo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                Set(view, "ring", renderer);
+
+                var marker = view.transform.Find("Marker");
+                if (marker != null)
+                {
+                    marker.localPosition = new Vector3(0f, 2.5f, 0f);
+                    marker.localScale = Vector3.one * 1.8f;
+                }
+                // the signpost 1.7 times its first size, so its name reads from the higher walking camera
+                var sign = view.transform.Find("Sign");
+                var signSource = props != null ? props.transform.Find("Spot_Sign") : null;
+                if (sign != null && signSource != null) sign.localScale = signSource.localScale * SignScale;
+                var so = new SerializedObject(view);
+                var key = so.FindProperty("nameKey").stringValue;
+                if (so.FindProperty("signLabel").objectReferenceValue is TMP_Text label && names.TryGetValue(key, out var name))
+                {
+                    label.text = name;
+                    EditorUtility.SetDirty(label);
+                }
+            }
+
+            var pathGo = Child(town.transform, "NextPath", layer);
+            pathGo.transform.localPosition = Vector3.zero;
+            pathGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // TransformZ alignment: the line lies flat, facing up
+            var line = Comp<LineRenderer>(pathGo);
+            line.useWorldSpace = true;
+            line.alignment = LineAlignment.TransformZ;
+            line.textureMode = LineTextureMode.Tile;
+            line.widthMultiplier = 0.42f;
+            line.textureScale = new Vector2(1.2f, 1f);
+            line.numCornerVertices = 3;
+            line.numCapVertices = 0;
+            line.sharedMaterial = dotMat;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.positionCount = 0;
+            line.enabled = false;
+            if (pathGo.GetComponent<NavMeshModifier>() == null) pathGo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            var pathView = Comp<TownPathView>(pathGo);
+            Set(pathView, "line", line);
+            var installer = Object.FindFirstObjectByType<TownInstaller>(FindObjectsInactive.Include);
+            if (installer != null) Set(installer, "path", pathView);
+            // the fog that closes the world's border while the town screen is open
+            var fog = Comp<TownBorderFog>(town);
+            if (installer != null) Set(installer, "borderFog", fog);
+
+            // the hint on a kraft card chip (like the HUD's labels), so it reads over the hedge at the bottom
+            var hud = Object.FindFirstObjectByType<TownHudView>(FindObjectsInactive.Include);
+            var hint = hud != null ? hud.transform.Find("Hint") as RectTransform : null;
+            var card = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UI/Px_Card.png");
+            if (hint != null)
+            {
+                var chip = new GameObject("HintChip", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image),
+                    typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+                chip.layer = hint.gameObject.layer;
+                var rt = (RectTransform)chip.transform;
+                rt.SetParent(hint.parent, false);
+                rt.SetSiblingIndex(hint.GetSiblingIndex());
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+                rt.pivot = new Vector2(0.5f, 0f);
+                rt.anchoredPosition = new Vector2(0f, 34f);
+                var image = chip.GetComponent<Image>();
+                image.sprite = card;
+                image.type = Image.Type.Tiled;
+                image.pixelsPerUnitMultiplier = 1f;
+                image.raycastTarget = false;
+                var layout = chip.GetComponent<HorizontalLayoutGroup>();
+                layout.padding = new RectOffset(34, 34, 12, 14);
+                layout.childAlignment = TextAnchor.MiddleCenter;
+                layout.childControlWidth = layout.childControlHeight = true;
+                layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+                var fit = chip.GetComponent<ContentSizeFitter>();
+                fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                hint.SetParent(rt, false);
+                if (hint.TryGetComponent<TMP_Text>(out var hintText))
+                {
+                    hintText.textWrappingMode = TextWrappingModes.NoWrap;
+                    hintText.raycastTarget = false;
+                    hintText.fontSize = 40f;
+                }
+            }
+
+            if (save)
+            {
+                EditorSceneManager.MarkSceneDirty(town.scene);
+                EditorSceneManager.SaveScene(town.scene);
+            }
+            return $"Finding aids: {spots.Length} rings, sign names, NextPath{(installer != null ? " (wired)" : " (no TownInstaller found)")}" +
+                   (save ? "; scene saved." : ".");
+        }
+
+        static T Comp<T>(GameObject go) where T : Component
+        {
+            var c = go.GetComponent<T>();
+            if (c == null) c = go.AddComponent<T>();   // explicit check: Unity objects must not use ?? (fake null)
+            return c;
+        }
+
+        static GameObject Child(Transform parent, string name, int layer)
+        {
+            var t = parent.Find(name);
+            if (t != null) return t.gameObject;
+            var go = New(name, parent, Vector3.zero, layer);
+            return go;
+        }
+
+        /// A flat dashed ring (20 dashes, 1.4-1.82 m radius) lying on the ground, saved as a mesh asset.
+        static Mesh RingMesh()
+        {
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(RingMeshPath);
+            var create = mesh == null;
+            if (create) mesh = new Mesh { name = "Mesh_SpotRing" };
+            const int dashes = 20, steps = 4;
+            const float inner = 1.4f, outer = 1.82f, fill = 0.62f;
+            var verts = new System.Collections.Generic.List<Vector3>();
+            var tris = new System.Collections.Generic.List<int>();
+            for (var d = 0; d < dashes; d++)
+            {
+                var a0 = d * Mathf.PI * 2f / dashes;
+                var a1 = a0 + Mathf.PI * 2f / dashes * fill;
+                var start = verts.Count;
+                for (var s = 0; s <= steps; s++)
+                {
+                    var a = Mathf.Lerp(a0, a1, s / (float)steps);
+                    var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    verts.Add(dir * inner);
+                    verts.Add(dir * outer);
+                }
+                for (var s = 0; s < steps; s++)
+                {
+                    var i = start + s * 2;
+                    tris.AddRange(new[] { i, i + 2, i + 1, i + 1, i + 2, i + 3 });
+                }
+            }
+            mesh.Clear();
+            mesh.SetVertices(verts);
+            mesh.SetTriangles(tris, 0);
+            mesh.SetNormals(Enumerable.Repeat(Vector3.up, verts.Count).ToList());
+            mesh.RecalculateBounds();
+            if (create) AssetDatabase.CreateAsset(mesh, RingMeshPath);
+            else EditorUtility.SetDirty(mesh);
+            AssetDatabase.SaveAssets();
+            return mesh;
+        }
+
+        /// A URP Unlit, transparent, two-sided material in Art/Materials/Town (created once, then updated).
+        static Material UnlitMaterial(string name, Texture2D texture, Color color)
+        {
+            Directory.CreateDirectory(TownMatDir);
+            var path = TownMatDir + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name };
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetColor("_BaseColor", color);
+            if (texture != null) m.SetTexture("_BaseMap", texture);
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssets();
+            return m;
+        }
+
+        // ------------------------------------------------------------------ the walk models (Iteration 51, 28 Nov 2026)
+        const string WalkFbx = "Assets/_Project/Art/Models/Town/Town_Walk.fbx";
+
+        [MenuItem("Recreo/Tools/Town/Place walk models (row ends, edge, tape) and rebake")]
+        public static void PlaceWalkModelsFromMenu() => Debug.Log(PlaceWalkModels(true));
+
+        /// Places Town_Walk.fbx (BlenderSource/Town/build_town_walk.py) on the menu town: the shophouse row's two new ends
+        /// and the near pavement's back edge (kerb, verge, hedge, lamps), with the menu town's own materials; puts a copy
+        /// of its barrier tape under each spot (TownSpotView → Locked Mark, saved hidden); limits the walking area to the
+        /// pavement (it stops at the kerb, z 13) and rebakes it. Safe to run again.
+        public static string PlaceWalkModels(bool save)
+        {
+            var rig = GameObject.Find("Dioramas/Diorama_Menu");
+            var town = rig != null ? rig.transform.Find("Town") : null;
+            if (town == null) return "Open the MainMenu scene first (Dioramas/Diorama_Menu/Town missing).";
+            var layer = LayerMask.NameToLayer("Diorama3D");
+            var solid = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "DIO_Solid.mat");
+            var leaves = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "DIO_Leaves.mat");
+            var clear = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "DIO_Clear.mat");
+
+            // 1. the menu town's materials, by name (as Diorama_Menu.fbx does)
+            var importer = AssetImporter.GetAtPath(WalkFbx) as ModelImporter;
+            if (importer == null) return "Town_Walk.fbx missing: run build_town_walk.py's export_walk() in Blender.";
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            foreach (var n in new[] { "DIO_Solid", "DIO_Foliage", "DIO_Glow", "DIO_Grass" })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(MatDir + n + ".mat");
+                if (m != null) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), n), m);
+            }
+            importer.SaveAndReimport();
+
+            // 2. the model, at the rig's origin like the menu town's own FBX
+            var old = rig.transform.Find("Town_Walk");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(WalkFbx);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, rig.transform);
+            inst.name = "Town_Walk";
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localRotation = Quaternion.identity;
+            inst.transform.localScale = Vector3.one;
+            SetLayer(inst, layer);
+            var source = inst.transform.Find("Spot_Tape");
+            if (source != null) source.gameObject.SetActive(false);   // the copies under the spots are the ones used
+            var keepOut = Comp<NavMeshModifier>(inst);
+            keepOut.ignoreFromBuild = true;
+            // the landmarks (Iteration 52) stand on the walking area: each is an obstacle (its own modifier overrides
+            // the model's "ignore"), so the player walks round the bus shelter, the khemah and the cage
+            var landmarks = 0;
+            foreach (Transform child in inst.transform)
+            {
+                if (!child.name.StartsWith("Landmark_")) continue;
+                Comp<NavMeshModifier>(child.gameObject).ignoreFromBuild = false;
+                landmarks++;
+            }
+
+            // 3. a tape under each spot, shown while the spot is locked
+            var views = town.GetComponentsInChildren<TownSpotView>(true);
+            foreach (var view in views)
+            {
+                var oldTape = view.transform.Find("Tape");
+                if (oldTape != null) Object.DestroyImmediate(oldTape.gameObject);
+                var tape = CopyPart(model, "Spot_Tape", view.transform, solid, clear, leaves, layer);
+                tape.name = "Tape";
+                tape.transform.localPosition = Vector3.zero;
+                Comp<NavMeshModifier>(tape).ignoreFromBuild = true;
+                tape.SetActive(false);
+                Set(view, "lockedMark", tape);
+            }
+
+            // 4. the walking area stops at the kerb (z 13): the hedge and verge behind it are not walkable
+            var walk = town.Find("TownWalk");
+            var floor = town.Find("TapFloor");
+            if (floor != null && floor.TryGetComponent<BoxCollider>(out var box))
+            {
+                box.center = new Vector3(0f, 0.15f, 2.5f);
+                box.size = new Vector3(40f, 0.1f, 21f);
+            }
+            var triangles = 0;
+            if (walk != null && walk.TryGetComponent<NavMeshSurface>(out var surface))
+            {
+                surface.center = new Vector3(0f, 1f, 2.5f);
+                surface.size = new Vector3(40f, 4f, 21f);
+                surface.BuildNavMesh();
+                SaveNavMesh(surface);
+                triangles = NavMesh.CalculateTriangulation().indices.Length / 3;
+            }
+
+            if (save)
+            {
+                EditorSceneManager.MarkSceneDirty(rig.scene);
+                EditorSceneManager.SaveScene(rig.scene);
+            }
+            return $"Walk models placed: Town_Walk, {landmarks} landmarks, {views.Length} tapes, walking area rebaked ({triangles} triangles)" +
+                   (save ? "; scene saved." : ".");
         }
 
         // ------------------------------------------------------------------ assets
