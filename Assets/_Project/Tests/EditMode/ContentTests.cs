@@ -114,6 +114,22 @@ namespace Recreo.Tests
             }
         }
 
+        // D72 (23 Nov 2026): the Recycling Guide's pop-up shows every item's description; the developer's note is
+        // optional but must not exist in one language only; a locked card shows the "?" key.
+        [Test]
+        public void EveryItem_HasADescription_AndNotesExistInBoth()
+        {
+            var ms = Table("ms").ToDictionary();
+            var en = Table("en").ToDictionary();
+            foreach (var item in LoadAll<WasteItemData>(ItemsFolder))
+            {
+                AssertKeyInBothTables(TextKeys.ItemDescription(item));
+                Assert.AreEqual(ms.ContainsKey(TextKeys.ItemNote(item)), en.ContainsKey(TextKeys.ItemNote(item)),
+                    $"The note for '{item.Id}' exists in only one language.");
+            }
+            AssertKeyInBothTables(TextKeys.GuideLockedName);
+        }
+
         [Test]
         public void TrickyItems_AreTheTenLookAlikes()
         {
@@ -451,9 +467,9 @@ namespace Recreo.Tests
             StringAssert.Contains(ScriptGuid("DioramaMotion"), menu, "The main menu's diorama has no DioramaMotion.");
             foreach (var path in new[]
                      {
-                         "Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture",
-                         "Assets/_Project/Art/Materials/M_DioramaView.mat",
+                         // D71 B2: the town is drawn live (no RT_Diorama_Menu, no M_DioramaView in the menu scene).
                          "Assets/_Project/Art/PostProcessing/DioramaPost_Menu.asset",
+                         "Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset",
                          "Assets/_Project/Data/Config/DioramaConfig.asset",
                      })
             {
@@ -512,7 +528,8 @@ namespace Recreo.Tests
             var yaml = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
             var rigScript = AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets("t:MonoScript DioramaRig")
                 .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/DioramaRig.cs")));
-            Assert.AreEqual(3, Regex.Matches(yaml, rigScript).Count, "Gameplay needs one DioramaRig per level.");
+            // one per level, plus the tutorial's practice room (D81, SceneryView.practiceDiorama)
+            Assert.AreEqual(4, Regex.Matches(yaml, rigScript).Count, "Gameplay needs one DioramaRig per level and the practice room's.");
             var list = Regex.Match(yaml, @"levelDioramas:\s*\n((?:\s*- \{fileID: \d+\}\s*\n)+)");
             Assert.IsTrue(list.Success, "SceneryView.levelDioramas is empty.");
             Assert.AreEqual(3, Regex.Matches(list.Groups[1].Value, @"fileID: [1-9]\d*").Count,
@@ -531,22 +548,23 @@ namespace Recreo.Tests
             var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
             const string hint = " (Recreo → Tools → Rebuild diorama rigs with MainMenu open).";
             Assert.AreEqual(1, Regex.Matches(yaml, Guid("DioramaRig")).Count, "The menu scene needs exactly one town" + hint);
-            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture"),
-                yaml, "The menu scene doesn't use the town's picture" + hint);
+            StringAssert.Contains("drawsToScreen: 1", yaml, "The menu's town must be drawn straight to the screen (D71 B2)" + hint);
             StringAssert.Contains(Guid("MenuScreens"), yaml, "The menu scene has no MenuScreens" + hint);
             StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
-            Assert.AreEqual(5, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the five screens" + hint);
+            // five menu screens plus the walkable town's follow shot (Town/TownShot, 28 Nov 2026)
+            Assert.AreEqual(6, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the six screens" + hint);
             Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
                 "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
-            // The town picture must not be on a canvas that fades: at alpha 0 Unity stops drawing that whole canvas.
-            StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The town picture needs its own canvas behind the screens" + hint);
-            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            // The flat Background (shown only with dioramas off since D71 B2) must not be on a canvas that fades: at alpha 0
+            // Unity stops drawing that whole canvas.
+            StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The flat background needs its own canvas behind the screens" + hint);
+            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "Town" })
             {
                 StringAssert.Contains($"m_Name: Screen_{id}", yaml, $"Screen_{id} is missing" + hint);
                 StringAssert.Contains($"m_Name: {id}Canvas", yaml, $"{id}Canvas is missing from the menu scene.");
                 StringAssert.Contains($"m_Name: {id}Installer", yaml, $"{id}Installer is missing from the menu scene.");
             }
-            Assert.AreEqual(5, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count,
+            Assert.AreEqual(6, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count,
                 "Every screen's installer needs MenuScreens in its Screens slot" + hint);
             foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
             {
@@ -713,19 +731,35 @@ namespace Recreo.Tests
             foreach (var key in keys) AssertKeyInBothTables(key);
         }
 
-        // v1.8 pixel UI kit (direction H, 14 Nov 2026): the fonts, the bold weight and the restyled skill check overlay.
+        // The UI kit: since D72 (23 Nov 2026) the cardboard kit, direction V; until then the v1.8 pixel kit (D68). The
+        // fonts, the bold weight, nothing left on the pixel fonts, and the chalkboard skill check overlay (kept, D72).
         [Test]
-        public void PixelUiKit_FontsAndSkillCheckAreWired()
+        public void UiKit_FontsAndSkillCheckAreWired()
         {
-            var body = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PixelifySans SDF.asset");
-            var bold = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PixelifySans Bold SDF.asset");
-            var title = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PressStart2P SDF.asset");
-            Assert.IsNotNull(body, "PixelifySans SDF is missing (Recreo → Tools → UI kit → Create pixel font assets).");
-            Assert.IsNotNull(bold, "PixelifySans Bold SDF is missing.");
-            Assert.IsNotNull(title, "PressStart2P SDF is missing.");
+            const string fonts = "Assets/_Project/Art/Fonts/";
+            var body = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "Archivo Medium SDF.asset");
+            var bold = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "Archivo Bold SDF.asset");
+            var button = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "Archivo ExtraBold SDF.asset");
+            var title = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fonts + "SairaStencilOne SDF.asset");
+            Assert.IsNotNull(body, "Archivo Medium SDF is missing (Recreo → Tools → UI kit → Create font assets).");
+            Assert.IsNotNull(bold, "Archivo Bold SDF is missing.");
+            Assert.IsNotNull(button, "Archivo ExtraBold SDF is missing.");
+            Assert.IsNotNull(title, "SairaStencilOne SDF is missing.");
             var weight700 = new SerializedObject(body).FindProperty("m_FontWeightTable").GetArrayElementAtIndex(7)
                 .FindPropertyRelative("regularTypeface").objectReferenceValue;
-            Assert.AreSame(bold, weight700, "Pixelify Sans' bold text must use the real Bold face.");
+            Assert.AreSame(bold, weight700, "Archivo's bold text must use the real Bold face.");
+
+            // No scene or prefab may still point at the v1.8 pixel fonts (they are archived).
+            var files = Directory.GetFiles("Assets/_Project/Scenes", "*.unity")
+                .Concat(Directory.GetFiles("Assets/_Project/Prefabs", "*.prefab", SearchOption.AllDirectories));
+            foreach (var old in new[] { "PixelifySans SDF", "PixelifySans Bold SDF", "PressStart2P SDF" })
+            {
+                var guid = AssetDatabase.AssetPathToGUID(fonts + old + ".asset");
+                if (string.IsNullOrEmpty(guid)) continue; // archived: nothing can point at it
+                foreach (var file in files)
+                    StringAssert.DoesNotContain(guid, File.ReadAllText(file),
+                        $"{file} still uses {old} (Recreo → Tools → UI kit → Apply the cardboard look).");
+            }
 
             var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_SkillCheckPanel.prefab");
             Assert.IsNotNull(panel, "UI_SkillCheckPanel is missing.");
@@ -736,6 +770,130 @@ namespace Recreo.Tests
             Assert.IsNotNull(view.FindProperty("valueLabel").objectReferenceValue, "The ring's middle (valueLabel) is not wired.");
             var titleLabel = view.FindProperty("titleLabel").objectReferenceValue as UnityEngine.Component;
             Assert.IsTrue(titleLabel == null || !titleLabel.gameObject.activeSelf, "The \"Skill check!\" title must be saved off (shown only for a bin check).");
+        }
+
+        // D71 phase B2 (21 Nov 2026): the main menu draws its town live, straight to the screen, with the UI's camera
+        // stacked on top; the tilt-shift is Depth of Field and the four screens' blur and wash are a second Volume.
+        [Test]
+        public void MainMenu_DrawsItsTownLive_WithTheUiStackedOnTop()
+        {
+            const string hint = " (Recreo → Tools → Rebuild diorama rigs with MainMenu open).";
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains("drawsToScreen: 1", yaml, "The town's rig must draw to the screen" + hint);
+            StringAssert.Contains("m_CameraType: 1", yaml, "The Main Camera (the UI) must be an Overlay camera" + hint);
+            Assert.IsTrue(Regex.IsMatch(yaml, @"m_Cameras:\s*\r?\n\s*- \{fileID: [1-9]"),
+                "The town's camera must have the UI camera in its stack" + hint);
+            Assert.IsFalse(Regex.IsMatch(yaml, @"m_Name: Diorama\r?\n"), "The old town picture (Diorama RawImage) is still in the scene" + hint);
+            StringAssert.DoesNotContain(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/RenderTextures/RT_Diorama_Menu.renderTexture"),
+                yaml, "The menu's town no longer draws into RT_Diorama_Menu" + hint);
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset"),
+                yaml, "The calm Volume (DioramaCalm_Menu) is missing" + hint);
+            string[] Overrides(string path) => AssetDatabase.LoadAllAssetsAtPath(path).Where(o => o != null).Select(o => o.GetType().Name).ToArray();
+            CollectionAssert.Contains(Overrides("Assets/_Project/Art/PostProcessing/DioramaPost_Menu.asset"), "DepthOfField",
+                "The town's profile needs its Depth of Field (the tilt-shift)" + hint);
+            var calm = Overrides("Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset");
+            CollectionAssert.Contains(calm, "DepthOfField", "DioramaCalm_Menu needs a Depth of Field (the blur)" + hint);
+            CollectionAssert.Contains(calm, "ColorAdjustments", "DioramaCalm_Menu needs Color Adjustments (the wash)" + hint);
+        }
+
+        // D71 phase B0 (21 Nov 2026): every camera draws with a Universal Renderer. The main cameras use RendererMain
+        // (index 0, the default), which needs post-processing data for the menus' bloom; indexes 1 and 2 must stay
+        // where they are, because PlayFieldConfig and MenuLookTool.EnsureDioramaRenderer rely on them.
+        [Test]
+        public void Urp_MainCamerasUseTheUniversalRenderer_AndIndexesOneAndTwoStay()
+        {
+            var urp = AssetDatabase.LoadMainAssetAtPath("Assets/Settings/UniversalRP.asset");
+            Assert.IsNotNull(urp, "Assets/Settings/UniversalRP.asset is missing.");
+            var settings = new SerializedObject(urp);
+            Assert.AreEqual(0, settings.FindProperty("m_DefaultRendererIndex").intValue, "The default renderer must be index 0 (RendererMain).");
+            var list = settings.FindProperty("m_RendererDataList");
+            string[] expected = { "RendererMain", "Renderer3D", "RendererDiorama" };
+            Assert.AreEqual(expected.Length, list.arraySize, "The URP asset should list exactly three renderers.");
+            for (int i = 0; i < expected.Length; i++)
+            {
+                var data = list.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.IsNotNull(data, $"Renderer index {i} is empty.");
+                Assert.AreEqual(expected[i], data.name, $"Renderer index {i} should be {expected[i]}.");
+                Assert.AreEqual("UniversalRendererData", data.GetType().Name, $"{data.name} must be a Universal Renderer, not a 2D Renderer.");
+            }
+            var main = new SerializedObject(list.GetArrayElementAtIndex(0).objectReferenceValue);
+            Assert.IsNotNull(main.FindProperty("postProcessData").objectReferenceValue,
+                "RendererMain has no post-processing data, so the menus' bloom and colour adjustments would stop.");
+            Assert.AreEqual(1, PlayField().RendererIndex, "The item and bin cameras use renderer index 1 (Renderer3D).");
+            Assert.IsFalse(File.Exists("Assets/Settings/Renderer2D.asset"), "Renderer2D was archived in B0 (Archive/2026-11-21_renderer2d/).");
+        }
+
+        // D71 phase B0: the 2D Renderer's Global Light 2D did nothing under the Universal Renderer, so it was removed.
+        [Test]
+        public void BuildScenes_HaveNoLight2D()
+        {
+            const string light2DScriptGuid = "073797afb82c5a1438f328866b10b3f0"; // URP's Light2D.cs
+            Assert.IsNotEmpty(EditorBuildSettings.scenes, "No scenes in Build Settings.");
+            foreach (var scene in EditorBuildSettings.scenes)
+                StringAssert.DoesNotContain(light2DScriptGuid, File.ReadAllText(scene.path),
+                    $"{scene.path} still has a Light2D (a 2D Renderer light; remove it).");
+        }
+
+        // ---------------------------------------------------------------- the tutorial (D81)
+
+        const string TutorialConfigPath = "Assets/_Project/Data/Tutorial/TutorialConfig.asset";
+
+        static string TutorialScriptGuid(string script) =>
+            AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets(script + " t:MonoScript")
+                .Select(AssetDatabase.GUIDToAssetPath).First(p => Path.GetFileNameWithoutExtension(p) == script));
+
+        /// Every mechanic has a lesson (a new mechanic needs its lesson: the developer's rule, 14 Nov 2026), and every
+        /// lesson's bubble text is in both languages.
+        [Test]
+        public void Tutorial_EveryMechanicHasALessonWithItsTextInBothLanguages()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            Assert.IsNotNull(config, "TutorialConfig is missing (Recreo → Tools → Tutorial → Build tutorial).");
+            Assert.That(config.Lessons, Has.None.Null, "TutorialConfig lists an empty lesson slot.");
+            foreach (TutorialMechanic mechanic in Enum.GetValues(typeof(TutorialMechanic)))
+                Assert.That(config.Lessons.Any(l => l.Mechanic == mechanic), $"No tutorial lesson teaches {mechanic}.");
+            foreach (var lesson in config.Lessons)
+            {
+                AssertKeyInBothTables(lesson.TitleKey);
+                AssertKeyInBothTables(lesson.BodyKey);
+                if (!string.IsNullOrEmpty(lesson.RetryKey)) AssertKeyInBothTables(lesson.RetryKey);
+            }
+            foreach (var key in new[] { TextKeys.TutorialStep, TextKeys.TutorialHud, TextKeys.TutorialSetting, TextKeys.TutorialNext,
+                         TextKeys.TutorialSkip, TextKeys.TutorialDoor, TextKeys.HowToTutorial })
+                AssertKeyInBothTables(key);
+            Assert.That(config.Lessons.Last().Goal, Is.EqualTo(TutorialGoal.Door), "The tutorial ends at the door to the town.");
+        }
+
+        /// A lesson's items can only be sorted into bins that have already arrived.
+        [Test]
+        public void Tutorial_EachLessonsItemsHaveTheirBinByThen()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            Assert.IsNotNull(config);
+            var bins = new HashSet<WasteCategory>();
+            foreach (var lesson in config.Lessons)
+            {
+                foreach (var bin in lesson.AddBins) bins.Add(bin);
+                foreach (var item in lesson.Items)
+                {
+                    Assert.IsNotNull(item, $"{lesson.name} has an empty item slot.");
+                    Assert.That(bins, Does.Contain(item.Category), $"{lesson.name}: {item.Id} needs the {item.Category} bin, which hasn't arrived yet.");
+                }
+                if (lesson.FillsBin) Assert.That(bins, Does.Contain(lesson.FillBin), $"{lesson.name} fills a bin that isn't there.");
+            }
+        }
+
+        /// The tutorial's pieces are saved in the scenes (editor-first): the overlay, the practice room's door and the bins'
+        /// row in Gameplay, and the replay button in How to Play.
+        [Test]
+        public void Tutorial_ScenesHoldItsSavedPieces()
+        {
+            var gameplay = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
+            foreach (var script in new[] { "TutorialOverlayView", "PracticeRoomView", "BinRowMotion" })
+                StringAssert.Contains(TutorialScriptGuid(script), gameplay, $"Gameplay has no {script} (Recreo → Tools → Tutorial → Build tutorial).");
+            StringAssert.Contains("Diorama_Practice", gameplay, "Gameplay has no practice room rig.");
+            var howTo = File.ReadAllText("Assets/_Project/Scenes/HowToPlay.unity");
+            StringAssert.Contains("TutorialButton", howTo, "How to Play has no tutorial button (Recreo → Tools → Tutorial → Add tutorial button).");
         }
     }
 }

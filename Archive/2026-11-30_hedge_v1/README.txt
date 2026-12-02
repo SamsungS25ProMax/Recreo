@@ -1,0 +1,1 @@
+Town_Walk.blend as it was before Iteration 57 (30 Nov 2026): the first hedge (bevelled boxes on brown slabs, red blob flowers) and the bollards that stood in it. Open it and run build_town_walk.py export_walk() to get that Town_Walk.fbx back.

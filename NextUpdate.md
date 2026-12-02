@@ -1,8 +1,10 @@
 # NextUpdate.md: hand-over for the next session
 
-First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026** for the next chat (the
-developer moved to a new chat after Iteration 43). The developer runs the sessions on **Opus 5.5**, so this file spells
-out each step. **Start with section 0, then section 8.** When a task here is finished, tick it in section 4 and move its
+First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026 and again on 28 Nov 2026
+(late evening, after Iteration 55), on 30 Nov 2026 (after Iteration 56, then after Iteration 57 in the evening) and on 1 Dec 2026 (after Iteration 59, the tutorial)** for the next chat (the developer moves to a new chat after each long session).
+The developer runs the sessions on **Opus 5.5**, so this file spells out each step. **Start with section 0.0000 (Iteration 59, the tutorial level, 1 Dec), then 0.000 (Iterations 57–58), then 0.00 (Iteration 56), then 0.0a (Iterations 53–55, also
+uncommitted), then 0.0 (where things stood before them), then 0.3 (the beta week plan), then section 8 (the
+renderer phases, for B3).** When a task here is finished, tick it in section 4 and move its
 record into the usual documents (section 6); when the whole file is done, say so and ask the developer whether to
 archive it (`Archive/`), never delete it.
 
@@ -10,7 +12,362 @@ If anything here disagrees with what you find in the project, **the project wins
 
 ---
 
-## 0. Status on 21 Nov 2026: start here
+## 0. Status on 28 Nov 2026 (Saturday, end of the day): start here
+
+### 0.0 Where things stand at the end of 28 Nov (read this first)
+
+- **Branch `renderer-universal`, last commit `7d6b6fd`** "Recreo v1.8: walkable town touch-up and spot landmarks (D78)",
+  **committed and pushed** at the developer's request ("Commit this first", then "Push it for me"). Edit Mode tests
+  **375/375**. Before it: `a6e2352` (Iteration 50, the walkable town). Fallback beta build: tag `v1.8-beta-fallback`.
+- **Uncommitted on purpose** (leave them out of commits unless the developer says otherwise): `Assets/Settings/
+  UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset` (Unity's own change from the Android switch) and the
+  four TextMeshPro font assets in `Art/Fonts/` (dynamic glyph atlases that grow whenever new text is drawn).
+- **Done today:** Iteration 50 (D76 walkable town, D77 beta scope), Iteration 51 (D78: the town's touch-up for the
+  walking camera, border fog, grouped bins, completed paving, purepoly forest pack) and Iteration 52 (a landmark at each
+  spot). Details: `DEVELOPMENT_LOG.md` Iterations 50–52, `GAME_SYSTEMS.md` §10.14 (the walkable town) and §17.
+- **Waiting for the developer:** (1) their own play-test of the touched-up town (walk to both ends of the street, the
+  path, a locked spot, each landmark, the House's sign); no report means it's fine; (2) **where the CC BY credit for
+  "Free Low Poly Forest" by purepoly goes in the game** (there is no credits screen; Settings is one option; the exact
+  credit text is in `Assets/ThirdParty/free-low-poly-forest/SOURCE.md`); (3) the 14 town strings' Malay drafts.
+- **Next, in order** (updated late on 28 Nov: the bin lids are done as bins v4, see 0.0a): the week plan in 0.3 below from **B3 live levels**, contamination
+  with the Results verdict, How to Play pages and 30/60 fps (D73), the night rooftop diorama if time allows, builds on
+  Thursday 3 Dec, beta on Friday 4 Dec.
+- **Next free decision number: D80** (D79 = bins v4 and the town's polish, Iterations 53–54).
+
+### 0.0000 Iteration 59: the tutorial level, its practice room and the door (1 Dec 2026; NOT committed). Start here.
+
+- **Built (D81):** the first Journey on a device opens the **tutorial** in a practice room (Gameplay scene): 12 lessons,
+  one per mechanic (drag, name, wrong bin + guide, outline + rescue, rescued item, points, skill check token, Freeze,
+  mystery, full bin, the door); bins arrive one by one (**PrimeTween 1.5.3**, installed with the developer's OK); a
+  speech bubble (left), a pointing hand (placeholder `PH_TutorialHand`), Skip; a lesson whose items are gone before
+  its goal starts again (2–3 tries, then it is passed); the score is never saved and practice sorts unlock nothing; the
+  last lesson swings the room's door open and walking through it unlocks the 11th achievement ("Sedia Mengasing /
+  Ready to Sort") and opens the walkable town. How to Play has "Main Tutorial / Play the Tutorial" (its Skip returns to
+  How to Play). How it works: `GAME_SYSTEMS.md` §5.30. Log: `DEVELOPMENT_LOG.md` Iteration 59, D81.
+- **The room:** `BlenderSource/Dioramas/build_practice_room.py` → `Diorama_Practice.blend` → `Diorama_Practice.fbx`
+  (125k triangles), with two Poly Haven props (CC0) baked to vertex colours; asset-qa clean. Rebuild order:
+  `build()`, import the two Poly Haven models (MCP `import_asset`), `place_imported(...)`, `dress_shelves()`, save,
+  `dio.export('Practice')`, then Unity: **Recreo → Tools → Tutorial → Build tutorial (Gameplay, open scene)** (it also
+  rebuilds the level rigs, the strings, the lessons and the overlay; safe to run again). How to Play's button:
+  **→ Add tutorial button (HowToPlay, open scene)**.
+- **Checked:** 393/393 Edit Mode tests. In Play from code: lessons 1–5 by real drags, a jump to the door, the door →
+  the town + the achievement, How to Play → tutorial → Skip → How to Play; no console errors. The developer's
+  PlayerPrefs were restored afterwards (`tutorial.seen` deleted, `tutorial_done` removed), so **their next Journey
+  runs the tutorial**. ⚠️ Not played through: lessons 6–11 in one run, the slow motion, a phone, the Malay text.
+- **For the developer:** play the tutorial from Journey (both languages); review the 35 Malay drafts (keys
+  `tutorial.*`, `howto.tutorial`, `achievement.tutorial_done.*`); say whether the room, the door and the hand look
+  right. Then commit when they say so (Iterations 53–59; leave out the URP settings and the font atlases, 0.0).
+- **Report (the developer's requests, 1 Dec):** `REPORT_CHANGES.md` **§10**: v14 lacks the tutorial and the town (the
+  flowchart Fig 3.3 and the storyboard Table 3.2 need big changes: U95–U96), **28 placeholder figures** to replace
+  (U105), and the **citations and credits** v14 is missing (U106: two CC BY assets are *required* credits, the
+  software/fonts/sounds aren't referenced at all, and a source for the tutorial's design).
+- **Deferred by the developer:** audio (footsteps in the town, livelier music, more effects): "we'll do most of this
+  later after more important stuff" (`ASSET_TRACKER.md` AU-04, log §C3).
+- **After the beta (the developer's choice, 1 Dec: "After the beta"):** tidying the older script folders (HowToPlay, MainMenu, Settings, Common into
+  Model/View/Controller; clearer names such as `Bins` → `BinSetup`, `References` → `InspectorReferences`; the
+  dioramas' scripts into their own feature). The developer asked on 1 Dec that every script be in its folder with a
+  self-explanatory name; the new tutorial scripts already are. Move scripts only with Unity (`AssetDatabase.MoveAsset`)
+  so their GUIDs stay, then update `GAME_SYSTEMS.md` and the log.
+- **Iteration 60 (same evening, NOT committed):** after the developer's play of the tutorial, the hand became a
+  cardboard **cursor** with a tap ring, and the **Freeze button** became the kit's kraft card with icy liquid and an ink
+  snowflake (levels and Challenge), both designed in Figma beside direction V and exported to `Art/UI/`. Re-apply with
+  Recreo → Tools → UI kit → Cardboard Freeze buttons and → Tutorial → Build tutorial. ⚠️ Freeze charging/running and
+  Challenge's HUD not yet seen in play. (The developer finished the tutorial in their own save on 1 Dec.)
+- **New working rule (the developer, 1 Dec):** "Next time just ask if you want to install anything": ask before any
+  package, registry, add-on or tool install.
+- **Next free decision number: D82.** Then the beta week plan (0.3): B3 live levels, contamination + Results verdict,
+  How to Play pages, 30/60 fps, builds on Thursday 3 Dec, beta Friday 4 Dec.
+
+### 0.000 Iterations 57–58: the hedge and the bicycle (30 Nov 2026, evening; NOT committed). Start here, then 0.00.
+
+- **Iteration 58 (done, after the bicycle notes below):** the developer updated the Blender add-on, and the bicycle is
+  now "Old red bicycle" by patrakeevasveta (Sketchfab, CC BY 4.0), cleaned by `BlenderSource/Dioramas/
+  bicycle_roadster.py` (vertex colours from its texture, 72 modelled spokes as flat ribbons so the ink outline doesn't
+  blacken them, welded and re-wound, the loose mudguard attached, coplanar parts lifted, a kickstand, leaned 4°), placed
+  as `Det_Bicycle` where the old one stood; asset-qa clean, 375/375 tests, seen in the Scene view, ⚠️ not in Play.
+  Write-ups: DEVELOPMENT_LOG Iteration 58, GAME_SYSTEMS 10.14 *Iteration 58*, ASSET_TRACKER ENC-05; credit in
+  `Assets/ThirdParty/old-red-bicycle/SOURCE.md`. **Open:** where the two CC BY credits (purepoly's trees,
+  patrakeevasveta's bicycle) go in the game; whether the campus rack's and gotong-royong porch's bicycles should get the
+  same model (ask). The steps below marked *Waiting* are the history of how it got there.
+
+- **Built (Iteration 57):** the walkable town's hedge rebuilt from the developer's screenshots ("Bush look ugly and less
+  detailed, the pillar thing also overlap with it"): a clipped Ixora hedge with 228 flower heads in weathered concrete
+  planters, the bollards on the verge clear of it, the edge exported in four chunks. `build_town_walk.py` →
+  `rebuild_hedge()` (hedge v2), `clear_grass()`; `weathering.py` → `concrete`. asset-qa clean, 375/375 Edit Mode tests,
+  seen in the Scene view. ⚠️ Not seen in Play. Write-ups: DEVELOPMENT_LOG Iteration 57, GAME_SYSTEMS 10.14 *Iteration 57*,
+  ASSET_TRACKER ENC-02.
+- **Waiting: the bicycle** (the developer, same message: "fix the bicycle, it doesn't look detailed and there's some part
+  disconnected, you can import from sketchfab or polyhaven"). Poly Haven has no bicycle. Chosen on Sketchfab: **"Old red
+  bicycle" by patrakeevasveta**, UID `577376dfd2f142359dbac143a49a2489`, CC BY (credit needed, like purepoly's trees),
+  about 18k faces, a red roadster with mudguards, chain guard and rear rack. The Blender MCP refused the import: its
+  Blender add-on (`addon.py`, "MCP for Blender" 2.0, protocol 16) is older than the server (17). **The developer runs**
+  `uvx mcp-for-blender install-addon`, then restarts Blender (or disables and enables "MCP for Blender" in Preferences →
+  Add-ons and presses Start MCP Server) and ticks Sketchfab in its sidebar if asked; Claude may not run the install (the
+  auto-mode check blocked it). **Then:** open `Diorama_Menu.blend` (one MCP call; operators in the next), `import_asset`
+  with target_size 1.8, apply transforms, delete stray parts, bake its colours into a `Col` corner attribute (DIO_Solid;
+  the Diorama shader reads no textures), a leaning stand or kickstand on the ground, replace `Det_Bicycle` at (6.82,
+  -2.965, 0.176), rot z 0.0466, lean 4° (keep the old one archived as a copy in the .blend or `Archive/`), aim for at most
+  about 10k triangles (blender-game-optimization), asset-qa and `dio.clash_report`, then `dio.export('Menu')`, run
+  `Town/sample_spot_ground.py` only if the bicycle moved, and Place walk models in Unity. The same bicycle could replace the
+  campus rack's and the gotong-royong porch's (`dio_kit.bicycle` there too): ask.
+- **Next free decision number: D81** (none taken in Iteration 57: it is polish of D78's hedge).
+
+### 0.00 Iteration 56, done (30 Nov 2026; NOT committed; the developer tests it).
+
+- **Built (D80):** everyday clutter in the menu town; rubbish bits round each spot that vanish with its litter; steam
+  on the kopitiam's two cups (a particle system); the Recycling Corner moved to the hedge kerb and the cage turned to face
+  the street. Write-ups: DEVELOPMENT_LOG Iteration 56, GAME_SYSTEMS 10.14 (*Iteration 56*) and §17, ASSET_TRACKER DIO-01.
+- **Scripts:** `BlenderSource/Dioramas/menu_clutter.py` (`build()`, `export_tidy()`), `move_recycling_corner.py` (run
+  once, already run), `Town/build_town_walk.py` → `recycling_cage()`; Unity `Editor/TownTool.cs` → Place walk models
+  (now also places `Town_Tidy.fbx` under each Mess) and the new *Add kopitiam steam*.
+- **Checked:** Edit Mode tests 375/375; every piece looked at close up in Blender, no clashes, nothing floating; all
+  four stand points on the rebaked walking area; the Recycling Corner seen in Unity's Scene view. ⚠️ Not seen in Play.
+- **Tool traps met on 30 Nov:** a long `build()` outlasts the Blender MCP call (it finishes; read the result back from
+  `bpy.app.driver_namespace`); opening a .blend and running operators in the same MCP call fails ("context is
+  incorrect"): open in one call, build in the next. Unity's Scene view only moves its camera when it redraws: set
+  `SceneView.lastActiveSceneView.camera.transform` directly before `capture_scene_view`.
+- **Next, in order:**
+  1. The developer's test of Iterations 53–56: the bins in a level (Level 2+ to a full bin), the town (walk to each spot,
+     the kopitiam, Shop 4's hose corner, Shop 5's broom, the new Recycling Corner; clean a spot and watch its rubbish go),
+     the steam (main menu and town), the poster slot. If the player is still hidden behind the cage, options: lower the
+     cage or its sign board, or move it along the kerb (ask).
+  2. Commit when they say so (Iterations 53–56 and the archives; leave out the URP settings and the font atlases, 0.0).
+  3. Then the week plan in 0.3 from **B3 live levels**, contamination + Results verdict, How to Play pages, 30/60 fps
+     (D73), builds on Thursday 3 Dec, beta on Friday 4 Dec.
+- **Still open from 28 Nov:** where the CC BY credit for "Free Low Poly Forest" by purepoly goes; the 14 town strings'
+  Malay drafts.
+- **Next free decision number: D81.**
+
+### 0.0a Iterations 53–55, done (28 Nov 2026, late evening; NOT committed; the developer tests them)
+
+**Iteration 55 came last** (DEVELOPMENT_LOG Iteration 55):
+- the bus-stop sign stands clear of the shelter roof, on top of its pole;
+- the green dashed rings round the litter spots are removed (the developer: "it look ugly");
+- the bus shelter's poster takes any image: drop it in Recreo → Sandbox → Town (`TownConfig` → Bus stop poster;
+  placeholder `PH_BusStopPoster`, ASSET_TRACKER ENC-11).
+- last of all: Community Yard's swept leaves were back on their mound (they had been dropped by Iteration 53's
+  settling; `_settle` now keeps the mound and its leaves together). Edit Mode tests 375/375.
+
+**For the next session, start here.** Iteration 54 came last: the developer found the menu town "way too organized,
+almost robotic" (scooters, bins, potted plants). `Dioramas/menu_natural_disorder.py` (seed 54) turned and nudged them:
+- the scooters, bins and pots with their plants;
+- the kopitiam tables (with their cups) and stools;
+- the drop-off boxes, the planter shrubs, the bicycle and the parked cars.
+
+A move was kept only if it touched nothing new. Then:
+- `Diorama_Menu.fbx` was re-exported;
+- `spot_ground.json` was re-sampled and the litter piles rebuilt;
+- the walking area was rebaked.
+
+The script is run once (a second run moves things again). To go further (more disorder, or other things such as the
+lamps or awnings), change the limits in its `groups()` and run it on a copy of the .blend taken from git.
+
+**Next, in order:**
+1. **Everyday clutter.** The developer asked for "more alive" on 28 Nov and, offered four options (townsfolk walking,
+   traffic, cats and pigeons, everyday clutter), chose **only the everyday clutter**. Don't build the other three.
+   - **What:** things people leave about, placed unevenly. For example:
+     - by the kopitiam: an A-frame menu board, stacked plastic chairs against a pillar, a crate of empty bottles, a gas
+       cylinder;
+     - along the shop fronts: a coiled hose by a planter, slippers at a door, a broom leaning on a wall;
+     - elsewhere: a helmet on a scooter seat, flattened cardboard by the bins, a newspaper bundle.
+
+     The developer also liked the idea of steam from the kopitiam (a Unity particle system, or static wisps; ask
+     which).
+   - **Polish with the Blender skills** (the developer, 28 Nov: "Make sure to use all those blender skills installed to
+     make the asset polished"). Load each with the Skill tool before its step:
+     - `blender-core` first;
+     - `blender-hardsurface-modeling` for the chairs, crate, cylinder and board (bevels, proper silhouettes);
+     - `blender-texturing` for wear and grime in the vertex colours, as the town does;
+     - `blender-stylized-npr` so they match the town's toon and ink look;
+     - `blender-environment-kits` for uneven, natural scatter;
+     - `blender-game-optimization` for the triangle budget;
+     - `blender-asset-qa` as the gate (fix every error, and say why each accepted warning is accepted);
+     - `blender-export-pipelines` for the FBX.
+
+     Look at every piece close up in `look`, one by one, before calling it done (the asset quality memory: detailed,
+     connected, no clipping or floating).
+   - **How:** a new `BlenderSource/Dioramas/menu_clutter.py` in `Diorama_Menu.blend`, using `dio_kit` and
+     `menu_props`.
+     - Each piece is placed from a fixed seed, dropped onto the floor by ray cast, and clash-checked like
+       `menu_natural_disorder.py` (keep a piece only if it touches nothing new).
+     - Keep clear of the four litter piles, the stand points and the walking paths.
+     - About 20k triangles in all (the menu town is about 440k).
+     - Run blender-asset-qa on the new pieces and `dio.float_report()`.
+   - **After:** save and `dio.export('Menu')`; run `Town/sample_spot_ground.py`; rebuild the piles
+     (`build_town_props.py`, `export_props()`); in Unity run Place walk models (rebake), the Edit Mode tests and an
+     Edit Mode look; then the docs (DEVELOPMENT_LOG iteration, GAME_SYSTEMS §17, ASSET_TRACKER DIO-01, this file).
+2. The developer's test of Iterations 53–55 (bins in a level, the town, the poster slot) and of the clutter.
+3. Commit when they say so.
+4. Then the week plan in 0.3 from **B3 live levels** (the bin lids are done: bins v4 replaced the black-lid idea).
+
+**Next free decision number: D80.**
+
+#### Iteration 53
+
+Bins v4 and the town's polish (D79), all from the developer's screenshots of the same evening. Full write-up:
+DEVELOPMENT_LOG Iteration 53, GAME_SYSTEMS 5.9 (*Bins v4*) and 10.14 (*Iteration 53*).
+
+- **Bins v4** (`recreo_bins_v4.blend`, `Scripts/build_bins_v4.py`):
+  - the lid like the photos, in the body's colour;
+  - baked grime on Dirty and Full (no brown shapes);
+  - full bins with a liner and detailed rubbish under a 30° lid (no clipping; checked);
+  - a wordless label designed in Figma ("Recreo - Bin labels v4", https://www.figma.com/design/lERjqaZc2Sv4TrHQfMFYsl).
+
+  Rigs (MainMenu, Gameplay, Challenge) and stills are rebuilt, and the menu town's bins are rebuilt
+  (`Dioramas/menu_bins_from_fbx.py`).
+- **Town** (`Dioramas/menu_town_polish.py`, `Town/walk_polish.py`, `Town/build_town_props.py` + `spot_ground.json`):
+  - **Structure:** the kerb blocks meet, one pillar per party wall, the arcade floors meet, the awnings reach into their
+    pillars.
+  - **Poles:** on the far pavement, not in the road.
+  - **Trees:** grass beds instead of tree pits, and under the street-end trees.
+  - **Landmarks:** the khemah chairs and the bus shelter's panel connected.
+  - **Litter:** resting on the real floor, no bag through another, the bubble tea fixed.
+  - **Removed:** the cones and tape.
+  - **Player:** stands on the paving (NavMesh height mesh).
+  - **Border fog:** closer, and tunable in Recreo → Sandbox → **Town**.
+- **Edit Mode tests 375/375.** ⚠️ Not seen in Play: full and dirty bins in a level, walking the town with the new NavMesh,
+  the fog from the walking camera. **For the developer:** play Level 2+ to a full bin; walk the town (each pile, the
+  House's step, a locked spot, both street ends); tune the fog in the Sandbox's Town tab; review the Figma labels.
+- **Commit when the developer says so.** It covers everything above, plus the archives
+  `Archive/2026-11-28_bins_black_lids/` and `Archive/2026-11-28_bins_before_black_lids/`.
+- **If the menu town changes again:** run `Town/sample_spot_ground.py` in `Diorama_Menu.blend` (writes
+  `spot_ground.json`) and rebuild the piles (exec `build_town_props.py` in `Props_Town.blend`, then `export_props()`).
+
+### 0.1 How to pick the town work up again
+
+- **Unity:** open `Scenes/MainMenu.unity`. The town lives under `Dioramas/Diorama_Menu/Town` (player, spots, NextPath,
+  TownWalk, TapFloor, TownShot; `TownBorderFog` on `Town`) and `Dioramas/Diorama_Menu/Town_Walk` (the walk models). Its
+  screen is `MenuScreens/Screen_Town`. Tuning: `Data/Config/TownConfig.asset` (camera, walking, Clean Stars, Preview All
+  Dirty for testing).
+- **Rebuild commands** (Recreo → Tools → Town; each safe to run again, each saves the scene): *Add finding aids*
+  (rings, path, sign names and sizes, hint chip, border fog component); *Place walk models* (reimports
+  `Town_Walk.fbx` with the menu town's materials, places it, a tape under each spot, landmarks as obstacles, **rebakes
+  the walking area**). *Build town in MainMenu* rebuilds everything from scratch (it also runs the two above).
+- **Blender:** the walk models come from `BlenderSource/Town/build_town_walk.py` (open `Town_Walk.blend` in the Blender
+  MCP, `exec(open(...).read())`, then `add_forest()`, `add_landmarks()` or the full `build()`, then `export_walk()`;
+  a full build takes 1–2 min and the MCP call times out while Blender finishes: check `bpy.data.is_dirty` / the
+  collections afterwards). The menu town's own edits of 28 Nov are in `BlenderSource/Dioramas/menu_walk_fixes.py`
+  (export with `dio.export('Menu')`). After any export, run *Place walk models* in Unity.
+- **Coordinates:** the Blender files use the menu town's frame (x along the street, +y toward the shophouses); in Unity
+  (x, z) = (−x, −y). The town rig sits at Unity (0, −1000, 0).
+
+### 0.2 How the tools behaved on 28 Nov (traps)
+
+- `prepare_editor` failed with `OPERATION_JOURNAL_UNAVAILABLE`; an `execute_code` call (it refreshes and compiles by
+  default) works instead. After a script change, the first `execute_code` usually comes back "Request cancelled"
+  (Unity reloads): read it with `get_task` (kind execution + request_key); if it says `not_executed`, run it again with
+  a **new** request key. Never replay a call whose status is unknown.
+- In Play, set `Application.runInBackground = true` first, open the town with `MenuScreens.ShowNow(MenuScreen.Town)`,
+  move the player with `TownPlayerView.Place(...)`; `capture_game_view` with `save_to_file` for big pictures.
+- Bash heredocs with nested quotes broke once: write a Python patch to the scratchpad and run it instead.
+- The developer plays the game in the Editor between and during sessions: their saved progress changes (on 28 Nov
+  Level 3 got finished with 0 stars, which opened the Recycling Corner). Take a fresh PlayerPrefs backup at the start
+  and never restore an older one.
+
+### 0.3 The beta week plan and the 28 Nov record
+
+**The beta test is on Friday 4 December 2026; the build must be frozen on Thursday 3 December.** The developer and
+Claude (Opus 5.5) agreed the beta scope on 28 Nov (read `Gameplan/` for the background: the 26 Nov brainstorm with the
+supervisor's critique in `Critique/`; `FYP Report v14.pdf` is the latest report). The developer's words: "the 3D must be
+implemented", "I want an area where player can walk though ... tap to move", then "Walk + live levels".
+
+**Decisions taken on 28 Nov (log them as D76–D77 in `DEVELOPMENT_LOG.md` §A6 if not yet there):**
+- **D76, the walkable town (Journey's way into the levels).** Play → Journey opens the main menu's 3D town as a
+  screen of `MenuScreens` (`MenuScreen.Town`): a fixed three-quarter camera follows a player figure who walks where the
+  player taps (NavMesh), like an isometric room game: **not first- or third-person, no camera control**. Four spots
+  with litter piles lead into the levels: Campus bus stop → Level 1, the house → Level 2, community yard → Level 3,
+  recycling corner → Challenge. **Messy → clean** (the developer's choice): a spot's litter disappears once its level
+  is finished with at least 1 star (`TownConfig` → Clean Stars); a later spot opens once the level before it is
+  finished; the corner opens after Level 3. Results' Next becomes "Ke Bandar / To Town" and goes back to the town.
+- **D77, the beta scope** (after the beta: items as 3D objects (B4), 3D inspect and rotate, the tutorial level and
+  classroom diorama, new levels, the walkable town's extras; dropped: the "when in doubt, use General" option, the
+  SWCorp-style fine joke and RM buy-back values): the walkable town; **live levels**: the level dioramas drawn live behind the play field
+  and the bins as 3D scene objects (phase B3), **items keep today's on-screen drag** (B4 after the beta); the
+  supervisor's **batch contamination** (2 wrong drops, or 1 dirty item, contaminate a bin; off in Level 1) with a
+  Results line and a mistakes list; **How to Play** as pages for every mechanic; the **30/60 fps** setting (D73; the
+  report already claims it); Windows + Android builds. **Web is dropped** (the v14 report scope is Windows + Android).
+  Challenge's background: **a night-time diorama, a rooftop view over a city** (the developer's idea), if time allows.
+  Docs are kept light this week (a short log entry a day; the full write-up after the beta: the developer agreed).
+
+**Done on 28 Nov (Iteration 50, committed and pushed at the end of the session):**
+1. Committed: Iterations 47–49 + version 1.8 (`7e011c7`), then Android landscape-only (`4c67958`), tagged
+   **`v1.8-beta-fallback`** = the backup beta build if the 3D work isn't stable by Thursday. Its APK:
+   `Builds/v1.8_fallback/Recreo_v1.8_fallback.apk` (73 MB). Package ID now **`com.recreo.game`**, version 1.8, Android
+   code 9. **Unity's build target is now Android.**
+2. Player figure: `BlenderSource/Characters/build_player.py` → `Character_Player.blend` → `Art/Models/Characters/
+   Character_Player.fbx` (toy-like young adult, green T-shirt, backpack, ~5k tris; arms and legs are separate parts
+   swung by `CharacterWalkMotion`, no Animator).
+3. Litter piles: `BlenderSource/Town/build_town_props.py` (+ `town_props_v4.py`, `weathering.py`) → `Props_Town.blend`
+   (full detail, ~2.1 M tris, for close-ups/report renders) and `Art/Models/Town/Props_Town.fbx` (**game copies reduced
+   to 45k tris each with Decimate Collapse**, 180k total; the developer asked whether many triangles would lag: yes on
+   mid-range phones, hence the copies). Many passes after the developer's screenshots: bin bags with folds into a
+   twisted, cinched neck and a ruffled top; bubble tea in a clear cup with see-through tea and pearls inside; cans with a
+   ring-pull; an empty hinged polystyrene clamshell; a cardboard bundle with corrugated edges, two-ply twine, a real knot
+   and an ISO 780 "this way up" mark; T-shirt carrier bags; crumpled paper; flyers; teh ikat. **Grime, dust, stains and
+   wear are painted into the vertex colours** (`weathering.py`, after the `blender-texturing` skill's layer method).
+   Rebuilding all four piles takes ~2–3 min in Blender (the MCP call times out but the build finishes; check that
+   `Props_Town.blend` is saved, then run `export_props()` separately).
+4. Shader: `Art/Shaders/Diorama.shader` got an optional **See-through** mode (`_Clear`, vertex alpha; off by default, so
+   every existing material is unchanged) and a new material `Art/Materials/Dioramas/Menu/DIO_Clear.mat`.
+5. Code (Edit Mode tests 374/374): `Scripts/Features/Town/` (`Model/JourneyRoute.cs`, `Model/TownRules.cs`,
+   `Controller/TownController.cs`, `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs`, `View/TownSpotView.cs`,
+   `View/TownHudView.cs`, `TownInstaller.cs`), `Data/TownConfig.cs` (+ asset `Data/Config/TownConfig.asset`),
+   `MenuScreen.Town`, Journey routed through the town (`MainMenuController`, `LevelFlowController`, `ChallengeController`,
+   `SystemsInstaller` registers `JourneyRoute`), `TextKeys` + 14 strings in both tables (**Malay drafts for the
+   developer to review**), `Tests/EditMode/TownTests.cs` (8 tests), `ContentTests` now expects six menu screens.
+   Package **AI Navigation 2.0.17** installed.
+6. Scene: **Recreo → Tools → Town → Build town in MainMenu (open scene)** (`Editor/TownTool.cs`) built and saved, under
+   `Dioramas/Diorama_Menu/Town`: `Player` (NavMeshAgent + TownPlayerView + CharacterWalkMotion + the FBX), `Spots/Spot_*`
+   (Mess, Sign with a TMP label, Marker "!", StandPoint, a trigger BoxCollider), `TapFloor` (trigger), `TownWalk`
+   (NavMeshSurface, baked to `Scenes/MainMenu/NavMesh_Town.asset`), `TownShot` (CinemachineCamera + Follow); and
+   `MenuScreens/Screen_Town` (TownCanvas: Back, Hint, StarPlate, SpotCard copied from the mode card; TownInstaller).
+   Seen in the Scene view from the game camera's angle (it looks right); **not yet seen in Play.**
+7. Blender skills installed in `.claude/skills/` (28 `blender-*` skills, MIT, scanned: no network calls). They target
+   Blender 5.3; the developer runs **4.4.3**, so check API calls (Poly Pizza is off in the Blender MCP; Poly Haven and
+   Sketchfab are on).
+
+**Done later on 28 Nov (Iteration 51, D78, committed with Iteration 52 as `7d6b6fd` and pushed; 375/375 tests; checked in Play from code): the walkable
+town's touch-up.** Higher walking camera that looks ahead; finding aids on the town screen (rings, bobbing "!", a path
+to the next spot, tape round locked spots, bigger signs named in Edit Mode, the hint on a chip); the world closed off
+(kerb, verge, hedge, three more shophouses at each end, **border fog**, purepoly trees and grass, CC BY 4.0); the menu
+town's four bins grouped under the recycling sign, the right-hand scooters removed, the paving grid completed. Details:
+`DEVELOPMENT_LOG.md` Iteration 51. **Then Iteration 52 (same day, committed with 51 and pushed): a landmark at each spot** (bus
+shelter, a shophouse dressed as a home, a gotong-royong khemah, a recycling drop-off cage; `build_town_walk.py` →
+`add_landmarks()`). **Open:** a place in the game for the CC BY credit (there is no credits screen); the developer's own
+play-test of all of it; then the week plan below from item 2 (black bin lids, B3, contamination, ...). The paragraph below is the state before
+Iteration 51.
+
+**First thing in the next session (the developer, 28 Nov): fix the diorama before anything else.** Ask the developer what to change (they will show screenshots); they played the town on 28 Nov and saw it from the new walking camera, which shows the menu town far closer than it was built for (it was made for the far main-menu shot). **The player figure is a placeholder** (`PH_Character_Player.fbx`, ASSET_TRACKER ENC-10).
+
+**Fixed after the developer's play test on 28 Nov:** the spot card's text sat inside the title plate (the plate lines its children up in a row), now under it in Archivo; the town looked clean because the developer's save already has all three levels and a Challenge score (stars 9/9), which is correct, so `TownConfig` → **Preview All Dirty** (testing only, leave off in builds) shows every spot dirty and open. Then (the developer's second test): the card's "Clean up" label is centred; Results for a level entered from the town show only **Ke Bandar / To Town** and Retry (no Menu button, which had taken the developer to the main menu and cleared the route); coming back opens the town **at once** (`MenuScreens.ShowNow`, no flight from the main menu's shot). Checked in Play from code: the return lands on the town. **Committed and pushed on 28 Nov 2026** (see `git log`); `Props_Town.blend` is saved compressed (43 MB; uncompressed it was 132 MB, over GitHub's 100 MB limit: keep `compress=True` when saving it).
+
+**Next, in order (the week plan; the developer tests each step the same day):**
+1. ~~Fix the diorama~~ **done (Iterations 51–52)**. The developer play-tests the touched-up town (enter Play from
+   MainMenu, Play → Journey): the camera, tap-to-walk, the path, the spot card, Enter → a level, Results → "Ke Bandar"
+   back to the town. Fix what they report. Take a PlayerPrefs backup first (`DEVELOPMENT_LOG.md` §A3 "Good to know").
+2. The developer's earlier request: **make the 3D trash bins' lids black** (the bins in `Art/Models/Bins/` from
+   `BlenderSource/Recreo3DAssets/recreo_bins_v3.blend`; also the menu town's modelled bins).
+3. **B3: live levels** — Gameplay's dioramas drawn live by the main camera (as the menu since B2, `NextUpdate.md` 8.5),
+   the bins as 3D scene objects in front of them; items keep their current drag.
+4. **Contamination** (`BinContaminationState` model + tests, `EventBus<BinContaminated>`, the bin's dirty model, clear by
+   holding) + the **Results verdict line and mistakes list**; the level's diorama gets a little brighter as you sort
+   well (DioramaLook values).
+5. **How to Play pages** for every mechanic; **D73** 30/60 fps in Settings.
+6. Challenge's **night rooftop diorama** (Blender) if time allows; otherwise Challenge keeps its current background.
+7. Thursday 3 Dec: Windows + Android builds, phone test (the developer's S25; a borrowed mid-range phone if possible),
+   fixes, freeze, commit when the developer says so. Friday: beta.
+
+**How the tools behaved (28 Nov):** the Funplay MCP was not connected when the session started (Unity was closed); it
+answers over HTTP (`NextUpdate.md` §0b) and the native tools came back after a reconnect. Funplay's `execute_code`
+safety check blocks snippets that write files (leave it on; use `capture_scene_view` for pictures). A test run can hang
+behind Unity's "save scene?" dialog: save the scene first. Importing the big FBX takes a while; wait for
+`prepare_editor` to report ready.
+
+**Left out of the commits on purpose:** `Assets/Settings/UniversalRP.asset` and `UniversalRenderPipelineGlobalSettings.asset` (Unity's own changes from the Android switch) and the four TextMeshPro font assets in `Art/Fonts/` (their dynamic glyph atlases grow by themselves whenever new text is drawn; Unity refills them on any machine). `Assets/ThirdParty/free-low-poly-forest/` went in with Iterations 51–52 (it is used now, with its LICENSE and SOURCE.md).
+
+---
+
+## 0a. Status on 21 Nov 2026 (kept for the record)
 
 The developer (21 Nov 2026), closing the last chat: "my next plan is to push this to github and move my game project
 to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive changes."
@@ -28,9 +385,11 @@ to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive cha
 - v1.8 (section 7): V1, V2 and V6 done; V3 (classroom), V4 (tutorial) and V5 (How to Play) not started.
 
 **Do these in order.**
-1. **N1: commit and push** (the checks below, then T7's steps in section 4). The developer named it as the next step;
-   still confirm the message and who pushes.
-2. **N2: the move from the 2D Renderer to the Universal Renderer, stage B** (section 8, planned **D71**). **The
+1. ~~**N1: commit and push**~~ **Committed on 21 Nov 2026 as `be8679e`; the developer pushes it** (section 4, N1).
+   The checks below are kept for the record.
+2. **N2: the move from the 2D Renderer to the Universal Renderer, stage B** (section 8, **D71**). **Update 21 Nov
+   2026: the 8.4 questions are answered, the work is on the branch `renderer-universal`, phase B0 is built (Iteration
+   44) and waits for the developer's test; next is B1 (measure). The beta-test build is due early December 2026.** The
    developer chose stage B on 21 Nov 2026:** "We need to do Stage B, save that for the next chat session." So the 3D
    world is drawn directly by the main camera; stage A (the renderer switch) is its first phase. Read 8.5 (the phases),
    ask the questions left in 8.4, and change nothing before they answer.
@@ -115,8 +474,9 @@ for their go-ahead. They welcome questions; ask when unsure.
 - **Keep usage low.** Screenshots and long Blender sessions cost the most. Print short summaries, never whole
   lists (one `clash_report` printed in full cost a lot in the last session: count or filter first).
 - **Malay text you write is a draft** for the developer to review. All visible text goes through the string tables.
-- **Next free decision number: D71** (21 Nov 2026). D70 (14 Nov) is the menu's five screens in one scene. The renderer
-  move (N2) takes D71 if it is built next; the tutorial and How to Play (section 7) then become D72 and D73.
+- **Next free decision number: D73** (23 Nov 2026), planned for the 30/60 fps choice in Settings. D71 is the renderer
+  move (N2), D72 the cardboard UI (Figma direction V, Iteration 48); the tutorial and How to Play (section 7) take D74
+  and D75.
 - Save the open scene before running tests. Take a PlayerPrefs backup before anything that enters Play Mode
   (`DEVELOPMENT_LOG.md` §A3, "Good to know").
 
@@ -148,9 +508,36 @@ Tick list (update it as you go):
   committed and pushed at the developer's request before v1.8 starts)
 - [ ] T8 The supervisor's recommended features (a later session; wait for the developer's file)
 - [ ] **v1.8 (section 7), agreed on 14 Nov 2026: do this before T3–T6**
-- [ ] **N1 Commit and push Iterations 34–43** (21 Nov 2026, the developer's next step; section 0, then T7's steps)
-- [ ] **N2 The move from the 2D Renderer to the Universal Renderer, stage B** (chosen 21 Nov 2026, planned D71;
-  section 8.5 has the phases B0–B7; ask the questions in 8.4 first)
+- [x] **N1 Commit and push Iterations 34–43**: **committed on 21 Nov 2026 as `be8679e`** "Recreo v1.8 (part 1): pixel
+  UI kit, menu camera moves, menu screens in one scene" (192 files); **the developer pushes it themselves**. Also:
+  `__pycache__/` and `*.pyc` added to `.gitignore`, and the eight cache files committed earlier taken out of the repo
+  (still on disk); the seven `.blend1` backups taken out of the repo (still on disk); `Archive/Dioramas_v4/`,
+  `ArtSource/UI/make_pixel_ui.py` and the four `Screenshot/somethingneedfixing*.png` committed. Left in the repo: a stray
+  `BlenderSource/Recreo3DAssets/Scripts/__pycache__.meta` (harmless)
+- [ ] **N2 The move from the 2D Renderer to the Universal Renderer, stage B** (chosen 21 Nov 2026, **D71**;
+  section 8.5 has the phases B0–B7; the questions in 8.4 were answered on 21 Nov). Work on the branch
+  `renderer-universal`. Progress:
+  - [x] **B0 the renderer switch: built 21 Nov 2026 (Iteration 44); the developer played it: "Looks the same".**
+    Committed as `6c52fc1` on `renderer-universal`. `GAME_SYSTEMS.md` §10.13.
+  - [x] **B1 measure (Iteration 45, 21 Nov 2026): done.** The developer's phone with the town drawn every frame: about
+    30 fps (Unity's default cap for mobile; the game sets no target frame rate), ≈ 5 ms CPU and ≈ 5 ms GPU a frame,
+    so no fallback and no lightening are needed before B2. Details: `GAME_SYSTEMS.md` §10.13. Editor: one draw of the
+    town ≈ 3.5 ms GPU + 0.9 ms CPU (RTX 2050 laptop). Test scene `Scenes/Tests/B1_TownLive.unity`, build
+    `Builds/B1_Android/Recreo_B1_TownLive.apk` (68 MB). Committed on `renderer-universal` with `.utmp/` added to
+    `.gitignore`; Unity's own setting changes from the Android switch (URP prefiltering, global settings, Android
+    batching) left out.
+  - [ ] **The developer's answers for what comes next (21 Nov 2026):**
+    - **B2's blur, wash and tilt-shift: URP's Depth of Field** (and colour adjustments for the wash), not a port of the
+      `DioramaView` UI shader. The developer accepts that it looks different (a real lens blur; Bokeh is the heavier
+      mode on phones, Gaussian the lighter one: measure in B2's phone build).
+    - **A frame-rate choice in Settings: 30 or 60 fps, default 60** (new decision **D73**; the tutorial and How to Play
+      move to D74 and D75). Phones are held at 30 fps today because the game never sets `Application.targetFrameRate`.
+      New text in both string tables; the saved choice applied on every platform (on a PC with V Sync on, 60 is the
+      screen's rate anyway).
+  - [x] **B2 main menu (Iteration 46, 21 Nov 2026): built; docs written and committed and pushed on 23 Nov 2026** (the developer: "Commit and push to github first for v1.8"). The town's camera draws to the screen every frame with Main Camera stacked on it as an Overlay; Depth of Field for the tilt-shift; `CalmVolume` (`DioramaCalm_Menu`) for the side screens' blur and wash. `GAME_SYSTEMS.md` §10.13 *Phase B2*. Waiting for the developer's test (mouse on every button, Reduce animations, dioramas off, 19.5:9).
+  - [x] **New on 23 Nov 2026 (the developer):** ~~the supervisor wants the How to Play button the same size as the Play button~~ (done, Iteration 47); ~~a 2D UI redesign as a Figma mockup~~ **built 23 Nov (Iteration 47): nine directions L–T (the mature ones, after the developer asked for a mature look for 18+: R Majalah, S Kaca Gelap, T Papan Tanda Awam) and, after "I want an intuitive UI like v1.8 UI mockup recycled cardboard", **U Kotak Kitar** (F refined) and **V Kotak Stensil** (cardboard, stencil titles), on the page "v1.9 UI directions" of the developer's own copy **Recreo - UI mockup v1.8 (Copy)** (https://www.figma.com/design/DbXwJNShXhvWpHKIFiGp2E?node-id=25-2882; the original sits in someone else's Starter folder and hit the MCP limit); waiting for the developer's pick**, then build it in Unity; Canva → Figma in the report (`REPORT_CHANGES.md` U92); the tutorial level waits for the tutorial diorama (the developer, 23 Nov). The 30/60 fps setting (D72) is still to do. **The developer picked V "Kotak Stensil"; built in Unity on every screen on 23 Nov (Iteration 48, D72), not committed; the developer tests it (Malay, phone, Challenge, the nickname card).** **Then Iteration 49: the Recycling Guide as in the mockup (bin tabs, "?" cards, a pop-up with a description and an editable note for every item in the string tables), Back buttons as arrow icons.** Then the same day: flat items on one baseline, the Figma trophy, the item pictures filmed in the toon style, and the cropped pictures fixed (each sprite now covers the whole picture).
+  - [ ] B3 level backgrounds and bins · [ ] B4 items · [ ] B5 pixel look ·
+    [ ] B6 Challenge and How to Play · [ ] B7 clean-up and records
 
 ### T1. Render the four bin still pictures again (DONE 13 Nov 2026; kept for the record)
 
@@ -403,9 +790,9 @@ Tick list:
 - [x] V2 Camera moves between the main menu and four menu screens: **built 14 Nov 2026 as D69 (Iterations 37–39)**:
   the four shots, the town's rework for them, then Cinemachine moves and a blurred, washed-light background on the
   four screens; seen in Play from code; waiting for the developer's look
-- [ ] V3 Classroom diorama (DIO-05), for the tutorial level and How to Play
-- [ ] V4 Tutorial level (planned D71)
-- [ ] V5 How to Play rebuilt as pages from the same lessons (planned D72)
+- [ ] V3 Classroom diorama (DIO-05): **not needed for the tutorial** (the developer, 1 Dec: "No need for diorama"; a simple practice room instead, DIO-06); still possible for How to Play's background
+- [x] V4 Tutorial level: **built 1 Dec 2026 as D81 (Iteration 59)** in a practice room instead of the classroom; first Journey → tutorial → town; replay from How to Play
+- [ ] V5 How to Play rebuilt as pages from the same lessons (planned D75)
 - [x] V6 The chosen UI kit on every screen, hearts for lives: **built 14 Nov 2026 as D68 (Iteration 36)**, seen in Edit
   Mode, not in Play; left: the app icon (2D-31), icons on the Play and How to Play buttons (in the mockup), archiving
   the unused placeholders after the developer's look
@@ -510,7 +897,7 @@ this if possible instead of script first").
   triangles at most, the bottom quarter calm for the bins. Ask the developer how to make it Malaysian (see *Open
   questions*: the scrolls in the picture are Japanese).
 
-### V4. Tutorial level (planned D71; D72 if the renderer move, N2, is built first)
+### V4. Tutorial level (planned D74)
 
 - **When:** the first time a player chooses Journey it runs before Level 1, then Level 1 starts. **Replay** from How
   to Play. A **Skip** button (the developer: "for adhd player lol").
@@ -535,7 +922,7 @@ this if possible instead of script first").
   `GAME_SYSTEMS.md` (a new section), `REPORT_CHANGES.md` (flowchart Fig 3.3: first Journey → tutorial → Level 1, and
   How to Play → tutorial; Table 3.1 storyboard; Table 3.2 levels; Table 3.6 test cases; the achievement list).
 
-### V5. How to Play rebuilt (planned D72; D73 if the renderer move, N2, is built first)
+### V5. How to Play rebuilt (planned D75)
 
 - Pages built from the same lesson list (title, text, a picture per mechanic), each with a **Try it** button that
   plays only that lesson; the classroom behind it (V3; reached by a plain fade).
@@ -611,7 +998,7 @@ touches yes, no bins in the classroom, evening light with volumetric window ligh
 
 ---
 
-## 8. N2: the move from the 2D Renderer to the Universal Renderer (planned D71; nothing built yet)
+## 8. N2: the move from the 2D Renderer to the Universal Renderer (D71; B0 built 21 Nov 2026, Iteration 44)
 
 > **The developer's choice (21 Nov 2026): stage B.** "We need to do Stage B, save that for the next chat session."
 > The 3D world (town, bins, items) is drawn directly by the main camera with the UI on top. Stage A (8.3) is phase B0
@@ -685,6 +1072,10 @@ B0), and the piece-by-piece order and the measurements stay (8.5).
 
 ### 8.3 Stage A, step by step (phase B0 of stage B)
 
+> **Done on 21 Nov 2026 (Iteration 44)**, all eleven steps, with two differences: `RendererMain`'s Intermediate Texture
+> is *Auto* (not *Always* like `Renderer3D`), and the "short look in Play" was left to the developer (their rule). The
+> before/after pictures are in `Library/FunplayMcp/Screenshots/B0_*.png` (not in Git).
+
 1. N1 done first (committed and pushed), and the branch question answered (section 0).
 2. **Archive copies first:** copy `Assets/Settings/UniversalRP.asset` and `Renderer2D.asset` (with their `.meta`)
    into `Archive/<date>_renderer2d/` before changing anything (the rule: copy to `Archive/` before you overwrite).
@@ -719,6 +1110,15 @@ B0), and the piece-by-piece order and the measurements stay (8.5).
     the 2D Renderer or "Unity 2D"; the developer checks the PDF); `CLAUDE.md` (D71 in the decision list); memory.
 
 ### 8.4 Ask the developer before starting
+
+> **All six answered on 21 Nov 2026** ("Yes, all six", to these recommendations): (1) the order in 8.5 stays; (2) the
+> work goes on a branch, `renderer-universal`, so `main` keeps the last working game; (3) the 2D packages stay until
+> B7, then the unused ones go after a check, and `com.unity.2d.sprite` stays either way (the Sprite Editor); (4) the
+> developer tells the supervisor before the look changes (B0 keeps the look, B2 onwards changes it), and V3–V5 wait
+> until N2 is done; the beta test's deadline is still to be given; (5) if the live town is too slow on a phone, Web and
+> Android keep today's 10-a-second picture as a fallback (decided for good after B1's numbers); (6) the pixel look is
+> decided at B5, after the developer sees the items drawn directly (today it covers the items and bins only, not the
+> town, so a full-screen pass must leave the town out).
 
 1. ~~Stage A or stage B?~~ **Answered 21 Nov 2026: stage B.** Still to ask: is the phase order in 8.5 right (menu
    first, then the levels' backgrounds and bins, then the items), or should another part go first?

@@ -1,0 +1,549 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Recreo.EditorTools
+{
+    /// D72 (23 Nov 2026): the cardboard UI, direction V "Kotak Stensil" of the v1.9 Figma set (the developer's pick).
+    /// The kit's sprites were redrawn in place (ArtSource/UI/make_cardboard_ui.py), so every box, card and icon already
+    /// has the cardboard shape; this tool gives every prefab and scene V's colours and fonts:
+    /// - each tinted box gets its role from its v1.8 colour (yellow = go → green, mint = again → blue, coral = stop → red,
+    ///   pale blue / grey = everything else → kraft card), with a few buttons named in RoleByName where the mockup differs;
+    /// - boxes and cards draw Tiled (the dashed cut line repeats instead of stretching), small ones Sliced;
+    /// - Pixelify Sans → Archivo (Medium, Bold), Press Start 2P → Saira Stencil One; button labels Archivo ExtraBold in
+    ///   capitals, cream on green / blue / red, ink on kraft; the text colours move to V's ink, muted brown, green and gold.
+    /// The chalkboard skill check keeps its colours (the developer, 23 Nov 2026: "Keep the chalkboard"), only its fonts
+    /// change. Every change is made only where a value differs, so prefab instances keep inheriting, and running it again
+    /// changes nothing. Recreo → Tools → UI kit → Apply the cardboard look (D72).
+    public static class CardboardKitTool
+    {
+        // V's palette (Figma, direction V; also in GAME_SYSTEMS §10.11)
+        static readonly Color32 Ink = new(0x2A, 0x1D, 0x11, 255), Muted = new(0x6A, 0x56, 0x42, 255),
+            Cream = new(0xF6, 0xEB, 0xD6, 255), Green = new(0x2F, 0x6B, 0x3F, 255), Blue = new(0x2F, 0x5F, 0x8A, 255),
+            BlueDark = new(0x1D, 0x3E, 0x5C, 255), Red = new(0xB2, 0x3B, 0x2A, 255), Gold = new(0xE8, 0xB2, 0x3E, 255),
+            GoldDark = new(0xA9, 0x7C, 0x12, 255), Track = new(0xC1, 0xA4, 0x7E, 255);
+
+        enum Role { Keep, Primary, Secondary, Danger, Neutral, Gold, Ink, Paper, Track, SliderFill, Handle }
+
+        // The v1.8 tints of Px_Box (RGB hex) and the role each one plays now.
+        static readonly Dictionary<string, Role> BoxRoles = new()
+        {
+            { "FFC703", Role.Primary }, { "FFC803", Role.Primary },     // Play, Resume, Next, Save
+            { "9ED9A3", Role.Secondary },                                  // Retry, Restart
+            { "F59E94", Role.Danger }, { "FF9824", Role.Danger },        // Clear leaderboard, Confirm
+            { "8FC9E6", Role.Neutral }, { "9BDAFA", Role.Neutral }, { "9BDBF9", Role.Neutral }, { "C9D6DF", Role.Neutral },
+            { "2CAB9B", Role.SliderFill }, { "EBF1F6", Role.Track },
+            { "294252", Role.Ink }, { "2A4253", Role.Ink },              // speech bubbles, the achievement toast
+            { "F9FFFF", Role.Paper }, { "FFFFD5", Role.Paper }, { "FFFFFF", Role.Paper }, // fact panel, hint banner, input
+            { "FFE80B", Role.Gold },                                       // highlights, the selected guide card
+        };
+
+        // Where the mockup gives a button another role than its v1.8 colour family.
+        static readonly Dictionary<string, Role> RoleByName = new()
+        {
+            { "EndButton", Role.Danger },          // Tamatkan permainan: red, as in the Pause mockup
+            { "ResetButton", Role.Neutral },       // Set semula kemajuan: kraft, as in the Settings mockup (it asks first)
+            { "JourneyButton", Role.Neutral },     // the two mode cards are kraft cards in the Mode choice mockup
+            { "ChallengeButton", Role.Neutral },
+            { "NewBestBadge", Role.Gold },
+            { "HowToPlayButton", Role.Secondary }, // Cara bermain: blue beside the green Main, as in the Main menu mockup
+        };
+
+        // Colours the game's views apply at run time (their serialized fields): type.field, its v1.8 value (RGB hex) and
+        // V's value. Only a field still holding its v1.8 value is changed. Circles (rank badges, the language buttons'
+        // boxes) are lifted like the boxes; icons and text are not. BinView's in-world colours stay.
+        static readonly (string type, string field, string from, Color to)[] Fields =
+        {
+            ("AchievementRowView", "unlockedColor", "42A147", (Color)Green), ("AchievementRowView", "lockedColor", "8C949E", new Color32(0xB3, 0x98, 0x74, 255)),
+            ("FeedbackView", "correctColor", "42A147", (Color)Green), ("FeedbackView", "incorrectColor", "DB4236", (Color)Red),
+            ("GuideCardView", "lockedBackground", "DBE0E6", new Color32(221, 213, 213, 255)), // × kraft = V's locked board (C1A47E)
+            ("GuideCardView", "lockedStrip", "B2B8BF", new Color32(0xAE, 0x8F, 0x62, 255)),
+            ("GuideCardView", "unlockedIconColor", "B2BDC7", new Color32(0xB3, 0x98, 0x74, 255)), ("GuideCardView", "lockedIconColor", "737A85", (Color)Muted),
+            ("RecyclingGuideView", "placeholderIconColor", "B2BDC7", new Color32(0xB3, 0x98, 0x74, 255)), ("RecyclingGuideView", "lockedIconColor", "737A85", (Color)Muted),
+            ("HudView", "timerColor", "263D4C", (Color)Ink), ("HudView", "timerWarningColor", "DB4236", (Color)Red), ("HudView", "lifeLostColor", "DB4236", (Color)Red),
+            ("LeaderboardView", "goldColor", "FFC73D", Lift(Gold, 1f)), ("LeaderboardView", "silverColor", "C9D1D9", Lift(new Color32(0xC6, 0xC1, 0xB8, 255), 1f)),
+            ("LeaderboardView", "bronzeColor", "D9A36B", Lift(new Color32(0xBC, 0x84, 0x52, 255), 1f)), ("LeaderboardView", "otherColor", "E3E8ED", Lift(Track, 1f)),
+            ("ResultsView", "starOnColor", "FFC226", (Color)Gold), ("ResultsView", "starOffColor", "CCCCCC", new Color32(0xB3, 0x98, 0x74, 255)),
+            ("SettingsView", "selectedColor", "FFB803", Lift(Green, 1f)), ("SettingsView", "unselectedColor", "D9DEE3", Lift(Track, 1f)),
+        };
+
+        static readonly Dictionary<string, Role> CircleRoles = new() { { "263D4C", Role.Handle }, { "FFCC33", Role.Gold } };
+
+        // Icon tints (icons are white line art): v1.8 colour → V colour.
+        static readonly Dictionary<string, Color32> IconColours = new()
+        {
+            { "263D4C", Ink }, { "299E8F", Green }, { "FF9E0D", Gold }, { "FFC226", Gold }, { "FFB80D", Gold },
+        };
+
+        // Text colours outside buttons: v1.8 → V. Anything not listed keeps its colour (HUD accents, chalk, white on dark).
+        static readonly Dictionary<string, Color32> TextColours = new()
+        {
+            { "263D4C", Ink }, { "2C1E12", Ink }, { "299E8F", Green }, { "4A5D6A", Muted }, { "5B6B76", Muted },
+            { "5F6B73", Muted }, { "8A5A00", GoldDark }, { "B07A00", GoldDark }, { "DB4236", Red }, { "CCE6E6", Gold },
+        };
+
+        const float BoxBody = 235f / 255f; // Px_Box's grey body: a tint is divided by it so the body shows the tint itself
+        const float TiledMinWidth = 70f, TiledMinHeight = 60f; // smaller boxes draw Sliced (a tiled middle would be cut)
+
+        // The v1.8 pixel fonts (D68), matched by name; their assets are archived once nothing uses them.
+        const string PixelBody = "PixelifySans SDF", PixelBold = "PixelifySans Bold SDF", PixelTitle = "PressStart2P SDF";
+
+        class Kit
+        {
+            public Sprite box, card, paper, circle;
+            public TMP_FontAsset body, bold, button, title;
+            public readonly List<string> log = new();
+        }
+
+        [MenuItem("Recreo/Tools/UI kit/Apply the cardboard look (D72)")]
+        static void ApplyMenu() => Debug.Log("Cardboard look: " + ApplyAll(false));
+
+        [MenuItem("Recreo/Tools/UI kit/Report what the cardboard look would change")]
+        static void ReportMenu() => Debug.Log("Cardboard look (dry run): " + ApplyAll(true));
+
+        /// Applies V to every prefab under Assets/_Project and every scene in Assets/_Project/Scenes, then reopens the
+        /// scene that was open. With dryRun nothing is saved; the report lists what would change.
+        public static string ApplyAll(bool dryRun)
+        {
+            var kit = LoadKit(out var missing);
+            if (kit == null) return "missing: " + missing;
+            if (EditorSceneManager.GetSceneManagerSetup().Any(s => EditorSceneManager.GetSceneByPath(s.path).isDirty))
+                return "the open scene has unsaved changes: save it first";
+            var openScene = EditorSceneManager.GetActiveScene().path;
+            var report = new List<string>();
+
+            foreach (var path in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p))
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var n = ApplyTo(root, kit, Path.GetFileNameWithoutExtension(path));
+                    if (n == 0) continue;
+                    if (!dryRun) PrefabUtility.SaveAsPrefabAsset(root, path);
+                    report.Add($"{Path.GetFileNameWithoutExtension(path)} {n}");
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            foreach (var path in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/_Project/Scenes" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p))
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                Reload(kit); // opening a scene unloads assets the closed one used: take fresh references
+                var n = scene.GetRootGameObjects().Sum(r => ApplyTo(r, kit, scene.name));
+                if (n == 0) continue;
+                if (!dryRun) EditorSceneManager.SaveScene(scene);
+                report.Add($"{scene.name} {n}");
+            }
+            if (!string.IsNullOrEmpty(openScene)) EditorSceneManager.OpenScene(openScene, OpenSceneMode.Single);
+            foreach (var line in kit.log) Debug.Log("[Cardboard] " + line);
+            return (report.Count == 0 ? "nothing to change" : "changed " + string.Join(", ", report)) + (dryRun ? " (dry run: nothing saved)" : "");
+        }
+
+        static Kit LoadKit(out string missing)
+        {
+            var k = new Kit();
+            Reload(k);
+            var gaps = new List<string>();
+            if (k.box == null) gaps.Add("Px_Box"); if (k.card == null) gaps.Add("Px_Card"); if (k.paper == null) gaps.Add("Px_Paper"); if (k.circle == null) gaps.Add("Px_Circle");
+            if (k.body == null || k.bold == null || k.button == null || k.title == null) gaps.Add("the Archivo / Saira font assets (run Create font assets first)");
+            missing = string.Join(", ", gaps);
+            return gaps.Count == 0 ? k : null;
+        }
+
+        static void Reload(Kit k)
+        {
+            TMP_FontAsset Font(string path) => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            k.box = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Box.png");
+            k.card = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Card.png");
+            k.paper = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Paper.png");
+            k.circle = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Circle.png");
+            k.body = Font(UiKitTool.BodyFont); k.bold = Font(UiKitTool.BodyBoldFont);
+            k.button = Font(UiKitTool.ButtonFont); k.title = Font(UiKitTool.TitleFont);
+        }
+
+        static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
+
+        static int ApplyTo(GameObject root, Kit kit, string where)
+        {
+            var changes = 0;
+            // 1. Boxes, cards and circles.
+            foreach (var image in root.GetComponentsInChildren<Image>(true))
+            {
+                var s = image.sprite;
+                if (s == null) continue;
+                if (s == kit.box)
+                {
+                    var role = BoxRoles.TryGetValue(Hex(image.color), out var r) ? r : Role.Keep;
+                    if (role != Role.Keep && RoleByName.TryGetValue(image.name, out var named)) role = named;
+                    // A slider's background is its track and its fill blue; outside a slider those colours are a kraft
+                    // card and a green badge (Rank up).
+                    var inSlider = image.GetComponentInParent<Slider>(true) != null;
+                    if (role == Role.Track && !inSlider) role = Role.Neutral;
+                    if (role == Role.SliderFill && !inSlider) role = Role.Primary;
+                    if (role != Role.Keep && Board(image, role, kit)) { changes++; kit.log.Add($"{where}:{image.name} box → {role}"); }
+                }
+                else if (s == kit.card)
+                {
+                    // Cards were cream; they are kraft now (white tint). Make them tile like the boxes.
+                    if (TileMode(image) != image.type) { image.type = TileMode(image); image.pixelsPerUnitMultiplier = 1f; UiKitTool.Mark(image); changes++; }
+                }
+                else if (s == kit.circle && CircleRoles.TryGetValue(Hex(image.color), out var cr))
+                {
+                    var c = Lift(cr == Role.Handle ? BlueDark : Gold, image.color.a);
+                    if (image.color != c) { image.color = c; UiKitTool.Mark(image); changes++; kit.log.Add($"{where}:{image.name} circle → {cr}"); }
+                }
+                else if ((s.name.StartsWith("Px_Icon") || s.name == "Px_Ring") && IconColours.TryGetValue(Hex(image.color), out var ic)
+                         && image.GetComponentInParent<Gameplay.SkillCheckPanelView>(true) == null)
+                {
+                    var c = (Color)ic; c.a = image.color.a;
+                    if (image.color != c) { image.color = c; UiKitTool.Mark(image); changes++; kit.log.Add($"{where}:{image.name} {s.name} → #{Hex(c)}"); }
+                }
+            }
+            // 2. Text: fonts, then colours (labels follow their button's final look).
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                var button = text.GetComponentInParent<Button>(true);
+                var buttonImage = button != null ? button.GetComponent<Image>() : null;
+                var onBoard = buttonImage != null && (buttonImage.sprite == kit.box || buttonImage.sprite == kit.card || buttonImage.sprite == kit.paper);
+                var isLabel = onBoard && text.name == "Label";
+                var changed = false;
+
+                // Fonts are matched by name: opening a scene unloads the fonts no open scene uses, so a reference
+                // loaded before (kit.pixelTitle) may no longer be the object the next scene's texts point to.
+                var current = text.font != null ? text.font.name : "";
+                TMP_FontAsset font = null;
+                if (current == PixelTitle) font = kit.title;
+                else if (current == PixelBold) font = kit.bold;
+                else if (current == PixelBody) font = isLabel ? kit.button : text.name == "Name" && onBoard ? kit.bold : kit.body;
+                else if (isLabel && current == kit.body.name) font = kit.button;
+                if (font != null && current != font.name)
+                {
+                    var hadDefault = text.fontSharedMaterial == null || text.font == null || text.fontSharedMaterial == text.font.material;
+                    if (!hadDefault) kit.log.Add($"{where}:{text.name} had material preset {text.fontSharedMaterial.name}: now the font's own");
+                    text.font = font;
+                    text.fontSharedMaterial = font.material;
+                    changed = true;
+                }
+                // A prefab instance can keep an override of the old font's material while its font now comes from the
+                // prefab: the text would draw from the wrong atlas.
+                var material = text.fontSharedMaterial != null ? text.fontSharedMaterial.name : "";
+                if (text.font != null && (material.StartsWith("PixelifySans") || material.StartsWith("PressStart2P")))
+                {
+                    text.fontSharedMaterial = text.font.material;
+                    changed = true;
+                }
+                if (isLabel && (text.fontStyle & FontStyles.UpperCase) == 0)
+                {
+                    text.fontStyle |= FontStyles.UpperCase; // capitals on screen; the string tables stay as written
+                    text.characterSpacing = 2f;
+                    changed = true;
+                }
+
+                Color32? colour = null;
+                if (onBoard) colour = LabelColour(buttonImage, kit);
+                else if (TextColours.TryGetValue(Hex(text.color), out var tc)) colour = tc;
+                if (colour.HasValue)
+                {
+                    var c = (Color)colour.Value; c.a = text.color.a;
+                    if (text.color != c) { text.color = c; changed = true; }
+                }
+                if (changed) { UiKitTool.Mark(text); changes++; }
+            }
+            // 3. The colours the views apply at run time.
+            foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                var typeName = mb.GetType().Name;
+                SerializedObject so = null;
+                foreach (var (type, field, from, to) in Fields)
+                {
+                    if (type != typeName) continue;
+                    so ??= new SerializedObject(mb);
+                    var p = so.FindProperty(field);
+                    if (p == null || p.propertyType != SerializedPropertyType.Color || Hex(p.colorValue) != from) continue;
+                    p.colorValue = to;
+                    changes++;
+                    kit.log.Add($"{where}:{typeName}.{field} → #{Hex(to)}");
+                }
+                if (so != null && so.hasModifiedProperties)
+                {
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    UiKitTool.Mark(mb);
+                }
+            }
+            // 4. The language buttons' labels: cream on the chosen (green) one, ink on the other (SettingsView swaps them).
+            foreach (var settings in root.GetComponentsInChildren<Recreo.Settings.SettingsView>(true))
+            {
+                var so = new SerializedObject(settings);
+                foreach (var (button, label) in new[] { ("malayButton", "malayLabel"), ("englishButton", "englishLabel") })
+                {
+                    var b = so.FindProperty(button).objectReferenceValue as Button;
+                    var l = so.FindProperty(label);
+                    if (b == null || l == null || l.objectReferenceValue != null) continue;
+                    l.objectReferenceValue = b.GetComponentInChildren<TMP_Text>(true);
+                    changes++;
+                }
+                if (so.hasModifiedProperties) { so.ApplyModifiedPropertiesWithoutUndo(); UiKitTool.Mark(settings); }
+            }
+            // 5. An input field keeps a font of its own (applied to its texts when set from code).
+            foreach (var input in root.GetComponentsInChildren<TMP_InputField>(true))
+            {
+                if (input.fontAsset == null || (input.fontAsset.name != PixelBody && input.fontAsset.name != PixelBold)) continue;
+                var so = new SerializedObject(input);
+                so.FindProperty("m_GlobalFontAsset").objectReferenceValue = kit.body;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                changes++;
+            }
+            return changes;
+        }
+
+        [MenuItem("Recreo/Tools/UI kit/Add HUD chips (Gameplay, Challenge)")]
+        static void ChipsMenu() => Debug.Log("HUD chips: " + AddHudChips());
+
+        /// The V mockup puts the HUD's score, timer and level on small kraft chips, so the ink text reads over any part
+        /// of the 3D scene. Each chip is a sibling Image just behind its label (not its parent: HudView moves the level
+        /// label and hides labels by switching them off), sized for the longest text the label shows in either
+        /// language, so it never has to resize at run time. A label that is saved off (Challenge's level label, replaced
+        /// by the hearts) gets no chip. Safe to run again: existing chips are resized, not duplicated.
+        public static string AddHudChips()
+        {
+            if (EditorSceneManager.GetSceneManagerSetup().Any(s => EditorSceneManager.GetSceneByPath(s.path).isDirty))
+                return "the open scene has unsaved changes: save it first";
+            var openScene = EditorSceneManager.GetActiveScene().path;
+            var report = new List<string>();
+            // field on HudView → the widest texts it shows (both languages)
+            var samples = new (string field, string[] texts)[]
+            {
+                ("scoreLabel", new[] { "Skor: 8888", "Score: 8888" }),
+                ("timerLabel", new[] { "8:88" }),
+                ("levelLabel", new[] { "Tahap 3", "Level 3" }),
+            };
+            foreach (var path in new[] { "Assets/_Project/Scenes/Gameplay.unity", "Assets/_Project/Scenes/Challenge.unity" })
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var card = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Card.png");
+                var hud = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Gameplay.HudView>(true)).FirstOrDefault();
+                if (hud == null || card == null) { report.Add(scene.name + ": no HudView or Px_Card"); continue; }
+                var so = new SerializedObject(hud);
+                var made = new List<string>();
+                foreach (var (field, texts) in samples)
+                {
+                    var label = so.FindProperty(field)?.objectReferenceValue as TMP_Text;
+                    if (label == null || !label.gameObject.activeSelf) continue;
+                    var rt = label.rectTransform;
+                    var parent = (RectTransform)rt.parent;
+                    var chipName = label.name + "Chip";
+                    var chip = parent.Find(chipName) as RectTransform;
+                    if (chip == null)
+                    {
+                        var go = new GameObject(chipName, typeof(RectTransform), typeof(Image)) { layer = label.gameObject.layer };
+                        chip = (RectTransform)go.transform;
+                        chip.SetParent(parent, false);
+                    }
+                    // Just behind the label (drawn first). Moving a later sibling to the label's index lands it before the
+                    // label, but an earlier one lands after it, so check and move again.
+                    chip.SetSiblingIndex(rt.GetSiblingIndex());
+                    if (chip.GetSiblingIndex() > rt.GetSiblingIndex()) chip.SetSiblingIndex(rt.GetSiblingIndex());
+                    var width = texts.Max(t => label.GetPreferredValues(t).x);
+                    var height = label.fontSize * 1.25f;
+                    const float padX = 22f, padY = 14f; // 22 = the board's 9-slice border, so the text clears the cut line
+                    chip.anchorMin = rt.anchorMin; chip.anchorMax = rt.anchorMax;
+                    chip.sizeDelta = new Vector2(width + padX * 2f, height + padY * 2f);
+                    // Where the text starts (left-aligned), ends (right-aligned) or sits (centred), in the label's rect.
+                    var r = rt.rect;
+                    var align = label.alignment;
+                    var left = align == TextAlignmentOptions.MidlineLeft || align == TextAlignmentOptions.Left || align == TextAlignmentOptions.TopLeft;
+                    var right = align == TextAlignmentOptions.MidlineRight || align == TextAlignmentOptions.Right || align == TextAlignmentOptions.TopRight;
+                    var x = left ? r.xMin + label.margin.x - padX : right ? r.xMax - label.margin.z + padX : r.center.x;
+                    chip.pivot = new Vector2(left ? 0f : right ? 1f : 0.5f, 0.5f);
+                    // the board's lip (5 units) sits below its body: lower the chip a little so the text is centred on the body
+                    // (the label's rect is measured from its pivot, which sits at its anchoredPosition; the chip shares its anchors)
+                    chip.anchoredPosition = rt.anchoredPosition + new Vector2(x, r.center.y - 3f);
+                    var image = chip.GetComponent<Image>();
+                    image.sprite = card; image.type = chip.sizeDelta.x >= 70f && chip.sizeDelta.y >= 60f ? Image.Type.Tiled : Image.Type.Sliced;
+                    image.color = Color.white; image.raycastTarget = false; image.pixelsPerUnitMultiplier = 1f;
+                    // a soft dark text shadow smudges ink lettering on kraft
+                    var shadow = label.GetComponent<Common.UiTextShadow>();
+                    if (shadow != null && shadow.enabled) { shadow.enabled = false; EditorUtility.SetDirty(shadow); }
+                    EditorUtility.SetDirty(chip); EditorUtility.SetDirty(image);
+                    made.Add($"{chipName} {chip.sizeDelta.x:F0}x{chip.sizeDelta.y:F0}");
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                report.Add($"{scene.name}: {string.Join(", ", made)}");
+            }
+            if (!string.IsNullOrEmpty(openScene)) EditorSceneManager.OpenScene(openScene, OpenSceneMode.Single);
+            return string.Join("; ", report);
+        }
+
+        [MenuItem("Recreo/Tools/UI kit/Cardboard Freeze buttons (Gameplay, Challenge)")]
+        static void CardboardFreezeMenu() => Debug.Log("Freeze buttons: " + CardboardFreezeButtons());
+
+        /// The Freeze button in the cardboard kit (1 Dec 2026, the developer: the round blue button "look ugly and doesn't
+        /// fit the game art style"; designed in Figma beside direction V, frame "Tutorial cursor & Freeze (D81, 1 Dec
+        /// 2026)"): the same kraft card as the Pause button (Px_Card, Tiled), the icy liquid rising inside its dashed cut
+        /// line (Liquid: Px_FreezeTank, the cut line's rounded square, with M_LiquidFill), a thin ink snowflake
+        /// (Px_IconSnowflakeLine, tinted ink: faint while charging, full when ready), the countdown in ink, and a
+        /// rounded-square glow when ready (Px_FreezeGlow). Colours: PlayFieldConfig → Freeze liquid, surface and ready
+        /// glow, and HudView → Freeze charging/ready icon colours. Replaces UiKitTool's "Round Freeze buttons" (D68).
+        /// Safe to run again; saves both scenes and the config.
+        public static string CardboardFreezeButtons()
+        {
+            if (EditorSceneManager.GetSceneManagerSetup().Any(s => EditorSceneManager.GetSceneByPath(s.path).isDirty))
+                return "the open scene has unsaved changes: save it first";
+            var card = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Card.png");
+            var tank = SpriteAt(UiKitTool.UiFolder + "Px_FreezeTank.png");
+            var snow = SpriteAt(UiKitTool.UiFolder + "Px_IconSnowflakeLine.png");
+            var glow = SpriteAt(UiKitTool.UiFolder + "Px_FreezeGlow.png");
+            if (card == null || tank == null || snow == null || glow == null)
+                return "missing sprite: Px_Card, Px_FreezeTank, Px_IconSnowflakeLine or Px_FreezeGlow";
+
+            // The liquid and glow colours (Figma: liquid #8CC4EE to #5E9FD8, surface #DDF1FF)
+            var config = AssetDatabase.LoadAssetAtPath<Data.PlayFieldConfig>("Assets/_Project/Data/Config/PlayFieldConfig.asset");
+            if (config != null)
+            {
+                var cso = new SerializedObject(config);
+                cso.FindProperty("freezeLiquidColor").colorValue = new Color32(0x78, 0xB4, 0xE6, 0xF5);
+                cso.FindProperty("freezeSurfaceColor").colorValue = new Color32(0xDD, 0xF1, 0xFF, 0xFF);
+                cso.FindProperty("freezeReadyGlowColor").colorValue = new Color32(0x7C, 0xC8, 0xFF, 0xE6);
+                cso.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(config);
+            }
+
+            var openScene = EditorSceneManager.GetActiveScene().path;
+            var report = new List<string>();
+            foreach (var path in new[] { "Assets/_Project/Scenes/Gameplay.unity", "Assets/_Project/Scenes/Challenge.unity" })
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var hud = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Gameplay.HudView>(true)).FirstOrDefault();
+                if (hud == null) { report.Add(scene.name + ": no HudView"); continue; }
+                var so = new SerializedObject(hud);
+                var button = so.FindProperty("freezeButton")?.objectReferenceValue as Button;
+                var liquid = so.FindProperty("freezeLiquid")?.objectReferenceValue as Image;
+                var glowImage = so.FindProperty("freezeGlow")?.objectReferenceValue as Image;
+                var label = so.FindProperty("freezeLabel")?.objectReferenceValue as TMP_Text;
+                var iconGo = so.FindProperty("freezeIcon")?.objectReferenceValue as GameObject;
+                var pause = so.FindProperty("pauseButton")?.objectReferenceValue as Button;
+                if (button == null || liquid == null) { report.Add(scene.name + ": no Freeze button or liquid"); continue; }
+
+                // the card: as the Pause button (Px_Card, Tiled, white, same size)
+                var baseImage = button.GetComponent<Image>();
+                baseImage.sprite = card; baseImage.type = Image.Type.Tiled; baseImage.pixelsPerUnitMultiplier = 1f;
+                baseImage.color = Color.white; baseImage.fillCenter = true;
+                var rect = (RectTransform)button.transform;
+                if (pause != null) rect.sizeDelta = ((RectTransform)pause.transform).sizeDelta;
+                EditorUtility.SetDirty(baseImage); EditorUtility.SetDirty(rect);
+
+                // the liquid inside the dashed cut line, which sits 7 of 112 px in on each side
+                var inset = rect.sizeDelta.x * 7f / 112f;
+                liquid.sprite = tank; liquid.type = Image.Type.Simple; liquid.preserveAspect = false;
+                var lr = liquid.rectTransform;
+                lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.pivot = new Vector2(0.5f, 0.5f);
+                lr.offsetMin = new Vector2(inset, inset); lr.offsetMax = new Vector2(-inset, -inset);
+                EditorUtility.SetDirty(liquid); EditorUtility.SetDirty(lr);
+
+                // the snowflake: a thin ink line icon, placed like the Pause icon
+                var icon = iconGo != null ? iconGo.GetComponent<Image>() : null;
+                if (icon != null)
+                {
+                    icon.sprite = snow; icon.preserveAspect = true;
+                    var ir = icon.rectTransform;
+                    Image pauseIcon = null;
+                    if (pause != null)
+                        foreach (var img in pause.GetComponentsInChildren<Image>(true))
+                            if (img.gameObject != pause.gameObject) { pauseIcon = img; break; }
+                    if (pauseIcon != null)
+                    {
+                        var pr = pauseIcon.rectTransform;
+                        ir.anchorMin = pr.anchorMin; ir.anchorMax = pr.anchorMax; ir.offsetMin = pr.offsetMin; ir.offsetMax = pr.offsetMax;
+                    }
+                    icon.color = new Color32(0x2A, 0x1D, 0x11, 0xFF);
+                    EditorUtility.SetDirty(icon); EditorUtility.SetDirty(ir);
+                }
+                so.FindProperty("freezeChargingIcon").colorValue = new Color32(0x2A, 0x1D, 0x11, 0x8C);
+                so.FindProperty("freezeReadyIcon").colorValue = new Color32(0x2A, 0x1D, 0x11, 0xFF);
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                if (label != null) { label.color = new Color32(0x2A, 0x1D, 0x11, 0xFF); EditorUtility.SetDirty(label); }
+
+                // the ready glow: a soft rounded square round the card (Px_FreezeGlow holds the card's 124 of 176 px)
+                if (glowImage != null)
+                {
+                    glowImage.sprite = glow; glowImage.preserveAspect = true;
+                    var gr = glowImage.rectTransform;
+                    gr.sizeDelta = rect.sizeDelta * (176f / 112f);
+                    gr.anchoredPosition = rect.anchoredPosition;
+                    EditorUtility.SetDirty(glowImage); EditorUtility.SetDirty(gr);
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                report.Add($"{scene.name}: card {rect.sizeDelta.x:F0}, liquid inset {inset:F1}, icon {(icon != null ? "ink" : "missing")}, glow {(glowImage != null ? "yes" : "none")}");
+            }
+            AssetDatabase.SaveAssets();
+            if (!string.IsNullOrEmpty(openScene)) EditorSceneManager.OpenScene(openScene, OpenSceneMode.Single);
+            return string.Join("; ", report);
+        }
+
+        // A PNG made into a single, uncompressed-alpha UI sprite (the Figma exports arrive as Default textures).
+        static Sprite SpriteAt(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
+                (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single))
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+        }
+
+        /// Cream on the dark boards (green, blue, red, ink), ink on the light ones (kraft, paper, gold).
+        static Color32 LabelColour(Image board, Kit kit)
+        {
+            if (board.sprite != kit.box) return Ink;
+            var c = board.color * BoxBody;
+            var luminance = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+            return luminance < 0.45f ? Cream : Ink;
+        }
+
+        static bool Board(Image image, Role role, Kit kit)
+        {
+            var alpha = image.color.a;
+            Sprite sprite; Color colour;
+            switch (role)
+            {
+                case Role.Primary: sprite = kit.box; colour = Lift(Green, alpha); break;
+                case Role.Secondary: sprite = kit.box; colour = Lift(Blue, alpha); break;
+                case Role.SliderFill: sprite = kit.box; colour = Lift(Blue, alpha); break;
+                case Role.Danger: sprite = kit.box; colour = Lift(Red, alpha); break;
+                case Role.Gold: sprite = kit.box; colour = Lift(Gold, alpha); break;
+                case Role.Ink: sprite = kit.box; colour = Lift(Ink, alpha); break;
+                case Role.Track: sprite = kit.box; colour = Lift(Track, alpha); break;
+                case Role.Neutral: sprite = kit.card; colour = new Color(1f, 1f, 1f, alpha); break;
+                case Role.Paper: sprite = kit.paper; colour = new Color(1f, 1f, 1f, alpha); break;
+                default: return false;
+            }
+            // Slider parts are thin: Sliced; everything else tiles when it is big enough.
+            var type = role == Role.SliderFill || role == Role.Track ? Image.Type.Sliced : TileMode(image);
+            if (image.sprite == sprite && image.color == colour && image.type == type) return false;
+            image.sprite = sprite; image.color = colour; image.type = type; image.fillCenter = true; image.pixelsPerUnitMultiplier = 1f;
+            UiKitTool.Mark(image);
+            return true;
+        }
+
+        static Image.Type TileMode(Image image)
+        {
+            var size = image.rectTransform.rect.size;
+            return size.x >= TiledMinWidth && size.y >= TiledMinHeight ? Image.Type.Tiled : Image.Type.Sliced;
+        }
+
+        static Color Lift(Color32 c, float alpha) =>
+            new(Mathf.Min(1f, c.r / 255f / BoxBody), Mathf.Min(1f, c.g / 255f / BoxBody), Mathf.Min(1f, c.b / 255f / BoxBody), alpha);
+    }
+}

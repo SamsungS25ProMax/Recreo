@@ -16,14 +16,18 @@ namespace Recreo.Gameplay
         public readonly bool IsTricky;
         /// The item's id (WasteItemData.Id); the Recycling Guide unlocks cards by it.
         public readonly string ItemId;
+        /// A sort in the tutorial (D81): it plays its sound, but unlocks no achievement and no Recycling Guide card.
+        public readonly bool Practice;
 
-        public ItemSorted(bool correct, int attempt, bool showGuide, bool isTricky, string itemId = null)
+        public ItemSorted(bool correct, int attempt, bool showGuide, bool isTricky, string itemId = null,
+            bool practice = false)
         {
             Correct = correct;
             Attempt = attempt;
             ShowGuide = showGuide;
             IsTricky = isTricky;
             ItemId = itemId;
+            Practice = practice;
         }
 
         public bool FirstTryCorrect => Correct && Attempt == 1;
@@ -34,11 +38,14 @@ namespace Recreo.Gameplay
     {
         public readonly string ItemId;
         public readonly bool IsTricky;
+        /// A miss in the tutorial (D81): its sound plays; achievements ignore it.
+        public readonly bool Practice;
 
-        public ItemMissed(string itemId, bool isTricky)
+        public ItemMissed(string itemId, bool isTricky, bool practice = false)
         {
             ItemId = itemId;
             IsTricky = isTricky;
+            Practice = practice;
         }
     }
 

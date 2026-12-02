@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_greasy_pizza_box_0
       rect:
         serializedVersion: 2
-        x: 81
-        y: 50
-        width: 350
-        height: 413
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: d24f6ccb7491b2c4ab3fbda2e34272ab
     internalID: 0
     vertices: []
     indices: 

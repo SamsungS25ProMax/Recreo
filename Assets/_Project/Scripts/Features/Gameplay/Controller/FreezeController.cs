@@ -43,6 +43,13 @@ namespace Recreo.Gameplay
             Apply();
         }
 
+        /// The tutorial's Freeze lesson (D81): a charge ready now, the button bright and pulsing.
+        public void Grant()
+        {
+            if (freeze.Grant()) EventBus<FreezeCharged>.Publish(new FreezeCharged());
+            Apply();
+        }
+
         /// Every frame while the level or run is played (game time).
         public void Tick(float deltaSeconds)
         {

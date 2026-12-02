@@ -1,0 +1,71 @@
+using System;
+
+namespace Recreo.Town
+{
+    /// What a town spot shows (28 Nov 2026).
+    public readonly struct SpotState : IEquatable<SpotState>
+    {
+        /// The player may enter it.
+        public readonly bool Unlocked;
+        /// Its level has been finished at least once.
+        public readonly bool Finished;
+        /// Its litter is gone (the level's goal was reached).
+        public readonly bool Cleaned;
+        /// Its level's best stars (0-3); 0 for Challenge.
+        public readonly int Stars;
+
+        public SpotState(bool unlocked, bool finished, bool cleaned, int stars)
+        {
+            Unlocked = unlocked;
+            Finished = finished;
+            Cleaned = cleaned;
+            Stars = stars;
+        }
+
+        public bool Equals(SpotState other) =>
+            Unlocked == other.Unlocked && Finished == other.Finished && Cleaned == other.Cleaned && Stars == other.Stars;
+        public override bool Equals(object obj) => obj is SpotState other && Equals(other);
+        public override int GetHashCode() => (Unlocked ? 1 : 0) | (Finished ? 2 : 0) | (Cleaned ? 4 : 0) | (Stars << 3);
+        public override string ToString() => $"Unlocked {Unlocked}, Finished {Finished}, Cleaned {Cleaned}, Stars {Stars}";
+    }
+
+    /// The town's rules (28 Nov 2026): a plain function of the saved personal bests, so the town needs no save data of
+    /// its own and resetting progress resets the town too.
+    /// - The first level's spot is always open; each later level's spot opens once the level before it has been finished
+    ///   (any result, so a beta tester is never stuck).
+    /// - A spot is clean once its level has been finished with at least `cleanStars` stars (TownConfig, default 1).
+    /// - The recycling corner (Challenge) opens once the last Journey level has been finished; it is clean once a
+    ///   Challenge score has been saved.
+    public static class TownRules
+    {
+        /// levelNumber is 1-based. finished(n) says whether level n has a saved best; stars(n) is its best stars.
+        public static SpotState ForLevel(int levelNumber, Func<int, bool> finished, Func<int, int> stars, int cleanStars)
+        {
+            if (finished == null) throw new ArgumentNullException(nameof(finished));
+            if (stars == null) throw new ArgumentNullException(nameof(stars));
+            var unlocked = levelNumber <= 1 || finished(levelNumber - 1);
+            var done = finished(levelNumber);
+            var best = done ? Math.Max(0, stars(levelNumber)) : 0;
+            return new SpotState(unlocked, done, done && best >= Math.Max(0, cleanStars), best);
+        }
+
+        /// The recycling corner: open after the last Journey level (lastLevelNumber) has been finished.
+        public static SpotState ForChallenge(int lastLevelNumber, Func<int, bool> finished, int challengeBest)
+        {
+            if (finished == null) throw new ArgumentNullException(nameof(finished));
+            var unlocked = finished(lastLevelNumber);
+            var played = challengeBest > 0;
+            return new SpotState(unlocked, played, played, 0);
+        }
+
+        /// The spot the town's path points to (28 Nov 2026, Iteration 51): the first one, in play order (Level 1, 2, 3, then the
+        /// recycling corner), that is open and still dirty. -1 when every open spot is clean.
+        public static int NextSpot(System.Collections.Generic.IReadOnlyList<SpotState> inPlayOrder)
+        {
+            if (inPlayOrder == null) return -1;
+            for (var i = 0; i < inPlayOrder.Count; i++)
+                if (inPlayOrder[i].Unlocked && !inPlayOrder[i].Cleaned) return i;
+            return -1;
+        }
+    }
+}

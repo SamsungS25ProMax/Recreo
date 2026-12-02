@@ -59,3 +59,6 @@ CLAUDE.md
 # Python caches made when Blender runs the scripts in BlenderSource/ (added 21 Nov 2026)
 __pycache__/
 *.pyc
+
+# Unity build temp folder (made by the Android build, 21 Nov 2026)
+.utmp/

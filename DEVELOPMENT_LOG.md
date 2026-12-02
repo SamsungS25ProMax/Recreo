@@ -14,7 +14,7 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 ## Project at a glance (read this first)
 
-*Updated 2026-11-21 (the developer moved to a new chat; **next: commit and push Iterations 34–43, then the move from the 2D Renderer to the Universal Renderer, stage B** (the developer's choice: the 3D world drawn directly by the main camera), planned D71: `NextUpdate.md` sections 0 and 8.5). Before that, 2026-11-14 (**v1.7 committed and pushed** on 4 Nov as "Recreo v1.7": D58–D65, Iterations 18–22. **Iterations 23–32** (the editor-first fixes, the four 3D dioramas D66, bins v3, the bin logo sticker D67) **committed and pushed on 14 Nov 2026** before v1.8 starts. **v1.8 is in progress** (`NextUpdate.md` section 7; Iteration 34: the UI mockup in Figma, Web and Android on the PC look; Iteration 36: the pixel UI kit, D68; Iterations 37–43: the main menu town reworked for the camera shots, the camera moves between the menu screens, D69, and the menu's five screens in one scene, D70); 362 / 362 unit tests). A self-contained summary for a new chat session, or for reading this file outside the Unity
+*Updated 2026-12-01 (evening): **Iteration 60: the tutorial's hand replaced by a cardboard cursor with a tap ring, and the Freeze button restyled as the kit's kraft card with icy liquid (both designed in Figma beside direction V); NOT committed; 393/393.** Before it: *Updated 2026-12-01: **Iteration 59 (D81): the tutorial level: a practice room (a small Blender room with Poly Haven props and a door to the town), 12 lessons played once before the first Journey (every mechanic, bins arriving one by one with PrimeTween, a pointing hand, a Skip button, a new 11th achievement for walking through the door), replayable from How to Play; NOT committed; 393/393 Edit Mode tests; the developer tests it (`NextUpdate.md` 0.0000).** Before it: *Updated 2026-11-30 (late evening): **Iteration 58: the menu town's bicycle replaced by "Old red bicycle" by patrakeevasveta (Sketchfab, CC BY 4.0, cleaned in Blender), and Iteration 57: the walkable town's hedge rebuilt (a clipped Ixora hedge with flower clusters in concrete planters) with the bollards clear of it; NOT committed, with Iterations 53–56 (`NextUpdate.md` 0.000).** Before it: *Updated 2026-11-30: **Iteration 56 (D80): everyday clutter in the menu town, rubbish bits round each spot that tidy away with its litter, steam on the kopitiam's cups, and the Recycling Corner (cage and Challenge spot) moved to the hedge kerb; built with Iterations 53–55 and NOT committed; the developer tests it.** Before it: *Updated 2026-11-28 (late evening): **Iterations 53–55 (bins v4, the town's polish, its natural disorder, the bus stop and its poster slot, D79) are built and NOT committed; the developer tests it.** Before it: *Updated 2026-11-28 (end of the day): **v1.8, branch `renderer-universal`, last commit `7d6b6fd` (committed and pushed): the walkable town (D76, Iteration 50), the beta scope (D77), the town's touch-up for the walking camera with border fog, grouped bins and the purepoly forest pack (D78, Iteration 51) and a landmark at each spot (Iteration 52); 375/375 Edit Mode tests. The beta test is on Friday 4 Dec 2026 (build frozen Thursday 3 Dec); the week plan and the hand-over are `NextUpdate.md` section 0.** Before that, 2026-11-23 (**D72, the cardboard UI (Figma direction V "Kotak Stensil"), built on every screen in Iteration 48, not committed, waiting for the developer's test**; How to Play the same size as Play, Iteration 47; earlier: Iterations 34–43 committed as `be8679e` on `main`, pushed by the developer; **the move from the 2D Renderer to the Universal Renderer, stage B, D71, on the branch `renderer-universal`: B0 (main cameras on `RendererMain`), B1 (measured on a phone: fine) and B2 (the main menu over the live 3D town) built, committed and pushed on 23 Nov; next: the developer picks one of three Figma UI directions (L, M, N; Iteration 47), then B3 (level backgrounds and bins) and the 30/60 fps setting (D72); the How to Play button is now the same size as Play (the supervisor's request, Iteration 47); the tutorial waits for its diorama** (`NextUpdate.md`); beta-test build due early December 2026). Before that, 2026-11-14 (**v1.7 committed and pushed** on 4 Nov as "Recreo v1.7": D58–D65, Iterations 18–22. **Iterations 23–32** (the editor-first fixes, the four 3D dioramas D66, bins v3, the bin logo sticker D67) **committed and pushed on 14 Nov 2026** before v1.8 starts. **v1.8 is in progress** (`NextUpdate.md` section 7; Iteration 34: the UI mockup in Figma, Web and Android on the PC look; Iteration 36: the pixel UI kit, D68; Iterations 37–43: the main menu town reworked for the camera shots, the camera moves between the menu screens, D69, and the menu's five screens in one scene, D70); 362 / 362 unit tests). A self-contained summary for a new chat session, or for reading this file outside the Unity
 project (for example in the report folder). The details are in the sections it points to.*
 
 **What Recreo is.** The developer's UiTM final-year project (BSc Multimedia Computing): a 2D drag-and-drop
@@ -127,10 +127,15 @@ build yet.
 2. The Web and Android builds and the phone checks (v1.4 step 7, on hold; a Windows build of v1.6 was made on 31 Oct
    for the lecturer): the developer's phone (touch, keyboard, layout, Android Back button) and the 3D frame time.
 3. The final logs pass (v1.4 step 8, on hold).
-4. Then the beta test (December) and Chapters 4–6. Next free decision number: D71 (21 Nov: the renderer move takes it if it is built next; the tutorial and How to Play then become D72 and D73).
+4. Then the beta test (Friday 4 Dec 2026; the week plan is `NextUpdate.md` section 0.3) and Chapters 4–6. Next free decision number: **D82** (D81 the tutorial level with its practice room and door, 1 Dec; D80 the everyday clutter, the tidying rubbish and the Recycling Corner at the hedge kerb, 30 Nov; D71 the renderer move, 21 Nov; D72 the cardboard UI, 23 Nov; D73 reserved for the 30/60 fps choice; D74–D75 for the tutorial and How to Play; D76 the walkable town, D77 the beta scope and D78 the town's touch-up and D79 bins v4 and the town's polish, 28 Nov).
 
-**Open threads (updated 21 Nov 2026).**
-- **Next (21 Nov 2026): commit and push, then the renderer move (planned D71).** Iterations 34–43 are not committed (about 118 paths, 65 MB; largest file `Diorama_Menu.blend`, 24 MB). Before the commit the next session asks about `BlenderSource/Dioramas/__pycache__/` (add to `.gitignore`), the four new `Screenshot/somethingneedfixing*.png`, the message (no AI attribution) and who pushes. Then the move from the 2D Renderer to the Universal Renderer: **the developer chose stage B** (the 3D world drawn directly; the report calls Recreo a 2D game, so it is a Chapter 4 design change). Findings, phases B0–B7 and the open questions (order, branch, 2D packages, the supervisor, a phone fallback, the pixel look): `NextUpdate.md` section 8.
+**Open threads (updated 28 Nov 2026).**
+- **The walkable town (D76, D78), committed and pushed on 28 Nov (`a6e2352`, `7d6b6fd`): waiting for the developer's own play-test** of the touched-up town (camera, rings and path, fog at the street's ends, the four landmarks). Open: where the **CC BY credit** for "Free Low Poly Forest" by purepoly goes in the game (no credits screen yet) and in the report (`REPORT_CHANGES.md` U94); the 14 town strings' Malay drafts; the player figure is a placeholder (ASSET_TRACKER ENC-10). The full GAME_SYSTEMS write-up of the town follows after the beta (a summary is in §10.14).
+- **The beta week (D77):** next are the black bin lids, then B3 (live levels), contamination with the Results verdict, How to Play pages, 30/60 fps (D73), Windows and Android builds (`NextUpdate.md` 0.3).
+- **The cardboard UI (D72), built 23 Nov (Iteration 48), not committed.** Every screen in Figma direction V ("Kotak
+  Stensil", https://www.figma.com/design/DbXwJNShXhvWpHKIFiGp2E?node-id=25-2882); the developer tests it in Malay and on a phone. The chalkboard skill check
+  stays. Report: the UI screenshots and the font credits change (`REPORT_CHANGES.md`).
+- **Renderer move (D71), in progress on the branch `renderer-universal`.** Phase **B0 built on 21 Nov (Iteration 44)**: the main cameras on `RendererMain`, a Universal Renderer; the game should look the same; Edit Mode only, waiting for the developer's test. Next: **B1, measure** the cost of drawing the town live. The developer's answers to `NextUpdate.md` 8.4 (all six recommendations) and the beta-test deadline (early December 2026) are in 8.4. Iterations 34–43 were **committed on 21 Nov as `be8679e`** (192 files; Python caches and `.blend1` backups now kept out of the repo); the developer pushes it. Background: the move from the 2D Renderer to the Universal Renderer: **the developer chose stage B** (the 3D world drawn directly; the report calls Recreo a 2D game, so it is a Chapter 4 design change). Findings, phases B0–B7 and the open questions (order, branch, 2D packages, the supervisor, a phone fallback, the pixel look): `NextUpdate.md` section 8.
 - **v1.8 (14 Nov 2026): in progress.** The plan and the developer's answers are in `NextUpdate.md` section 7. Built
   so far: Web and Android on the PC look (Iteration 34), the UI mockup in Figma (V1, Iterations 34–35; direction H
   chosen), and **the pixel UI kit on every screen (V6, Iteration 36, D68): waiting for the developer's look in the game.**
@@ -231,7 +236,7 @@ including the six new items) and item classifications; their own beta-test notes
 build.
 
 **Where to look.** Live status and every session's notes: §A3 (*Current status*, then the latest iteration).
-Decisions D1–D70: §A6. ARCS mapping: §A9. Scripts: §A4. Storyboard trace: §A7. Assets and licences: §A8. Tests: §A10. Future work: §C3.
+Decisions D1–D71: §A6. ARCS mapping: §A9. Scripts: §A4. Storyboard trace: §A7. Assets and licences: §A8. Tests: §A10. Future work: §C3.
 In the Unity project also: `GAME_SYSTEMS.md` (how every mechanic works, for the developer), `REPORT_CHANGES.md`,
 `UNITY_ARCHITECTURE.md`, `CLAUDE.md` (rules for AI sessions).
 
@@ -325,8 +330,37 @@ Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
 
-**As of 2026-11-21, after Iteration 43 (v1.7 committed and pushed on 4 Nov; Iterations 23–33 committed and pushed on 14 Nov; Iterations 34–43 not committed). v1.8 is in progress: `NextUpdate.md` section 7. v1.4's steps 7–8 (builds, final logs) are on hold.**
+**As of 2026-12-01, evening, after Iteration 60 (Iterations 53–60 NOT committed; 393/393):** the tutorial's pointing hand is now a cardboard cursor with a tap ring, and the Freeze button (levels and Challenge) is the kit's kraft card with icy liquid and an ink snowflake, both designed in Figma beside direction V (Iteration 60). **For the developer:** look at both in play (a level's Freeze charging, ready and running; Challenge). Before it: **As of 2026-12-01, after Iteration 59 (branch `renderer-universal`; Iterations 53–59 NOT committed; Edit Mode tests 393/393).** Iteration 59, D81: **the tutorial level.** The first Journey on a device opens a practice room (Gameplay scene, its own small Blender room with a cabinet and shelves from Poly Haven, CC0) and plays 12 lessons, one per mechanic; the bins arrive one by one (PrimeTween); a pointing hand and a speech bubble guide each step; a lesson whose items are gone before its goal starts again (a few times at most); the last lesson opens the room's door, and walking through it unlocks the 11th achievement ("Sedia Mengasing / Ready to Sort") and opens the walkable town. Skip (or End Game) leaves without the achievement. The score is shown, never saved; practice sorts unlock no achievement and no Recycling Guide card. How to Play has a "Main Tutorial / Play the Tutorial" button. **For the developer:** play the whole tutorial once from Journey (your progress was restored after Claude's test, so it will run), both languages; review the 35 Malay drafts; say whether the room and the hand look right (the hand is a placeholder, `PH_TutorialHand`). Before it: **As of 2026-11-30, late evening, after Iteration 58 (branch `renderer-universal`; Iterations 53–58 NOT committed; Iteration 58: the menu town's bicycle from Sketchfab ("Old red bicycle" by patrakeevasveta, CC BY 4.0: a credit is needed, like purepoly's trees); Iteration 57: the hedge along the walkable town's kerb rebuilt as a clipped Ixora hedge in concrete planters, the bollards clear of it; Edit Mode tests 375/375; the developer tests it).** Before that: **as of 2026-11-30, after Iteration 56 (branch `renderer-universal`; Iterations 53–56 NOT committed; Iteration 56, D80: the menu town's everyday clutter, rubbish bits that tidy with each spot, kopitiam steam, the Recycling Corner at the hedge kerb; Edit Mode tests 375/375; the developer tests it).** Before that: **as of 2026-11-28, late evening, after Iteration 55 (branch `renderer-universal`; Iterations 53–55 NOT committed; Iteration 55: the bus-stop sign clear of the roof and on its pole, the spot rings removed, an image slot for the bus-stop poster in Sandbox → Town; Iteration 54: the menu town's scooters, bins, pots, stools and boxes made less regular, D79; bins v4 (lids like the photos, baked grime, detailed full bins, the Figma labels) and the town's polish (D79); the developer tests it).** Before that: **as of 2026-11-28, after Iteration 52. Iterations 47–49 and version 1.8 committed (`7e011c7`, `4c67958`, tag `v1.8-beta-fallback`, a backup APK built); Iteration 50 committed and pushed on 28 Nov; Iterations 51–52 committed as `7d6b6fd` and pushed on 28 Nov (the URP settings and the font atlases left out on purpose, `NextUpdate.md` 0.0). The beta test is on Friday 4 Dec 2026; the week plan is `NextUpdate.md` section 0.**
 
+- **Iteration 59 (1 Dec, not committed; Edit Mode tests 393/393; checked in Play from code: lessons 1–5 by real drags, then the door lesson, the door into the town, Skip from How to Play; ⚠️ lessons 6–11 not played through, the developer tests them): the tutorial level (D81).** Write-up: Iteration 59 below; how it works: `GAME_SYSTEMS.md` §5.30.
+- **Iteration 58 (30 Nov, not committed; Edit Mode tests 375/375; asset-qa clean; seen in Blender and the Scene view, ⚠️ not in Play): the menu town's bicycle from Sketchfab.** "Old red bicycle" by patrakeevasveta (CC BY 4.0), its colours baked into vertex colours, real spokes instead of painted discs, flipped and coplanar parts fixed, the loose mudguard attached, a kickstand added; where the old one stood. **For the developer:** look at it from the walking camera and the main menu; decide where the CC BY credits (purepoly, patrakeevasveta) go in the game.
+- **Iteration 57 (30 Nov, not committed; Edit Mode tests 375/375; asset-qa clean; seen in Blender and the Scene view, ⚠️ not in Play): the hedge rebuilt, the bollards clear of it.** A clipped Ixora hedge (leaf clumps, 228 flower heads of small four-petal florets on leaf rosettes) in weathered concrete planters with soil; the bollards turned with domed tops and moved onto the verge between the kerb and the planters. **For the developer:** walk along the kerb by the Recycling Corner and look at the hedge and bollards. The bicycle followed in Iteration 58.
+- **Iteration 56 (30 Nov, not committed; Edit Mode tests 375/375; checked piece by piece in Blender and seen in Unity's Scene view, ⚠️ not in Play): everyday clutter, tidying rubbish, kopitiam steam, the Recycling Corner at the hedge kerb (D80).** Lived-in things in the menu town (the kopitiam's A-frame menu board, stacked chairs, bottle crates, gas cylinder; a tap with a coiled hose and a pail; a penyapu lidi and dustpan; a helmet on a scooter); flattened cardboard, newspaper bundles, cans, bottles and flyers round each spot, under its Mess so they vanish with its litter; steam rising from the two kopi cups (a particle system); the drop-off cage turned round against the hedge kerb with the Challenge spot beside it. **For the developer:** walk the town (the kopitiam, the hose corner by Shop 4, the broom by Shop 5, the new Recycling Corner, each spot before and after cleaning it); look at the steam in the main menu and the town.
+- **Iteration 55 (28 Nov, late evening, not committed; Edit Mode tests 375/375; seen in Edit Mode): the bus-stop sign, no spot rings, a poster image slot (D79).** **For the developer:** drop an image on Recreo → Sandbox → Town → *Campus Bus Stop: the poster on the bus shelter*.
+- **Iteration 54 (28 Nov, late evening, not committed; Edit Mode tests 375/375; checked in Blender): the menu town's natural disorder (D79).** Scooters, bins, potted plants, stools, tables, drop-off boxes, shrubs, the bicycle and the parked cars each turned and nudged a little (seeded, nothing made to clip or float), so the street looks lived in, not lined up. **For the developer:** look at the main menu's town and walk past the kopitiam and the bins. **Next (chosen by the developer):** everyday clutter to make the town more alive (`NextUpdate.md` 0.0a).
+- **Iteration 53 (28 Nov, late evening, not committed; Edit Mode tests 375/375; seen in Edit Mode and Blender, not in Play): bins v4 and the town's polish (D79).** The bins' lids like the developer's photos in the body's colour, baked grime, full bins with detailed rubbish under a 30° lid, wordless labels designed in Figma; the town's kerb, pillars, floors, poles, awnings, chairs and bus shelter connected, the litter resting on the real floor (no bag through another), grass beds under the trees, no cones or tape, the player on the paving (NavMesh height mesh), a fixed bubble tea, and the border fog closer and tunable in Recreo → Sandbox → Town. **For the developer:** play a level to a full bin (Level 2+), walk the town (the piles, the House's step, a locked spot, both street ends), tune the fog in the Sandbox's Town tab.
+- **Iteration 52 (28 Nov, committed and pushed, `7d6b6fd`; Edit Mode tests 375/375; checked in Play from code): a landmark at each town spot** (D78): a bus shelter with a recycling poster and a bus-stop sign, a shophouse dressed as a home (door, grille gate, shoes, laundry rack), a gotong-royong khemah with table, cooler and chairs, a green recycling drop-off cage; each an obstacle on the walking area; the House's sign moved out from under the awnings. **For the developer:** look at each landmark while walking.
+- **Iteration 51 (28 Nov, committed and pushed with 52; Edit Mode tests 375/375; checked in Play from code): D78, the walkable town's touch-up.** A higher, wider walking camera that looks ahead; finding aids (rings, a bobbing "!", a dotted path to the next spot, barrier tape on locked spots, bigger signs named in Edit Mode, the hint on a kraft chip); the world closed off (a kerb, verge and hedge behind the walking area, three more shophouses at each end of the row, border fog, trees and grass from the purepoly forest pack, CC BY 4.0); in the menu town the four bins grouped under the recycling sign, the right-hand scooters removed and the paving grid completed. **For the developer:** play the town (walk to each end, the path, a locked spot), say whether the rings, signs and fog look right, and choose where the CC BY credit goes in the game.
+- **Iteration 50 (28 Nov, committed and pushed; Edit Mode tests 374/374; the developer played the town; the return from a level checked in Play from code): D76, the walkable town, and D77, the beta scope.** Journey opens the menu town as a screen: tap to walk, four spots with litter piles that lead into the levels and turn clean (messy → clean). New player figure and litter models (Blender, vertex-colour grime, game copies reduced to 180k triangles), the Diorama shader's See-through mode, `Editor/TownTool.cs`, AI Navigation package, 14 strings (Malay drafts). **For the developer:** play Journey from the menu (walk, the spot card, Level 1, back to the town), review the Malay, say how the litter and the figure look in the game.
+**As of 2026-11-23, after Iteration 48 (on the branch `renderer-universal`; Iterations 47–48 not committed; v1.7 committed and pushed on 4 Nov; Iterations 23–33 committed and pushed on 14 Nov; Iterations 34–43 committed on 21 Nov as `be8679e`, pushed by the developer). v1.8 is in progress: `NextUpdate.md` section 7. v1.4's steps 7–8 (builds, final logs) are on hold.**
+
+- **Iteration 49 (23 Nov, not committed): D72, the Recycling Guide as in the mockup.** Bin tabs, a 6 × 2 grid,
+  locked cards as a circle and "?", a pop-up card with each item's new description and the developer's editable note
+  (string tables), no count line; every screen's Back button a small arrow button. Then the same day: flat items on
+  one baseline, the Figma trophy, the item pictures filmed in the toon style, and those pictures no longer cropped
+  (each sprite now covers the whole picture). 366 / 366 tests; seen in Play in English. **For the developer:** review
+  the Malay descriptions and notes, edit the notes, check a locked card.
+- **Iteration 48 (23 Nov, not committed): D72, the cardboard UI (Figma direction V) on every screen.** Redrawn kit
+  sprites (dashed cut lines, drawn Tiled), Archivo and Saira Stencil One, green / blue / red / kraft buttons, stencil
+  titles on plates (also on the Pause, Results and nickname cards), kraft chips under the HUD's score, timer and
+  level, the main menu's title lowered below the icon buttons; the chalkboard skill check kept. 365 / 365 tests; seen
+  in Play in English. **For the developer:** every screen in Malay, Challenge (hearts), the nickname card, a phone.
+- **Iteration 47 (23 Nov, not committed): How to Play the same size as Play** (the supervisor's request), and the
+  Figma redesign, directions L–V; the developer picked V.
+- **Iteration 46 (21 Nov, branch `renderer-universal`, committed and pushed 23 Nov): D71 phase B2, the main menu over the live 3D town.** The town's camera draws to the screen every frame with the menu's camera stacked on top; no town picture; Depth of Field for the tilt-shift; a Calm Volume for the side screens' blur and wash. 365 / 365 tests; seen in Play from code. **For the developer:** every icon button and Back with the mouse, Reduce animations on, dioramas off in the Sandbox, a 19.5:9 window; tune the blur in Sandbox → Visual Effects (bottom).
+- **Iteration 45 (21 Nov, branch `renderer-universal`, committed `337e22f`): D71 phase B1, measuring.** In the Editor one draw of the menu town costs ≈ 3.5 ms GPU + 0.9 ms CPU (RTX 2050 laptop). A test scene `Scenes/Tests/B1_TownLive.unity` (the town drawn to the screen every frame) built as an Android development build, `Builds/B1_Android/Recreo_B1_TownLive.apk`. **The developer's phone:** about 30 fps (Unity's mobile cap; the game sets no target frame rate), ≈ 5 ms CPU and ≈ 5 ms GPU a frame with the town drawn every frame: fine, no fallback needed. Next: B2.
+- **Iteration 44 (21 Nov, branch `renderer-universal`, committed `6c52fc1`): D71 phase B0, the main cameras on a Universal Renderer.** New `RendererMain` at index 0 of `UniversalRP.asset` instead of the 2D Renderer; the four Global Light 2D removed; `Renderer2D` archived. Before/after pictures compared in Edit Mode; 364 / 364 tests; **the developer played it on 21 Nov: "Looks the same".** Next: B1 (measure).
+- **21 Nov: Iterations 34–43 committed as `be8679e`** ("Recreo v1.8 (part 1): pixel UI kit, menu camera moves, menu screens in one scene"); **the developer pushes it themselves**. With it: `__pycache__/` and `*.pyc` in `.gitignore`, the old cache files and the seven `.blend1` backups out of the repo (both still on disk). Next: the questions in `NextUpdate.md` 8.4, then phase B0.
 - **21 Nov: hand-over to a new chat (no project change).** The developer's next steps: commit and push Iterations 34–43, then move from the 2D Renderer to the Universal Renderer (planned D71); **they chose stage B**, the 3D world drawn directly by the main camera. `NextUpdate.md` section 0 has the commit checks, section 8 the findings, the phases B0–B7 (8.5) and the questions to ask first (8.4). No problem reported with Iteration 43 since 14 Nov.
 
 - **Iteration 43 (14 Nov, not committed; seen in Play from code): D70, the menu's five screens in one scene.** No
@@ -2545,6 +2579,730 @@ Iteration 3 was planning only, so it has no version.
   menu and saved (the game starts on the main menu either way).
 - **Not seen:** a real mouse, Reduce animations on, a level → Menu, a build.
 
+#### Iteration 44: the main cameras on a Universal Renderer, phase B0 of the renderer move (2026-11-21, D71)
+- **Goal (the developer's words):** "move my game project to 3d rendering pipeline instead of stuck in 2d pipeline,
+  which is a massive changes", then "We need to do Stage B" (the 3D world drawn directly by the main camera). On 21 Nov
+  they accepted the six recommendations in `NextUpdate.md` 8.4 ("Yes, all six"): the phase order B0–B7, a branch
+  (`renderer-universal`), the 2D packages kept until B7, the supervisor told before the look changes (B2 onwards),
+  V3–V5 after N2, a 10-a-second fallback for phones if needed, the pixel look decided at B5. Beta-test build: early
+  December 2026.
+- **Before it:** Iterations 34–43 committed on `main` as `be8679e` (the developer pushes it); this work is on the new
+  branch `renderer-universal`.
+- **Built (phase B0, stage A of `NextUpdate.md` 8.3):**
+  - **`RendererMain.asset`** (new, `Assets/Settings/`): a copy of `Renderer3D` with Post Process Data set to URP's own
+    `PostProcessData` (the 2D Renderer had it; without it the menus' bloom and colour adjustments stop) and
+    Intermediate Texture *Auto* instead of *Always* (no extra full-screen copy when a camera doesn't need one).
+  - **`UniversalRP.asset`:** index 0 now `RendererMain` instead of `Renderer2D`; indexes 1 (`Renderer3D`) and 2
+    (`RendererDiorama`) unchanged, because `PlayFieldConfig.rendererIndex` and `MenuLookTool.EnsureDioramaRenderer`
+    rely on them. Every quality level uses this asset.
+  - **The four scenes:** the `Global Light 2D` deleted in MainMenu (saved on *Preview: Main menu*), HowToPlay,
+    Gameplay and Challenge. The Main Cameras were not changed (renderer "default"; post-processing on in MainMenu and
+    HowToPlay, off in the levels and Challenge; culling masks as before).
+  - **Archived:** `Renderer2D.asset` (nothing referred to it after the switch, checked with a reference scan) and a copy
+    of the old `UniversalRP.asset`, in `Archive/2026-11-21_renderer2d/`.
+  - **Tests:** `ContentTests` +2: the URP asset lists RendererMain / Renderer3D / RendererDiorama, all Universal, the
+    default is 0 and RendererMain has post-processing data, `PlayFieldConfig` still uses index 1, `Renderer2D` gone;
+    no Light2D in any Build Settings scene.
+- **Unity (persistent objects created or changed):** asset `Assets/Settings/RendererMain.asset` (new);
+  `Assets/Settings/UniversalRP.asset`; scenes MainMenu, HowToPlay, Gameplay, Challenge (the 2D light removed);
+  `Assets/Settings/Renderer2D.asset` archived; test script `ContentTests`. No game script changed.
+- **Tested:** each scene's Main Camera reports `UniversalRenderer`; before/after pictures (960 × 540, Edit Mode) of the
+  main menu, Achievements (Preview), How to Play, Level 1 and Challenge compared pixel by pixel: How to Play identical
+  (post-processing on), the others differ only where the town's trees and flags or the Freeze button moved between
+  captures (0.02–3.4 % of pixels, no colour shift); 364 / 364 Edit Mode tests; console clean.
+- **The developer's test (21 Nov 2026, in Play):** "Looks the same".
+- **Not seen:** the Scene view's new lighting of the dioramas, a build, Web and Android.
+- **Next:** **B1, measure first** (the cost of drawing the town live every frame).
+- **Committed** on 21 Nov 2026 as `6c52fc1` on `renderer-universal`, at the developer's request (the three font assets
+  whose glyph atlases Unity filled while drawing the scenes were left out).
+
+#### Iteration 45: phase B1, measuring the cost of drawing the town every frame (2026-11-21, D71)
+- **Goal:** the developer chose "Editor + Android phone" for B1: measure in the Editor, and give them an Android
+  development build to measure on their phone, before B2 rebuilds the main menu.
+- **In the Editor** (Play Mode, main menu idle; laptop GPU NVIDIA GeForce RTX 2050, CPU AMD Ryzen 5 7535HS, Direct3D
+  12; the town's picture 2560 × 1440, 4× MSAA, HDR): town drawn 10 times a second, GPU 2.4 ms a frame on average (95th
+  percentile 5.8 ms); drawn every frame, GPU 5.7–6.2 ms (p95 8.7–9.3 ms), the extra draw 0.9 ms of CPU. One draw of
+  the town ≈ 3.5 ms of GPU on this PC. Saved progress unchanged afterwards (only Unity's own session counters moved).
+- **For the phone:** new test scene `Assets/_Project/Scenes/Tests/B1_TownLive.unity` (a copy of MainMenu's `Dioramas`,
+  439,437 triangles, its `DioramaRig` off and the camera drawing to the screen every frame with bloom), checked in Edit
+  Mode by rendering its camera (sky, roofs and pavement, nothing black). Not in the game's Build Settings.
+- **The Android build:** the Editor was switched to Android (101 s of re-import), a **development build of that one
+  scene** made from code (IL2CPP, ARM64, an .apk; 483 s; 0 errors) with Frame Timing Stats on for the build only (so the
+  Rendering Debugger shows GPU times), then switched back to Windows (10 s) and Frame Timing Stats saved off again:
+  `Builds/B1_Android/Recreo_B1_TownLive.apk` (68 MB; `Builds/` is not in Git). Its package id is still Unity's template
+  `com.DefaultCompany.urp_2d` (to settle before a real Android build, T4).
+- **Unity's own changes from the switch, not committed:** URP's shader prefiltering values in `UniversalRP.asset`
+  (recomputed at each build), a resource entry in `UniversalRenderPipelineGlobalSettings.asset`, Android's batching
+  defaults in `ProjectSettings.asset`, and a `.utmp/` temp folder at the project root.
+- **Tested:** 364 / 364 Edit Mode tests after the round trip (MainMenu open again).
+- **The developer's phone** (21 Nov 2026, their screenshot of Display Stats; model not given; the town drawn every
+  frame): 34.8 fps average (min 23.9), frame time 32.75 ms, CPU main thread 4.55 ms, render thread 1.72 ms, **present
+  wait 28.18 ms**, GPU 4.74 ms average (max 6.88; URP warns that GPU timings on tile-based phone GPUs may be inexact).
+  Reading: the phone is held at about 30 fps by Unity's default for mobile (the game never sets
+  `Application.targetFrameRate`), and spends most of each frame waiting; the work itself (≈ 5 ms CPU, ≈ 5 ms GPU)
+  would fit 60 fps on paper. **Result:** drawing the whole town every frame is fine on this phone; no fallback and no
+  lightening needed before B2 (question 5 answered by the measurement). Not measured: 60 fps, a warm phone after a
+  few minutes. Found on the way: the whole game runs at 30 fps on Android today, for the same reason.
+- **Committed** on 21 Nov 2026 as `337e22f` on `renderer-universal` (with `.utmp/` in `.gitignore`). The developer's
+  answers the same day: B2's blur, wash and tilt-shift with **URP's Depth of Field**; a **30/60 fps choice in Settings**
+  (default 60; planned D72); commit B1.
+
+#### Iteration 46: phase B2, the main menu over the live 3D town (2026-11-21, D71)
+- **Goal (the developer's words):** "When will we modify the canvas so it display the real 3D diorama instead of
+  through 2d plane like a TV?", then "Yes, start B2" (the plan put to them: the town's camera draws to the screen, the
+  menu on top, Depth of Field for the blur).
+- **Built:**
+  - **`DioramaRig` → Draws To Screen** (new saved checkbox) and **Calm Volume** (new slot): the camera stays switched
+    on and draws itself every frame (Edit Mode too); the rig still flies it with Cinemachine, sways it and applies the
+    look and the preset; the Calm Volume's weight follows `Calm` (the side screens' blur and wash, faded by
+    `MenuScreens` as before); with dioramas off the camera keeps running with culling mask 0 (the UI camera needs a Base
+    camera) and the fallbacks show. New `PreviewCalm` (Edit Mode) and `RenderPictureInto` (a picture without the UI).
+  - **`MenuLookTool` → Rebuild diorama rigs** builds this for the menu scene: the town camera Base, to the screen, SMAA,
+    `Main Camera` an Overlay in its stack; `CalmVolume` (priority 20, weight 0) with the new profile
+    `Art/PostProcessing/DioramaCalm_Menu.asset` (Gaussian Depth of Field 0–25 m, radius 1.5; Color Adjustments exposure
+    +0.45, contrast −30, saturation −25, a cream filter); a Gaussian **Depth of Field** added once to `DioramaPost_Menu`
+    (45–130 m, radius 1) in place of the picture's tilt-shift; the `Diorama` RawImage removed; `Background`, `Ground`
+    and `BinsDecor` as fallbacks. A rebuild keeps tuned values. *Preview: <screen>* sets the calm weight.
+  - `DioramaPictureExport` draws the menu's town once into a Full HD texture; the Sandbox's Visual Effects tab shows both
+    menu profiles; `DioramaConfig`'s tilt-shift and Screen Blur / Wash tooltips say they now apply to the levels only.
+  - Tests: `ContentTests` +1 (`MainMenu_DrawsItsTownLive_WithTheUiStackedOnTop`), the two menu checks updated.
+- **Unity (persistent objects created or changed):** scene MainMenu (rig rebuilt: `Dioramas/Diorama_Menu` with its
+  `Camera` (Base, stack), `Volume`, new `CalmVolume`; `Main Camera` Overlay; `BackgroundCanvas/Diorama` deleted;
+  `Background` saved off); assets `Art/PostProcessing/DioramaCalm_Menu.asset` (new), `DioramaPost_Menu.asset` (+Depth
+  of Field); scripts `DioramaRig`, `DioramaConfig`, `Editor/MenuLookTool.cs`, `Editor/DioramaPictureExport.cs`,
+  `Editor/SandboxWindow.cs`, `ContentTests`. The levels (Gameplay) are unchanged until B3; `RT_Diorama_Menu` and
+  `M_DioramaView` stay in the project (the levels use `M_DioramaView`; the texture is archived in B7).
+- **Tested:** the rebuilt scene read back (every slot and setting above); in Play from code, the main menu over the
+  live town with the menu on top, and Achievements reached by its camera move with the town blurred and washed
+  (screenshots); 365 / 365 Edit Mode tests.
+- **Not seen:** a real mouse on every icon button and Back, Reduce animations on, dioramas off, 19.5:9 (the wider
+  screen shows a little more town at the sides), the Depth of Field on a phone. The saved progress was not compared
+  with the backup this time (two days passed and the developer plays between sessions); the check only showed the main
+  menu and opened Achievements.
+- **Committed** on 23 Nov 2026 with the docs, at the developer's request ("Commit and push to github first for v1.8"),
+  as `dad4cae`, and pushed (`renderer-universal` is now on GitHub).
+
+#### Iteration 47: How to Play the same size as Play (2026-11-23, amends D68)
+- **Goal (the developer's words):** "My supervisor wanted the how to play button to be the same size as the play
+  button. How do we adjust this?", then "Yes, same size now".
+- **Built:** MainMenu → `MenuScreens/Screen_MainMenu/MainMenuCanvas/MenuButtons/HowToPlayButton`: 400 × 96 →
+  **560 × 150** (Play's size), its label's auto-size maximum 52 → **84 pt** (Play's), the label's padding copied
+  from Play's, moved from y −195 to **−200** so a 30-unit gap stays between the buttons. Saved.
+- **Unity (persistent objects changed):** scene MainMenu (`HowToPlayButton` and its label). No script changed.
+- **Tested:** seen in Play (screenshot): both buttons the same size, nothing over the town's bins or the title.
+- **Also discussed:** the tutorial level waits for the tutorial (classroom) diorama (the developer: "We'll do this
+  later along with tutorial diorama").
+- **The Figma UI redesign (same session; the developer: "Let's redesign the 2D UI using figma mockup. Nice looking
+  design", then "3 fresh directions" on all four screen groups):** a new page **v1.9 UI directions** in the file
+  "Recreo - UI mockup v1.8" (https://www.figma.com/design/gkltyihLhYdBZ1I8FlKvZn?node-id=25-2882), three directions, each with ten 1920 × 1080 screens (main
+  menu, mode choice, gameplay HUD, skill check, results, pause, Recycling Guide, Achievements, Leaderboard, Settings)
+  and a kit of Figma components (buttons, icon buttons, HUD chip, achievement and leaderboard rows, guide card):
+  **L Tanah Liat** (soft clay: puffy buttons with a solid lip, cream panels, Baloo 2 + Nunito), **M Kertas Lapis**
+  (layered paper craft: paper sheets on coloured backing, tape, letter tiles, Grandstander + Mali) and **N Lencana**
+  (embroidered badges: stitched patches, ribbon titles, green, navy, cream and gold, Bowlby One SC + Nunito Sans).
+  Real Malay text from the string tables; backgrounds are the game's own town and Level 1 campus pictures (the
+  campus exported with Recreo → Tools → Save diorama pictures and uploaded); How to Play the same size as Play in
+  all three. Each screen checked by screenshot; faults fixed (small buttons' labels, the results buttons, the
+  leaderboard's rank circles). The builder is stored in the file (`getSharedPluginData('recreo', 'lib19')`).
+  The developer then asked for more options ("Isn't there more option that I can choose?") and, while they were
+  being built, for a **mature** look: "I want UI that look mature, because this game target audience is for 18 years
+  old and above." Six more directions on the same page and builder: **O Daun** (botanical eco), **P Neon Pasar
+  Malam** (night-market neon), **Q Kilat** (glossy arcade), then three aimed at adults: **R Majalah** (editorial:
+  warm paper panels, Fraunces serif titles, DM Sans uppercase buttons, forest/terracotta/sand), **S Kaca Gelap**
+  (dark frosted glass that blurs the town, one mint accent, Manrope) and **T Papan Tanda Awam** (civic wayfinding:
+  black and white, square corners, Archivo, the four bin colours as a band under every title). Judged against the
+  brief: L, M, O and Q read young; N and P are in between; R, S and T are the mature ones. Each button row shares one
+  label size. Then the developer: "I want an intuitive UI like v1.8 UI mockup recycled cardboard" (direction F of
+  14 Nov). The mockup file sat in another person's Figma folder on a Starter plan, whose MCP call limit ran out; the
+  developer duplicated it into their own copy (https://www.figma.com/design/DbXwJNShXhvWpHKIFiGp2E?node-id=25-2882), and two more directions were built
+  there: **U Kotak Kitar** (F refined: kraft-board panels with a dark brown edge and dashed cut lines, tape on titles,
+  the marker face only for titles and the logo, Nunito for all other text; green = go, blue = secondary, red = stop)
+  and **V Kotak Stensil** (the same cardboard as a shipping box: stencil titles in Saira Stencil One, Archivo with
+  uppercase buttons, no tape or tilt). The copy is now the working file. **The developer picked V** ("V · Kotak
+  Stensil"), with the title moved down below the top-right buttons (done in Figma too); built in Unity in Iteration 48
+  (D72).
+  The Figma account now has a Full seat on the student team plan (no more 20-calls-a-month limit).
+
+#### Iteration 48: the cardboard UI, direction V "Kotak Stensil", on every screen (2026-11-23, D72)
+- **Goal (the developer's words):** after the Figma directions L–V (Iteration 47), "V · Kotak Stensil", then "But move
+  the title down a bit since it's overlapping with the top right button"; in the follow-up questions: download the two
+  fonts ("Yes, download them"), keep the chalkboard skill check ("Keep the chalkboard"), all screens at once ("All
+  screens at once (Recommended)").
+- **Built:**
+  - **Sprites redrawn in place.** `ArtSource/UI/make_cardboard_ui.py` (new, Python + Pillow, drawn 4× and scaled down)
+    overwrites the kit's PNGs under their old names (`Art/UI/Px_*.png`), so every prefab and scene that uses them
+    follows without rewiring: `Px_Box` (grey cardboard box with a dark edge, a 5-unit lip and a dashed cut line, tinted
+    by the game), `Px_Card` and `Px_Cardboard` (kraft #DFC497 with a dark brown edge #4E3A26 and a brown cut line),
+    new `Px_Paper` (light paper #F6EBD6 for the fact panel, the hint banner and the nickname box), `Px_Circle`,
+    `Px_Ring`, the two hearts (red with a dark edge; hollow kraft) and the 15 line icons. All 64 × 69 boxes have
+    9-slice borders 22 / 27 / 22 / 22 (the bottom holds the lip); the middle is exactly one dash period (20), so the
+    boxes are drawn **Tiled** and the dashes keep their length on any size. `Px_Chalkboard` is unchanged. The v1.8
+    pixel PNGs and `make_pixel_ui.py` are archived in `Archive/2026-11-23_pixel_ui_kit/`.
+  - **Fonts:** **Archivo** (Medium for text, Bold for bold text, ExtraBold for button labels) and **Saira Stencil One**
+    (titles), both SIL OFL, downloaded to `Assets/ThirdParty/Archivo/` and `SairaStencilOne/` with OFL.txt and
+    SOURCE.md; four TextMeshPro font assets in `Art/Fonts/` (Archivo Medium's weight 700 is the real Bold). Pixelify
+    Sans, Press Start 2P and their font assets are archived (nothing uses them; a content test checks).
+  - **`Editor/CardboardKitTool.cs` (new):** Recreo → Tools → UI kit → *Apply the cardboard look (D72)* (and a dry
+    run). Each tinted box takes a role from its v1.8 colour: yellow (go) → **green** #2F6B3F, mint (again) → **blue**
+    #2F5F8A, coral (stop) → **red** #B23B2A, pale blue and grey → the **kraft** card; the mockup's exceptions by name
+    (End Game red, Reset progress kraft, the two mode cards kraft, How to Play blue, New best gold). Boxes and cards
+    draw Tiled (Sliced when small); fonts move to Archivo and Saira; button labels in capitals (a TMP style, the string
+    tables are unchanged), cream on green, blue and red, ink on kraft; text colours to V's ink #2A1D11, muted brown,
+    green and gold; the colours the views apply at run time (stars, rank badges, guide cards, the timer, the language
+    buttons, the feedback card) to V's palette. Only a value that differs is written, so prefab instances keep
+    inheriting, and running it again changes nothing (checked).
+  - **Titles** (`UiKitTool` → *Put titles on cardboard*): Saira Stencil One in ink, capitals, a little spaced; plates
+    with tighter padding; and now also the headings of the Pause card, its Settings card, the Results card and the
+    nickname card. **The main menu's title plate moved down 46 units** so it no longer reaches the row of icon buttons.
+  - **HUD chips** (*Add HUD chips*): the score, the timer and the level sit on small kraft chips, as in the mockup, so
+    the ink text reads over any part of the 3D scene; each chip is a sibling just behind its label, sized for the
+    longest text in either language (HudView moves and hides the labels, so the chips are not their parents). Challenge
+    has no level chip (its hearts take that place).
+  - **`SettingsView`:** two new slots, the language buttons' labels, so the chosen language's label is cream on its
+    green box and the other ink on the kraft one.
+  - **`UI_GuideCard`:** the item name kept inside the card's cut line (insets 12 / 15, auto-size down to 10 pt).
+- **Unity (persistent objects changed):** every prefab with a box, card or text (`UI_AchievementRow`,
+  `UI_AudioSettings`, `UI_Bin`, `UI_Button`, `UI_CategoryCard`, `UI_FeedbackPopup`, `UI_GuideCard`, `UI_HintBanner`,
+  `UI_ItemCard`, `UI_LeaderboardRow`, `UI_NicknamePanel`, `UI_PausePanel`, `UI_ResultsPanel`, `UI_SkillCheckPanel`,
+  `UI_SkillToken`, `Systems`) and the scenes MainMenu, HowToPlay, Gameplay and Challenge; new objects
+  `TitlePlate` (four panel headings), `HUD/ScoreLabelChip`, `TimerLabelChip`, `LevelLabelChip` (Gameplay; Challenge
+  without the level chip). Scripts: `UiKitTool` (changed), `CardboardKitTool` (new), `SettingsView` (changed),
+  `ContentTests` (changed).
+- **Tested:** 365 / 365 Edit Mode tests (the UI kit check now names the cardboard fonts and fails if a scene or prefab
+  still uses a pixel font). Seen in Play (screenshots, English, 16:9): the main menu (the title clear of the icon
+  buttons), Recycling Guide, Achievements, Leaderboard, Settings (the language swap), the mode choice, the Level 1 HUD
+  with its chips, Pause, Results, the chalkboard skill check (shown by hand), How to Play. No console errors.
+- **Issues found and fixed on the way:** the tool first missed the title font after a scene switch (Unity unloads
+  assets the closed scene used; the tool now reloads its fonts per scene and matches the old fonts by name); a prefab
+  instance kept the old font's material (fixed by the tool); the title plates sat over the screens' subtitles (tighter
+  padding); a re-run put the chips in front of their labels (sibling order fixed).
+- **Not seen yet (the developer tests):** Malay, 19.5:9, the Challenge HUD with hearts, the nickname card, the feedback
+  card, the hint banner, the achievement toast, the Recycling Guide names after their fix, a phone.
+
+#### Iteration 49: the Recycling Guide as in the mockup; item descriptions and notes; Back as an icon (2026-11-23, D72)
+- **Goal (the developer's words):** with a screenshot of the V mockup's Recycling Guide, "Update the Recycling guide to
+  be like this too please, along with the back button". Their answers: details in a **pop-up card**; a locked card shows
+  a **circle and "?"**; **no count line**; and "Use /humanizer skills for description of every item, along with comment
+  about the item that I can edit myself. For example, for soda can, \"A generic soda can to avoid copyright 0_0\"."
+- **Built:**
+  - **Tabs and grid:** four bin tabs under the title (the open one in its bin's colour with a cream label, the others
+    kraft) over a 6 × 2 grid of 230 × 272 portrait cards (picture on top, name below); the screen opens on Paper; a tab
+    click rebuilds the grid and replays the cards' entrance (`ListStagger.Replay`, new).
+  - **Locked cards:** a blank muted-brown circle and "?" (new key `recyclingGuide.lockedName`), no name or picture, on a
+    darker, slightly see-through card; the bin strip is gone (the tab says the bin).
+  - **Pop-up card** (`DetailPopup`, saved inactive, a `PopupPanel`): picture, name, the bin pill, the item's
+    description, the bin's reason, the hint, the developer's note (italic, small), a ✕ button, and a light cream wash
+    behind it that also closes it. The side panel, its "pick a card" line and the count line are removed.
+  - **Descriptions and notes:** `item.<id>.desc` and `item.<id>.note` for all 36 items in both string tables, written
+    after a look at each item's picture and with the humanizer skill's rules (plain sentences, no dashes, nothing
+    invented beyond the picture and the bin); the drink can's note is the developer's own example; the Malay ones are
+    drafts. The developer edits them in the string tables (GAME_SYSTEMS §7.2).
+  - **Back buttons:** the Back button of the Recycling Guide, Achievements, Leaderboard, Settings and How to Play is a
+    112 × 112 kraft square with the back arrow, bottom left, as in the mockup (its text label saved off).
+  - **Tools:** `Editor/GuideScreenTool.cs` (new): Recreo → Tools → UI kit → *Recycling Guide: tabs, grid and pop-up
+    (D72)* and *Back buttons as icons (D72)*; both safe to run again (checked by running twice).
+- **Unity (persistent objects changed):** scene MainMenu (`RecyclingGuideCanvas`: new `Tabs` with four `Tab_*`,
+  `Cards` resized, new `DetailPopup` with `Backdrop`, `Card`, `Card/Text`, `Card/CloseButton`; removed `CountLabel`
+  and `Detail` (its parts moved into the pop-up); the four `BackButton`s), scene HowToPlay (`BackButton`),
+  `UI_GuideCard.prefab`, `StringTable_ms` and `StringTable_en` (+73 keys each). Scripts: `RecyclingGuideView`,
+  `RecyclingGuideController`, `GuideCardView`, `ListStagger`, `TextKeys` (changed), `GuideScreenTool` (new),
+  `UiKitTool`, `ContentTests` (changed).
+- **Tested:** 366 / 366 Edit Mode tests (+1: every item has a description in both languages, notes in both or neither,
+  the "?" key). Seen in Play (English, screenshots): the Paper and Plastic & Metal tabs, the pop-up of the drink can and
+  of the sardine tin (with its hint and note), ✕ closing it and clearing the selection, the look of locked cards (shown
+  by hand, no saved data changed), the new Back button. No console errors.
+- **Issues found:** a dark backdrop barely showed over the menu (a red test colour did show), so the backdrop is a light
+  cream wash instead; the cause was not looked into (C2). Long names on two lines touched the pictures (pictures made
+  smaller).
+- **Not seen yet (the developer tests):** Malay, a locked card's pop-up, the backdrop click, the other screens' new
+  Back buttons, a phone.
+- **Fix after the developer's screenshots (same day):** "Left over rice, aluminium food tray and envelope is too high
+  up", then "Egg tray and clear plastic fruit tray is also high up". The pictures are centred in square images, so a
+  flat item floated in the middle of the box while bottles reached its bottom. `GuideCardView` now lowers each picture
+  until its visible bottom rests on one baseline just above the name (`pictureBaseline`, 4 units), reading where the
+  visible part ends from the sprite's tight outline (`Sprite.vertices`); the art files are unchanged. Seen in Play on
+  the Paper, Plastic & Metal and General Waste tabs. The developer also asked whether the cards could use the levels'
+  shading; it can (the levels film the real 3D models with the same toon and Pixel Cel look), not built yet (C3).
+- **Then (same day), the developer: "The achievement logo doesn't look the same as the one in figma and scrap the
+  live card model. Only picture of item with shading."** Built: (1) `Px_IconTrophy` redrawn in
+  `make_cardboard_ui.py` after the mockup's trophy (a wide cup with a round bottom, a loop handle each side, a stem
+  that flares into the base, a base line; Figma's stroke); (2) Recreo → Tools → **Render item pictures (toon style)**
+  (`MenuLookTool.RenderItemPictures`, new): films each of the 36 item models once the way the levels show them (rest
+  angle, view direction, the selected toon style, the scene's `ModelStage` lights, ink outline scaled to the picture),
+  framed tightly, and writes the 512 × 512 picture over `Art/Items/Item_<id>.png`; the Blender renders are archived in
+  `Archive/2026-11-23_item_renders/`. Seen: all 36 on a contact sheet, the Paper tab in Play, the new trophy in the
+  main menu. Note: the pictures must be filmed again after a toon style change in the Sandbox.
+- **Then (same day), the developer, with screenshots of the four tabs: "Some of the item look like it's been badly
+  cropped. Correct it".** Cause: the item PNGs are imported with Sprite Mode *Multiple*, and each one's single sprite
+  still had the rectangle cut around the old Blender render's visible part (the drink can: 198 × 381 pixels from
+  x 157, y 66). Writing a new picture over the PNG keeps that rectangle, so it sliced through the new pictures, which
+  are framed differently. Fix: `MenuLookTool.FullSpriteRect` (new) sets each sprite's rectangle to the whole 512 × 512
+  picture and keeps the sprite's name and ID, so every `WasteItemData.icon` still points to it. `RenderItemPictures`
+  now calls it after each picture, and it was run once on the 36 pictures already there (36 widened, all read back as
+  512 × 512). `Recreo.Editor.asmdef` now references `Unity.2D.Sprite.Editor` (the sprite editor's data API). The art
+  files are unchanged. Seen in Play: all four tabs with every picture whole, and the greasy pizza box's pop-up; no
+  console errors. 366 / 366 Edit Mode tests. Only the Recycling Guide shows these pictures (the levels show the 3D
+  models; the flat picture is only a fallback for a scene without a `ModelStage`).
+
+#### Iteration 50: the beta scope, the walkable town and its litter (2026-11-28, D76, D77)
+
+**Why.** The developer read `Gameplan/` (26 Nov, with the supervisor's critique) and decided for the Friday 4 Dec beta:
+"the 3D must be implemented", then "I want an area where player can walk though ... tap to move" (an isometric,
+tap-to-move town, not first- or third-person), then "Walk + live levels" (items keep today's drag until after the beta).
+Scope and plan: `NextUpdate.md` section 0. Docs are light this week (the developer agreed); the full GAME_SYSTEMS.md
+write-up follows after the beta.
+
+**Built.** (1) Committed Iterations 47–49 with version 1.8 / Android code 9 / package `com.recreo.game`, Android
+landscape-only, tag `v1.8-beta-fallback` and a backup APK. (2) Player figure in Blender (`BlenderSource/Characters/`).
+(3) Four litter piles (`BlenderSource/Town/`), revised after the developer's screenshots (bags, bubble tea, cans,
+clamshell, cardboard bundle, carrier bags), with grime, dust, stains and wear painted into the vertex colours following
+the `blender-texturing` skill, and game copies reduced to 45k triangles each with the `blender-game-optimization`
+skill's budgets (the full ones ~2.1 M triangles, which the developer rightly feared would lag). (4) The Diorama shader's
+optional See-through mode and `DIO_Clear.mat`. (5) `Features/Town` (route, rules, controller, views, installer),
+`TownConfig`, Journey routed through the town, `TownTests` (8), 14 strings. (6) `TownTool` built the town into MainMenu
+(player, spots, NavMesh, follow shot, Screen_Town). (7) 28 Blender skills installed in `.claude/skills/`.
+
+**Tests.** Edit Mode 374/374 (28 Nov). The developer played the town on 28 Nov and reported three faults, fixed the same
+day: the spot card's text inside the title plate, the "Clean up" label off centre, Results' Menu button leaving the town
+(now only "To Town" and Retry; the town opens at once on return). The litter looked missing because the developer's
+save already cleans every spot (correct); `TownConfig` → Preview All Dirty shows it for testing. The player figure is a
+placeholder (ASSET_TRACKER ENC-10).
+
+#### Iteration 51: the walkable town's touch-up (2026-11-28, D78)
+
+**Why.** The developer: "Since we're making a walkable environment now, the main menu need major touch up." The menu
+town was built for the main menu's far shot; the walking camera showed it from close up: mostly floor, four spots that
+looked alike on one strip of pavement, signs reading "Label" in Edit Mode, and the world ending in a flat green plane
+behind the walking area and past the shophouse row. Claude proposed a beta-sized pass (camera, readable spots, closing
+the world, landmarks if time allows); the developer: "Yes, start". During the work the developer added: "Use fog to close
+the world border. Also, the 4 coloured bin should be grouped together instead of seperated. The motorcycle at the right
+side should be removed", then the paving's missing cross lines ("Should it be fixed or remove the vertical strip?":
+Claude recommended fixing it), then "There's also asset from free-low-poly-forest folder that look suitable".
+
+**Built.** (1) Camera: `TownConfig` → Camera Offset (-4, 12, 15), new Aim Offset (0, 0.5, -4.5) (the camera looks a few
+metres ahead of the player), field of view 30. (2) Finding aids (`TownSpotView`, new `TownPathView`,
+`TownRules.NextSpot`): a dashed ring round each spot (pulsing green while open and dirty, grey while locked, gone when
+clean), the "!" bobbing, a dotted green path along the NavMesh to the next spot to clean, cones and barrier tape round a
+locked spot, signposts 1.7× with the Malay name saved in Edit Mode; shown only on the town screen. The hint sits on a
+kraft chip. (3) The world closed off: `BlenderSource/Town/build_town_walk.py` → `Town_Walk.blend` →
+`Art/Models/Town/Town_Walk.fbx`: three more shophouse units at each end of the row (two objects, so only the end in view
+is drawn), a kerb, a grass verge and a clipped Ixora hedge with gaps, bollards; the walking area now stops at the kerb.
+(4) Border fog: the Diorama shader fades everything past a line round the town into its haze colour (two global values;
+off by default, so the levels and the menu's own shots are unchanged); `TownBorderFog` on the town rig fades it in when
+the town screen opens. (5) Trees at both street ends (in the fog) and grass clumps in the hedge's gaps, from "Free Low
+Poly Forest" by purepoly (CC BY 4.0): six meshes, the palette texture baked into vertex colours. (6) Menu town
+(`BlenderSource/Dioramas/menu_walk_fixes.py`): the four bins in one row under the recycling sign (Paper, Plastic &
+Metal, Glass, General Waste), the drop-off pile and bicycle moved aside, the three right-hand scooters deleted, the
+paving's lines stopped at the pavement's edge and five more cross lines (2 × 1.2 m slabs throughout); the Recycling
+Corner spot moved 0.7 m forward with its sign on the right. (7) `TownTool`: Add finding aids, Place walk models (both safe
+to run again; Build runs them too).
+
+**Triangles.** Town_Walk: row ends 21.6k each, edge 18.5k, trees 10k each end, grass 20k, tape 2k per locked spot. Not
+measured on a phone yet.
+
+**Tests.** Edit Mode 375/375 (new: `TownTests.PathPointsToTheFirstOpenDirtySpotInPlayOrder`). Checked in Play from code
+(English): the main menu shows no rings, markers, path or fog; the town screen shows them by the save (Community Yard
+open and pulsing, Recycling Corner locked with its tape, the cleaned spots plain), the path to Community Yard, the fog at
+the street's end, the grouped bins. Not seen: a real tap walk, a phone, the Malay text on the signs in Play.
+
+**Not done.** Landmarks at the spots (a bus shelter, a house front, a community hall canopy, a recycling cage) were in
+the plan "as time allows" and wait for the developer. The CC BY credit needs a place in the game (there is no credits
+screen) and in the report.
+
+#### Iteration 52: a landmark at each town spot (2026-11-28, D78)
+
+**Why.** The developer, after Iteration 51: "Landmarks next". The four spots still read alike from the walking camera;
+each now has a landmark that says what its card says.
+
+**Built** (`BlenderSource/Town/build_town_walk.py` → `add_landmarks()`, exported in `Town_Walk.fbx` as one object each):
+- **Campus Bus Stop** (`Landmark_BusStop`, 0.8k triangles): a steel bus shelter at the kerb behind the spot, its bench
+  facing the road, a recycling poster (the four bins' colours) on the back panel the camera sees, a blue bus-stop sign
+  with a white bus.
+- **The House** (`Landmark_Home`, 1.4k): shophouse unit 2 lived in as a home: a wooden double door with a white grille
+  gate in front of its shutter, slippers on a doormat, a shoe rack, a laundry rack (ampaian) with clothes. Its signpost
+  moved forward onto the open pavement: at its old place the shop awnings hid the 1.7× board.
+- **Community Yard** (`Landmark_Khemah`, 7.1k, mostly the chairs): a white gotong-royong canopy (khemah) with a blue and
+  white valance, a folding table with a drinks cooler, bottles and a box of gloves, three plastic chairs.
+- **Recycling Corner** (`Landmark_Cage`, 1.3k): a green wire drop-off cage round the cardboard and bottle crate beside the
+  grouped bins, with a sign board in the four bins' colours.
+
+Each landmark is an obstacle on the walking area (`TownTool` → Place walk models gives each `Landmark_*` its own
+NavMeshModifier); every spot's stand point is still reachable from the start (path check from code: all complete).
+
+**Tests.** Edit Mode 375/375. Checked in Play from code from the walking camera (all four landmarks) and in Edit Mode
+(the House's sign). The developer's save now has Level 3 finished with 0 stars (played during the session), so the
+Recycling Corner shows open and Community Yard dirty, as the rules say. Not seen: a phone, the developer's own look.
+
+#### Iteration 53: bins v4 and the town's polish (2026-11-28, D79)
+
+**Why.** The developer's notes the same evening, each with screenshots:
+- **Lids:** first black lids for the bins (built, exported, then turned down: "The bin lid look ugly and the trash is
+  clipping, can't you replicate this bin lid design?", with two photos of real wheelie bins; asked about the colour:
+  "Same as body (photos)").
+- **Dirt and rubbish:** "The dirty smudging (the brown thing) look ugly apply the blender skills and make the litter
+  detailed, increase the triangle limit."
+- **Label:** "use figma to replace this bad looking poster".
+- **The town:** litter clipping with the floor, kerb blocks not connected, double pillars and gaps in the arcade floor,
+  electric poles floating in the road, the player floating, cones and tape clipping ("just remove cone and tape thing"),
+  loose and floating assets, "Remove the dirt grey thing under the tree", the placeholder trees "planted on the cement",
+  the fog "isn't close enough, make it so I can adjust the fog in sandbox mode", "the blue trashbag is also clipping",
+  "this boba drink not rendering correctly", and "check the whole scene if there's any asset that look unfinished and
+  fix it".
+
+**Built: bins v4** (`BlenderSource/Recreo3DAssets/recreo_bins_v4.blend`, `Scripts/build_bins_v4.py`; v3 untouched):
+- **Lid** like the photos, in the body's colour:
+  - a plate with a chamfered top edge and a deep skirt with a step near its bottom;
+  - a raised panel and a finger tab;
+  - two carry loops at the back corners.
+- **Grime** baked from a procedural layer stack (the blender-texturing skill) into `BinGrime_<NAME>.png` (1024²) for the
+  Dirty and Full versions:
+  - dark runs from under the rim and a darker, uneven base;
+  - small splashes, pale scuffs low down, old stains and grime in the corners;
+  - a dirtier inside and a fine dust film.
+
+  All of it is darker or paler shades of the body's own colour, with no brown shapes. The v3 dirt shapes are removed.
+- **Full bins:**
+  - The lid now rests at 30° (v3 rested at 20°, and the rubbish poked through it).
+  - A black liner is folded over the front rim.
+  - Detailed rubbish from the town's litter builders, built low-poly:
+    - Paper: crumpled paper, sheets, open boxes, a bundle.
+    - Plastic & Metal: cans with ring-pulls, PET bottles, carrier bags.
+    - Glass: glass bottles and jars.
+    - General Waste: bin bags, food boxes, carriers, paper, cans.
+  - Each piece is dropped onto the heap by ray casts and kept under the lid's underside.
+  - About 11–27k triangles of rubbish per bin. A check with the lid at 30° found no rubbish inside the lid.
+  - Colours come from one 128 px palette, `BinRubbish_Palette.png`, so each full bin needs one material.
+- **Label:** designed in Figma (new file "Recreo - Bin labels v4", https://www.figma.com/design/lERjqaZc2Sv4TrHQfMFYsl,
+  components `BinLabel/<NAME>`, pictograms in `Scripts/bin_label_svgs.py`):
+  - a card in the bin's deep colour with a band carrying a white recycling symbol (General Waste: a wheelie bin);
+  - a big pictogram, a rule, and three chips showing what goes in;
+  - no words, so it suits both languages.
+
+  Exported to `BinLabel_<NAME>.png` (640 × 880) and covers the whole label panel. The panel takes the deep colour.
+- **QA** (blender-asset-qa) on the Plastic & Metal bin. No floating parts, and the bins sit on the ground. Accepted:
+  - "no UV map" on the flat-colour parts;
+  - collapsed UVs on the rubbish (the palette, by design);
+  - 0.4 mm label bands on the drinks;
+  - the rubbish touching the lid while the lid is shut in the source file.
+- **Unity:**
+  - The 12 FBX and 9 PNG are in `Art/Models/Bins/`. The palette texture uses Point filtering with no mipmaps.
+  - `BinLogo_<NAME>.png` and the black-lid FBX are moved to `Archive/2026-11-28_bins_black_lids/`.
+  - Rebuilt: the main menu bin rigs, the play field bin rigs in Gameplay and Challenge, and the bin still pictures.
+- **Menu town:** the four bins were rebuilt from the clean FBX (`Dioramas/menu_bins_from_fbx.py`, formerly
+  `menu_black_lids.py`). The label is copied in as a 24 × 33 grid of vertex colours.
+
+**Built: the town's polish:**
+- **Menu town** (`Dioramas/menu_town_polish.py`):
+  - **Kerb:** the blocks are 1.00 m (they meet) and 1 cm above the pavement.
+  - **Arcade:** one shared pillar on each party wall, the floors fitted to their shops, and the awnings reaching into
+    their pillars.
+  - **Electric poles and wires:** moved from the road onto the far pavement (y 5.3), standing on it; the scooters there
+    moved 0.9 m.
+  - **Tree pits:** replaced by grass beds with a concrete edge.
+  - **Groove strips and drain covers:** lowered to 4–5 mm.
+  - The bins as above.
+  - The float report is clean.
+- **Walk models** (`Town/walk_polish.py`, `build_town_walk.py`):
+  - **Khemah plastic chairs:** rebuilt (`dio_kit.plastic_chair`). The legs stand on the paving, and the arms run from the
+    seat into the backrest.
+  - **Bus-shelter back panel:** now runs from post to post.
+  - **Edge kerb:** the blocks meet.
+  - **Row ends:** one pillar per party wall, the floors meet, and the awnings reach into their pillars.
+  - **Street-end trees:** each stands in a grass bed (`Walk_Beds`, `Walk_BedGrass`).
+  - **Cones and tape:** no longer exported.
+- **Litter piles** (`Town/build_town_props.py`, `spot_ground.json` from `Town/sample_spot_ground.py`):
+  - The floor round each spot, and the furniture there (stools, tables, bins, bicycle, signpost), was sampled from the
+    menu town in the pile's own axes.
+  - Every piece rests on the real floor, and a piece over furniture is left out.
+  - The bags are pushed apart until they only touch, and loose pieces are pushed out of them.
+  - Bubble tea: the cup and lid are now single clear skins, and the tea is solid above the pearls.
+- **Unity:**
+  - **Spots:** each spot stands at its floor's height (0.18–0.22 m; every spot was at 0.2).
+  - **Cones and tape:** the tape objects are removed and `TownTool` no longer adds them.
+  - **NavMesh:** rebaked with a height mesh. It had stood about 12 cm above the paving, so the player floated.
+  - **`DIO_Clear`:** casts no shadows.
+  - **Border fog:**
+    - Its numbers moved to `TownConfig` → Border fog, read every frame by `TownBorderFog` → Config.
+    - It now starts closer: Half Length 19 m (was 26), Near Edge 13.5 m (was 16), Fade 7 m (was 10).
+    - It is tunable in the new Recreo → Sandbox → **Town** tab.
+
+**Found and fixed on the way:**
+- The menu town's awnings hung loose once the pillars moved.
+- Two arcade floors shared one mesh.
+- This log's template comment had swallowed Iterations 50–52 (they did not show when the file is rendered).
+
+**Tests.** Edit Mode 375/375. Seen in Edit Mode, in the Scene view:
+- the paper bin's still picture;
+- the House and Campus piles;
+- the bubble tea;
+- the kerb, the shared pillar, the tree bed.
+
+Seen in Blender: the four bins with grime, the full bins with the lid at 30°, the labels, the chairs.
+
+⚠️ Not seen: anything in Play (the bins' lids opening, full and dirty bins in a level, walking in the town with the new
+NavMesh), a phone.
+
+#### Iteration 54: the menu town's natural disorder (2026-11-28, D79)
+
+**Why.** The developer: "the motorcycle, trashbin, plant in the pot and somethings look way too organized, almost
+robotic", then "please do it for me".
+
+**Built** (`BlenderSource/Dioramas/menu_natural_disorder.py`, run once in `Diorama_Menu.blend`):
+- 40 objects or groups, each with a small random turn and nudge from a fixed seed (54):
+  - **Scooters:** up to 15° and 18 cm, so they no longer stand 1 m apart in 5° steps.
+  - **Bins:** up to 6° and 8 cm, so they are no longer in a ruler-straight row.
+  - **Pots and their plants:** turned freely, nudged up to 14 cm, sized 90–110 %.
+  - **Kopitiam tables:** turned with their cup and glass.
+  - **Stools:** pulled out up to 12 cm.
+  - **Drop-off boxes, bundles and crate:** turned up to 9°.
+  - **Planter shrubs:** turned and sized.
+  - **Bicycle and the two parked cars:** small turns and nudges.
+- A move is kept only if the object then touches nothing it didn't touch before (overlap test against its neighbours,
+  floors excepted); otherwise it is tried at half the size. 36 were moved fully, 4 at half size, none dropped.
+- Turns are about each object's own origin on the ground, so everything stays standing. The float report is clean.
+- **Afterwards:**
+  - `Diorama_Menu.fbx` exported.
+  - `Town/sample_spot_ground.py` run again (the furniture round the spots moved), then the litter piles rebuilt and
+    exported (`Props_Town.fbx`).
+  - In Unity: Place walk models (the walking area rebaked round the moved things).
+
+**Tests.** Edit Mode 375/375. Seen in Blender (the kopitiam front, the scooters, the pots, the bins). ⚠️ Not seen in
+Play.
+
+#### Iteration 55: the bus-stop sign, no spot rings, an image slot for the bus-stop poster (2026-11-28, D79)
+
+**Why.** The developer, with screenshots: "The bus stop sign is clipping with the pole and the bus stop roof. Remove the
+green circle thing around the litter, it look ugly. Add an option in sandbox tuning for adding an image to this poster
+placeholder at bus stop."
+
+**Built:**
+- **Bus-stop sign** (`build_town_walk.py` → `bus_stop()`): moved out to x1 + 0.6 (its board had cut the shelter roof's
+  edge), and the board now sits on top of its pole (the pole ran up through its face).
+- **Spot rings:** removed from all four spots. `TownTool` no longer makes them (Add finding aids, Place walk models), and
+  `TownSpotView` → Ring is empty. A locked spot now shows only its card; an open one its "!".
+- **Bus-stop poster:**
+  - The painted placeholder (bins and lines) is gone. The poster's picture is its own quad in `Town_Walk.fbx`
+    (`Poster_BusStop`, 1.14 × 1.44 m) on its own material, `Art/Materials/Town/TOWN_BusPoster.mat` (the Diorama shader,
+    so it takes the town's light and haze).
+  - New `TownPosterView` (on the quad, `[ExecuteAlways]`) puts `TownConfig` → Bus stop poster on it, cropped to fill
+    (the kitchen frame's rule), with Poster Zoom and Poster Offset. With no picture set it shows the placeholder
+    `Art/Models/Town/PH_BusStopPoster.png`.
+  - Recreo → Sandbox → Town has a drop box for it: an image from the Project window, or a file from a Windows folder,
+    which is copied into `Art/Dioramas/Photos`.
+
+**Tests.** Edit Mode 375/375. Seen in Edit Mode (Scene view): the sign clear of the roof, the poster with the
+placeholder, no rings.
+
+**Fixed the same evening:** the swept leaves had gone from Community Yard's pile (the developer: "What happened to the leave
+asset here?"). Iteration 53's settling treated the loose leaves as one piece; it touched a bag, could not be pushed
+clear and was left out, so only the bare brown mound showed. `build_town_props._settle` now moves the mound and its
+leaves together, out from the bags, onto the floor, and never leaves them out. The piles are rebuilt. ⚠️ Not seen in Play, and no picture dropped in yet.
+
+#### Iteration 56: everyday clutter, rubbish that tidies, kopitiam steam, the Recycling Corner at the hedge kerb (2026-11-30, D80)
+
+**Why.** The developer had asked for the town to feel "more alive" and, of four options, chose only everyday clutter
+("Make sure to use all those blender skills installed to make the asset polished"); asked whether the clutter gets
+cleaner as each level is finished: "Rubbish bits tidy"; the kopitiam's steam "should use unity particle system". During
+the work: "Put the landmark cage near the ref edge kerb" (the spot with it), then "Please turn the cage backward, player
+would be partially hidden when walking infront of it".
+
+**Built.**
+- **Lived-in clutter** (`BlenderSource/Dioramas/menu_clutter.py`, collection `Clutter`, part of `Diorama_Menu.fbx`):
+  the kopitiam's A-frame chalkboard menu by the kerb, four plastic chairs stacked by its pillar, two bottle crates (the
+  top one of empties), its LPG cylinder with the hose into the stall; a tap on Shop 3's pillar with a garden hose coiled
+  on the arcade floor and a pail; a penyapu lidi leaning on Shop 5's pillar with a dustpan; a helmet on a scooter's seat.
+  The Home landmark already has slippers and a shoe rack, so no slippers were added.
+- **Rubbish that tidies** (`Tidy_*`, same script, exported apart to `Art/Models/Town/Town_Tidy.fbx`, one object per
+  spot): flyers, a can and a bottle at the bus stop; a newspaper bundle, a flattened box and a bottle at the house; cans,
+  a bottle and a flattened box at the community yard; two flattened boxes, a newspaper bundle and two glass bottles by
+  the cage. `TownTool` → Place walk models puts each set under its spot's `Mess`, so it disappears with the litter pile.
+- **Steam:** `TownTool` → *Add kopitiam steam* saves `Dioramas/Diorama_Menu/KopitiamSteam/Cup0, Cup1` (a particle system
+  each, at most 14 soft puffs, `Art/Materials/Town/TOWN_Steam.mat`: URP Particles/Unlit with Unity's built-in soft
+  particle texture).
+- **Recycling Corner at the hedge kerb:** the cage (`build_town_walk.recycling_cage`) at x -1.3 to 1.45, y -12.8 to
+  -10.95 (Blender), turned round so its bars and sign face the street; its boxes moved and turned with it
+  (`move_recycling_corner.py`); the Challenge spot at Unity rig-local (-3.9, 0.18, 9.9), beside the cage on the side away
+  from the camera (`TownTool` → Spots, `sample_spot_ground.py` → SPOTS); only the Challenge pile re-sampled and rebuilt.
+- Each piece built at the origin, weathered in its vertex colours (`Town/weathering.py`), turned and nudged from a fixed
+  seed, dropped onto the real floor and clash-checked against the town, the piles, signs and landmarks.
+
+**Tests.** Edit Mode 375/375. Blender: no clashes, nothing floating, every piece looked at close up; asset-qa clean
+except UV findings (accepted: the Diorama shader colours from vertex colours, nothing is textured or baked) and a few
+hidden coplanar faces (accepted: inside the A-frame's stiles, a nested chair leg and the broom's tie, too small to see
+from the walking camera). Triangles: about 23k in all (the menu town was about 440k). Unity: all four stand points on
+the rebaked walking area; the tidy sets under each Mess where they were built; the cage, pile and sign seen in the Scene
+view from the walking camera's side. ⚠️ Not seen in Play (the steam moving, a spot cleaning up with its rubbish).
+
+#### Iteration 57: the hedge rebuilt (Ixora in planters), the bollards clear of it (2026-11-30)
+
+**Why.** The developer, with two screenshots of the hedge by the Recycling Corner: "Bush look ugly and less detailed, the
+pillar thing also overlap with it. Fix it and use blender skills for proper asset". The first hedge (Iteration 51) was a
+bevelled box on a brown slab with red icosphere blobs 22–32 cm across (they read as red rocks) and darker blobs on top
+(green rocks); the bollards stood half on the slab. In the same message the developer also asked for a more detailed
+bicycle from Sketchfab or Poly Haven (below: waiting).
+
+**Built** (`BlenderSource/Town/build_town_walk.py` → *hedge v2*: `build_hedge()`, `rebuild_hedge()`, `clear_grass()`;
+the blender-core, blender-workflow-recipes, blender-stylized-npr and blender-asset-qa skills):
+- **Concrete planters** (`Edge_Planter*`): a 7 cm rim (one piece, the bed cut out with a boolean) 26 cm high, weathered in
+  its vertex colours with a new `concrete` profile in `Town/weathering.py` (soil splash at the foot, rain streaks, pale
+  worn arrises), and a lumpy soil grid with bits of mulch (`Edge_Planter*Soil`).
+- **A clipped Ixora hedge** (`Edge_Hedge*`): a rounded box, voxel-remeshed (5 cm), pushed out into leaf clumps about 19 cm
+  across (3D Voronoi cells with a crease between them, a slow wave so it isn't clipped quite straight), a little narrower
+  at the top and thinning near the soil; coloured per clump (five greens, darker creases, lighter tops, a little
+  yellow-green new growth, darker near the foot) and decimated to 480 triangles a metre.
+- **Ixora flowers** (`Edge_Ixora*`, 228 heads): each head a flattish dome covered by twelve four-petal florets (red to
+  orange-red, a small yellow eye), 12–16 cm across, in clusters of one to four on the top and upper sides, each on a
+  rosette of three leaves that root into the hedge and arch over it; a few fallen florets on the soil.
+- **Bollards** (`Edge_Bollard0–25`): turned with a domed top and the black band painted in, weathered, on the verge at
+  y -13.40 (Blender), 6 cm behind the kerb and 15 cm in front of the planters (they had stood in the slab).
+- The pieces keep the first hedge's places and lengths (`HEDGE_SEGS`), so the grass clumps in its gaps still fit;
+  `clear_grass()` moved the eight clumps that touched a planter, hedge or bollard by about 20 cm.
+- `export_walk()` now writes the 92 m edge in four chunks along the street (`Walk_Edge0–3`, `Walk_EdgeLeaves0–3`), so
+  Unity draws only the chunks in view. Placed with Recreo → Tools → Town → Place walk models (walking area rebaked).
+- The file before (the first hedge): `Archive/2026-11-30_hedge_v1/Town_Walk_before_hedge_v2.blend`.
+
+**Tests.** asset-qa (`qa_check.py`, game profile) on each of the 11 hedge sets and on the bollards with the verge: no
+z-fighting, nothing floating, no non-manifold or inverted parts. Accepted: no UV maps (the Diorama shader reads vertex
+colours; nothing in the town is textured), n-gons on the planter rims' flat faces (the FBX is exported triangulated),
+open edges where the hedge stands in the soil, at the soil grid's edges inside the rim and on the single-sided florets
+and leaves. Fixed on the way: florets 4 mm above their dome and leaves up to 3 cm above the hedge (floating), leaf tips
+lying in a clump's plane (z-fighting). `dio.clash_report`: nothing passes through anything apart from each bollard's
+3 cm footing in the verge. Triangles: the edge from 8.8k to about 90k (about 23k solid, 67k foliage), in four chunks.
+Edit Mode 375/375. Seen close up in Blender and in Unity's Scene view (the toon look). ⚠️ Not seen in Play.
+
+**Waiting.** The bicycle: Poly Haven has none; on Sketchfab "Old red bicycle" by patrakeevasveta (CC BY, about 18k faces,
+a red roadster with mudguards, chain guard and rear rack) fits the town, but the Blender MCP refused the import because
+its Blender add-on is older than the server (protocol 16 of 17); the update (`uvx mcp-for-blender install-addon`, then
+restart Blender) is for the developer to run. Done the same evening: Iteration 58.
+
+#### Iteration 58: the menu town's bicycle from Sketchfab (2026-11-30)
+
+**Why.** The developer, with a screenshot of the menu town's bicycle (`Det_Bicycle`, built from tubes by
+`dio_kit.bicycle`): "fix the bicycle, it doesn't look detailed and there's some part disconnected, you can import from
+sketchfab or polyhaven, blender is connected to the website"; then, after updating the Blender add-on: "Updated, import
+it".
+
+**Built** (`BlenderSource/Dioramas/bicycle_roadster.py` → `Bicycle_Roadster.blend`, then into `Diorama_Menu.blend`;
+the blender-core, blender-workflow-recipes (cleaning downloaded assets) and blender-asset-qa skills):
+- **The model:** "Old red bicycle" by patrakeevasveta (Sketchfab, CC BY 4.0; credit in
+  `Assets/ThirdParty/old-red-bicycle/SOURCE.md`), a red roadster with mudguards, chain guard, rear rack and a sprung
+  saddle, imported at 1.8 m long.
+- **Colours:** the 4K base colour texture averaged per face (five samples weighted by alpha) into the `Col` vertex
+  colours, since the Diorama shader reads no textures; the deep oxblood red (sRGB about #590a08, nearly black under the
+  toon shading) lifted to the town's red (#b8352c on average, each face keeping its own brightness); saddle and grips a
+  little lighter. (A first, per-channel lift turned brown faces green; replaced by the brightness-only one.)
+- **Spokes:** the model's spokes were painted on two see-through discs, which vertex colours can't show (the wheels came
+  out as grey discs); the discs were removed and 72 spokes modelled (36 a wheel, crossing, from the hub flanges into the
+  rim). First as round tubes: in Unity the shader's ink outline (back faces pushed a fixed number of pixels) turned them
+  into black bars; now flat ribbons facing the side every camera sees, which have no back face to ink.
+- **Clean-up:** the UV-seam duplicates welded (4,235 vertices) and every face's winding made consistent (some pieces were
+  flipped, which Unity, culling back faces, would have shown as holes); custom normals cleared, smooth by 45 degrees;
+  the rear mudguard, which touched nothing (4 mm clear of its stays), moved onto them; 323 coplanar triangle pairs
+  (washers, caps, the crank spider on the chainring, a headset part) separated by lifting the smaller part 1.2-6 mm or
+  the smaller face 1.3 mm.
+- **Stance:** pitched 0.71 degrees so both tyres touch the ground (the model rested on its rear tyre); a kickstand added
+  (clamp on the left chainstay, leg, foot pad) and the bicycle leaned 4 degrees onto it, like the old one; placed where
+  the old bicycle stood (6.82, -2.97, heading 2.7 degrees), on `Pavement_Near` under both tyres and the foot, keeping the
+  name `Det_Bicycle` (other scripts use it). Unity: Diorama_Menu.fbx reimported, Place walk models (walking area rebaked).
+
+**Tests.** asset-qa (game profile): no z-fighting, nothing floating, no inconsistent winding, no non-manifold or inverted
+parts, on the ground. Accepted: zero-area UVs on the 72 spoke ribbons and the stand (the town draws no textures),
+41% UV overlap (the texture is no longer used), 4 n-gons (the FBX is exported triangulated) and 54 hidden back-to-back
+face pairs inside the model's parts (a few dozen triangles). `dio.clash_report` and `float_report`: clear. Triangles:
+18,124 (the old bicycle 6,976); the menu town 454,193 (about 1% over the ~450k noted in Iteration 37). Edit Mode 375/375.
+Seen in Blender and in Unity's Scene view (toon shading). ⚠️ Not seen in Play. The same bicycle could also replace the
+campus rack's three and the gotong-royong porch's (still `dio_kit.bicycle`): not done, ask.
+
+**Tool notes.** The Blender MCP's Sketchfab import can time out and still land a minute later (Blender stops
+responding while it downloads): check the scene before retrying. The importer deletes its download afterwards.
+
+#### Iteration 59: the tutorial level, its practice room and the door to the town (2026-12-01, D81)
+
+**Why.** The developer: "Let's make a tutorial level including simple environment for tutorial. No need for diorama.
+After that update the relevant markdown file", then during the work: "Add a door that lead to town after tutorial",
+"Make sure asset is detailed even if this is a pixel-looking game" and "you're allowed to import asset from sketchfab or
+polyhaven". Asked three questions, the developer chose: the tutorial runs the **first time Journey is pressed, then the
+town** (replay from How to Play); a **simple 3D room**; **all lessons as agreed** on 14 Nov (`NextUpdate.md` V4). The
+classroom diorama (V3) is dropped for the tutorial.
+
+**Built.**
+- **Lessons as data** (`Data/Tutorial/Lessons/Lesson_01…12`, `TutorialConfig`): drag into a bin (Paper arrives);
+  point or tap to read a name (Plastic & Metal); a wrong bin on purpose (Glass), then the guide; the timer outline and
+  the rescue tap (the game slows to 0.35 while the item flies); sorting the rescued item; points (a Next button); the
+  skill check token (General Waste arrives); Freeze (a ready charge); a mystery item; a full bin to hold and empty; the
+  door. A new mechanic is a new `TutorialMechanic` value and lesson asset (ContentTests fails without one).
+- **Code** (`Scripts/Features/Tutorial/`): `TutorialController` runs the lessons on the real play field (items, bins,
+  Freeze, skill check, full bins, pause); `TutorialLessonSequence` + `TutorialStep` (goals, retries, pass after the
+  tries); `TutorialScoring` (level points, never saved; the guide on the first mistake); `TutorialProgressStore`
+  (seen / finished, cleared by Reset progress); `TutorialOverlayView` (bubble, Skip, Next, hand, door button);
+  `PracticeRoomView` (the door swing, the doorway on screen); `TutorialEvents` (`TutorialCompleted`,
+  `TutorialLessonStarted`). `BinRowMotion` (bins arriving, PrimeTween). Changed: `GameplayInstaller` (levels or
+  tutorial), `JourneyRoute` (`EnterTutorial`), `MainMenuController` (first Journey), How to Play (button),
+  `ItemField.WaitsForMore`, `FreezeCharge.Grant` / `FreezeController.Grant`, `BinFillController.FillUp`,
+  `ItemFieldPresenter.ViewOf`, `ItemLayerView.KeepClearToo`, `HudView` (timer chip, anchors), `SceneryView`
+  (practice room), `DioramaRig.Camera`, `ItemSorted` / `ItemMissed` (`Practice`), `AchievementTracker`,
+  `RecyclingGuideTracker`, `SystemsInstaller`, `SettingsInstaller`, `AchievementIds` (11th), `TextKeys`.
+- **The practice room** (`BlenderSource/Dioramas/build_practice_room.py` → `Diorama_Practice.blend` →
+  `Art/Models/Dioramas/Diorama_Practice.fbx`, 125k triangles): a community recycling centre's briefing room seen from
+  the back: plank floor, sage tongue-and-groove panelling, a window with herbs and a blind, a whiteboard with the four
+  bins drawn in marker and the recycling arrows, a cork board, a clock, three recycling posters, tube lights, two
+  potted palms, a box of paper, a cardboard bundle, a bottle crate; **from Poly Haven (CC0):** "Painted Wooden Cabinet"
+  and "Painted Wooden Shelves" by Kirill Sannikov, cut into a finer grid and their textures baked into vertex colours
+  (the Diorama shader reads no textures), the shelves stocked with jars, bottles and newspapers; **the door**: a green
+  four-panel door with a glass panel, lever, lock plate, kick plate and hinges (`Hinge_Door`, its origin on the hinge),
+  a frame (`Mark_Doorway`), a green sign with an arrow and a row of shophouses, a doormat; outside: pavement, kerb, road,
+  shophouses, trees and sky, seen when the door opens. `dio_kit.export` keeps `Hinge_` and `Mark_` objects apart.
+- **Unity** (Recreo → Tools → Tutorial → Build tutorial, and → Add tutorial button): the practice room's rig
+  (`Dioramas/Diorama_Practice`, drawn like the level backgrounds), `GameplayCanvas/Tutorial` (saved switched off),
+  `BinRowMotion` on `PlayArea/Bins`, the strings, the achievement, the lesson assets; How to Play's `TutorialButton`.
+- **Package:** PrimeTween 1.5.3 (Kyrylo Kuzyk; free for games, installed from npm as its licence asks), after the
+  developer's go-ahead ("Yeah I'll allow it. Next time just ask if you want to install anything").
+
+**Tests.** 393/393 Edit Mode (+15 `TutorialTests`, +3 content checks; the Gameplay rig count 3 → 4). Blender:
+asset-qa passes for the door and frame, whiteboard, posters, cabinet and shelves (z-fighting fixed in the frame
+corners, whiteboard frame, kick plate, lever and poster arrows); `clash_report` and `float_report` clear except contacts
+(things resting or fixed). In Play from code: lessons 1–5 by real drags (score 10 → 20 → 25 with the second-try +5,
+the guide banner and green glow, the bins sliding in); a jump to lesson 12: the door swings into the room, the "To
+Town" sign and the hand show; a click on the door opens the walkable town and unlocks `tutorial_done` (practice sorts
+unlocked nothing); How to Play → the tutorial → Skip → back to How to Play. No console errors. The developer's saved
+progress was restored after the test. ⚠️ Not played: lessons 6–11 (rescue, Freeze, token, mystery, full bin) in one
+run, the slow motion, a phone, Malay.
+
+**Next.** The developer plays the tutorial; then the beta week plan (`NextUpdate.md` 0.3).
+
+#### Iteration 60: the tutorial's cursor and the cardboard Freeze button, designed in Figma (2026-12-01)
+
+**Why.** The developer, with two screenshots from their own play of the tutorial: "the hand look broken, replace it
+with cursor instead that fit the art style. Use figma if possible", then of the Freeze button: "This also need to be
+improved, it look ugly and doesn't fit the game art style". (The Freeze button had been left round on purpose when the
+cardboard kit went on in D72, so it was the one button without the kit's look.)
+
+**Built.**
+- **Figma** (file "Recreo - UI mockup v1.8 (Copy)", page "v1.9 UI directions", frame "Tutorial cursor & Freeze (D81, 1
+  Dec 2026)" beside direction V): the kit's values read from V's own Pause button (kraft `#DFC497`, a 3 px edge and a
+  solid 5 px bottom edge in `#4E3A26`, a dashed cut line 7 px in, ink `#2A1D11` icons at 2.6 px); a **cursor** (an
+  arrow started with Figma's vector generator, then refined: kraft fill, ink outline, the dark offset edge) as the
+  component `Tutorial/Cursor`, a dashed **tap ring** `Tutorial/TapRing`, and a **Freeze** component set `HUD/Freeze`
+  in three states (charging: icy liquid rising inside the cut line, faint snowflake; ready: full, glowing; running:
+  draining, the seconds in Archivo ExtraBold), with V's Pause button beside it for comparison. Five export frames,
+  exported at 2× (PNG, transparent) to `Art/UI/`: `Px_Cursor`, `Px_TapRing`, `Px_FreezeTank`, `Px_IconSnowflakeLine`,
+  `Px_FreezeGlow`.
+- **The tutorial's pointer:** `TutorialOverlayView` → `pointer` (was `hand`, kept by `FormerlySerializedAs`) shows
+  `Px_Cursor` at 96 px with its tip (−27, 37.5) on the target; it taps (backs off down-right and comes in) instead of
+  bobbing, and a new `tapRing` pulses at the tip on each tap and at the start and end of a demonstrated drag (still and
+  faint with Reduce animations). `TutorialTool` builds `Tutorial/Cursor` and `Tutorial/TapRing`; `PH_TutorialHand` is
+  archived (`Archive/2026-12-01_tutorial_hand/`).
+- **The Freeze button** (Recreo → Tools → UI kit → **Cardboard Freeze buttons (Gameplay, Challenge)**,
+  `CardboardKitTool.CardboardFreezeButtons`): the Pause button's kraft card (`Px_Card`, Tiled, the same 110 px), the
+  liquid clipped to the cut line (`Px_FreezeTank`, inset 6.9 px, same `M_LiquidFill`), the thin ink snowflake
+  (`Px_IconSnowflakeLine`; charging ink at 55 %, ready full ink), the countdown in ink, a rounded-square ready glow
+  (`Px_FreezeGlow`); `PlayFieldConfig` → liquid `#78B4E6`, surface `#DDF1FF`, ready glow `#7CC8FF`. Saved in both
+  scenes. Replaces `UiKitTool`'s "Round Freeze buttons" (D68).
+
+**Tests.** 393/393 Edit Mode. Seen in Play (from code): the cursor demonstrating the first drag; lesson 9 with the
+Freeze button ready (kraft card full of icy liquid, glowing, ink snowflake) next to the Pause button, the cursor tapping
+it with its ring. ⚠️ Not seen: the charging and running states in play, Challenge's HUD, a phone.
+
 <!-- Template for new entries:
 #### Iteration N: <title> (YYYY-MM-DD)
 - **Goal:**
@@ -2653,17 +3411,19 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `BackdropView` ➕ | View helper | Menus | (D59) The vignette and gradient over a menu's background, through `Recreo/UI/Backdrop` | `UiLookConfig` (service) | ✅ 2026-11-03 |
 | `MenuPostView` ➕ | View helper | Menus | (D59) On a menu camera: switches its post-processing and the `PostVolume` from the config | `UiLookConfig` (service), URP | ✅ 2026-11-03 |
 | `MenuBinView` ➕ | View | MainMenu | (D59) A decorative bin on the main menu: the live 3D bin (since D60 its permanent `ModelRig`, adopted by the stage; before, rented) or the still picture, its shadow, and `PopLid` | `ModelStage`, `ModelShadowView`, `UiTween` | ✅ 2026-11-03 |
-| `MenuLookTool` ➕ | Editor tool | — | (D59) Recreo → Tools → Apply menu look to open scene (camera canvases, post-processing, Volume, backdrop, shadows; idempotent) and Add menu shadow to selected prefabs; since D60 it also saves the backdrop and shadow materials and the title-shadow presets, and Rebuild main menu bin rigs builds the permanent rigs Since 4 Nov (D61): Apply UI decor to open scene (play screens); title presets with an ink outline; (8 Nov) Recreo → Tools → Rebuild play field bin rigs (open scene) (`RebuildPlayBinRigs`), with the rig code shared as `BuildBinRig` and `RigTexture(prefix, …)`; (D66) Recreo → Tools → Rebuild diorama rigs (open scene) (`RebuildDioramaRigs`: material remap, rig, camera from the FBX, Sun, Volume, texture, post profile, the menu's picture, other cameras' culling masks; the Diorama3D layer and the diorama renderer made if missing); since 10 Nov (Iteration 28) the material kinds `DIO_Photo` and `DIO_Leaves`, the rig's spinning list from `Spin_*`, no shadows from `Photo_*`; since 13 Nov (Iteration 30) Recreo → Tools → Render bin still pictures (`RenderBinStills`: the four bin stills from the models, in the selected style; `ConfigureBinCamera` shared with the rigs); since 14 Nov (Iteration 37) the diorama rig takes the FBX camera named `DioramaCamera` (the menu FBX also carries four shot cameras) and saves every FBX camera off; since 14 Nov 2026 (Iteration 39, D69) *Rebuild diorama rigs* also builds the town in Recycling Guide, Achievements, Leaderboard and Settings (each at its own Blender camera) and, in all five menu scenes, the CinemachineBrain (Manual Update), a `Shot` CinemachineCamera under each Blender camera (the scene's own at priority 10), `MenuCameraMoves`, the CanvasGroups and the installer's Moves slot (`MenuShots`), and the screens' picture material (`EnsureScreenViewMaterial`); since Iteration 40 the menu screens' `Background` and town picture go on their own `BackgroundCanvas` behind the UI canvas (`EnsureBackgroundCanvas`, `MenuUiCanvas`), and *Apply menu look* gives that canvas no Backdrop; since Iteration 43 (D70) the menu scene only: `SetUpMenuScreens` (the `MenuScreens` root, `Screen_<Name>` per screen, CanvasGroups, every installer's Screens slot), Recreo → Tools → Menu screens → *Merge the four menu screens into MainMenu (one time)* and *Preview: <screen>*; the screens' picture material removed | — | ✅ 2026-11-03 (the 10 Nov additions: rigs rebuilt in Edit Mode, ⚠️ not seen in Play) |
+| `MenuLookTool` ➕ | Editor tool | — | (D59) Recreo → Tools → Apply menu look to open scene (camera canvases, post-processing, Volume, backdrop, shadows; idempotent) and Add menu shadow to selected prefabs; since D60 it also saves the backdrop and shadow materials and the title-shadow presets, and Rebuild main menu bin rigs builds the permanent rigs Since 4 Nov (D61): Apply UI decor to open scene (play screens); title presets with an ink outline; (8 Nov) Recreo → Tools → Rebuild play field bin rigs (open scene) (`RebuildPlayBinRigs`), with the rig code shared as `BuildBinRig` and `RigTexture(prefix, …)`; (D66) Recreo → Tools → Rebuild diorama rigs (open scene) (`RebuildDioramaRigs`: material remap, rig, camera from the FBX, Sun, Volume, texture, post profile, the menu's picture, other cameras' culling masks; the Diorama3D layer and the diorama renderer made if missing); since 10 Nov (Iteration 28) the material kinds `DIO_Photo` and `DIO_Leaves`, the rig's spinning list from `Spin_*`, no shadows from `Photo_*`; since 13 Nov (Iteration 30) Recreo → Tools → Render bin still pictures (`RenderBinStills`: the four bin stills from the models, in the selected style; `ConfigureBinCamera` shared with the rigs); since 14 Nov (Iteration 37) the diorama rig takes the FBX camera named `DioramaCamera` (the menu FBX also carries four shot cameras) and saves every FBX camera off; since 14 Nov 2026 (Iteration 39, D69) *Rebuild diorama rigs* also builds the town in Recycling Guide, Achievements, Leaderboard and Settings (each at its own Blender camera) and, in all five menu scenes, the CinemachineBrain (Manual Update), a `Shot` CinemachineCamera under each Blender camera (the scene's own at priority 10), `MenuCameraMoves`, the CanvasGroups and the installer's Moves slot (`MenuShots`), and the screens' picture material (`EnsureScreenViewMaterial`); since Iteration 40 the menu screens' `Background` and town picture go on their own `BackgroundCanvas` behind the UI canvas (`EnsureBackgroundCanvas`, `MenuUiCanvas`), and *Apply menu look* gives that canvas no Backdrop; since Iteration 43 (D70) the menu scene only: `SetUpMenuScreens` (the `MenuScreens` root, `Screen_<Name>` per screen, CanvasGroups, every installer's Screens slot), Recreo → Tools → Menu screens → *Merge the four menu screens into MainMenu (one time)* and *Preview: <screen>*; the screens' picture material removed; since 21 Nov 2026 (D71 B2) the menu's rig draws to the screen: `StackMenuUiCamera` (Main Camera an Overlay in the town camera's stack), `MenuFallbacks` (the `Diorama` RawImage removed; Background, Ground and BinsDecor as fallbacks), `EnsureMenuDepthOfField` (added once to `DioramaPost_Menu`), `EnsureMenuCalmProfile` (`DioramaCalm_Menu`), the `CalmVolume`; *Preview* sets the calm weight Since 23 Nov 2026 (D72) also *Render item pictures (toon style)*: films the 36 item models once in the selected toon style and writes them over `Art/Items/Item_<id>.png` (the Recycling Guide's pictures), then `FullSpriteRect` (new, same day): sets each picture's sprite rectangle to the whole picture, keeping its name and ID, so no old crop cuts the new picture (needs the `Unity.2D.Sprite.Editor` reference, added to `Recreo.Editor.asmdef`). | — | ✅ 2026-11-03 (the 10 Nov additions: rigs rebuilt in Edit Mode, ⚠️ not seen in Play) |
 | `UiShadowed`, `Backdrop` (shaders) ➕ | Shader | Menus | (D59) The shadow-capable UI material and the backdrop | — | ✅ 2026-11-03 |
 | `ModelRig` ➕ | View | MainMenu, Gameplay, Challenge | (4 Nov 2026, D60) A permanent 3D model set-up in a scene (model, pivot, orthographic camera, a saved RenderTexture asset), visible in Edit Mode; the stage adopts it in Play. Draws itself once in Edit Mode, after a reload has settled and only with URP running; since 8 Nov 2026 also the play field's four bins (`ModelStage/BinRigs`, Gameplay and Challenge); since 8 Nov (D66) it draws again in Edit Mode when its saved texture has been released (saving assets did that) | — | ✅ 2026-11-04 |
-| `DioramaRig` ➕ | View | MainMenu, Gameplay, RecyclingGuide, Achievements, Leaderboard, Settings | (8 Nov 2026, D66) One 3D diorama background, saved in the scene: its camera (off, drawn by hand Refresh Per Second times a second from `DioramaConfig`'s PC or Web/Android preset), Sun, Volume (bloom follows the preset) and saved texture; copies the tilt-shift and softening onto its picture's material copy; hides the picture and shows its fallback objects when dioramas are off; draws once in Edit Mode and again when its texture is released; since 10 Nov (Iteration 28) `Photo_*` panels: shown only when the diorama's look has a Picture, given the picture and its crop (`DioramaLook.PictureTiling`) through a property block (⚠️ not seen in Play); (Iteration 29) draws `RefreshFor` times a second (the kitchen twice as often); since 14 Nov 2026 (D69) **Brain** and **Motion** slots: on the menu screens it updates the Cinemachine brain every frame (`PlaceCamera`), draws every frame while `Moving`, and blurs and washes its picture by `Calm` | `DioramaConfig`, URP (`UniversalAdditionalCameraData`, `Volume`, `Bloom`) | ✅ 2026-11-08 |
+| `DioramaRig` ➕ | View | MainMenu, Gameplay, RecyclingGuide, Achievements, Leaderboard, Settings | (8 Nov 2026, D66) One 3D diorama background, saved in the scene: its camera (off, drawn by hand Refresh Per Second times a second from `DioramaConfig`'s PC or Web/Android preset), Sun, Volume (bloom follows the preset) and saved texture; copies the tilt-shift and softening onto its picture's material copy; hides the picture and shows its fallback objects when dioramas are off; draws once in Edit Mode and again when its texture is released; since 10 Nov (Iteration 28) `Photo_*` panels: shown only when the diorama's look has a Picture, given the picture and its crop (`DioramaLook.PictureTiling`) through a property block (⚠️ not seen in Play); (Iteration 29) draws `RefreshFor` times a second (the kitchen twice as often); since 14 Nov 2026 (D69) **Brain** and **Motion** slots: on the menu screens it updates the Cinemachine brain every frame (`PlaceCamera`), draws every frame while `Moving`, and blurs and washes its picture by `Calm`; since 21 Nov 2026 (D71 B2) **Draws To Screen** and **Calm Volume** slots: the menu's camera stays on and draws the town to the screen every frame as a Base camera with the UI camera stacked on it, the Calm Volume's weight follows `Calm`, dioramas off = culling mask 0 (and its Volumes off); `PreviewCalm` (Edit Mode), `RenderPictureInto` (a picture without the UI) | `DioramaConfig`, URP (`UniversalAdditionalCameraData`, `Volume`, `Bloom`) | ✅ 2026-11-08 (B2: the menu over the live town seen in Play from code, 21 Nov 2026) |
 | `DioramaMotion` ➕ | View | MainMenu, Gameplay, RecyclingGuide, Achievements, Leaderboard, Settings | (D66) The diorama's gentle life: `Sway_*` objects lean, `Drift_*` clouds drift, the camera sways a little; game time, still with Reduce animations; lists filled by the tool; since 10 Nov (Iteration 28) `Spin_*` objects (the kitchen's fan) turn round the vertical axis at Fan Speed (⚠️ not seen in Play); since 14 Nov 2026 (D69) `CameraFollowsBrain` and `SwayCamera()`: on the menu screens the sway is added after the Cinemachine brain has placed the camera | `DioramaConfig`, `UiTween` | ✅ 2026-11-08 |
 | `MenuCameraMoves` / `IMenuMoves` / `MenuNavigation` ➕ | View / interface / static helper | MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings | (14 Nov 2026, D69) The camera moves between the menu screens. `MenuCameraMoves` (on each scene's `Dioramas/Diorama_Menu`): five shots (scene name + CinemachineCamera), the scene's own (`home`), the brain, the rig, the canvas's CanvasGroup, `calmBackground`; `CanMoveTo` (moves on, dioramas on, Reduce animations off, a shot, not already moving), `MoveTo` (fade the UI and the calm out, raise the target shot's priority, wait for the brain's blend, then `arrived`), and on arrival in the next scene the UI and calm fade in (static `arrivingByMove`). `MenuNavigation.Go(scene, scenes, moves)`: a move with the scene loading in the background, or the usual fade. Used by `MainMenuController` (four icon buttons) and the four screens' Back buttons; since Iteration 41 the entrance after a move (`Appear`: waits for the slow first frames, then fades the UI in while each element rises or grows into place, staggered from the top, every frame's step capped) with its timing in `MenuEntrance` (static, tested by `MenuEntranceTests`); `ListStagger` waits until its screen is visible; since Iteration 42 *load first, fly after*: `MoveTo` only fades the UI out and hands over (static `flyFrom`); the next screen's `Awake` starts the camera at that screen's shot (priority 20) and `Arrive` flies it home after `Settle`, then `Appear`; **replaced on 14 Nov 2026 (Iteration 43, D70) by `MenuScreens`** and archived in `Archive/2026-11-14_menu_scenes/Scripts/` | `DioramaConfig`, `DioramaRig`, Cinemachine (`CinemachineBrain`, `CinemachineCamera`), `ISceneLoader`, `Ease`, `MotionPreference` | ✅ 2026-11-14 (all four moves and back, in Play from code; `MenuNavigationTests`) |
 | `MenuScreens` (+ `MenuScreen`, `IMenuScreens`) ➕ | View / enum / interface | MainMenu | (14 Nov 2026, D70) The menu scene's five screens: one `Entry` per screen (root `Screen_<Name>`, its canvas's CanvasGroup, its CinemachineCamera); `Awake` starts on the main menu; `Show` → `Switch`: the next screen on (hidden), the shot priorities and the brain's blend, the current screen's `FadeOut` and switch-off, the wait for the flight, the next screen's `Appear` (the entrance, Iteration 41); instant with Reduce animations or moves off; static `IsCalm`, `Animates` (tested in `MenuScreensTests`) | `DioramaConfig`, `DioramaRig`, Cinemachine, `MenuEntrance`, `Ease`, `MotionPreference` | ✅ 2026-11-14 (every screen and back twice, in Play from code) |
-| `DioramaConfig` ➕ | Data | MainMenu, Gameplay, the four menu screens | (D66) Dioramas on/off; the PC and Web/Android presets (refresh per second, bloom, shadows) and `PresetFor(platform, inEditor)`; since 14 Nov 2026 (Iteration 34) **Web And Android Use PC Look** (on: Web and Android get the PC preset; off: the light one); Preview Light Preset; motion; tilt-shift and softening (Sandbox → Visual Effects); since 10 Nov (Iteration 28) Fan Speed, and per diorama a Picture with Zoom and Offset and the crop maths `PictureTiling`; (Iteration 29) per diorama a Refresh Boost and `RefreshFor(diorama, preset)` (draws a second, at most 30); since 14 Nov 2026 (D69) *Menu camera moves*: Menu Camera Moves, Move Seconds, UI Fade Seconds, Screen Blur, Screen Wash, Screen Wash Colour | — | ✅ 2026-11-14 (`DioramaConfigTests`: the switch on by default and off) |
+| `DioramaConfig` ➕ | Data | MainMenu, Gameplay, the four menu screens | (D66) Dioramas on/off; the PC and Web/Android presets (refresh per second, bloom, shadows) and `PresetFor(platform, inEditor)`; since 14 Nov 2026 (Iteration 34) **Web And Android Use PC Look** (on: Web and Android get the PC preset; off: the light one); Preview Light Preset; motion; tilt-shift and softening (Sandbox → Visual Effects); since 10 Nov (Iteration 28) Fan Speed, and per diorama a Picture with Zoom and Offset and the crop maths `PictureTiling`; (Iteration 29) per diorama a Refresh Boost and `RefreshFor(diorama, preset)` (draws a second, at most 30); since 14 Nov 2026 (D69) *Menu camera moves*: Menu Camera Moves, Move Seconds, UI Fade Seconds, Screen Blur, Screen Wash, Screen Wash Colour; since 21 Nov 2026 (D71 B2) the tilt-shift and Screen Blur / Wash apply to the levels' pictures only (tooltips say so) | — | ✅ 2026-11-14 (`DioramaConfigTests`: the switch on by default and off) |
 | `DioramaViewerWindow` ➕ | Editor tool | — | (13 Nov 2026) Recreo → Diorama Viewer (a toggle): a window that shows a diorama's FBX with its real light in its own preview scene (`PreviewRenderUtility`), a Game-type camera on the diorama renderer, the sun from `DioramaConfig`; orbit, pan and zoom; changes nothing in a scene or asset | `DioramaConfig`, URP | ✅ 2026-11-13 the lit picture seen (window capture); ⚠️ mouse controls not tried |
-| `DioramaPictureExport` ➕ | Editor tool | — | (14 Nov 2026, Iteration 34) Recreo → Tools → Save diorama pictures (open scene): draws each switched-on `DioramaRig` of the open scene once and saves its texture as `Screenshots/Dioramas/<rig>.png` (outside Assets, ignored by Git), turned from the linear half-float texture into sRGB first. For UI mock-ups over the real background and the report's figures; changes no scene or asset | — | ✅ 2026-11-14 (the menu picture saved and looked at) |
-| `UiKitTool` (+ `PixelUiImport`) ➕ | Editor tool | — | (14 Nov 2026, D68) Recreo → Tools → UI kit: *Create pixel font assets* (TextMeshPro SDF assets from the fonts in `Assets/ThirdParty/`, Pixelify Sans Bold linked as the Regular's weight 700), *Apply pixel UI to prefabs and scenes* (swaps the `PH_` sprites and LiberationSans for the kit everywhere, a value only where it differs), *Put titles on cardboard (all scenes)* (a `TitlePlate` that grows with the title; idle motion moves the plate), *Restyle the skill check overlay (chalkboard)*, *Add hearts to the Challenge HUD*, *Round Freeze buttons*. `PixelUiImport` gives every `Art/UI/Px_*.png` its import settings and 9-slice borders | — | ✅ 2026-11-14 (each command run once; results read back) |
+| `DioramaPictureExport` ➕ | Editor tool | — | (14 Nov 2026, Iteration 34) Recreo → Tools → Save diorama pictures (open scene): draws each switched-on `DioramaRig` of the open scene once and saves its texture as `Screenshots/Dioramas/<rig>.png` (outside Assets, ignored by Git), turned from the linear half-float texture into sRGB first. For UI mock-ups over the real background and the report's figures; changes no scene or asset; since 21 Nov 2026 (D71 B2) the menu's town, which has no texture any more, is drawn once into a Full HD texture (`DioramaRig.RenderPictureInto`) | — | ✅ 2026-11-14 (the menu picture saved and looked at) |
+| `GuideScreenTool` ➕ | Editor tool | — | (23 Nov 2026, D72) Recreo → Tools → UI kit: *Recycling Guide: tabs, grid and pop-up (D72)* (restyles `UI_GuideCard`, builds the four tabs, resizes the grid, turns the side panel into the `DetailPopup` pop-up, removes the count line, wires `RecyclingGuideView`) and *Back buttons as icons (D72)* (every screen's Back button a 112 × 112 arrow button); safe to run again | `UiKitTool`, TextMeshPro | ✅ 2026-11-23 (ran twice; seen in Play) |
+| `CardboardKitTool` ➕ | Editor tool | — | (23 Nov 2026, D72) Recreo → Tools → UI kit: *Apply the cardboard look (D72)* (every prefab and scene: each tinted box's role from its v1.8 colour, with the mockup's exceptions by name; Tiled boxes; Archivo and Saira; capital button labels cream or ink by their box; V's text colours; the views' run-time colours; a value only where it differs; reloads its assets after each scene switch), *Report what the cardboard look would change* (dry run), *Add HUD chips (Gameplay, Challenge)* (a kraft chip behind the score, timer and level labels, sized for the longest text) | `UiKitTool`, TextMeshPro | ✅ 2026-11-23 (ran; a second run changes nothing; screens seen in Play) |
+| `UiKitTool` (+ `PixelUiImport`) ➕ | Editor tool | — | (since 23 Nov 2026, D72: *Create font assets* makes the Archivo Medium / Bold / ExtraBold and Saira Stencil One assets; *Put titles on cardboard* also does the Pause, Results and nickname headings, Saira in ink capitals with tighter plates; `PixelUiImport` has the cardboard borders 22/27/22/22, `Px_Paper`, bilinear filtering and full-rect meshes, point filtering only for the chalkboard) (14 Nov 2026, D68) Recreo → Tools → UI kit: *Create pixel font assets* (TextMeshPro SDF assets from the fonts in `Assets/ThirdParty/`, Pixelify Sans Bold linked as the Regular's weight 700), *Apply pixel UI to prefabs and scenes* (swaps the `PH_` sprites and LiberationSans for the kit everywhere, a value only where it differs), *Put titles on cardboard (all scenes)* (a `TitlePlate` that grows with the title; idle motion moves the plate), *Restyle the skill check overlay (chalkboard)*, *Add hearts to the Challenge HUD*, *Round Freeze buttons*. `PixelUiImport` gives every `Art/UI/Px_*.png` its import settings and 9-slice borders | — | ✅ 2026-11-14 (each command run once; results read back) |
 | `Diorama` (shader `Recreo/3D/Diorama`) and `DioramaView` (shader `Recreo/UI/DioramaView`) ➕ | Shader | MainMenu, Gameplay | (D66) The diorama's toon shader (vertex colours, shadows, haze, wind, glow, unlit sky, DepthOnly and ShadowCaster passes) and the UI shader that shows its picture (tilt-shift from mipmaps, saturation, contrast, brightness, tint); since 10 Nov (Iteration 28) `Diorama` takes an optional picture (`_BaseMap`, white by default); since 14 Nov 2026 (D69) `DioramaView` has `_BlurMin` (blur everywhere) and `_Wash`/`_WashColor` (towards a light cream) for the four menu screens, with their saved material `M_DioramaView_Screen` | — | ✅ 2026-11-08 (the picture ⚠️ not seen) |
 | `UiLookSource` ➕ | Helper (static) | Menus | (D60) Where the menu helpers get `UiLookConfig`: the service in Play, the asset through the Editor in Edit Mode | `Services`, `AssetDatabase` (Editor only) | ✅ 2026-11-04 |
 | `ToonStylePopupDrawer` ➕ | Editor tool | — | (D60) Draws `selectedStyle` as a dropdown of the toon styles' names | — | ✅ 2026-11-04 |
@@ -2674,7 +3434,21 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `ModelGlowView` ➕ | View | Gameplay, Challenge | (D63) A coloured, blurred copy of the 3D bin behind it (`Body/Glow`): `FlashWrong` (red, 0.55 s), `SetHint` (green pulse); real time; values from `PlayFieldConfig` → Bin feedback | `ModelStage`, `SoftShadow` shader, `UiTween` | ⚠️ |
 | `BinFill` ➕ ⭐ | Model | Gameplay, Challenge | (D64) How full one bin is: capacity (0 = off), count, `IsFull`, `Fullness`, `Add`, `Empty`, `Reset` | — | ✅ 2026-11-04 (`BinFillTests`) |
 | `BinFillController` ➕ ⭐ | Controller | Gameplay, Challenge | (D64) Full bins for both modes: one `BinFill` per bin, refuses drops through `IsFull`, the hold → one-round skill check with the game paused, emptying on a hit; `BinFilled` / `BinEmptied` Since D65: `Reset` empties every bin; `AddMissed` (only with Misses Fill Bins on) | `BinView`, `SkillCheckSeries`, `SkillCheckPanelView`, `SkillCheckController`, `HudView`, `ILocalizationService`, `EventBus` | ✅ 2026-11-04 (Play, from code) |
-| `SandboxWindow` ➕ | Editor tool | — | Recreo → Sandbox (tuning): one window showing the Inspectors of `PlayFieldConfig`, `VisualEffectsConfig` (since 3 Nov, the Visual Effects tab, D58), `UiLookConfig` and its Volume profile (the Menu Look tab, D59), the three levels, `ChallengeConfig`, `ScoringConfig` and the item and bin prefabs; Save; Reset to defaults for `PlayFieldConfig` (assembly `Recreo.Editor`, never in a build); since 4 Nov (D65) *Selected style settings* at the top of Visual Effects (`DrawStyleSettings`: the picked style's Pixel Size and its template's shader values, live through `ModelStage.RefreshStyles`); (D66) `DioramaConfig` in the Visual Effects tab; since 10 Nov (Iteration 28) the *Kitchen: the picture in the frame* drop box above it (`DrawPictureDrop`, `ImportPhoto`: a Project texture or an image file from Windows, copied to `Art/Dioramas/Photos/`; ⚠️ not tried by hand) | the tuning assets | ✅ 2026-11-04 |
+| `SandboxWindow` ➕ | Editor tool | — | Recreo → Sandbox (tuning): one window showing the Inspectors of `PlayFieldConfig`, `VisualEffectsConfig` (since 3 Nov, the Visual Effects tab, D58), `UiLookConfig` and its Volume profile (the Menu Look tab, D59), the three levels, `ChallengeConfig`, `ScoringConfig` and the item and bin prefabs; Save; Reset to defaults for `PlayFieldConfig` (assembly `Recreo.Editor`, never in a build); since 4 Nov (D65) *Selected style settings* at the top of Visual Effects (`DrawStyleSettings`: the picked style's Pixel Size and its template's shader values, live through `ModelStage.RefreshStyles`); (D66) `DioramaConfig` in the Visual Effects tab; since 10 Nov (Iteration 28) the *Kitchen: the picture in the frame* drop box above it (`DrawPictureDrop`, `ImportPhoto`: a Project texture or an image file from Windows, copied to `Art/Dioramas/Photos/`; ⚠️ not tried by hand); since 21 Nov 2026 (D71 B2) the Visual Effects tab also shows the main menu town's two Volume profiles (`DioramaPost_Menu` with its Depth of Field, `DioramaCalm_Menu`) | the tuning assets | ✅ 2026-11-04; since 28 Nov (D79) a **Town** tab: `TownConfig` (walking, camera, spots and the border fog) |
+| `TownConfig`, `TownBorderFog`, `TownTool` ✏️ (Iteration 53) | Data / View / Editor tool | — | 28 Nov 2026 (D79): `TownConfig` → Border fog (Half Length 19, Near Edge 13.5, Fade 7, Strength, Blend Seconds); `TownBorderFog` → Config reads them every frame (its own fields only without a config); `TownTool`: spots at their floor's height, no cones or tape (any left are removed, `lockedMark` cleared), the walking area baked with a height mesh (`buildHeightMesh`), `DIO_Clear` without a shadow pass. Full write-up of the town scripts after the beta (GAME_SYSTEMS §10.14) |
+| `TutorialLesson`, `TutorialConfig` ➕ | Data | Tutorial | (D81) One lesson: mechanic, bubble text keys, bins that arrive, items and their seconds, extras (mystery, token, ready Freeze, full bin, open door, slow missed flight), goal and count, clear field, tries, pointer. The config: the lessons in order and the feel (spawn gap, delay between lessons, bin arrival, slow motion, token seconds, full-bin capacity, door swing) | — | ✅ 2026-12-01 |
+| `TutorialLessonSequence`, `TutorialStep` ➕ ⭐ | Model | Tutorial | (D81) Progress through the lessons: `Report(goal)`, `CanAdvance(itemsLeft)`, `Retry()` (true until the lesson's tries are used, then the lesson is passed), `Advance`, `Restart` | — | ✅ 2026-12-01 (`TutorialTests`) |
+| `TutorialScoring` ➕ | Model | Tutorial | (D81) A level's points (attempts, rescued half, mystery bonus, skill multiplier) without a level's end; a wrong drop always asks for the guide; `Reset` | `ScoringConfig`, `ScoreModel`, `SkillMultiplier` | ✅ 2026-12-01 (`TutorialTests`) |
+| `ITutorialProgressStore` / `PlayerPrefsTutorialProgressStore` ➕ | Model | Tutorial | (D81) `tutorial.seen` (finished or skipped) and `tutorial.finished` in PlayerPrefs; `Mark(finished)`; cleared by Reset progress | — | ✅ 2026-12-01 |
+| `TutorialCompleted`, `TutorialLessonStarted` ➕ | Event | Tutorial | (D81) The door was walked through (the achievement); a lesson started | — | ✅ 2026-12-01 |
+| `TutorialController` ➕ ⭐ | Controller | Tutorial | (D81) Runs the lessons on the play field instead of `LevelFlowController` + `SortingController`: bins arriving, bubble and hand, items per lesson, the goals (sorts, wrong drop, miss, rescue, skill check, Freeze, emptied bin, Next, door), retries, slow motion for the rescue, the door, Skip / End Game, Restart | the play field's controllers and views, `JourneyRoute`, `ITutorialProgressStore` | ✅ 2026-12-01 (lessons 1–5 and 12 in Play; 6–11 ⚠️) |
+| `TutorialOverlayView` ➕ | View | Tutorial | (D81) `GameplayCanvas/Tutorial`: bubble (title, text, step, Next), Skip, the pointing hand (follows a target or demonstrates a drag; still with Reduce animations), the door button and its "Ke Bandar" sign | PrimeTween, `UiTween` | ✅ 2026-12-01 |
+| `PracticeRoomView` ➕ | View | Tutorial | (D81) On the practice room's rig: `OpenDoor` (swing, drawing the room every frame), `CloseDoor`, `TryDoorwayRect` (the doorway on screen for the door button) | `DioramaRig` | ✅ 2026-12-01 |
+| `BinRowMotion` ➕ | View | Gameplay (tutorial) | (D81) Bins arriving one by one: the new bin pops up from below while the others slide aside (layout off during the move); `ShowOnly`; PrimeTween | PrimeTween | ✅ 2026-12-01 |
+| `TutorialTool` ➕ | Editor tool | Tutorial | (D81) Recreo → Tools → Tutorial → Build tutorial (Gameplay): lessons, config, strings, achievement, rigs (with the practice room), door wiring, overlay, bin row, HUD timer chip, installer slots; → Add tutorial button (HowToPlay) | `MenuLookTool`, `UiKitTool` | ✅ 2026-12-01 |
+| `CardboardKitTool.CardboardFreezeButtons` ✏️ (Iteration 60) | Editor tool | Gameplay, Challenge | Recreo → Tools → UI kit → Cardboard Freeze buttons: the Freeze button as the kit's kraft card (`Px_Card`), the liquid inside the cut line (`Px_FreezeTank`), an ink line snowflake, the ready glow (`Px_FreezeGlow`), the liquid/surface/glow colours in `PlayFieldConfig` and the icon colours in `HudView`; saves both scenes. Replaces `UiKitTool.RoundFreezeButtons` (D68) | `UiKitTool` | ✅ 2026-12-01 (seen in Play: ready state) |
+| `TutorialOverlayView` ✏️ (Iteration 60) | View | Tutorial | `hand` → `pointer` (`FormerlySerializedAs`), the cursor taps instead of bobbing; new `tapRing` pulsing at the tip | — | ✅ 2026-12-01 |
+| Changed for the tutorial (D81) ✏️ | — | — | `ItemField.WaitsForMore`; `FreezeCharge.Grant`, `FreezeController.Grant`; `BinFillController.FillUp`; `ItemFieldPresenter.ViewOf`; `ItemLayerView.KeepClearToo`; `HudView` (`timerChip`, `SetTimerVisible`, `ScoreAnchor`, `FreezeAnchor`); `SceneryView` (`practiceDiorama`, `ShowPractice`); `DioramaRig.Camera`; `ItemSorted`/`ItemMissed.Practice`; `AchievementTracker` (ignores practice, `OnTutorialCompleted`); `RecyclingGuideTracker` (ignores practice); `AchievementIds.TutorialDone`; `JourneyRoute` (`EnterTutorial`, `InTutorial`, `TutorialFromHowToPlay`); `MainMenuController`/`Installer` (first Journey); `HowToPlayView`/`Controller`/`Installer` (tutorial button); `GameplayInstaller` (levels or tutorial); `SystemsInstaller`, `SettingsInstaller` (the store); `MenuLookTool` (the Practice rig); `dio_kit.export` (`Hinge_`, `Mark_`) | — | ✅ 2026-12-01 |
 | `ItemOutline` (shader) and `M_ItemOutline` ➕ | Shader | Gameplay | The timer outline drawn by the item's RawImage: outline from the render's alpha, clockwise drain from 12 o'clock (`_Fill`), colour (`_OutlineColor`), a soft dark edge (D48); since v1.6 the mystery silhouette (`_Silhouette`, `_SilhouetteColor`, D52) Since 4 Nov (D61): samples the picture in coarse pixels (`_RecreoPixelSize`); since D65 in normal-size item texels (`_RecreoItemTexel`) | — | ✅ 2026-10-31 |
 | `HudView` 🔁 | View | Gameplay | Score, level and setting name, countdown (warning colour), time-up message, pause button; receives ready-made text; since v1.4 the score counts up, the lives shake and flash red when one is lost (`ShowLifeLost`), and the clock pulses each second in its last 10 s (D37); since v1.6 the Freeze button with its countdown and the F key (`FreezeClicked`, D53), its meter ring (`ShowFreeze(FreezeMeter)`, D57), the skill check multiplier line (`ShowMultiplier`) and `SetPauseEnabled` (D56) Since 4 Nov (D62): the Freeze button's liquid (`_Fill`), ready halo, UIEffect shine and sparkle; `SetFreezeLook` (D68, 14 Nov 2026) Challenge's lives as hearts: `lifeHearts`, `heartFull`, `heartEmpty`, `heartPopScale`; `HasHearts`, `ShowLives(left)` (hides the level label); `ShowLifeLost` pops the emptied heart and shakes the row (without hearts: the label as before). | `UiTween`, Input System | ✅ 2026-10-31 |
 | `FeedbackView` | View | Gameplay | Correct / Incorrect popup; closes itself after 1.5 s and raises `Hidden` | `UiTween` | ❌ Not used since 2026-10-17 (D30); kept, to be archived |
@@ -2710,7 +3484,7 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `HowToPlayView` / `HowToPlayController` / `HowToPlayInstaller` | V / C / I | HowToPlay | Fills the 4 category cards in the current language (with the bin pictures since v1.5); Back | `ISceneLoader`, `ILocalizationService`, `CategoryCatalog` | ✅ 2026-10-29 |
 | `AchievementsView` / `AchievementRowView` / `AchievementsController` / `AchievementsInstaller` ➕ | V / C / I | Achievements | Count, the rank title and best stars (D38), and one row per achievement, locked or unlocked; Back; since 14 Nov 2026 (D69) the installer has a **Moves** slot (`MenuCameraMoves`) and Back goes through `MenuNavigation.Go` (a camera move, or the fade); since Iteration 43 (D70) a panel of the MainMenu scene: the installer builds on `OnEnable` and disposes on `OnDisable`, Back calls `IMenuScreens.Show(MainMenu)`, the list is cleared before it is filled (Screens slot) | `IAchievementStore`, `AchievementCatalog`, `PersonalBests`, `RankConfig` | ✅ 2026-10-22 |
 | `AchievementToastView` / `AchievementToastController` ➕ | V / C | Achievements | Queued "Achievement unlocked!" pop-ups that work on every screen and while paused; publishes `AchievementShown` as each one appears, for its sound | `ILocalizationService` | ✅ 2026-10-18 |
-| `SettingsView` / `SettingsController` / `SettingsInstaller` ➕ | V / C / I | Settings | Language buttons, the sound sliders (D44), the Reduce animations checkbox (a `Toggle`, D37, `IMotionSettings`), Reset progress and Clear leaderboard (D41) sharing one confirmation that pops in (its question set from code); Reset clears every `IResettableProgress` (now including the personal bests and the player profile) and keeps the leaderboard; Back; since 14 Nov 2026 (D69) the installer has a **Moves** slot (`MenuCameraMoves`) and Back goes through `MenuNavigation.Go` (a camera move, or the fade); since Iteration 43 (D70) a panel of the MainMenu scene: the installer builds on `OnEnable` and disposes on `OnDisable`, Back calls `IMenuScreens.Show(MainMenu)`, the list is cleared before it is filled (Screens slot) | `ILocalizationService`, `IAudioService`, the five resettable stores, `ILeaderboardStore` | ✅ 2026-10-25 |
+| `SettingsView` / `SettingsController` / `SettingsInstaller` ➕ | V / C / I | Settings | Language buttons, the sound sliders (D44), the Reduce animations checkbox (a `Toggle`, D37, `IMotionSettings`), Reset progress and Clear leaderboard (D41) sharing one confirmation that pops in (its question set from code); Reset clears every `IResettableProgress` (now including the personal bests and the player profile) and keeps the leaderboard; since 23 Nov 2026 (D72) `malayLabel` / `englishLabel` with `selectedLabelColor` (cream) and `unselectedLabelColor` (ink), swapped with the buttons' colours; Back; since 14 Nov 2026 (D69) the installer has a **Moves** slot (`MenuCameraMoves`) and Back goes through `MenuNavigation.Go` (a camera move, or the fade); since Iteration 43 (D70) a panel of the MainMenu scene: the installer builds on `OnEnable` and disposes on `OnDisable`, Back calls `IMenuScreens.Show(MainMenu)`, the list is cleared before it is filled (Screens slot) | `ILocalizationService`, `IAudioService`, the five resettable stores, `ILeaderboardStore` | ✅ 2026-10-25 |
 | `SystemsInstaller` ➕ | Installer | Systems | Persistent prefab (since D59 also registers `UiLookConfig` as a service): registers the achievement, Recycling Guide, Challenge best-score and (since v1.4) personal-best, leaderboard and player-profile stores, attaches the achievement and Recycling Guide trackers, runs the toast queue | `WasteItemCatalog` | ✅ 2026-10-25 |
 | `ChallengeModel` / `ChallengeSortResult` ➕ ⭐ | Model | Challenge | One run's rules: shuffled items, +10 and +2 s per first-try sort, a life lost per wrong drop or missed item, the guide at once, 0 points after a mistake, more items and shorter lifetimes every 5 sorts (M3, D29); the combo and golden items (`FirstTryRun`, `ComboActive`, `TryMakeGolden`, golden counts; D40); since v1.5 a golden item's lifetime × 0.6; since v1.6 `TryMakeMystery` and +1 s (D52), a rescued item's 5 points, no time, combo ended (D54), `ApplySkillReward` (the multiplier and +1 s per hit, D56) | `ShuffleBag`, `ChallengeConfig`, `ScoreModel`, `FieldItem` | ✅ 2026-10-31 |
 | `IChallengeBestStore` / `PlayerPrefsChallengeBestStore` ➕ | Model | Challenge | Best score on the device; `Submit` says whether a score is a new best | — | ✅ 2026-10-11 |
@@ -2726,7 +3500,7 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `LeaderboardView` / `LeaderboardRowView` / `LeaderboardController` / `LeaderboardInstaller` ➕ | V / C / I | Leaderboard | The Leaderboard screen: up to 10 rows (`UI_LeaderboardRow`: rank circle in gold, silver or bronze for the top 3, nickname, score, date), the player's row highlighted, the empty state, Back (D41); Change nickname removed in v1.6 (D50); since 14 Nov 2026 (D69) the installer has a **Moves** slot (`MenuCameraMoves`) and Back goes through `MenuNavigation.Go` (a camera move, or the fade); since Iteration 43 (D70) a panel of the MainMenu scene: the installer builds on `OnEnable` and disposes on `OnDisable`, Back calls `IMenuScreens.Show(MainMenu)`, the list is cleared before it is filled (Screens slot) | `ILeaderboardStore`, `IPlayerProfileStore`, `ISceneLoader` | ✅ 2026-10-31 |
 | `IRecyclingGuideStore` / `PlayerPrefsRecyclingGuideStore` ➕ | Model | Recycling Guide | Unlocked cards saved on the device (M2) | `PlayerPrefsIdSet` | ✅ 2026-10-11 |
 | `RecyclingGuideTracker` / `GuideCardUnlocked` ➕ ⭐ | Model / Event | Recycling Guide | Unlocks an item's card on its first first-try sort, in a level or a Challenge run; publishes the new count | `EventBus` | ✅ 2026-10-11 |
-| `GuideCardView` / `RecyclingGuideView` / `RecyclingGuideController` / `RecyclingGuideInstaller` ➕ | V / C / I | Recycling Guide | Grid of 36 cards (locked or unlocked) and the detail panel, which fades in on each pick (D37); Back; since 14 Nov 2026 (D69) the installer has a **Moves** slot (`MenuCameraMoves`) and Back goes through `MenuNavigation.Go` (a camera move, or the fade); since Iteration 43 (D70) a panel of the MainMenu scene: the installer builds on `OnEnable` and disposes on `OnDisable`, Back calls `IMenuScreens.Show(MainMenu)`, the list is cleared before it is filled (Screens slot) | `WasteItemCatalog`, `CategoryCatalog`, `IRecyclingGuideStore` | ✅ 2026-10-25 |
+| `GuideCardView` / `RecyclingGuideView` / `RecyclingGuideController` / `RecyclingGuideInstaller` ➕ | V / C / I | Recycling Guide | Grid of 36 cards (locked or unlocked) and the detail panel, which fades in on each pick (D37); Back; since 14 Nov 2026 (D69) the installer has a **Moves** slot (`MenuCameraMoves`) and Back goes through `MenuNavigation.Go` (a camera move, or the fade); since Iteration 43 (D70) a panel of the MainMenu scene: the installer builds on `OnEnable` and disposes on `OnDisable`, Back calls `IMenuScreens.Show(MainMenu)`, the list is cleared before it is filled (Screens slot) Since 23 Nov 2026 (D72): bin tabs (`ShowTab`, `TabClicked`; the controller opens on Paper and shows one bin at a time), the cards' entrance replayed on a tab change, a locked card as a blank circle and "?", and a pop-up card (`ShowDetail`, `CloseDetail`, `DetailClosed`) with the item's description (`item.<id>.desc`) and the developer's note (`item.<id>.note`); no count or pick line. | `WasteItemCatalog`, `CategoryCatalog`, `IRecyclingGuideStore` | ✅ 2026-10-25 |
 | `GameAudio` | Feature | Audio | One `AudioConfig` slot per EventBus message: clicks, hover, items (appear, pick up, sort, guide, warning, miss, streak), countdown, clock low, time up, level complete, Challenge over or new record, achievement, Recycling Guide card, combo start and golden item (D40), the results reveal's star, new best and rank up (D37), and since v1.6 the skill check token, hit, miss, done and perfect (D56), mystery, Freeze earned and used, rescue (D52–D54); menu, gameplay and Challenge music Since 4 Nov: `BinFilled`, `BinEmptied` | `EventBus`, `AudioService`, `AudioConfig` | ✅ 2026-10-31 |
 | Test classes ➕ | Tests | — | 294 Edit Mode test cases (see A10); `TestData` has in-memory versions of every store, the leaderboard and player profile included | — | ✅ 294/294 pass (2026-10-31) |
 
@@ -2871,6 +3645,16 @@ Each entry becomes one script figure and its explanatory paragraph.
 - **Purpose:** Composition root: the only place that knows how the Gameplay scene fits together.
 - **Excerpt for report:** `Start()`, to illustrate the loosely coupled architecture (models, controllers and views
   created and connected in one place).
+
+##### `TutorialController` and `TutorialLessonSequence` (Controller / Model, Tutorial) ⭐
+- **Purpose:** the tutorial level (D81): every mechanic taught in order, on the real play field, with each lesson a data
+  asset, so a new mechanic is a new lesson rather than new code.
+- **Key members:** `Begin`, `Tick`, `Restart`, `End`; `StartLesson` (bins arrive, bubble, extras, items), `Report(goal)`
+  → `TryAdvance`, `CheckItemsGone` (retry or pass), `OpenDoor`, `Leave(finished)`. The model: `Report`, `CanAdvance`,
+  `Retry`, `Advance`.
+- **Excerpt for report:** `CheckItemsGone` with `TutorialLessonSequence.Retry` (a lesson starts again when its items are
+  gone before the goal, and is passed after its tries, so no player gets stuck: ARCS Confidence, success
+  opportunities).
 
 ### A5. Game flow → Report 4.3.2
 
@@ -3076,9 +3860,17 @@ Decided where Chapter 3 is silent:
 | D65 | **After the developer's first test of D61–D64** (4 Nov 2026, evening; ARCS: **Confidence**, personal control and fair challenge). (1) **Full bins:** only the player's sorted items fill a bin (a missed item no longer does; a Sandbox switch, Misses Fill Bins, turns it back on); the capacities are **Level 2 4, Level 3 6, Challenge 8** (Level 1 none), chosen from each level's items per bin so that about one bin per level has to be emptied (was 4 / 3 / 4); the bins are emptied when a level ends or restarts, so a level never shows the last one's full bins. (2) **The pixel look:** Pixel Cel's Pixel Size 2 (was 4, "too pixelated"); the blocks and the ink keep their size with Sharper pictures. (3) **Per-style settings:** the Sandbox's Visual Effects tab shows the picked style's Pixel Size and every value of its shader, live in Play | 2026-11-04 |
 | D66 | **3D diorama backgrounds** (the developer's request, 8 Nov 2026; ARCS: **Attention**, perceptual arousal). The main menu and each level get a detailed 3D miniature scene (a diorama) behind the UI, built in Blender by Claude through the Blender MCP (the developer reviews): the menu a recycling corner in a Malaysian town; Level 1 a generic campus, Level 2 a home kitchen, Level 3 a gotong-royong clean-up; Challenge stays plain for now. Each is drawn live by its own camera but only 10 times a second (5 on Web and Android), with toon shading, shadows, haze, wind sway, glowing lamps with bloom and colour grading, and shown with a tilt-shift blur and softer colours so the items and bins stay in front. Web and Android got a lighter preset (no bloom, no shadows); **since 14 Nov 2026 they use the PC preset** (the developer: "Let the phone have the same setting as PC, I will test it if it stutter myself"), and the lighter preset stays as a switch (Sandbox → Visual Effects → `DioramaConfig` → Web And Android Use PC Look) in case a phone lags. Not too low-poly (the developer; later "more complex poly", so up to about 300k triangles). Each diorama has its own distance fog, tunable in the Sandbox, and no overlapping faces (the developer asked). The photos stay as the fallback. Built: the main menu (Iteration 24), the three levels (Iteration 25). Since 10 Nov (Iteration 28): the kitchen's ceiling fan spins (Fan Speed in the Sandbox) and its picture frame shows any image the developer drops into the Sandbox, cropped to the frame (both asked by the developer) | 2026-11-08, 2026-11-10 |
 | D67 | **A logo sticker on each bin, with its name on it** (the developer's requests after testing, 13 Nov 2026; ARCS: **Confidence**, learning requirements: the player sees at a glance which bin is which). In Levels 1–3 and Challenge each bin carries a sticker on its front: a white rounded card with the bin's pictogram in its colour and its name on a coloured band, in the player's language. It replaces the small logo on the model's label and the separate white name tag of D26, which covered that logo. Designed in Figma after two reference pictures the developer supplied (Iteration 32; the first version, a framed square picture, looked "horrible" to them in play). The sticker's size and place, and switches for the sticker and the name, are in the Sandbox (Items & 3D → Bin logo and name) | 2026-11-13 |
-| D68 | **The pixel UI kit (v1.8)** (the developer's choice from eleven mockup directions, 14 Nov 2026: "I like H design especially the font but for skill check I want the chalkboard UI and Recycled Cardboard UI for the game title, but the font should still be in Pixel retro", then the cardboard for the screen titles too; ARCS: **Attention**, perceptual arousal, and **Confidence**, learning requirements: lives and the skill check read at a glance). Every screen uses direction H "Piksel": pixel boxes with stepped corners, a lit top and a shaded bottom, square-cornered pixel icons, and the fonts Pixelify Sans (text) and Press Start 2P (titles), both under the SIL Open Font Licence. Every title (the game title and the screen titles) sits on a recycled-cardboard plate. The skill check overlay is a compact chalkboard card with a pixel wooden frame: no "Skill check!" title (only the bin check of D64 shows one), a marker riding the ring instead of a long needle, the multiplier earned so far in its middle, a "Space" keycap with "atau ketik", and a shorter result line. Challenge shows its lives as three pixel hearts; a lost life empties one with a pop. The sprites are drawn by a script (`ArtSource/UI/make_pixel_ui.py`) and applied by Editor commands (Recreo → Tools → UI kit) | 2026-11-14 |
+| D68 | **The pixel UI kit (v1.8)** (the developer's choice from eleven mockup directions, 14 Nov 2026: "I like H design especially the font but for skill check I want the chalkboard UI and Recycled Cardboard UI for the game title, but the font should still be in Pixel retro", then the cardboard for the screen titles too; ARCS: **Attention**, perceptual arousal, and **Confidence**, learning requirements: lives and the skill check read at a glance). Every screen uses direction H "Piksel": pixel boxes with stepped corners, a lit top and a shaded bottom, square-cornered pixel icons, and the fonts Pixelify Sans (text) and Press Start 2P (titles), both under the SIL Open Font Licence. Every title (the game title and the screen titles) sits on a recycled-cardboard plate. The skill check overlay is a compact chalkboard card with a pixel wooden frame: no "Skill check!" title (only the bin check of D64 shows one), a marker riding the ring instead of a long needle, the multiplier earned so far in its middle, a "Space" keycap with "atau ketik", and a shorter result line. Challenge shows its lives as three pixel hearts; a lost life empties one with a pop. The sprites are drawn by a script (`ArtSource/UI/make_pixel_ui.py`) and applied by Editor commands (Recreo → Tools → UI kit). **Amended 23 Nov 2026 (the supervisor's request, Iteration 47):** the main menu's How to Play button is the same size as Play (560 × 150, label up to 84 pt) | 2026-11-14 |
 | D69 | **Camera moves between the menu screens (v1.8)** (the developer's request, 14 Nov 2026: "Option A look cool, is it possible to make the camera transition to that spot instead just teleporting? ... We need to use Cinemachine right?", then "I want us to use package for this if possible instead of script first"; ARCS: **Attention**, perceptual arousal). Recycling Guide, Achievements, Leaderboard and Settings no longer have a flat background: each shows the main menu's 3D town (D66) from its own spot (the recycling drop-off, the kopitiam, the street from above, the bench), set as cameras in the town's Blender file. Going between the main menu and those four screens flies the camera from one spot to the other with **Cinemachine** (Unity's camera package): the screen's buttons fade out, the camera eases there in about 1.2 s, and the next screen appears without the fade to black, its buttons fading in. On the four screens the town behind the text is blurred a little and washed light, so the text reads well. How to Play, Journey and Challenge keep the fade to black; with Reduce animations on, every screen fades as before. The times, the blur and the wash are developer settings (Sandbox) | 2026-11-14 |
 | D70 | **The menu's five screens in one scene (v1.8)** (the developer's suggestion after the stutter, 14 Nov 2026: "Isn't it a better practice to just use all in one single scene menu? Make it easier and less complex." and "Yes. Proceed"; ARCS: **Attention**, the moves stay smooth). The main menu, Recycling Guide, Achievements, Leaderboard and Settings are no longer five scenes, each with its own copy of the 3D town, but panels of one menu scene over one town, one shown at a time. Going between them loads nothing, so the pause when a screen opened (about 0.4 s in the Editor) is gone; the camera flies from one screen's spot to the next and the screen comes in. Each screen is still built fresh each time it is shown, so its numbers are always current. How to Play, the levels and Challenge stay separate scenes | 2026-11-14 |
+| D71 | **The move from the URP 2D Renderer to the Universal Renderer, stage B (v1.8)** (the developer, 21 Nov 2026: "move my game project to 3d rendering pipeline instead of stuck in 2d pipeline, which is a massive changes", then "We need to do Stage B"; ARCS: **Attention**, a livelier 3D world). In the end the main camera draws the town, the bins and the items as one 3D scene with the UI on top, instead of each being filmed into a picture first; built in phases B0–B7, each tested by the developer before the next, on the branch `renderer-universal`. **B0 (21 Nov 2026, Iteration 44):** the main cameras use a Universal Renderer (`RendererMain`) instead of the 2D Renderer; the game looks and plays the same. **B1 (Iteration 45):** measured: the town drawn every frame costs a phone about 5 ms CPU and 5 ms GPU. **B2 (Iteration 46):** the main menu's town is drawn live, straight to the screen, with the menu on top (camera stacking); its tilt-shift became URP's Depth of Field and the side screens' blur and wash a second Volume (the developer chose Depth of Field, accepting a different look). The later phases change how the game is presented (the report calls Recreo a 2D drag-and-drop game): a Chapter 4 design change, and the developer tells the supervisor before the look changes (B2 onwards) | 2026-11-21 |
+| D72 | **The cardboard UI (v1.9 look)** (the developer's pick from the Figma directions L–V, 23 Nov 2026: "I want UI that look mature, because this game target audience is for 18 years old and above", "I want an intuitive UI like v1.8 UI mockup recycled cardboard", then "V · Kotak Stensil" and "move the title down a bit since it's overlapping with the top right button"; ARCS: **Relevance**, familiarity (recycled cardboard for a recycling game, a grown-up look for adults), and **Attention**). Replaces the pixel look of D68 on every screen: kraft-cardboard panels and buttons with a dark edge and a dashed cut line, like a shipping box; titles printed in a stencil face (Saira Stencil One) on cardboard plates, everything else in Archivo with capital button labels; green = go (Play, Resume, Next), blue = again or learn (Retry, Restart, How to Play), red = stop (End Game, Clear leaderboard), kraft for everything else; the HUD's score, timer and level on small kraft chips; the main menu's title moved down, clear of the icon buttons. The chalkboard skill check (D68) stays, with the new fonts. **Then (Iteration 49):** the Recycling Guide as in the mockup: one bin per tab, locked cards a blank circle and "?", the details in a pop-up card with a description and an editable developer's note for every item, no count line; every Back button a small arrow button | 2026-11-23 |
+| D76 | **The walkable town** (the developer, 28 Nov 2026: "I want an area where player can walk though... like habbo hotel, tap to move", "Not fps or thirdperson"; ARCS: **Attention**, inquiry, and **Satisfaction**, a town that visibly gets cleaner). Play → Journey opens the menu's 3D town as a screen; a fixed three-quarter camera follows a player figure who walks where the player taps (NavMesh); four spots with litter piles lead into Level 1–3 and Challenge; a spot turns clean when its level is finished with at least 1 star (messy → clean, the developer's choice, after the name recreō, "restore"); a later spot opens when the previous level is finished; Results lead back to the town | 2026-11-28 |
+| D77 | **The beta scope** (the developer, 28 Nov 2026, beta on Friday 4 Dec): the walkable town, the level dioramas drawn live with 3D bins (phase B3), the supervisor's batch contamination with a Results verdict and mistakes list, How to Play pages, the 30/60 fps setting (D73), Windows and Android builds (Web dropped, as in report v14); items as 3D objects (B4), 3D inspect, the tutorial level and new levels after the beta; dropped: "when in doubt, use General", a fine joke, RM values | 2026-11-28 |
+| D78 | **The walkable town's touch-up** (the developer, 28 Nov 2026: "the main menu need major touch up", "Use fog to close the world border", "the 4 coloured bin should be grouped together", "The motorcycle at the right side should be removed", the forest pack "look suitable"; ARCS: **Attention**, a town worth looking at up close, and **Relevance**, the four Malaysian bins together as one recycling station). A higher camera that looks ahead; finding aids on the town screen only (rings, "!", a path to the next spot, tape round locked spots, bigger named signs); the world closed by a kerb, verge and hedge, longer shophouse row, border fog and trees; the menu town's bins grouped under the recycling sign, the right-hand scooters removed, the paving grid completed; trees and grass from "Free Low Poly Forest" by purepoly (CC BY 4.0, credit needed) | 2026-11-28 |
+| D79 | **Bins v4 and the town's polish** (the developer, 28 Nov 2026, with screenshots: the black lids "look ugly", "can't you replicate this bin lid design?" with two photos, lids "Same as body"; "the dirty smudging (the brown thing) look ugly", "make the litter detailed, increase the triangle limit"; "use figma to replace this bad looking poster"; the town "look too unpolished": clipping litter, loose kerb blocks, double pillars, a floating pole in the road, a floating player, "just remove cone and tape thing", trees "planted on the cement", "make it so I can adjust the fog in sandbox mode"; ARCS: **Attention**, a believable, finished town and bins, and **Relevance**, bins like real Malaysian wheelie bins). Bins: the lid shaped like the photos in the body's colour; baked grime instead of the flat brown shapes; full bins with a liner and detailed rubbish under a lid resting 30° open; a wordless label designed in Figma (a symbol, a pictogram, three items that go in). Town: kerb, pillars, floors, poles, awnings and furniture made to connect; litter resting on the real floor with no bag through another; grass beds under the trees; the cones and barrier tape round locked spots removed (part of D78; a locked spot keeps its grey ring and its card); the player on the paving; the border fog closer and tunable in the Sandbox | 2026-11-28 |
+| D80 | **Everyday clutter, rubbish that tidies, and the Recycling Corner at the hedge kerb** (the developer, 28–30 Nov 2026: the town "more alive" through everyday clutter only, polished with the Blender skills; "Rubbish bits tidy"; the kopitiam's steam as "unity particle system"; "Put the landmark cage near the ref edge kerb", the spot with it; "turn the cage backward"; ARCS: **Attention**, a lived-in street, and **Satisfaction**, each spot visibly cleaner, its stray rubbish gone too, once its level is done). Lived-in things (a menu board, stacked chairs, crates, a gas cylinder, a hose and pail, a broom and dustpan, a helmet) stay; rubbish bits round each spot vanish with its litter pile; steam rises from the kopitiam's cups; the drop-off cage stands against the hedge kerb, facing the street, with the Challenge spot beside it | 2026-11-30 |
+| D81 | **The tutorial level, its practice room and the door to the town** (the developer, 1 Dec 2026: "make a tutorial level including simple environment for tutorial. No need for diorama", "Add a door that lead to town after tutorial", "Make sure asset is detailed even if this is a pixel-looking game", "you're allowed to import asset from sketchfab or polyhaven"; chosen from three questions: first Journey then the town, a simple 3D room, all lessons as agreed on 14 Nov (planned D74); ARCS: **Confidence**, learning requirements and success opportunities, **Satisfaction**, an achievement for finishing). The first Journey on a device plays 12 lessons, one per mechanic, in a practice room (instead of the planned classroom diorama, V3); bins arrive one by one (PrimeTween); a pointing hand and a bubble; a score shown but never saved; practice sorts unlock nothing; a lesson starts again if its items are gone before its goal, and is passed after its tries; the last lesson opens the room's door, which leads to the walkable town and unlocks the 11th achievement "Sedia Mengasing / Ready to Sort" (Skip doesn't); replay from How to Play. Amends D76's Journey route (first Journey → tutorial → town) | 2026-12-01 |
 | D36 | The Level 2 results fact is now "an estimated 38,427 tonnes of solid waste a day, about 1.17 kg per person" (MIDA, 2021), to match Chapter 2 §2.1.2 of the refined report. It replaces the 11 October "about 39,000 tonnes" (Zainal, 2024). The Levels 1 and 3 facts already match the report | 2026-10-22 |
 
 No open design decisions. The item counts and time limits (6 / 12 / 18, 45 / 60 / 80 s), and the items at once
@@ -3118,6 +3910,13 @@ so each scene's screenshot can be labelled directly.
 | | G1 | Example bins and items | 4 `UI_CategoryCard`s (Paper, Plastic & Metal, Glass, General Waste) with the 3D bins' still pictures (v1.5) + draggable `ExampleItem` with the newspaper's Blender render, caption under it (A6 #9) | ✅ |
 | | B1 | Back button | `BackButton` | ✅ |
 | | S1 | Background music | `GameAudio` → `AudioConfig.MenuMusic` (slot ready, no clip yet) | 🟨 |
+| | ➕ B2 | Play the tutorial (D81) | `TutorialButton` (green, top right, "Main Tutorial" / "Play the Tutorial") → the tutorial; its Skip returns here | ✅ |
+| ➕ 2a Tutorial (D81) | G1 | The practice room | `Dioramas/Diorama_Practice` (Blender room, Poly Haven cabinet and shelves) shown by `SceneryView.ShowPractice` | ✅ |
+| | T1 | Lesson bubble | `GameplayCanvas/Tutorial/Bubble` (title, text, "3 / 12", Next) on the left; the guide banner keeps the right | ✅ |
+| | B1 | Skip | `Bubble/SkipButton` → the town (or How to Play) | ✅ |
+| | G2 | Pointer | `Tutorial/Cursor` (`Px_Cursor`, Figma) and `Tutorial/TapRing`: the cursor taps the lesson's target, or demonstrates a drag; the ring pulses at its tip (Iteration 60; was the placeholder hand) | ✅ |
+| | A1 | Bins arriving | `BinRowMotion`: a bin pops up, the others slide aside | ✅ |
+| | B2 | The door to the town | `Hinge_Door` swings open; `Tutorial/DoorButton` over the doorway with the "Ke Bandar" sign | ✅ |
 | 3 Gameplay | T1 | Score | `HUD/ScoreLabel` ("Skor: 0") | ✅ |
 | | T2 | Level indicator | `HUD/LevelLabel` ("Tahap 1") | ✅ |
 | | ➕ T3 | Timer (D11) | `HUD/TimerLabel` (m:ss, red in the last 10 s) | ✅ |
@@ -3308,7 +4107,16 @@ Results facts (D14; the source is stored in each `LevelData`, not shown in the g
 
 ### A8. Asset design → Report 4.4
 
-**v1.8 UI kit (D68, 14 Nov 2026).** Fonts: Pixelify Sans Regular and Bold (Stefie Justprince, from
+**v1.9 UI kit, cardboard (D72, 23 Nov 2026).** Fonts: Archivo (Omnibus-Type, Medium, Bold and ExtraBold, from
+github.com/Omnibus-Type/Archivo) and Saira Stencil One (Omnibus-Type, from github.com/google/fonts), both SIL Open
+Font Licence 1.1, in `Assets/ThirdParty/Archivo/` and `SairaStencilOne/` with a SOURCE.md each; their TextMeshPro font
+assets are in `Art/Fonts/`. UI sprites: the kit's `Art/UI/Px_*.png` redrawn as cardboard (and the new `Px_Paper`),
+the project's own work, drawn by `ArtSource/UI/make_cardboard_ui.py` (Python, Pillow) after Figma direction V
+(https://www.figma.com/design/DbXwJNShXhvWpHKIFiGp2E?node-id=25-2882); `Px_Chalkboard` is still the v1.8 pixel art. The v1.8 pixel sprites, script and
+fonts are archived in `Archive/2026-11-23_pixel_ui_kit/`. Process figures for the report: the Figma page with the
+directions L–V and screenshots of the game's screens.
+
+**v1.8 UI kit (D68, 14 Nov 2026; replaced by D72).** Fonts: Pixelify Sans Regular and Bold (Stefie Justprince, from
 github.com/eifetx/Pixelify-Sans) and Press Start 2P (CodeMan38, from Google Fonts), both SIL Open Font Licence 1.1,
 in `Assets/ThirdParty/` with a SOURCE.md each; their TextMeshPro font assets are in `Art/Fonts/`. UI sprites: 23
 pixel-art PNGs in `Art/UI/Px_*.png`, the project's own work, drawn by `ArtSource/UI/make_pixel_ui.py` (Python, Pillow)
@@ -3470,7 +4278,7 @@ final report), so Chapter 5's results (Part B) can be read against these feature
 |---|---|---|---|---|
 | R1 Goal orientation (clear goals and their use) | Each level's goal (sort every item, stars for first-try accuracy); achievements; personal bests and rank titles (D38); completing the Recycling Guide; the Freeze meter shows the next goal (D57) | `StarRating`, `AchievementTracker`, `PersonalBests`, `RankTitle`, `RecyclingGuideTracker` | ⬜ | ✅ |
 | R2 Motive matching (fits adults' motives) | A choice of play style: Journey (learn the bins) or Challenge (score attack); a device leaderboard with a nickname (D41, D50); optional skill (the skill check, D56) and strategy (when to Freeze) for players who want more | `MainMenuController` (mode choice), `ChallengeController`, `LeaderboardModel`, `NicknamePrompt` | ⬜ | ✅ |
-| R3 Familiarity (links to everyday experience) | Malaysia's four recycling bins and their colours (D10); 36 everyday household items; campus, home kitchen and gotong-royong settings (M4); Malay by default (D13); Malaysian recycling facts (D14) | `CategoryCatalog`, `WasteItemData`, `LevelData`, string tables | ⬜ | ✅ |
+| R3 Familiarity (links to everyday experience) | A UI made of recycled cardboard, like a shipping box, for a game about recycling, in a grown-up style for adults (D72); Malaysia's four recycling bins and their colours (D10); 36 everyday household items; campus, home kitchen and gotong-royong settings (M4); Malay by default (D13); Malaysian recycling facts (D14) | `CategoryCatalog`, `WasteItemData`, `LevelData`, string tables | ⬜ | ✅ |
 
 **Confidence: helping the player expect to succeed, and feel in control**
 
@@ -3487,6 +4295,13 @@ final report), so Chapter 5's results (Part B) can be read against these feature
 | S1 Intrinsic reinforcement (enjoying the success itself) | Recycling Guide cards unlocked by the player's own first-try sorts (M2); the streak message; the green pips of a skill check; the results reveal | `RecyclingGuideTracker`, `StreakView`, `BinView`, `ResultsView` | ⬜ | ✅ |
 | S2 Extrinsic rewards (points, badges) | Points, time bonus and stars; achievements and their toasts; "New best!" and "Rank up!" badges (D38); combo and golden items (D40); the skill check multiplier (D56) and the mystery bonus (D52); the leaderboard place | `ScoreModel`, `LevelResult`, `AchievementToastView`, `ResultsView`, `ChallengeModel` | ⬜ | ✅ |
 | S3 Equity (consistent, fair rules) | The same rules and numbers for every player (10 / 5 / 2 points, stars from first-try accuracy, the guide rule), shown in How to Play and the Challenge rules line; a rescued item earns only half; an ended level isn't a finish (D49); every value in one place (the Sandbox) | `ScoringConfig`, `ChallengeConfig`, `LevelModel`, `ChallengeModel` | ⬜ | ✅ |
+
+**The tutorial (D81, 1 Dec 2026)** adds to **C1 learning requirements** (each rule is shown, with a pointing hand,
+just before the player needs it; bins arrive one at a time), **C2 success opportunities** (each lesson's goal is small
+and achievable; a lesson whose items are gone starts again and is passed after a few tries; the guide appears on the
+first mistake), **C3 personal control** (Skip, replay from How to Play) and **S2 extrinsic rewards** (the "Sedia
+Mengasing / Ready to Sort" achievement at the door). Scripts: `TutorialController`, `TutorialLessonSequence`,
+`TutorialOverlayView`; the lessons in `Data/Tutorial/`.
 
 Motivation through these four parts is the **only outcome evaluated** (D17), with RIMMS in the beta test (Part B).
 Sorting accuracy (stars) and the guide's explanations are built in but not formally measured, so the report should
@@ -3943,7 +4758,13 @@ Defects found during alpha testing:
 | 10 | — (layout) | Results card: Next Level, Retry Level and Menu sat off-centre to the right and Menu stuck out of the card. The three buttons (1020 px) were wider than their 900 px row, and a layout group only centres children that fit (found by the developer while beta testing, 2026-10-18) | Row widened to 1040 px (the card is 1100 px) | Pass (screenshots 2026-10-22: Level 1 and Level 2 results in English, Level 2 in Malay; all three buttons centred inside the card) |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
-**362 / 362 passed**, 0 failed, 0 skipped, on 2026-11-14 (after Iteration 43: −4 `MenuNavigationTests` and −5 per-scene content checks, archived or replaced; +3 `MenuScreensTests`, +1 content check);
+**393 / 393 passed**, 0 failed, 0 skipped, on 2026-12-01 (after Iteration 59: +15 `TutorialTests`, +3 tutorial content checks, the Gameplay rig count 3 → 4);
+366 / 366 on 2026-11-23 (after the item pictures' crop fix, Iteration 49; no new test);
+366 / 366 on 2026-11-23 (after Iteration 49: +1 content check, the items' descriptions and notes);
+365 / 365 on 2026-11-23 (after Iteration 48: the UI kit check rewritten for the cardboard fonts, no new test);
+365 / 365 on 2026-11-21 (after Iteration 46: +1 content check, the menu's live town; two menu checks updated);
+364 / 364 on 2026-11-21 (after Iteration 44: +2 content checks, the renderers and no Light2D);
+362 / 362 on 2026-11-14 (after Iteration 43: −4 `MenuNavigationTests` and −5 per-scene content checks, archived or replaced; +3 `MenuScreensTests`, +1 content check);
 367 / 367 on 2026-11-14 (after Iteration 41: +5 `MenuEntranceTests`);
 362 / 362 on 2026-11-14 (after Iterations 39–40: +4 `MenuNavigationTests`, +5 content checks, one per menu scene);
 353 / 353 on 2026-11-14 (after Iterations 36–38: +1 content check in 36);
@@ -3986,7 +4807,7 @@ To re-run: Window → General → Test Runner → EditMode → Run All.
 | `GuideMessageTests` | Bin name and sentence in the message; hint added only when it exists | 3 | 3 / 3 | 2026-10-17 |
 | `EventBusTests` | Publish reaches subscribers; unsubscribe stops delivery | 2 | 2 / 2 | 2026-10-17 |
 | `EaseTests` | Every easing curve starts at 0 and ends at 1; out-curves start fast and `InCubic` slow; `OutBack` overshoots a little (between 5 and 15 %) | 4 | 4 / 4 | 2026-10-22 |
-| `ContentTests` | (39 since 8 Nov: the play scenes' bin rigs, textures and saved Freeze button (2 cases), Gameplay's saved background, the list prefabs' `CanvasGroup`; 36 since 4 Nov, D61–D65; 31 since 4 Nov, D60: the style templates, the main menu rigs and saved version text, the menus' saved backdrop materials, no blank RawImage, the folder layout; 28 since 3 Nov, D59: the menu look's config, profile and Systems slot, every menu scene's camera canvas, `MenuPostView` and `Backdrop`, the four menu bins; 27 since 3 Nov: `VisualEffectsConfig` exists with the toon shader, picture sizes under 2048, both prefabs' shadows wired; 26 since 31 Oct: each level's skill check settings work, 3 levels; 23 since 30 Oct: `PlayFieldConfig` exists with working values; 22 since v1.5: every item has a 3D model; every bin has a model and a picture; the tricky ids updated for D45) Both string tables: same keys, no duplicates, no empty text; every code key, item, category, achievement and fact has text; the 10 tricky items; levels 2 / 3 / 4 bins, 6 / 12 / 18 items, 45 / 60 / 80 s, setting name and picture; every item in exactly one level; the item catalog in level order; Challenge config and its facts; every `LocalizedText` key in scenes and prefabs exists; each level's items at once and lifetime (longer than the 2 s warning); every item has a picture; the rank titles (`RankConfig` starts at 0, goes up, every title has text, 9 stars at most) | 26 | 26 / 26 (D68, +1) `PixelUiKit_FontsAndSkillCheckAreWired`: the three font assets, the Bold weight link, the chalkboard card, the wired ring label, the title saved off. | 2026-10-31 |
+| `ContentTests` | (since 23 Nov 2026, D72: `PixelUiKit_FontsAndSkillCheckAreWired` became `UiKit_FontsAndSkillCheckAreWired`: the four cardboard font assets, Archivo's bold weight, no scene or prefab on a pixel font, the chalkboard skill check) (39 since 8 Nov: the play scenes' bin rigs, textures and saved Freeze button (2 cases), Gameplay's saved background, the list prefabs' `CanvasGroup`; 36 since 4 Nov, D61–D65; 31 since 4 Nov, D60: the style templates, the main menu rigs and saved version text, the menus' saved backdrop materials, no blank RawImage, the folder layout; 28 since 3 Nov, D59: the menu look's config, profile and Systems slot, every menu scene's camera canvas, `MenuPostView` and `Backdrop`, the four menu bins; 27 since 3 Nov: `VisualEffectsConfig` exists with the toon shader, picture sizes under 2048, both prefabs' shadows wired; 26 since 31 Oct: each level's skill check settings work, 3 levels; 23 since 30 Oct: `PlayFieldConfig` exists with working values; 22 since v1.5: every item has a 3D model; every bin has a model and a picture; the tricky ids updated for D45) Both string tables: same keys, no duplicates, no empty text; every code key, item, category, achievement and fact has text; the 10 tricky items; levels 2 / 3 / 4 bins, 6 / 12 / 18 items, 45 / 60 / 80 s, setting name and picture; every item in exactly one level; the item catalog in level order; Challenge config and its facts; every `LocalizedText` key in scenes and prefabs exists; each level's items at once and lifetime (longer than the 2 s warning); every item has a picture; the rank titles (`RankConfig` starts at 0, goes up, every title has text, 9 stars at most) | 26 | 26 / 26 (D68, +1) `PixelUiKit_FontsAndSkillCheckAreWired`: the three font assets, the Bold weight link, the chalkboard card, the wired ring label, the title saved off. (D71 B0, 21 Nov 2026, +2) `Urp_MainCamerasUseTheUniversalRenderer_AndIndexesOneAndTwoStay`: the three renderers in order, all Universal, RendererMain with post-processing data, `PlayFieldConfig` on index 1, `Renderer2D` archived; `BuildScenes_HaveNoLight2D`. (D71 B2, 21 Nov 2026, +1) `MainMenu_DrawsItsTownLive_WithTheUiStackedOnTop`: Draws To Screen, the Overlay UI camera in the town camera's stack, no `Diorama` RawImage and no `RT_Diorama_Menu`, the calm Volume, Depth of Field in both profiles, Color Adjustments in the calm one; the two menu checks now expect that set-up. | 2026-10-31 |
 | `RankTitleTests` | The rank title at every boundary (0, 2/3, 5/6, 8/9); the rank position goes up with each title; 9 stars at most | 9 | 9 / 9 | 2026-10-22 |
 | `PersonalBestsTests` | A first finish with points is a new best (without points it isn't, but is saved); a worse result never lowers a best; total and stars kept separately; an equal total isn't new; nothing saved when nothing changes; the star total; reset; the saved text written and read back, damaged parts skipped | 10 | 10 / 10 | 2026-10-22 |
 | `ContaminationTests`, `BinContaminationTests` | (archived with the contamination rate, D47) | 0 (was 10 + 6) | — | 2026-10-29 |
@@ -4144,6 +4965,10 @@ Wording from the overhaul (REPORT_CHANGES U30, U31). Update it to match the subm
 
 ### C2. Project limitations → Report 6.2
 
+- **(23 Nov 2026, found while building D72)** A dark, see-through layer over the menu screens barely darkens them
+  since the renderer move (D71 B2); a red test layer did show. The Recycling Guide's pop-up uses a light cream wash
+  instead. The cause has not been looked into; the other pop-ups have no dim.
+
 Record these as they are discovered. Do not wait until the end.
 
 - Hazardous and e-waste items (batteries, electronics, lamps, paint, pesticide) are not covered, because
@@ -4212,6 +5037,12 @@ Record these as they are discovered. Do not wait until the end.
 - (Iteration 28) With Ink Depth Push, the thin outline round a shallow inset panel is no longer drawn (the v3 bins have
   a modelled label frame for this reason).
 
+- (Iteration 59, D81) The tutorial's rescue lesson slows the game to 0.35 while the item flies; pausing during that
+  moment resumes at normal speed. A lesson that is not met within its tries is passed, so a player can finish the
+  tutorial without having done every step. The door button's place is worked out from the room's camera; with the
+  dioramas switched off in the Sandbox the room isn't drawn and the button stays where it was saved. (The placeholder
+  hand was replaced by a Figma cursor in Iteration 60.)
+
 ### C3. Future work → Report 6.3
 
 Ideas deferred during development, with the reason they were deferred.
@@ -4261,9 +5092,17 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 |---|---|---|---|
 | 14 | **Screen-wide look:** soften the background (a pre-blurred picture, a vignette as a UI image) and/or colour-grade the whole screen (needs the canvases on *Screen Space – Camera*) | A | L (blur, vignette) – M (grading) |
 | 15 | **Particle effects:** a sparkle or puff at the bin on a correct drop, frost for Freeze, confetti for 3 stars; following Reduce animations | A, S | M |
-| 16 | **Re-render the item pictures and bin stills** (Recycling Guide, How to Play, menu) with the chosen look, and the bins again once they have their logos | A | L |
+| 16 | **Re-render the item pictures and bin stills** (Recycling Guide, How to Play, menu) with the chosen look, and the bins again once they have their logos. On 23 Nov 2026 the developer asked whether the Recycling Guide's cards could have the levels' shading ("is it impossible to apply shader and cel shading for the item here same as in the level?"): possible either live (each card films its 3D model with the levels' `ModelStage`, toon or Pixel Cel, a slow spin, up to 12 small cameras while the guide is open; about 1–2 hours) or as pictures filmed once by an editor command (no run-time cost, no spin, re-run after a style change). **The item pictures were built the same day** (the developer: "scrap the live card model. Only picture of item with shading."; Recreo → Tools → Render item pictures (toon style)); the How to Play and menu bin stills were already filmed this way (Render bin still pictures) | A | ✅ items, 23 Nov 2026 |
 
 ---
+
+**Deferred on 1 Dec 2026 (the developer: "we'll do most of this later after more important stuff"):**
+- **Audio:** footsteps for the walking player in the town, livelier background music (the developer finds the current
+  tracks "too bland"), and more sound effects (e.g. the door, the bins arriving, the tutorial's steps). Ask before
+  choosing tracks; record licences in `ASSET_TRACKER.md`.
+- **Script folders:** move the flat feature folders (HowToPlay, MainMenu, Settings, Common) into Model / View /
+  Controller and give a few scripts clearer names (`Bins` → `BinSetup`, `References` → `InspectorReferences`, the
+  dioramas' scripts into their own feature); **after the beta** (the developer's choice, 1 Dec 2026).
 
 ## Appendix: Screenshot and figure checklist
 

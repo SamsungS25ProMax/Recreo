@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_plastic_food_container_0
       rect:
         serializedVersion: 2
-        x: 61
-        y: 132
-        width: 391
-        height: 256
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 3d8f27ef101c16a4b8704f2ac4482ebf
     internalID: 0
     vertices: []
     indices: 

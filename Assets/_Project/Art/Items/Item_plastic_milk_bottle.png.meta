@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_plastic_milk_bottle_0
       rect:
         serializedVersion: 2
-        x: 142
-        y: 59
-        width: 230
-        height: 400
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: a4a5c7e5a81c17e49a2ccc6e65f33d2f
     internalID: 0
     vertices: []
     indices: 

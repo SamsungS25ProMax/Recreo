@@ -15,9 +15,40 @@ namespace Recreo.Gameplay
         [SerializeField] GameObject tint;
         [Tooltip("Each level's 3D diorama, element 0 = Level 1 (made by Recreo → Tools → Rebuild diorama rigs). Empty or missing: the photo.")]
         [SerializeField] DioramaRig[] levelDioramas;
+        [Tooltip("The tutorial's practice room (D81; Dioramas/Diorama_Practice), switched off in the levels.")]
+        [SerializeField] DioramaRig practiceDiorama;
+
+        /// The tutorial (D81): the practice room behind the play field instead of a level's setting. With dioramas
+        /// switched off, the plain background.
+        public void ShowPractice()
+        {
+            HideLevelRigs(-1);
+            picture.gameObject.SetActive(false);
+            if (tint != null) tint.SetActive(false);
+            if (practiceDiorama == null) return;
+            practiceDiorama.gameObject.SetActive(true);
+            practiceDiorama.ShowNow();
+        }
+
+        void HideLevelRigs(int keep)
+        {
+            if (levelDioramas == null) return;
+            for (var i = 0; i < levelDioramas.Length; i++)
+            {
+                var rig = levelDioramas[i];
+                if (rig == null || i == keep) continue;
+                rig.gameObject.SetActive(false);
+                if (rig.View != null) rig.View.gameObject.SetActive(false);
+            }
+        }
 
         public void Show(int levelNumber, Sprite sprite)
         {
+            if (practiceDiorama != null)
+            {
+                practiceDiorama.gameObject.SetActive(false);
+                if (practiceDiorama.View != null) practiceDiorama.View.gameObject.SetActive(false);
+            }
             var hasPicture = sprite != null;
             if (hasPicture)
             {

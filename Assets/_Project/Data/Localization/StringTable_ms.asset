@@ -448,3 +448,300 @@ MonoBehaviour:
     value: atau ketik
   - key: skill.key
     value: Space
+  - key: recyclingGuide.lockedName
+    value: '?'
+  - key: item.cardboard_box.desc
+    value: Kotak kadbod coklat, seperti kotak bungkusan barang yang dibeli dalam
+      talian. Leperkan dahulu supaya tidak memenuhi tong.
+  - key: item.cardboard_box.note
+    value: Kotak terbuka dengan penutup terangkat, menunggu bungkusan seterusnya.
+  - key: item.cereal_box.desc
+    value: Kotak kad nipis untuk bijirin sarapan. Keluarkan beg plastik di dalamnya
+      dahulu; hanya kotaknya masuk ke tong kertas.
+  - key: item.cereal_box.note
+    value: Jenama bijirin pada kotak ini rekaan semata-mata.
+  - key: item.egg_tray.desc
+    value: Dulang untuk beberapa baris telur, dibuat daripada pulpa kertas kelabu.
+      Dulang yang bersih dan kering boleh dikitar bersama kertas.
+  - key: item.egg_tray.note
+    value: Kelabu dan berbonggol, sama seperti yang sebenar.
+  - key: item.envelope.desc
+    value: Sampul surat kertas coklat, seperti sampul surat dan bil yang sampai ke
+      rumah. Kosongkan dan pastikan ia kering.
+  - key: item.envelope.note
+    value: Tiada alamat di atasnya, jadi ia tidak pernah sesat.
+  - key: item.magazine.desc
+    value: Majalah berkilat. Halamannya yang berkilat tetap kertas dan boleh dimasukkan
+      ke tong kertas.
+  - key: item.magazine.note
+    value: Kulit dan tajuk majalah ini rekaan.
+  - key: item.newspaper.desc
+    value: Surat khabar semalam. Susun surat khabar lama dan simpan di tempat kering
+      sehingga dibuang.
+  - key: item.newspaper.note
+    value: Tajuk dan gambarnya hanya pengisi; tiada berita sebenar di sini.
+  - key: item.office_paper.desc
+    value: Beberapa helai kertas A4 bercetak dari pencetak pejabat. Keluarkan sarung
+      plastik, jika ada, sebelum dikitar semula.
+  - key: item.office_paper.note
+    value: Garis kelabu menggantikan tulisan, jadi tiada siapa perlu membaca memo.
+  - key: item.paper_bag.desc
+    value: Beg kertas coklat bertangkai, seperti yang diberi oleh kedai. Lipat rata
+      untuk tong kertas.
+  - key: item.paper_bag.note
+    value: Tanda kecil pada beg ini satu-satunya logonya.
+  - key: item.toilet_roll_tube.desc
+    value: Tiub kadbod yang tinggal apabila gulungan tisu tandas habis. Ia kad biasa,
+      jadi masuk tong kertas.
+  - key: item.toilet_roll_tube.note
+    value: Helaian terakhir sudah pun digunakan.
+  - key: item.aluminium_tray.desc
+    value: Bekas foil daripada makanan bungkus atau kek. Lap sisa makanan supaya
+      logamnya boleh dikitar semula.
+  - key: item.aluminium_tray.note
+    value: Cukup berkilat untuk melihat bayang sendiri, kalau dikecilkan mata.
+  - key: item.biscuit_tin.desc
+    value: Tin logam yang dulu berisi biskut raya. Ramai menyimpan tin begini untuk
+      barang jahitan; tin kosong masuk tong Plastik & Logam.
+  - key: item.biscuit_tin.note
+    value: Kali ini tiada barang jahitan di dalamnya.
+  - key: item.detergent_bottle.desc
+    value: Botol plastik bertangkai untuk sabun pencuci pakaian. Bilas sisa sabun
+      sebelum dibuang ke tong.
+  - key: item.detergent_bottle.note
+    value: Gambar baju pada label ialah satu-satunya jenamanya.
+  - key: item.drink_can.desc
+    value: Tin minuman aluminium. Kosongkan dan bilas sedikit sebelum dibuang.
+  - key: item.drink_can.note
+    value: Tin soda generik supaya tidak melanggar hak cipta 0_0
+  - key: item.fruit_tray.desc
+    value: Dulang plastik lutsinar dari pasar raya, untuk buah atau kek. Bilas dahulu
+      sebelum dikitar semula.
+  - key: item.fruit_tray.note
+    value: Pelekat harga tanpa harga. Buah percuma!
+  - key: item.plastic_food_container.desc
+    value: Bekas makanan bungkus dengan penutup. Bilas sisa makanan dahulu; bekas
+      dan penutupnya boleh dikitar semula.
+  - key: item.plastic_food_container.note
+    value: Kembar yang lebih bersih kepada bekas makanan kotor.
+  - key: item.plastic_milk_bottle.desc
+    value: Botol susu plastik bertangkai. Bilas betul-betul kerana susu basi cepat
+      berbau.
+  - key: item.plastic_milk_bottle.note
+    value: Penuh krim atau rendah lemak? Labelnya tidak memberitahu.
+  - key: item.plastic_water_bottle.desc
+    value: Botol plastik lutsinar untuk air minuman. Kosongkan dan picit supaya jimat
+      ruang.
+  - key: item.plastic_water_bottle.note
+    value: Air mineral daripada jenama yang tidak wujud.
+  - key: item.sardine_tin.desc
+    value: Tin sardin yang sudah dibuka dan dikosongkan. Bilas sisa kuah, kemudian
+      masukkan bersama logam.
+  - key: item.sardine_tin.note
+    value: Dua ekor ikan pada label, tiada seekor pun di dalam.
+  - key: item.shampoo_bottle.desc
+    value: Botol syampu plastik dari bilik mandi. Bilas sisa syampu sebelum dikitar
+      semula.
+  - key: item.shampoo_bottle.note
+    value: Warnanya merah jambu, jadi mungkin baunya strawberi.
+  - key: item.yoghurt_cup.desc
+    value: Cawan yogurt plastik yang kecil. Kikis sisanya dan bilas sedikit.
+  - key: item.yoghurt_cup.note
+    value: Perisa strawberi, berdasarkan labelnya.
+  - key: item.coffee_jar.desc
+    value: Balang kaca kopi segera. Balangnya masuk tong kaca; tanggalkan penutupnya
+      dahulu.
+  - key: item.coffee_jar.note
+    value: Cawan pada label masih berasap.
+  - key: item.glass_bottle.desc
+    value: Botol kaca lutsinar biasa. Kosongkan, bilas sedikit dan masukkan tanpa
+      dipecahkan.
+  - key: item.glass_bottle.note
+    value: Tiada label langsung, jadi ia boleh berisi apa sahaja.
+  - key: item.glass_juice_bottle.desc
+    value: Botol kaca jus oren dengan penutup plastik. Tanggalkan penutup dan bilas
+      sisa jus sebelum dikitar semula.
+  - key: item.glass_juice_bottle.note
+    value: Jus oren, dengan sepotong oren pada label sebagai bukti.
+  - key: item.jam_jar.desc
+    value: Balang kaca jem ceri dengan kain bercorak di atas penutup. Kikis sisa
+      jem dan basuh balangnya.
+  - key: item.jam_jar.note
+    value: Kain berpetak di atasnya hanya hiasan.
+  - key: item.soy_sauce_bottle.desc
+    value: Botol kaca kicap yang tinggi dari dapur. Bilas sisa kicap; kacanya boleh
+      dikitar semula.
+  - key: item.soy_sauce_bottle.note
+    value: Kicap manis atau kicap masin? Hanya tukang masak yang tahu.
+  - key: item.vinegar_bottle.desc
+    value: Botol kaca cuka. Kosongkan dan bilas sebelum dimasukkan ke tong kaca.
+  - key: item.vinegar_bottle.note
+    value: Kenapa ada lemon pada label? Itu masih misteri.
+  - key: item.banana_peel.desc
+    value: Kulit yang tinggal selepas makan pisang. Sisa makanan masuk sisa am, atau
+      ke timbunan kompos jika ada.
+  - key: item.banana_peel.note
+    value: Hati-hati melangkah.
+  - key: item.dirty_food_container.desc
+    value: Bekas makanan plastik yang masih ada sisa makanan di dalamnya. Terlalu
+      kotor untuk dikitar semula, jadi ia masuk sisa am.
+  - key: item.dirty_food_container.note
+    value: Kembarnya yang bersih ada dalam tab Plastik & Logam.
+  - key: item.disposable_diaper.desc
+    value: Lampin pakai buang yang sudah digunakan. Ia bercampur plastik, pulpa dan
+      kotoran, jadi hanya boleh masuk sisa am.
+  - key: item.disposable_diaper.note
+    value: Penuh corak bintang kecil, itu sahaja yang comel tentangnya.
+  - key: item.greasy_pizza_box.desc
+    value: Kotak piza dengan kesan minyak dan serbuk roti. Minyak meresap ke dalam
+      kad, jadi kotak ini masuk sisa am.
+  - key: item.greasy_pizza_box.note
+    value: Yang tinggal hanya sekeping kerak.
+  - key: item.leftover_rice.desc
+    value: Nasi yang tinggal di atas daun pisang selepas makan. Sisa makanan masuk
+      sisa am.
+  - key: item.leftover_rice.note
+    value: Nasi lemak tanpa sambal. Sedih.
+  - key: item.paper_coffee_cup.desc
+    value: Cawan kopi bungkus dengan penutup plastik. Cawan ini nampak seperti kertas,
+      tetapi salutan plastik di dalamnya menyebabkan ia masuk sisa am.
+  - key: item.paper_coffee_cup.note
+    value: Sarungnya melindungi jari daripada panas.
+  - key: item.plastic_cutlery.desc
+    value: Sudu dan garpu plastik daripada pesanan makanan bungkus. Ia terlalu kecil
+      dan ringan untuk kebanyakan kitar semula, jadi masuk sisa am.
+  - key: item.plastic_cutlery.note
+    value: Lain kali, tolak sahaja apabila membuat pesanan.
+  - key: item.styrofoam_box.desc
+    value: Bekas makanan polistirena putih, biasa di gerai makanan. Tidak banyak
+      tempat di Malaysia yang menerimanya untuk dikitar semula, jadi ia masuk sisa
+      am.
+  - key: item.styrofoam_box.note
+    value: Berbunyi kriuk apabila ditutup.
+  - key: item.used_paper_towel.desc
+    value: Tuala kertas yang digunakan untuk mengelap tumpahan. Kertas basah dan
+      kotor tidak boleh dikitar semula, jadi ia masuk sisa am.
+  - key: item.used_paper_towel.note
+    value: Kesan itu mungkin teh tarik.
+  - key: item.used_tissue.desc
+    value: Tisu yang sudah digunakan dan direnyuk. Tisu memang mudah hancur, jadi
+      tidak boleh dikitar semula bersama kertas.
+  - key: item.used_tissue.note
+    value: Semoga lekas sembuh.
+  - key: town.hint
+    value: Ketik jalan untuk berjalan. Ketik timbunan sampah untuk membersihkannya.
+  - key: town.stars
+    value: Bintang {0}/{1}
+  - key: town.enter
+    value: Bersihkan
+  - key: town.locked
+    value: Bersihkan {0} dahulu untuk membuka tempat ini.
+  - key: town.levelBody
+    value: "Tahap {0} \xB7 Bintang terbaik: {1}/3"
+  - key: town.clean
+    value: Tempat ini sudah bersih. Main lagi untuk lebih banyak bintang.
+  - key: town.dirty
+    value: Dapatkan sekurang-kurangnya {0} bintang untuk membersihkan tempat ini.
+  - key: town.challengeBody
+    value: 'Sudut kitar semula: isih sebanyak mungkin sebelum masa atau nyawa habis.'
+  - key: town.spot.campus
+    value: Hentian Bas Kampus
+  - key: town.spot.kitchen
+    value: Rumah
+  - key: town.spot.gotongRoyong
+    value: Laman Komuniti
+  - key: town.spot.challenge
+    value: Sudut Kitar Semula
+  - key: town.back
+    value: Kembali
+  - key: results.backToTown
+    value: Ke Bandar
+  - key: tutorial.step
+    value: '{0} / {1}'
+  - key: tutorial.hud
+    value: Latihan
+  - key: tutorial.setting
+    value: Bilik Latihan
+  - key: tutorial.next
+    value: Seterusnya
+  - key: tutorial.skip
+    value: Langkau
+  - key: tutorial.door
+    value: Ke Bandar
+  - key: howto.tutorial
+    value: Main Tutorial
+  - key: achievement.tutorial_done.name
+    value: Sedia Mengasing
+  - key: achievement.tutorial_done.desc
+    value: Tamatkan tutorial dan keluar melalui pintu ke bandar.
+  - key: tutorial.drag.title
+    value: Seret ke tong
+  - key: tutorial.drag.body
+    value: Seret surat khabar ini ke dalam tong biru, Kertas.
+  - key: tutorial.name.title
+    value: Kenali barang
+  - key: tutorial.name.body
+    value: Tidak pasti barang apa? Halakan tetikus padanya (atau ketik) untuk melihat
+      namanya. Kemudian masukkan ke tong yang betul.
+  - key: tutorial.wrongBin.title
+    value: Cuba tong yang salah
+  - key: tutorial.wrongBin.body
+    value: Silap itu perkara biasa. Cuba letak botol kaca ini ke dalam tong Kertas
+      dan lihat apa yang berlaku.
+  - key: tutorial.wrongBin.retry
+    value: Kali ini, letak botol itu ke tong Kertas dahulu, dengan sengaja.
+  - key: tutorial.guide.title
+    value: Panduan membantu
+  - key: tutorial.guide.body
+    value: Panduan menerangkan tong yang betul, dan tong itu bercahaya hijau. Sekarang
+      masukkan botol ke tong Kaca.
+  - key: tutorial.outline.title
+    value: Garis masa
+  - key: tutorial.outline.body
+    value: 'Setiap barang ada garis masa yang semakin habis: hijau, kuning, oren,
+      merah. Jangan sentuh majalah ini. Apabila masanya habis, ia terbang ke tongnya:
+      ketik ia sebelum ia masuk untuk menyelamatkannya!'
+  - key: tutorial.outline.retry
+    value: 'Ia sudah masuk ke tong. Cuba lagi: biarkan masanya habis, kemudian ketik
+      ia semasa ia terbang.'
+  - key: tutorial.rescue.title
+    value: Diselamatkan!
+  - key: tutorial.rescue.body
+    value: Barang yang diselamatkan kembali untuk beberapa saat dan mendapat separuh
+      mata. Masukkan ia ke tong Kertas sekarang.
+  - key: tutorial.scoring.title
+    value: Mata
+  - key: tutorial.scoring.body
+    value: 'Betul pada cubaan pertama: +10. Cubaan kedua: +5. Selepas itu: +2. Dalam
+      tahap sebenar, masa yang berbaki memberi bonus, dan bintang datang daripada
+      isihan betul kali pertama. Mata latihan ini tidak disimpan.'
+  - key: tutorial.skill.title
+    value: Token kemahiran
+  - key: tutorial.skill.body
+    value: 'Token emas! Ketik ia untuk ujian kemahiran: tekan Space atau ketik apabila
+      penanda berada di zon hijau. Setiap kali kena, pengganda mata naik untuk 5
+      isihan seterusnya.'
+  - key: tutorial.freeze.title
+    value: Beku
+  - key: tutorial.freeze.body
+    value: 'Lima isihan betul kali pertama berturut-turut mengisi meter Beku. Ia
+      sudah penuh: tekan butang Beku (atau F) untuk menghentikan masa semua barang
+      seketika. Kemudian isih kedua-dua barang.'
+  - key: tutorial.freeze.retry
+    value: Tekan Beku sebelum masa barang habis, kemudian isih kedua-duanya.
+  - key: tutorial.mystery.title
+    value: Barang misteri
+  - key: tutorial.mystery.body
+    value: Barang misteri hanya menunjukkan bayangnya. Halakan atau angkat ia untuk
+      melihatnya. Isih betul pada cubaan pertama untuk mendapat bonus!
+  - key: tutorial.fullBin.title
+    value: Tong penuh
+  - key: tutorial.fullBin.body
+    value: Tong boleh penuh, dan tong yang penuh tidak menerima apa-apa lagi. Tekan
+      dan tahan tong Kertas untuk mengosongkannya, lulus satu pusingan ujian, kemudian
+      masukkan sampul surat.
+  - key: tutorial.finish.title
+    value: Anda sudah bersedia!
+  - key: tutorial.finish.body
+    value: 'Itu sahaja! Anda sudah tahu semua yang perlu. Keluar melalui pintu ke
+      bandar: setiap tempat di sana ialah satu tahap.'

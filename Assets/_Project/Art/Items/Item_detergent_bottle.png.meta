@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_detergent_bottle_0
       rect:
         serializedVersion: 2
-        x: 143
-        y: 59
-        width: 233
-        height: 399
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 57bc0c262fd5158408b23432f48f4c55
     internalID: 0
     vertices: []
     indices: 

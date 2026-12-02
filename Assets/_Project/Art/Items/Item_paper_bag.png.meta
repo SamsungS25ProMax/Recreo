@@ -129,12 +129,12 @@ TextureImporter:
       name: Item_paper_bag_0
       rect:
         serializedVersion: 2
-        x: 123
-        y: 49
-        width: 266
-        height: 406
+        x: 0
+        y: 0
+        width: 512
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: ea6009f0da847fc4a8bb4563c6a3ddaf
     internalID: 0
     vertices: []
     indices: 

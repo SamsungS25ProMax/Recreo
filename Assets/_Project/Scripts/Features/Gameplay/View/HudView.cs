@@ -42,6 +42,8 @@ namespace Recreo.Gameplay
         [Tooltip("Optional: the level's real-life setting (M4).")]
         [SerializeField] TMP_Text settingLabel;
         [SerializeField] TMP_Text timerLabel;
+        [Tooltip("The kraft chip under the timer; hidden with the timer in the tutorial (D81).")]
+        [SerializeField] GameObject timerChip;
         [SerializeField] TMP_Text timeUpLabel;
         [SerializeField] Color timerColor = new(0.15f, 0.24f, 0.30f);
         [SerializeField] Color timerWarningColor = new(0.86f, 0.26f, 0.21f);
@@ -289,6 +291,17 @@ namespace Recreo.Gameplay
 
             settingLabel.text = text;
             settingLabel.gameObject.SetActive(!string.IsNullOrEmpty(text));
+        }
+
+        /// Where the tutorial's hand points for the score and the Freeze button (D81).
+        public RectTransform ScoreAnchor => (RectTransform)scoreLabel.transform;
+        public RectTransform FreezeAnchor => (RectTransform)freezeButton.transform;
+
+        /// The tutorial has no clock (D81): the timer and its chip are hidden; the levels and Challenge leave them on.
+        public void SetTimerVisible(bool visible)
+        {
+            timerLabel.gameObject.SetActive(visible);
+            if (timerChip != null) timerChip.SetActive(visible);
         }
 
         public void ShowTime(string text, bool warning)

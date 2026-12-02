@@ -4,6 +4,7 @@ using Recreo.Challenge;
 using Recreo.Core;
 using Recreo.Gameplay;
 using Recreo.RecyclingGuide;
+using Recreo.Tutorial;
 
 namespace Recreo.Achievements
 {
@@ -35,6 +36,7 @@ namespace Recreo.Achievements
             EventBus<LevelCompleted>.Subscribe(OnLevelCompleted);
             EventBus<GuideCardUnlocked>.Subscribe(OnGuideCardUnlocked);
             EventBus<ChallengeFinished>.Subscribe(OnChallengeFinished);
+            EventBus<TutorialCompleted>.Subscribe(OnTutorialCompleted);
         }
 
         public void Dispose()
@@ -45,6 +47,7 @@ namespace Recreo.Achievements
             EventBus<LevelCompleted>.Unsubscribe(OnLevelCompleted);
             EventBus<GuideCardUnlocked>.Unsubscribe(OnGuideCardUnlocked);
             EventBus<ChallengeFinished>.Unsubscribe(OnChallengeFinished);
+            EventBus<TutorialCompleted>.Unsubscribe(OnTutorialCompleted);
         }
 
         /// A play starts at Level 1 or a Challenge run starts; "in one play" counts start again.
@@ -58,6 +61,8 @@ namespace Recreo.Achievements
 
         public void OnItemSorted(ItemSorted evt)
         {
+            // The tutorial's practice sorts (D81) count for nothing.
+            if (evt.Practice) return;
             if (evt.Correct) Unlock(AchievementIds.FirstSort);
 
             if (evt.FirstTryCorrect)
@@ -75,7 +80,10 @@ namespace Recreo.Achievements
         }
 
         /// An item that disappeared breaks the first-try streak, like a mistake (D27).
-        public void OnItemMissed(ItemMissed evt) => streak = 0;
+        public void OnItemMissed(ItemMissed evt)
+        {
+            if (!evt.Practice) streak = 0;
+        }
 
         public void OnLevelCompleted(LevelCompleted evt)
         {
@@ -106,6 +114,9 @@ namespace Recreo.Achievements
         {
             if (evt.Score >= ChallengeChampionScore) Unlock(AchievementIds.ChallengeChampion);
         }
+
+        /// The player walked through the practice room's door (D81).
+        public void OnTutorialCompleted(TutorialCompleted evt) => Unlock(AchievementIds.TutorialDone);
 
         void Unlock(string id)
         {

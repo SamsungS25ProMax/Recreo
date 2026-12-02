@@ -34,21 +34,31 @@ namespace Recreo.Gameplay
         }
 
         /// The keep-clear areas in the layer's coordinates, grown by half an item this big.
+        /// The tutorial (D81) keeps its speech bubble clear of items too, for this run only (the levels don't reserve it).
+        public void KeepClearToo(RectTransform extra)
+        {
+            if (extra != null && !extraKeepClear.Contains(extra)) extraKeepClear.Add(extra);
+        }
+
+        readonly List<RectTransform> extraKeepClear = new();
+
         public IReadOnlyList<Rect> Blocked(float itemSize)
         {
             var list = new List<Rect>();
-            if (keepClear == null) return list;
-
             var half = itemSize * 0.5f;
-            foreach (var t in keepClear)
+            foreach (var t in extraKeepClear) Add(t);
+            if (keepClear == null) return list;
+            foreach (var t in keepClear) Add(t);
+            return list;
+
+            void Add(RectTransform t)
             {
-                if (t == null) continue;
+                if (t == null) return;
                 t.GetWorldCorners(corners);
                 Vector2 min = area.InverseTransformPoint(corners[0]);
                 Vector2 max = area.InverseTransformPoint(corners[2]);
                 list.Add(Rect.MinMaxRect(min.x - half, min.y - half, max.x + half, max.y + half));
             }
-            return list;
         }
     }
 }

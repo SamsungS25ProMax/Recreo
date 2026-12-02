@@ -10,41 +10,47 @@ using UnityEngine.UI;
 
 namespace Recreo.EditorTools
 {
-    /// The v1.8 pixel UI kit (direction H "Piksel", the developer's choice on 14 Nov 2026).
-    /// - The sprites are drawn by ArtSource/UI/make_pixel_ui.py into Art/UI/Px_*.png; PixelUiImport (below) gives them
-    ///   their import settings and 9-slice borders automatically, so re-running the script needs nothing by hand.
-    /// - Recreo → Tools → UI kit → Create pixel font assets: TextMeshPro font assets from the fonts in Assets/ThirdParty.
-    /// - Recreo → Tools → UI kit → Apply pixel UI to prefabs and scenes: swaps the PH_ placeholder sprites and the
-    ///   LiberationSans font for the kit in every prefab and scene of the game (the placeholders stay in the project).
+    /// The game's UI kit. v1.8 (D68, 14 Nov 2026) was the pixel kit (direction H "Piksel"); since 23 Nov 2026 (D72) it is
+    /// the cardboard kit, direction V "Kotak Stensil" (CardboardKitTool applies its colours and fonts).
+    /// - The sprites are drawn by ArtSource/UI/make_cardboard_ui.py into Art/UI/Px_*.png (the chalkboard still by the
+    ///   archived make_pixel_ui.py); PixelUiImport (below) gives them their import settings and 9-slice borders
+    ///   automatically, so re-running the script needs nothing by hand.
+    /// - Recreo → Tools → UI kit → Create font assets: TextMeshPro font assets from the fonts in Assets/ThirdParty.
+    /// - Recreo → Tools → UI kit → Apply pixel UI to prefabs and scenes: the first swap (v1.8) of the PH_ placeholder
+    ///   sprites and the LiberationSans font for the kit; still safe to run (it only touches placeholders).
     public static class UiKitTool
     {
-        const string UiFolder = "Assets/_Project/Art/UI/";
-        const string FontFolder = "Assets/_Project/Art/Fonts/";
+        internal const string UiFolder = "Assets/_Project/Art/UI/";
+        internal const string FontFolder = "Assets/_Project/Art/Fonts/";
         const string PlaceholderFolder = "Assets/_Project/Art/Placeholder/";
-        public const string BodyFont = FontFolder + "PixelifySans SDF.asset";
-        public const string BodyBoldFont = FontFolder + "PixelifySans Bold SDF.asset";
-        public const string TitleFont = FontFolder + "PressStart2P SDF.asset";
+        // D72: Archivo (text, three weights) and Saira Stencil One (titles), both SIL OFL, in Assets/ThirdParty.
+        public const string BodyFont = FontFolder + "Archivo Medium SDF.asset";
+        public const string BodyBoldFont = FontFolder + "Archivo Bold SDF.asset";
+        public const string ButtonFont = FontFolder + "Archivo ExtraBold SDF.asset";
+        public const string TitleFont = FontFolder + "SairaStencilOne SDF.asset";
 
         /// The grey of Px_Box's body (235 / 255): a tint is divided by it, so a tinted box keeps its old colour.
         const float BoxBody = 235f / 255f;
 
         // Every character the game's string tables use, plus a margin, baked into the atlases ahead of time.
-        const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
+        internal const string Characters =" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
                                   "×·–—…‘’“”•éÉèàâçñöüÖÜ";
 
-        [MenuItem("Recreo/Tools/UI kit/Create pixel font assets")]
-        static void CreateFontsMenu() => Debug.Log("Pixel fonts: " + CreateFontAssets());
+        [MenuItem("Recreo/Tools/UI kit/Create font assets")]
+        static void CreateFontsMenu() => Debug.Log("UI kit fonts: " + CreateFontAssets());
 
-        /// Makes the three TextMeshPro font assets (skips any that exist): Pixelify Sans (text), its Bold (used by the
-        /// regular asset for bold text) and Press Start 2P (titles). SDF, so outlines and shadows still work.
+        /// Makes the four TextMeshPro font assets (skips any that exist): Archivo Medium (text), Archivo Bold (used by
+        /// the Medium asset for bold text, weight 700), Archivo ExtraBold (button labels) and Saira Stencil One (titles).
+        /// SDF, so outlines and shadows still work.
         public static string CreateFontAssets()
         {
             Directory.CreateDirectory(FontFolder);
-            var regular = MakeFont("Assets/ThirdParty/PixelifySans/PixelifySans-Regular.ttf", BodyFont);
-            var bold = MakeFont("Assets/ThirdParty/PixelifySans/PixelifySans-Bold.ttf", BodyBoldFont);
-            var title = MakeFont("Assets/ThirdParty/PressStart2P/PressStart2P-Regular.ttf", TitleFont);
-            if (regular == null || bold == null || title == null) return "a font file is missing in Assets/ThirdParty";
-            // Weight 700 (bold) of the regular asset is the real Bold face, not a thickened Regular.
+            var regular = MakeFont("Assets/ThirdParty/Archivo/Archivo-Medium.ttf", BodyFont);
+            var bold = MakeFont("Assets/ThirdParty/Archivo/Archivo-Bold.ttf", BodyBoldFont);
+            var button = MakeFont("Assets/ThirdParty/Archivo/Archivo-ExtraBold.ttf", ButtonFont);
+            var title = MakeFont("Assets/ThirdParty/SairaStencilOne/SairaStencilOne-Regular.ttf", TitleFont);
+            if (regular == null || bold == null || button == null || title == null) return "a font file is missing in Assets/ThirdParty";
+            // Weight 700 (bold) of the regular asset is the real Bold face, not a thickened Medium.
             var table = regular.fontWeightTable;
             if (table != null && table.Length > 7 && table[7].regularTypeface != bold)
             {
@@ -52,10 +58,10 @@ namespace Recreo.EditorTools
                 EditorUtility.SetDirty(regular);
             }
             AssetDatabase.SaveAssets();
-            return $"{regular.name}, {bold.name}, {title.name} in {FontFolder}";
+            return $"{regular.name}, {bold.name}, {button.name}, {title.name} in {FontFolder}";
         }
 
-        static TMP_FontAsset MakeFont(string ttfPath, string outPath)
+        internal static TMP_FontAsset MakeFont(string ttfPath, string outPath)
         {
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(outPath);
             if (existing != null) return existing;
@@ -95,13 +101,13 @@ namespace Recreo.EditorTools
                 var gaps = new List<string>();
                 if (rounded == null) gaps.Add("PH_RoundedRect"); if (circle == null) gaps.Add("PH_Circle");
                 if (box == null) gaps.Add("Px_Box"); if (card == null) gaps.Add("Px_Card"); if (round == null) gaps.Add("Px_Circle");
-                if (body == null || title == null) gaps.Add("the font assets (run Create pixel font assets first)");
+                if (body == null || title == null) gaps.Add("the font assets (run Create font assets first)");
                 if (oldFont == null) gaps.Add("LiberationSans SDF");
                 return string.Join(", ", gaps);
             }
         }
 
-        static Sprite LoadSprite(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+        internal static Sprite LoadSprite(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
 
         static Kit LoadKit()
         {
@@ -224,22 +230,56 @@ namespace Recreo.EditorTools
             foreach (var path in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/_Project/Scenes" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p))
             {
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                // Fresh references: opening a scene unloads the assets the closed one used.
+                plate = LoadSprite(UiFolder + "Px_Cardboard.png");
+                font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleFont);
                 var roots = scene.GetRootGameObjects();
-                var titles = roots.SelectMany(r => r.GetComponentsInChildren<TMP_Text>(true)).Where(t => t.font == font).ToList();
+                var titles = roots.SelectMany(r => r.GetComponentsInChildren<TMP_Text>(true)).Where(t => t.font != null && t.font.name == font.name).ToList();
                 if (titles.Count == 0) continue;
                 foreach (var text in titles)
                 {
                     var main = text.fontSize >= 100f;
                     if (text.transform.parent == null || text.transform.parent.name != "TitlePlate") Wrap(text, plate, roots);
+                    StylePlate((RectTransform)text.transform.parent, plate, main);
                     StyleTitle(text, font, main);
                 }
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
                 report.Add($"{Path.GetFileNameWithoutExtension(path)} {titles.Count}");
             }
+            // D72: the in-game panels' headings are printed on plates too, as in the V mockup (Pause, Results, the
+            // nickname card). They live in prefabs; the scenes' instances follow.
+            foreach (var (prefab, child) in PanelTitles)
+            {
+                var path = "Assets/_Project/Prefabs/UI/" + prefab + ".prefab";
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var cut = child.LastIndexOf('/');
+                    var t = root.transform.Find(child) ?? root.transform.Find(child.Substring(0, cut) + "/TitlePlate" + child.Substring(cut));
+                    var text = t != null ? t.GetComponent<TMP_Text>() : null;
+                    if (text == null) { report.Add($"{prefab}: {child} not found"); continue; }
+                    plate = LoadSprite(UiFolder + "Px_Cardboard.png");
+                    font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleFont);
+                    text.font = font;
+                    if (text.transform.parent == null || text.transform.parent.name != "TitlePlate") Wrap(text, plate, new GameObject[0]);
+                    StylePlate((RectTransform)text.transform.parent, plate, false);
+                    StyleTitle(text, font, false);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    report.Add($"{prefab} {child}");
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
             if (!string.IsNullOrEmpty(openScene)) EditorSceneManager.OpenScene(openScene, OpenSceneMode.Single);
             return report.Count == 0 ? "no titles found" : string.Join(", ", report);
         }
+
+        // (prefab, path of the heading inside it, or of its plate once wrapped: Find matches either way below)
+        static readonly (string prefab, string child)[] PanelTitles =
+        {
+            ("UI_PausePanel", "Card/Title"), ("UI_PausePanel", "SettingsCard/Title"),
+            ("UI_ResultsPanel", "Card/Title"), ("UI_NicknamePanel", "Card/Title"),
+        };
 
         static void Wrap(TMP_Text text, Sprite sprite, GameObject[] roots)
         {
@@ -259,10 +299,8 @@ namespace Recreo.EditorTools
             prt.anchorMin = prt.anchorMax = anchor;
             prt.pivot = new Vector2(0.5f, 0.5f);
             prt.anchoredPosition = center - reference;
-            var image = go.GetComponent<Image>();
-            image.sprite = sprite; image.type = Image.Type.Tiled; image.raycastTarget = false; image.pixelsPerUnitMultiplier = 1f;
+            go.GetComponent<Image>().raycastTarget = false;
             var layout = go.GetComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(60, 60, 46, 34); // the plate's 9-slice borders (48, 36, 24) plus a little air
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
@@ -281,14 +319,37 @@ namespace Recreo.EditorTools
             }
         }
 
+        /// The plate's look (D72, the cardboard kit): the kraft board, tiled so its dashed cut line keeps its rhythm, and
+        /// padding: Saira Stencil's line box already has room above and below the capitals, so the top and bottom
+        /// padding is about the 9-slice borders (22 on top, 27 at the bottom with the board's lip) less that room.
+        static void StylePlate(RectTransform plate, Sprite sprite, bool main)
+        {
+            var image = plate.GetComponent<Image>();
+            if (image != null)
+            {
+                image.sprite = sprite; image.type = Image.Type.Tiled; image.color = Color.white; image.pixelsPerUnitMultiplier = 1f;
+                EditorUtility.SetDirty(image);
+            }
+            var layout = plate.GetComponent<HorizontalLayoutGroup>();
+            if (layout != null)
+            {
+                layout.padding = main ? new RectOffset(64, 64, 14, 22) : new RectOffset(48, 48, 8, 16);
+                EditorUtility.SetDirty(layout);
+            }
+        }
+
         static void StyleTitle(TMP_Text text, TMP_FontAsset font, bool main)
         {
             text.enableAutoSizing = false;
-            text.fontSize = main ? 120f : 52f;
-            text.color = new Color32(44, 30, 18, 255); // dark brown "marker" on the kraft
+            text.fontSize = main ? 128f : 56f;
+            text.color = new Color32(42, 29, 17, 255); // V's ink (2A1D11): stencil print on the kraft
+            // Printed like the marks on a shipping box: capitals, a little spaced (the string tables stay as written).
+            text.fontStyle = FontStyles.UpperCase;
+            text.characterSpacing = main ? 4f : 6f;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.alignment = TextAlignmentOptions.Center;
-            text.margin = Vector4.zero;
+            // Saira Stencil's line box is about 1.55 em tall for capitals of 0.7 em: trim it so the plate hugs the word.
+            text.margin = main ? new Vector4(0f, -22f, 0f, -18f) : new Vector4(0f, -10f, 0f, -8f);
             text.fontSharedMaterial = font.material;
             var shadow = text.GetComponent<Common.UiTextShadow>();
             if (shadow != null) shadow.enabled = false; // a soft shadow smudges dark lettering on cardboard
@@ -558,7 +619,7 @@ namespace Recreo.EditorTools
         }
 
         /// Adds or updates entries in both string tables (Malay values are drafts for the developer). Null when done.
-        static string SetStrings(Dictionary<string, (string ms, string en)> entries)
+        public static string SetStrings(Dictionary<string, (string ms, string en)> entries)
         {
             foreach (var (code, pick) in new (string, System.Func<(string ms, string en), string>)[] { ("ms", e => e.ms), ("en", e => e.en) })
             {
@@ -601,23 +662,27 @@ namespace Recreo.EditorTools
             return 1;
         }
 
-        static void Mark(Object o)
+        internal static void Mark(Object o)
         {
             EditorUtility.SetDirty(o);
             if (PrefabUtility.IsPartOfPrefabInstance(o)) PrefabUtility.RecordPrefabInstancePropertyModifications(o);
         }
     }
 
-    /// Import settings for the pixel kit's sprites (Art/UI/Px_*.png), applied whenever one is imported.
+    /// Import settings for the UI kit's sprites (Art/UI/Px_*.png), applied whenever one is imported.
+    /// Since 23 Nov 2026 (D72) the files hold the cardboard kit (ArtSource/UI/make_cardboard_ui.py); only Px_Chalkboard
+    /// is still the v1.8 pixel art. The pixel versions are in Archive/2026-11-23_pixel_ui_kit/.
     class PixelUiImport : AssetPostprocessor
     {
-        // 9-slice borders in texture pixels: left, bottom, right, top (Unity's order). Must match make_pixel_ui.py.
+        // 9-slice borders in texture pixels: left, bottom, right, top (Unity's order). Must match make_cardboard_ui.py
+        // (and make_pixel_ui.py for the chalkboard).
         static readonly Dictionary<string, Vector4> Borders = new()
         {
-            { "Px_Box", new Vector4(18, 24, 18, 18) },
-            { "Px_Card", new Vector4(18, 24, 18, 18) },
+            { "Px_Box", new Vector4(22, 27, 22, 22) },
+            { "Px_Card", new Vector4(22, 27, 22, 22) },
             { "Px_Chalkboard", new Vector4(24, 30, 24, 24) },
-            { "Px_Cardboard", new Vector4(48, 24, 48, 36) },
+            { "Px_Cardboard", new Vector4(22, 27, 22, 22) },
+            { "Px_Paper", new Vector4(22, 27, 22, 22) },
         };
 
         void OnPreprocessTexture()
@@ -632,10 +697,14 @@ namespace Recreo.EditorTools
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
-            // Boxes and plates are shown at their own pixel size or larger: point filtering keeps their pixels square.
-            // Icons are often shown smaller than drawn, where bilinear filtering keeps every stroke visible.
-            importer.filterMode = name.StartsWith("Px_Icon") || name == "Px_Ring" ? FilterMode.Bilinear : FilterMode.Point;
+            // The cardboard sprites are smooth (drawn 4x and scaled down): bilinear. The chalkboard is still pixel art: point.
+            importer.filterMode = name == "Px_Chalkboard" ? FilterMode.Point : FilterMode.Bilinear;
             importer.spriteBorder = Borders.TryGetValue(name, out var b) ? b : Vector4.zero;
+            // Tiled images (the dashed cut lines repeat) need a full-rect mesh, or Unity warns and tiles wrongly.
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
         }
     }
 }

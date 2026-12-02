@@ -199,9 +199,9 @@ namespace Recreo.Data
         [Tooltip("How long the screen's buttons and text take to fade out before the camera flies, in seconds.")]
         [FormerlySerializedAs("uiFadeSeconds")]
         [SerializeField, Range(0f, 1f)] float uiFadeOutSeconds = 0.25f;
-        [Tooltip("Recycling Guide, Achievements, Leaderboard and Settings: how much the town behind their text is blurred (mip levels), so the text reads well. It fades in with the screen's buttons after a move. 0 = sharp.")]
+        [Tooltip("Not used since D71 B2 (21 Nov 2026): the main menu draws its town directly, and the blur and wash behind Recycling Guide, Achievements, Leaderboard and Settings are the Volume profile DioramaCalm_Menu (shown below in the Sandbox). Before: how much the town behind their text was blurred (mip levels).")]
         [SerializeField, Range(0f, 5f)] float screenBlur = 2f;
-        [Tooltip("The same screens: how far the town behind them is washed towards Screen Wash Colour, a light cream, so their dark text stands out (0 = as on the main menu).")]
+        [Tooltip("Not used since D71 B2 (21 Nov 2026): see DioramaCalm_Menu (Color Adjustments). Before: how far the town behind those screens was washed towards Screen Wash Colour.")]
         [SerializeField, Range(0f, 0.8f)] float screenWash = 0.35f;
         [SerializeField] Color screenWashColour = new(0.96f, 0.95f, 0.92f, 1f);
 
@@ -221,7 +221,7 @@ namespace Recreo.Data
         [Tooltip("A short wait after the screen opens before it comes in, in seconds. The entrance also waits for the screen's first (often slow) frames to pass.")]
         [SerializeField, Range(0f, 0.5f)] float appearDelay = 0.05f;
 
-        [Header("Tilt-shift and softening (on the picture)")]
+        [Header("Tilt-shift and softening (on the picture; the levels only since D71 B2: the main menu uses Depth of Field in DioramaPost_Menu)")]
         [Tooltip("Where the sharp band is, from the bottom (0) to the top (1) of the screen.")]
         [SerializeField, Range(0f, 1f)] float focusCenter = 0.42f;
         [Tooltip("Half the height of the sharp band.")]

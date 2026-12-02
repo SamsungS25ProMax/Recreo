@@ -547,7 +547,8 @@ namespace Recreo.EditorTools
         static readonly Dictionary<string, string[]> SceneDioramas = new()
         {
             { "MainMenu", new[] { "Menu" } },
-            { "Gameplay", new[] { "Campus", "Kitchen", "GotongRoyong" } },
+            // D81 (1 Dec 2026): "Practice" is the tutorial's practice room (not a level: SceneryView's practiceDiorama)
+            { "Gameplay", new[] { "Campus", "Kitchen", "GotongRoyong", "Practice" } },
         };
 
         // D70: the menu scene holds the five menu screens (MenuScreen) over one town. The Blender camera that marks each
@@ -634,16 +635,20 @@ namespace Recreo.EditorTools
                 // The menu scene (D69, D70) starts on the main menu: DioramaCamera, the same as the levels.
                 var menuScene = scene.name == MenuSceneName;
                 var homeCamera = fbxCamera;
+                // D71 B2 (21 Nov 2026): the menu's town is drawn straight to the screen every frame, the UI stacked on
+                // top; the levels keep their picture until B3.
+                var drawsToScreen = menuScene;
 
-                var texture = DioramaTexture(name);
+                var texture = drawsToScreen ? null : DioramaTexture(name);
                 var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
                 cameraObject.layer = layer;
                 cameraObject.transform.SetParent(rigObject.transform, false);
                 cameraObject.transform.SetPositionAndRotation(homeCamera.transform.position, homeCamera.transform.rotation);
                 var cam = cameraObject.GetComponent<Camera>();
                 // Blender's camera arrives as a physical camera (lens and sensor, fitted to the width); the picture is
-                // 16:9, so the vertical angle comes from the lens and the sensor's width.
-                var aspect = (float)texture.width / texture.height;
+                // 16:9, so the vertical angle comes from the lens and the sensor's width. On screen the same angle is
+                // kept, so a wider screen (19.5:9) shows a little more of the town at the sides.
+                var aspect = texture != null ? (float)texture.width / texture.height : 16f / 9f;
                 cam.fieldOfView = fbxCamera.usePhysicalProperties && fbxCamera.focalLength > 0f
                     ? 2f * Mathf.Atan(fbxCamera.sensorSize.x * 0.5f / fbxCamera.focalLength / aspect) * Mathf.Rad2Deg
                     : fbxCamera.fieldOfView;
@@ -655,15 +660,17 @@ namespace Recreo.EditorTools
                 cam.cullingMask = 1 << layer;
                 cam.targetTexture = texture;
                 cam.allowHDR = true;
-                cam.allowMSAA = true;
+                // The picture has 4× MSAA; on screen the pipeline's MSAA is off, so the camera smooths edges with SMAA.
+                cam.allowMSAA = !drawsToScreen;
                 cam.useOcclusionCulling = false;
-                cam.enabled = false; // DioramaRig draws it a few times a second
+                cam.enabled = drawsToScreen; // on screen it draws itself every frame; a picture is drawn by DioramaRig
                 var data = cameraObject.GetComponent<UniversalAdditionalCameraData>();
                 data.SetRenderer(rendererIndex);
                 data.renderPostProcessing = true;
                 data.renderShadows = true;
                 data.volumeLayerMask = 1 << layer;
-                data.antialiasing = AntialiasingMode.None;
+                data.antialiasing = drawsToScreen ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.None;
+                if (drawsToScreen) StackMenuUiCamera(scene, cam, done);
 
                 var sunObject = new GameObject("Sun", typeof(Light));
                 sunObject.layer = layer;
@@ -685,7 +692,23 @@ namespace Recreo.EditorTools
                 volume.priority = 10f;
                 volume.sharedProfile = DioramaProfile(name);
 
-                var view = DioramaView(scene, name, i, texture, viewMaterial, out var fallback);
+                Volume calm = null;
+                List<GameObject> fallback;
+                RawImage view = null;
+                if (drawsToScreen)
+                {
+                    EnsureMenuDepthOfField(volume.sharedProfile);
+                    var calmObject = new GameObject("CalmVolume", typeof(Volume));
+                    calmObject.layer = layer;
+                    calmObject.transform.SetParent(rigObject.transform, false);
+                    calm = calmObject.GetComponent<Volume>();
+                    calm.isGlobal = true;
+                    calm.priority = 20f; // above the town's own Volume, so it wins as its weight rises
+                    calm.weight = 0f;    // the main menu; DioramaRig fades it with Calm
+                    calm.sharedProfile = EnsureMenuCalmProfile();
+                    MenuFallbacks(scene, out fallback);
+                }
+                else view = DioramaView(scene, name, i, texture, viewMaterial, out fallback);
                 var brain = menuScene ? MenuShots(scene, rigObject, cam, fbxCameras, config, done) : null;
 
                 var rigSo = new SerializedObject(rigObject.GetComponent<DioramaRig>());
@@ -698,6 +721,8 @@ namespace Recreo.EditorTools
                 rigSo.FindProperty("dioramaName").stringValue = name; // its fog in DioramaConfig
                 rigSo.FindProperty("brain").objectReferenceValue = brain;
                 rigSo.FindProperty("motion").objectReferenceValue = rigObject.GetComponent<DioramaMotion>();
+                rigSo.FindProperty("drawsToScreen").boolValue = drawsToScreen;
+                rigSo.FindProperty("calmVolume").objectReferenceValue = calm;
                 var fallbackProp = rigSo.FindProperty("fallbackOnly");
                 fallbackProp.arraySize = fallback.Count;
                 for (var f = 0; f < fallback.Count; f++) fallbackProp.GetArrayElementAtIndex(f).objectReferenceValue = fallback[f];
@@ -717,12 +742,20 @@ namespace Recreo.EditorTools
                 if (i > 0) rigObject.SetActive(false);
             }
 
-            // Gameplay: SceneryView gets the rigs by level (element 0 = Level 1).
+            // Gameplay: SceneryView gets the rigs by level (element 0 = Level 1), and the tutorial's practice room apart.
             var scenery = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SceneryView>(true)).FirstOrDefault();
             if (scenery != null && scene.name == "Gameplay")
             {
                 var scenerySo = new SerializedObject(scenery);
-                SetArray(scenerySo.FindProperty("levelDioramas"), rigs.Cast<Object>().ToArray());
+                var levelRigs = new List<Object>();
+                DioramaRig practice = null;
+                for (var r = 0; r < rigs.Count; r++)
+                {
+                    if (names[r] == "Practice") practice = rigs[r];
+                    else levelRigs.Add(rigs[r]);
+                }
+                SetArray(scenerySo.FindProperty("levelDioramas"), levelRigs.ToArray());
+                scenerySo.FindProperty("practiceDiorama").objectReferenceValue = practice;
                 scenerySo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -928,7 +961,12 @@ namespace Recreo.EditorTools
                 Undo.RecordObject(brain.transform, "Preview menu screen");
                 brain.transform.SetPositionAndRotation(shotTransform.position, shotTransform.rotation);
             }
-            if (rig != null) rig.RenderNow();
+            if (rig != null)
+            {
+                rig.RenderNow();
+                // D71 B2: the town is drawn live; show the screen's blur and wash (saved at 0 on the main menu).
+                if (rig.DrawsToScreen) rig.PreviewCalm(MenuScreens.IsCalm(target) ? 1f : 0f);
+            }
             EditorSceneManager.MarkSceneDirty(screens.gameObject.scene);
         }
 
@@ -1183,6 +1221,101 @@ namespace Recreo.EditorTools
             }
             EditorUtility.SetDirty(profile);
             return profile;
+        }
+
+        // D71 B2: the main menu's tilt-shift is URP's Depth of Field on the town's own profile (DioramaPost_Menu). Added
+        // once with starting values; a rebuild keeps whatever was tuned since (Recreo → Sandbox → Visual Effects).
+        // Gaussian (the lighter mode for phones) blurs only what is far: the town's camera sees the street at about
+        // 20–35 m and the skyline and hills beyond 100 m (measured 21 Nov 2026).
+        static void EnsureMenuDepthOfField(VolumeProfile profile)
+        {
+            if (profile == null || profile.Has<DepthOfField>()) return;
+            var dof = profile.Add<DepthOfField>(true);
+            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.gaussianStart.Override(45f);
+            dof.gaussianEnd.Override(130f);
+            dof.gaussianMaxRadius.Override(1f);
+            dof.highQualitySampling.Override(true);
+            dof.name = nameof(DepthOfField);
+            AssetDatabase.AddObjectToAsset(dof, profile);
+            EditorUtility.SetDirty(profile);
+        }
+
+        const string MenuCalmProfilePath = "Assets/_Project/Art/PostProcessing/DioramaCalm_Menu.asset";
+
+        // D71 B2: the blur and cream wash behind the Recycling Guide, Achievements, Leaderboard and Settings (before:
+        // DioramaView's Screen Blur and Screen Wash). A second Volume on the town whose weight DioramaRig fades with the
+        // screen's buttons; its Depth of Field blurs the whole town, its Color Adjustments lighten and soften it towards
+        // a light cream so dark text reads well. Made once; a rebuild keeps the tuned values.
+        static VolumeProfile EnsureMenuCalmProfile()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(MenuCalmProfilePath);
+            if (profile != null) return profile;
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, MenuCalmProfilePath);
+            var dof = profile.Add<DepthOfField>(true);
+            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.gaussianStart.Override(0f);
+            dof.gaussianEnd.Override(25f);
+            dof.gaussianMaxRadius.Override(1.5f);
+            dof.highQualitySampling.Override(true);
+            var wash = profile.Add<ColorAdjustments>(true);
+            wash.postExposure.Override(0.45f);
+            wash.contrast.Override(-30f);
+            wash.saturation.Override(-25f);
+            wash.colorFilter.Override(new Color(1f, 0.97f, 0.9f));
+            foreach (var component in profile.components)
+            {
+                component.name = component.GetType().Name;
+                AssetDatabase.AddObjectToAsset(component, profile);
+            }
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        // D71 B2: the menu scene's Main Camera (the UI) becomes an Overlay camera stacked on the town's camera, so the
+        // canvases are drawn on top of the live town, without its blur. Returns false if there is no Main Camera.
+        static bool StackMenuUiCamera(UnityEngine.SceneManagement.Scene scene, Camera town, List<string> done)
+        {
+            var ui = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Camera>(true))
+                .FirstOrDefault(c => c.CompareTag("MainCamera") && c.GetComponentInParent<DioramaRig>(true) == null);
+            if (ui == null) { done.Add("no Main Camera to stack on the town"); return false; }
+            var uiData = ui.GetUniversalAdditionalCameraData();
+            Undo.RecordObject(uiData, "Diorama rigs");
+            uiData.renderType = CameraRenderType.Overlay;
+            var townData = town.GetUniversalAdditionalCameraData();
+            townData.renderType = CameraRenderType.Base;
+            townData.cameraStack.Clear();
+            townData.cameraStack.Add(ui);
+            EditorUtility.SetDirty(uiData);
+            EditorUtility.SetDirty(townData);
+            return true;
+        }
+
+        // D71 B2: the menu scene has no town picture any more. Removes the `Diorama` RawImage (the first tool version's
+        // inside the UI canvas, or on BackgroundCanvas) and makes the flat Background, the Ground strip and the UI bins
+        // the fallbacks, shown only with dioramas off (otherwise the Background would cover the town).
+        static void MenuFallbacks(UnityEngine.SceneManagement.Scene scene, out List<GameObject> fallback)
+        {
+            fallback = new List<GameObject>();
+            var canvas = MenuUiCanvas(scene);
+            if (canvas == null) return;
+            var back = EnsureBackgroundCanvas(scene, canvas);
+            foreach (var parent in new[] { canvas.transform, back.transform })
+            {
+                var picture = parent.Find("Diorama");
+                if (picture != null) Undo.DestroyObjectImmediate(picture.gameObject);
+            }
+            var background = back.transform.Find("Background");
+            var ground = canvas.transform.Find("Ground");
+            var binsDecor = canvas.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "BinsDecor");
+            foreach (var t in new[] { background, ground, binsDecor })
+            {
+                if (t == null) continue;
+                Undo.RecordObject(t.gameObject, "Diorama rigs");
+                t.gameObject.SetActive(false);
+                fallback.Add(t.gameObject);
+            }
         }
 
         // A named layer (the first free user slot if it doesn't exist yet). -1 if there is no free slot.
@@ -1444,6 +1577,184 @@ namespace Recreo.EditorTools
                 Object.DestroyImmediate(picture);
             }
             return string.Join(", ", done);
+        }
+
+        const string ItemsFolder = "Assets/_Project/Data/Items";
+        const float ItemPictureMargin = 1.06f; // air round the item, so nothing touches the picture's edge
+
+        [MenuItem("Recreo/Tools/Render item pictures (toon style)")]
+        static void RenderItemPicturesMenu() => Debug.Log("Item pictures: " + RenderItemPictures());
+
+        /// D72 follow-up (23 Nov 2026, the developer: "scrap the live card model. Only picture of item with shading."):
+        /// films each of the 36 item models once, the way the levels show them (the item's rest angle and view direction
+        /// from PlayFieldConfig, the selected toon style through ModelStage.StyledCopy, lit by the open scene's ModelStage
+        /// lights), and writes the picture over the item's Icon PNG (Art/Items/Item_<id>.png, 512 × 512), so the Recycling
+        /// Guide's cards and pop-up show the items with the game's shading. A still doesn't turn, so it is framed tightly
+        /// from the model's corners. The PNG files keep their import settings. Run it again after a model or the toon
+        /// style changes. The Blender renders it replaced are in Archive/2026-11-23_item_renders/. Nothing in the open
+        /// scene is changed.
+        public static string RenderItemPictures()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            var stage = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ModelStage>(true)).FirstOrDefault();
+            var playField = AssetDatabase.LoadAssetAtPath<PlayFieldConfig>(PlayFieldPath);
+            var effects = AssetDatabase.LoadAssetAtPath<VisualEffectsConfig>(VisualEffectsPath);
+            if (stage == null) return "no ModelStage in the open scene (open Gameplay, Challenge or MainMenu: its lights light the items)";
+            if (playField == null || effects == null) return "a config asset is missing";
+            if (RenderPipelineManager.currentPipeline == null)
+                return "the render pipeline is not running yet: click the Game view once, then run this again";
+            var layer = LayerMask.NameToLayer(playField.LayerName);
+            if (layer < 0) return $"no '{playField.LayerName}' layer";
+            const int size = BinStillSize;
+
+            var picture = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32)
+            {
+                name = "ItemPicture (temporary)",
+                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(playField.AntiAliasing), 1, 8),
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            picture.Create();
+            var root = new GameObject("ItemPicture (temporary)") { hideFlags = HideFlags.HideAndDontSave };
+            root.transform.position = stage.transform.position + new Vector3(0f, 340f, 0f); // away from every rig and slot
+
+            // As for the bins: the toon shaders' shared values, and the ink outline and pixel size scaled to this
+            // picture's size (an item's picture in a level is ItemTextureSize wide).
+            ModelStage.SetToonGlobals(effects);
+            var scaleId = Shader.PropertyToID(ModelStage.PictureScaleProperty);
+            var oldScale = Shader.GetGlobalFloat(scaleId);
+            Shader.SetGlobalFloat(scaleId, size / (float)Mathf.Max(1, playField.ItemTextureSize));
+
+            var style = effects.SelectedStyle;
+            var styled = effects.ToonShading && !(style != null && style.Template == null); // as ModelStage.ApplyMaterials
+            var done = new List<string>();
+            var copies = new List<Material>();
+            var items = AssetDatabase.FindAssets("t:WasteItemData", new[] { ItemsFolder }).Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<WasteItemData>).Where(i => i != null).OrderBy(i => i.Id).ToList();
+            try
+            {
+                foreach (var item in items)
+                {
+                    var path = item.Icon != null ? AssetDatabase.GetAssetPath(item.Icon) : null;
+                    if (item.Model == null || string.IsNullOrEmpty(path) || !path.EndsWith(".png"))
+                    {
+                        done.Add($"{item.Id}: skipped (no model, or its Icon is not a PNG)");
+                        continue;
+                    }
+
+                    var pivot = new GameObject("Pivot") { hideFlags = HideFlags.HideAndDontSave }.transform;
+                    pivot.SetParent(root.transform, false);
+                    pivot.localRotation = Quaternion.Euler(0f, playField.ItemRestYaw, 0f);
+                    var model = Object.Instantiate(item.Model, pivot);
+                    foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                    {
+                        t.gameObject.layer = layer;
+                        t.gameObject.hideFlags = HideFlags.HideAndDontSave;
+                    }
+                    var bounds = ModelStage.Bounds(model);
+                    model.transform.position += pivot.position - bounds.center;
+
+                    if (styled)
+                        foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+                        {
+                            var own = renderer.sharedMaterials;
+                            var swapped = new Material[own.Length];
+                            for (var m = 0; m < own.Length; m++)
+                            {
+                                swapped[m] = ModelStage.StyledCopy(effects, own[m]);
+                                if (swapped[m] != null) copies.Add(swapped[m]);
+                            }
+                            renderer.sharedMaterials = swapped;
+                        }
+
+                    var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData))
+                        { hideFlags = HideFlags.HideAndDontSave };
+                    cameraObject.transform.SetParent(root.transform, false);
+                    var cam = cameraObject.GetComponent<Camera>();
+                    ConfigureBinCamera(cam, layer, playField, picture); // the same camera settings as every model picture
+                    cam.enabled = false; // drawn once, by hand
+
+                    // The levels' view direction, aimed at the model's middle; the size from its corners as seen.
+                    var box = ModelStage.Bounds(model);
+                    var radius = box.extents.magnitude;
+                    var distance = radius * 4f + 1f;
+                    cam.transform.position = box.center + playField.ItemViewDirection.normalized * distance;
+                    cam.transform.LookAt(box.center);
+                    cam.nearClipPlane = 0.01f;
+                    cam.farClipPlane = distance + radius * 4f;
+                    float halfHeight = 0f, halfWidth = 0f;
+                    for (var corner = 0; corner < 8; corner++)
+                    {
+                        var world = box.center + Vector3.Scale(box.extents,
+                            new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f, (corner & 4) == 0 ? -1f : 1f));
+                        var seen = cam.transform.InverseTransformPoint(world);
+                        halfHeight = Mathf.Max(halfHeight, Mathf.Abs(seen.y));
+                        halfWidth = Mathf.Max(halfWidth, Mathf.Abs(seen.x));
+                    }
+                    cam.orthographicSize = Mathf.Max(0.01f, Mathf.Max(halfHeight, halfWidth) * ItemPictureMargin);
+                    cam.Render();
+
+                    var resolved = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32);
+                    Graphics.Blit(picture, resolved);
+                    var previous = RenderTexture.active;
+                    RenderTexture.active = resolved;
+                    var image = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                    image.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+                    RenderTexture.active = previous;
+                    RenderTexture.ReleaseTemporary(resolved);
+                    var solid = Unpremultiply(image);
+                    System.IO.File.WriteAllBytes(path, image.EncodeToPNG());
+                    Object.DestroyImmediate(image);
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                    var widened = FullSpriteRect(path);
+
+                    cam.targetTexture = null;
+                    Object.DestroyImmediate(cameraObject);
+                    Object.DestroyImmediate(pivot.gameObject);
+                    done.Add($"{item.Id} ({solid * 100f:0}%{(widened ? ", sprite rect widened" : "")})");
+                }
+            }
+            finally
+            {
+                Shader.SetGlobalFloat(scaleId, oldScale);
+                foreach (var copy in copies)
+                    if (copy != null) Object.DestroyImmediate(copy);
+                Object.DestroyImmediate(root);
+                picture.Release();
+                Object.DestroyImmediate(picture);
+            }
+            return $"{done.Count} pictures: " + string.Join(", ", done);
+        }
+
+        /// The item pictures are imported as "Multiple" sprites whose one rectangle was cut to the old Blender render's
+        /// visible part; a new picture framed differently was sliced by it (the developer, 23 Nov 2026: "Some of the item
+        /// look like it's been badly cropped"). This sets every sprite rectangle of the texture to the whole picture,
+        /// keeping each sprite's name and ID, so WasteItemData's Icon references stay. True if anything changed.
+        public static bool FullSpriteRect(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return false;
+            var factory = new UnityEditor.U2D.Sprites.SpriteDataProviderFactories();
+            factory.Init();
+            var provider = factory.GetSpriteEditorDataProviderFromObject(importer);
+            if (provider == null) return false;
+            provider.InitSpriteEditorDataProvider();
+            var size = provider.GetDataProvider<UnityEditor.U2D.Sprites.ITextureDataProvider>();
+            if (size == null) return false;
+            size.GetTextureActualWidthAndHeight(out var width, out var height);
+            var whole = new Rect(0f, 0f, width, height);
+            var rects = provider.GetSpriteRects();
+            var changed = false;
+            foreach (var r in rects)
+            {
+                if (r.rect == whole) continue;
+                r.rect = whole;
+                changed = true;
+            }
+            if (!changed) return false;
+            provider.SetSpriteRects(rects);
+            provider.Apply();
+            importer.SaveAndReimport();
+            return true;
         }
 
         // The camera draws on transparent black, so a half-covered edge pixel holds its colour times its coverage; a

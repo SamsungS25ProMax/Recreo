@@ -10,14 +10,19 @@ using UnityEngine;
 
 namespace Recreo.Common
 {
-    /// The five screens of the menu scene (D70, v1.8): the main menu and the four screens over the same 3D town.
-    public enum MenuScreen { MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings }
+    /// The screens of the menu scene (D70, v1.8): the main menu and the four screens over the same 3D town, and since
+    /// 28 Nov 2026 the walkable town itself (Journey's way into the levels).
+    public enum MenuScreen { MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings, Town }
 
     /// Shows one menu screen at a time (MenuScreens is the real one; controllers only see this).
     public interface IMenuScreens
     {
         /// Switches to that screen: with a camera flight through the town when moves are on, otherwise at once.
         void Show(MenuScreen screen);
+
+        /// Switches at once, with no camera flight and no fade (28 Nov 2026: coming back from a level to the walkable
+        /// town, so the main menu never shows in between).
+        void ShowNow(MenuScreen screen);
     }
 
     /// The menu scene's screens (D70, 14 Nov 2026). Since v1.8 the main menu, Recycling Guide, Achievements, Leaderboard
@@ -68,8 +73,12 @@ namespace Recreo.Common
         /// The screen shown now.
         public MenuScreen Current => current;
 
-        /// The four screens over the town have their picture blurred and washed light; the main menu's is sharp.
-        public static bool IsCalm(MenuScreen screen) => screen != MenuScreen.MainMenu;
+        /// The four screens over the town have their picture blurred and washed light; the main menu's and the walkable
+        /// town's are sharp.
+        public static bool IsCalm(MenuScreen screen) => screen != MenuScreen.MainMenu && screen != MenuScreen.Town;
+
+        /// Whether this scene has the screen (the walkable town is optional).
+        public bool Has(MenuScreen screen) => Find(screen, out _);
 
         /// Whether a switch flies the camera and fades (otherwise it is instant).
         public static bool Animates(DioramaConfig config, bool reduceAnimations) =>
@@ -99,12 +108,19 @@ namespace Recreo.Common
             StartCoroutine(Switch(screen));
         }
 
-        IEnumerator Switch(MenuScreen target)
+        public void ShowNow(MenuScreen screen)
+        {
+            if (busy || screen == current || !Find(screen, out _)) return;
+            // Not animated, so the coroutine runs to its end inside this call (it never yields).
+            StartCoroutine(Switch(screen, instant: true));
+        }
+
+        IEnumerator Switch(MenuScreen target, bool instant = false)
         {
             busy = true;
             Find(current, out var from);
             Find(target, out var to);
-            var animate = Animates(config, MotionPreference.Reduced) && brain != null && rig != null && rig.isActiveAndEnabled;
+            var animate = !instant && Animates(config, MotionPreference.Reduced) && brain != null && rig != null && rig.isActiveAndEnabled;
 
             if (from.ui != null)
             {

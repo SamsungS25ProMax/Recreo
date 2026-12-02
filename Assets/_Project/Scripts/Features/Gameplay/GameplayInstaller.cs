@@ -5,11 +5,15 @@ using Recreo.Core;
 using Recreo.Data;
 using Recreo.Leaderboard;
 using Recreo.Progress;
+using Recreo.Town;
+using Recreo.Tutorial;
 using UnityEngine;
 
 namespace Recreo.Gameplay
 {
-    /// Composition root of the Gameplay scene: the only script that knows how it fits together.
+    /// Composition root of the Gameplay scene: the only script that knows how it fits together. It runs the Journey
+    /// levels (LevelFlowController + SortingController), or the tutorial (TutorialController, D81) when the route asks
+    /// for it; both share the HUD, bins, items, Freeze, skill check, full bins and pause menu.
     public class GameplayInstaller : MonoBehaviour
     {
         [Header("Data")]
@@ -40,8 +44,19 @@ namespace Recreo.Gameplay
         [Tooltip("The skill check overlay (switched off).")]
         [SerializeField] SkillCheckPanelView skillPanel;
 
+        [Header("Tutorial (D81)")]
+        [Tooltip("The tutorial's lessons and feel (Data/Tutorial/TutorialConfig).")]
+        [SerializeField] TutorialConfig tutorial;
+        [Tooltip("The tutorial's bubble, hand, Skip and door button (GameplayCanvas/Tutorial, saved switched off).")]
+        [SerializeField] TutorialOverlayView tutorialOverlay;
+        [Tooltip("The practice room's door (on Dioramas/Diorama_Practice).")]
+        [SerializeField] PracticeRoomView practiceRoom;
+        [Tooltip("The bins' row (PlayArea/Bins): bins arriving one by one in the tutorial.")]
+        [SerializeField] BinRowMotion binRow;
+
         readonly List<IDisposable> disposables = new();
         LevelFlowController flow;
+        TutorialController tutorialRun;
         SkillCheckController skill;
         BinFillController binFill;
 
@@ -60,6 +75,11 @@ namespace Recreo.Gameplay
             if (!assigned) return;
 
             var scenes = Services.Get<ISceneLoader>();
+            Services.TryGet<JourneyRoute>(out var route);
+            // D81: the tutorial runs in this scene instead of the levels when the route asks for it.
+            var playTutorial = route != null && route.InTutorial && tutorial != null && tutorialOverlay != null &&
+                               binRow != null;
+            if (tutorialOverlay != null && !playTutorial) tutorialOverlay.SetVisible(false);
             var text = Services.Get<ILocalizationService>();
             var random = new System.Random();
             var score = new ScoreModel();
@@ -68,16 +88,8 @@ namespace Recreo.Gameplay
             var freeze = new FreezeController(playField, hud, presenter);
             skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random) { Multipliers = scoring.SkillMultipliers };
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
-            var sorting = new SortingController(presenter, streak, text, freeze, skill, binFill, random);
-            var profile = Services.Get<IPlayerProfileStore>();
-            var nickname = new NicknamePrompt(nicknamePanel, profile, text);
-            flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,
-                categories, results, text, scenes, new PersonalBests(Services.Get<IPersonalBestStore>()), ranks, profile,
-                nickname, random);
             var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
-            pauseController.RestartRequested += flow.Restart;
-            pauseController.EndRequested += flow.EndLevel;
 
             disposables.Add(new ScoreController(score, hud, text));
             disposables.Add(timers);
@@ -85,11 +97,33 @@ namespace Recreo.Gameplay
             disposables.Add(freeze);
             disposables.Add(skill);
             disposables.Add(binFill);
+            disposables.Add(pauseController);
+            disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
+
+            if (playTutorial)
+            {
+                Services.TryGet<ITutorialProgressStore>(out var tutorialStore);
+                tutorialRun = new TutorialController(tutorial, scoring, score, hud, scenery, countdown, bins, binRow,
+                    categories, presenter, itemLayer, freeze, skill, binFill, skillToken, tutorialOverlay, practiceRoom,
+                    text, scenes, route, tutorialStore ?? new PlayerPrefsTutorialProgressStore("tutorial.seen", "tutorial.finished"));
+                pauseController.RestartRequested += tutorialRun.Restart;
+                pauseController.EndRequested += tutorialRun.End;
+                disposables.Add(tutorialRun);
+                tutorialRun.Begin();
+                return;
+            }
+
+            var sorting = new SortingController(presenter, streak, text, freeze, skill, binFill, random);
+            var profile = Services.Get<IPlayerProfileStore>();
+            var nickname = new NicknamePrompt(nicknamePanel, profile, text);
+            flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,
+                categories, results, text, scenes, new PersonalBests(Services.Get<IPersonalBestStore>()), ranks, profile,
+                nickname, random, route);
+            pauseController.RestartRequested += flow.Restart;
+            pauseController.EndRequested += flow.EndLevel;
             disposables.Add(sorting);
             disposables.Add(nickname);
             disposables.Add(flow);
-            disposables.Add(pauseController);
-            disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
 
             flow.Begin();
         }
@@ -99,6 +133,7 @@ namespace Recreo.Gameplay
         void Update()
         {
             flow?.Tick(Time.deltaTime);
+            tutorialRun?.Tick(Time.deltaTime);
             skill?.TickUnscaled(Time.unscaledDeltaTime);
             binFill?.TickUnscaled(Time.unscaledDeltaTime);
         }

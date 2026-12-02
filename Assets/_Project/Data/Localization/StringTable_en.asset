@@ -443,3 +443,297 @@ MonoBehaviour:
     value: or tap
   - key: skill.key
     value: Space
+  - key: recyclingGuide.lockedName
+    value: '?'
+  - key: item.cardboard_box.desc
+    value: A brown shipping box, the kind online parcels arrive in. Flatten it so
+      it takes up less room in the bin.
+  - key: item.cardboard_box.note
+    value: An open box with its flaps up, waiting for the next parcel.
+  - key: item.cereal_box.desc
+    value: A thin card box for breakfast cereal. Take out the plastic bag inside
+      first; only the box goes in the paper bin.
+  - key: item.cereal_box.note
+    value: The cereal brand on the box is made up.
+  - key: item.egg_tray.desc
+    value: A tray that holds a few rows of eggs, pressed from grey paper pulp. Clean,
+      dry trays go with the paper.
+  - key: item.egg_tray.note
+    value: Grey and lumpy, just like the real thing.
+  - key: item.envelope.desc
+    value: A brown paper envelope, the kind letters and bills come in. Empty it and
+      keep it dry.
+  - key: item.envelope.note
+    value: No address on this one, so it never gets lost in the post.
+  - key: item.magazine.desc
+    value: A glossy magazine. The shiny pages are still paper and go in the paper
+      bin.
+  - key: item.magazine.note
+    value: The cover and the headlines are invented.
+  - key: item.newspaper.desc
+    value: Yesterday's newspaper. Stack old papers and keep them dry until they go
+      out.
+  - key: item.newspaper.note
+    value: The headline and photo are placeholders, so there's no real news here.
+  - key: item.office_paper.desc
+    value: A few printed A4 sheets from the office printer. Take out any plastic
+      sleeves before you recycle them.
+  - key: item.office_paper.note
+    value: Grey lines stand in for the text, so nobody has to read the memo.
+  - key: item.paper_bag.desc
+    value: A brown paper bag with handles, like the ones shops hand out. Fold it
+      flat for the paper bin.
+  - key: item.paper_bag.note
+    value: The little mark on the bag is the only logo it has.
+  - key: item.toilet_roll_tube.desc
+    value: The cardboard tube left when a toilet roll runs out. It's plain card,
+      so it goes with the paper.
+  - key: item.toilet_roll_tube.note
+    value: The last sheet has already been used.
+  - key: item.aluminium_tray.desc
+    value: A foil tray from takeaway food or baking. Wipe off the leftovers so the
+      metal can be recycled.
+  - key: item.aluminium_tray.note
+    value: Shiny enough to see yourself in, if you squint.
+  - key: item.biscuit_tin.desc
+    value: A metal tin that once held festive biscuits. Many homes keep these for
+      sewing things; an empty one goes in the Plastic & Metal bin.
+  - key: item.biscuit_tin.note
+    value: No sewing kit inside this time.
+  - key: item.detergent_bottle.desc
+    value: A plastic bottle of laundry detergent with a handle. Rinse out the soap
+      before it goes in the bin.
+  - key: item.detergent_bottle.note
+    value: The shirt on the label is the only brand it has.
+  - key: item.drink_can.desc
+    value: An aluminium drink can. Empty it and give it a quick rinse before it goes
+      in.
+  - key: item.drink_can.note
+    value: A generic soda can to avoid copyright 0_0
+  - key: item.fruit_tray.desc
+    value: A clear plastic tray from the supermarket, the kind that holds fruit or
+      cake. Rinse it before you recycle it.
+  - key: item.fruit_tray.note
+    value: A price sticker with no price on it. Free fruit!
+  - key: item.plastic_food_container.desc
+    value: A takeaway container with a snap-on lid. Rinse out the food first, and
+      both the box and the lid can be recycled.
+  - key: item.plastic_food_container.note
+    value: The cleaner twin of the dirty food container.
+  - key: item.plastic_milk_bottle.desc
+    value: A plastic milk bottle with a handle. Rinse it well, because old milk starts
+      to smell fast.
+  - key: item.plastic_milk_bottle.note
+    value: Full cream or low fat? The label won't say.
+  - key: item.plastic_water_bottle.desc
+    value: A clear plastic bottle of drinking water. Empty it and squash it to save
+      space.
+  - key: item.plastic_water_bottle.note
+    value: Mineral water from a brand that doesn't exist.
+  - key: item.sardine_tin.desc
+    value: A sardine tin, opened and emptied. Rinse out the sauce, then it goes in
+      with the metals.
+  - key: item.sardine_tin.note
+    value: Two fish on the label, and none left inside.
+  - key: item.shampoo_bottle.desc
+    value: A plastic shampoo bottle from the bathroom. Rinse out the last of the
+      shampoo before you recycle it.
+  - key: item.shampoo_bottle.note
+    value: It's pink, so it probably smells of strawberries.
+  - key: item.yoghurt_cup.desc
+    value: A small plastic yoghurt cup. Scrape it out and give it a rinse.
+  - key: item.yoghurt_cup.note
+    value: Strawberry flavour, going by the label.
+  - key: item.coffee_jar.desc
+    value: A glass jar of instant coffee. The jar goes in the glass bin; take the
+      lid off first.
+  - key: item.coffee_jar.note
+    value: The cup on the label is still steaming.
+  - key: item.glass_bottle.desc
+    value: A plain clear glass bottle. Empty it, give it a rinse and put it in whole.
+  - key: item.glass_bottle.note
+    value: No label at all, so it could have held anything.
+  - key: item.glass_juice_bottle.desc
+    value: A glass bottle of orange juice with a plastic cap. Take off the cap and
+      rinse out the juice before recycling it.
+  - key: item.glass_juice_bottle.note
+    value: Orange juice, with a slice on the label to prove it.
+  - key: item.jam_jar.desc
+    value: A glass jar of cherry jam with a cloth over the lid. Scrape out the jam
+      and wash the jar.
+  - key: item.jam_jar.note
+    value: The checked cloth on top is just for looks.
+  - key: item.soy_sauce_bottle.desc
+    value: A tall glass bottle of soy sauce from the kitchen. Rinse out the sauce
+      and the glass can be recycled.
+  - key: item.soy_sauce_bottle.note
+    value: Kicap manis or kicap masin? Only the cook knows.
+  - key: item.vinegar_bottle.desc
+    value: A glass bottle of vinegar. Empty it and rinse it before it goes in the
+      glass bin.
+  - key: item.vinegar_bottle.note
+    value: Why is there a lemon on the label? Nobody knows.
+  - key: item.banana_peel.desc
+    value: The skin left after you eat a banana. Food scraps go in general waste,
+      or on a compost heap if you have one.
+  - key: item.banana_peel.note
+    value: Mind your step.
+  - key: item.dirty_food_container.desc
+    value: A plastic takeaway box with food still stuck inside. It's too dirty to
+      recycle like this, so it goes in general waste.
+  - key: item.dirty_food_container.note
+    value: Its clean twin is in the Plastic & Metal tab.
+  - key: item.disposable_diaper.desc
+    value: A used disposable diaper. It mixes plastic, pulp and waste, so it can
+      only go in general waste.
+  - key: item.disposable_diaper.note
+    value: Covered in little stars, which is the nicest thing about it.
+  - key: item.greasy_pizza_box.desc
+    value: A pizza box with oil stains and crumbs. The grease soaks into the card,
+      so this one goes in general waste.
+  - key: item.greasy_pizza_box.note
+    value: Only a crust is left.
+  - key: item.leftover_rice.desc
+    value: Rice left on a banana leaf after a meal. Food waste goes in general waste.
+  - key: item.leftover_rice.note
+    value: Nasi lemak without the sambal, sadly.
+  - key: item.paper_coffee_cup.desc
+    value: A takeaway coffee cup with a plastic lid. It looks like paper, but the
+      plastic coating inside means it goes in general waste.
+  - key: item.paper_coffee_cup.note
+    value: The sleeve keeps your fingers away from the heat.
+  - key: item.plastic_cutlery.desc
+    value: A plastic spoon and fork from a takeaway order. They're too small and
+      light for most recycling, so they go in general waste.
+  - key: item.plastic_cutlery.note
+    value: Next time, say no to them when you order.
+  - key: item.styrofoam_box.desc
+    value: A white polystyrene food box, common at food stalls. Few places in Malaysia
+      take it for recycling, so it goes in general waste.
+  - key: item.styrofoam_box.note
+    value: It squeaks when you close it.
+  - key: item.used_paper_towel.desc
+    value: A paper towel used to wipe up a spill. Wet, dirty paper can't be recycled,
+      so it goes in general waste.
+  - key: item.used_paper_towel.note
+    value: That stain is probably teh tarik.
+  - key: item.used_tissue.desc
+    value: A crumpled tissue after use. Tissues are made to fall apart, so they can't
+      be recycled with paper.
+  - key: item.used_tissue.note
+    value: Bless you.
+  - key: town.hint
+    value: Tap the street to walk. Tap a rubbish pile to clean it up.
+  - key: town.stars
+    value: Stars {0}/{1}
+  - key: town.enter
+    value: Clean up
+  - key: town.locked
+    value: Clean up {0} first to open this spot.
+  - key: town.levelBody
+    value: "Level {0} \xB7 Best stars: {1}/3"
+  - key: town.clean
+    value: This spot is clean. Play again for more stars.
+  - key: town.dirty
+    value: Earn at least {0} star(s) to clean this spot.
+  - key: town.challengeBody
+    value: 'Recycling corner: sort as many as you can before time or lives run out.'
+  - key: town.spot.campus
+    value: Campus Bus Stop
+  - key: town.spot.kitchen
+    value: The House
+  - key: town.spot.gotongRoyong
+    value: Community Yard
+  - key: town.spot.challenge
+    value: Recycling Corner
+  - key: town.back
+    value: Back
+  - key: results.backToTown
+    value: To Town
+  - key: tutorial.step
+    value: '{0} / {1}'
+  - key: tutorial.hud
+    value: Practice
+  - key: tutorial.setting
+    value: Practice Room
+  - key: tutorial.next
+    value: Next
+  - key: tutorial.skip
+    value: Skip
+  - key: tutorial.door
+    value: To Town
+  - key: howto.tutorial
+    value: Play the Tutorial
+  - key: achievement.tutorial_done.name
+    value: Ready to Sort
+  - key: achievement.tutorial_done.desc
+    value: Finish the tutorial and walk through the door to the town.
+  - key: tutorial.drag.title
+    value: Drag it in
+  - key: tutorial.drag.body
+    value: Drag this newspaper into the blue Paper bin.
+  - key: tutorial.name.title
+    value: Know the item
+  - key: tutorial.name.body
+    value: Not sure what something is? Point at it (or tap it) to see its name. Then
+      put it in the right bin.
+  - key: tutorial.wrongBin.title
+    value: Try a wrong bin
+  - key: tutorial.wrongBin.body
+    value: Mistakes happen. Try putting this glass bottle in the Paper bin and see
+      what happens.
+  - key: tutorial.wrongBin.retry
+    value: This time, drop the bottle in the Paper bin first, on purpose.
+  - key: tutorial.guide.title
+    value: The guide helps
+  - key: tutorial.guide.body
+    value: The guide explains where it really goes, and that bin glows green. Now
+      put the bottle in the Glass bin.
+  - key: tutorial.outline.title
+    value: The timer outline
+  - key: tutorial.outline.body
+    value: 'Every item has a timer outline that runs down: green, yellow, orange,
+      red. Don''t touch this magazine. When it runs out it flies to its bin: tap
+      it before it lands to rescue it!'
+  - key: tutorial.outline.retry
+    value: 'It landed. Try again: let it run out, then tap it while it flies.'
+  - key: tutorial.rescue.title
+    value: Rescued!
+  - key: tutorial.rescue.body
+    value: A rescued item comes back for a few seconds and earns half the points.
+      Put it in the Paper bin now.
+  - key: tutorial.scoring.title
+    value: Points
+  - key: tutorial.scoring.body
+    value: 'Right first time: +10. Second try: +5. After that: +2. In a real level,
+      time left over gives a bonus, and stars come from first-try sorts. Practice
+      points here aren''t saved.'
+  - key: tutorial.skill.title
+    value: Skill token
+  - key: tutorial.skill.body
+    value: 'A gold token! Tap it for a skill check: press Space or tap when the marker
+      is in the green zone. Each hit raises your points multiplier for the next 5
+      sorts.'
+  - key: tutorial.freeze.title
+    value: Freeze
+  - key: tutorial.freeze.body
+    value: 'Five first-try sorts in a row fill the Freeze meter. It''s full now:
+      press Freeze (or F) to stop every item''s timer for a moment. Then sort both
+      items.'
+  - key: tutorial.freeze.retry
+    value: Press Freeze before the items run out, then sort both.
+  - key: tutorial.mystery.title
+    value: Mystery item
+  - key: tutorial.mystery.body
+    value: A mystery item shows only its shadow. Point at it or pick it up to reveal
+      it. Sort it right first time for a bonus!
+  - key: tutorial.fullBin.title
+    value: A full bin
+  - key: tutorial.fullBin.body
+    value: Bins fill up, and a full bin takes nothing more. Press and hold the Paper
+      bin to empty it, pass one skill check round, then put the envelope in.
+  - key: tutorial.finish.title
+    value: You're ready!
+  - key: tutorial.finish.body
+    value: 'That''s everything! You know all you need. Walk through the door to the
+      town: each spot there is a level.'

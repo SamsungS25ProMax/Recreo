@@ -59,6 +59,33 @@ namespace Recreo.Data
         public const string ResultsFinish = "results.finish";
         public const string ResultsBest = "results.best";             // {0} the level's best total (D38)
         public const string ResultsRankUp = "results.rankUp";         // {0} the new rank title (D38)
+        /// The results' Next button when the level was entered from a town spot (28 Nov 2026).
+        public const string ResultsBackToTown = "results.backToTown";
+
+        // The walkable town (28 Nov 2026)
+        public const string TownHint = "town.hint";
+        public const string TownStars = "town.stars";                 // {0} stars earned, {1} stars possible
+        public const string TownEnter = "town.enter";
+        public const string TownLocked = "town.locked";               // {0} the spot to finish first
+        public const string TownLevelBody = "town.levelBody";         // {0} level number, {1} best stars
+        public const string TownClean = "town.clean";
+        public const string TownDirty = "town.dirty";                 // {0} stars needed
+        public const string TownChallengeBody = "town.challengeBody";
+        public const string TownSpotCampus = "town.spot.campus";
+        public const string TownSpotKitchen = "town.spot.kitchen";
+        public const string TownSpotGotongRoyong = "town.spot.gotongRoyong";
+        public const string TownSpotChallenge = "town.spot.challenge";
+        public const string TownBack = "town.back";
+
+        // The tutorial (D81). Each lesson's title, text and retry text are keys in its TutorialLesson asset
+        // ("tutorial.<lesson>.title" / ".body" / ".retry"); ContentTests checks they exist in both tables.
+        public const string TutorialStep = "tutorial.step";           // {0} this lesson, {1} lessons
+        public const string TutorialHud = "tutorial.hud";             // the HUD's level label
+        public const string TutorialSetting = "tutorial.setting";     // the HUD's setting label (the room)
+        public const string TutorialNext = "tutorial.next";           // the bubble's Next button
+        public const string TutorialSkip = "tutorial.skip";           // the Skip button
+        public const string TutorialDoor = "tutorial.door";           // the sign over the open door
+        public const string HowToTutorial = "howto.tutorial";         // How to Play's "Play the tutorial" button
 
         // Rank titles (D38); the keys themselves are listed in RankConfig.asset
         public const string AchievementsRank = "achievements.rank";   // {0} title, {1} best stars, {2} most stars
@@ -88,6 +115,8 @@ namespace Recreo.Data
         public const string GuideBin = "recyclingGuide.bin";            // {0} bin name
         public const string GuideLocked = "recyclingGuide.locked";
         public const string GuidePick = "recyclingGuide.pick";
+        /// What a locked card shows instead of the item's name (D72: "?").
+        public const string GuideLockedName = "recyclingGuide.lockedName";
 
         // Achievements
         public const string AchievementsCount = "achievements.count";   // {0} unlocked, {1} total
@@ -102,6 +131,11 @@ namespace Recreo.Data
 
         public static string ItemName(WasteItemData item) => $"item.{item.Id}";
         public static string ItemHint(WasteItemData item) => $"item.{item.Id}.hint";
+        /// The item's description in the Recycling Guide's pop-up (D72; every item has one).
+        public static string ItemDescription(WasteItemData item) => $"item.{item.Id}.desc";
+        /// The developer's own note about the item, shown small under the description (D72; optional, the developer
+        /// edits it in the string tables).
+        public static string ItemNote(WasteItemData item) => $"item.{item.Id}.note";
         public static string CategoryName(WasteCategory category) => $"category.{Stem(category)}";
         public static string CategoryReason(WasteCategory category) => $"category.{Stem(category)}.reason";
         public static string AchievementName(string id) => $"achievement.{id}.name";
