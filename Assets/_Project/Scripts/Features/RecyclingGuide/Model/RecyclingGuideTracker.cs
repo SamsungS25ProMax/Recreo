@@ -28,7 +28,8 @@ namespace Recreo.RecyclingGuide
 
         public void OnItemSorted(ItemSorted evt)
         {
-            if (!evt.FirstTryCorrect || evt.ItemId == null || !cardIds.Contains(evt.ItemId)) return;
+            // The tutorial's practice sorts (D81) unlock no card.
+            if (evt.Practice || !evt.FirstTryCorrect || evt.ItemId == null || !cardIds.Contains(evt.ItemId)) return;
             if (!store.Unlock(evt.ItemId)) return;
 
             EventBus<GuideCardUnlocked>.Publish(new GuideCardUnlocked(evt.ItemId, UnlockedCount, TotalCount));

@@ -28,7 +28,7 @@ namespace Recreo.EditorTools
         // The dioramas that have a picture frame (an object named Photo_* in their Blender scene).
         static readonly string[] PictureDioramas = { "Kitchen" };
 
-        static readonly string[] Tabs = { "Items & 3D", "Visual Effects", "Levels", "Challenge", "Scoring", "Feel", "Menu Look" };
+        static readonly string[] Tabs = { "Items & 3D", "Visual Effects", "Levels", "Challenge", "Scoring", "Feel", "Menu Look", "Town" };
 
         readonly Dictionary<Object, Editor> editors = new();
         int tab;
@@ -40,6 +40,7 @@ namespace Recreo.EditorTools
         List<LevelData> levels;
         List<ChallengeConfig> challenges;
         List<ScoringConfig> scorings;
+        List<TownConfig> towns;
         DraggableItemView itemCard;
         BinView bin;
 
@@ -70,6 +71,7 @@ namespace Recreo.EditorTools
             levels = Find<LevelData>().OrderBy(l => l.LevelNumber).ToList();
             challenges = Find<ChallengeConfig>();
             scorings = Find<ScoringConfig>();
+            towns = Find<TownConfig>();
             var cardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ItemCardPrefab);
             itemCard = cardPrefab != null ? cardPrefab.GetComponent<DraggableItemView>() : null;
             var binPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BinPrefab);
@@ -178,6 +180,20 @@ namespace Recreo.EditorTools
                         if (asset.PostProfile != null) DrawAsset(asset.PostProfile, false);
                     }
                     break;
+                case 7:
+                    // 28 Nov 2026: the walkable town (D76, D78), with its border fog (the developer: "make it so I can
+                    // adjust the fog in sandbox mode")
+                    Help("The walkable town (Play → Journey): walking, the camera, when a spot counts as clean, the bus shelter's poster (drop an image on the box) and the " +
+                         "border fog that closes the world (Border fog: Half Length along the street, Near Edge toward " +
+                         "the camera, Fade, Strength). The fog changes at once in Play Mode with the town open; in Edit " +
+                         "Mode, tick Preview In Edit Mode on Dioramas/Diorama_Menu/Town → TownBorderFog (MainMenu scene) " +
+                         "to see it in the Scene view. The camera's numbers apply the next time the town opens.");
+                    foreach (var asset in towns)
+                    {
+                        DrawPosterDrop(asset);
+                        DrawAsset(asset, true);
+                    }
+                    break;
             }
             EditorGUILayout.EndScrollView();
         }
@@ -233,6 +249,49 @@ namespace Recreo.EditorTools
                 EditorGUILayout.PropertyField(look.FindPropertyRelative("pictureZoom"));
                 EditorGUILayout.PropertyField(look.FindPropertyRelative("pictureOffset"));
             }
+            so.ApplyModifiedProperties();
+        }
+
+        // A drop box for the bus shelter's poster in the walkable town (28 Nov 2026, the developer: "Add an option in
+        // sandbox tuning for adding an image to this poster placeholder at bus stop"): TownConfig → Bus Stop Poster,
+        // shown by TownPosterView on Town_Walk/Poster_BusStop. Same rules as the kitchen's frame above.
+        void DrawPosterDrop(TownConfig config)
+        {
+            var so = new SerializedObject(config);
+            var picture = so.FindProperty("busStopPoster");
+            if (picture == null) return;
+            EditorGUILayout.Space(6);
+            EditorGUILayout.LabelField("Campus Bus Stop: the poster on the bus shelter", EditorStyles.boldLabel);
+            var box = GUILayoutUtility.GetRect(0f, 52f, GUILayout.ExpandWidth(true));
+            var current = picture.objectReferenceValue;
+            GUI.Box(box, current != null
+                ? $"Showing \"{current.name}\". Drop another image here to replace it."
+                : "Drop an image here (from the Project window, or a file from a Windows folder). Empty = the placeholder poster.",
+                EditorStyles.helpBox);
+            var evt = Event.current;
+            if ((evt.type == EventType.DragUpdated || evt.type == EventType.DragPerform) && box.Contains(evt.mousePosition))
+            {
+                var texture = DragAndDrop.objectReferences.OfType<Texture2D>().FirstOrDefault();
+                var file = texture == null ? DragAndDrop.paths.FirstOrDefault(IsImage) : null;
+                if (texture != null || file != null)
+                {
+                    DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                    if (evt.type == EventType.DragPerform)
+                    {
+                        DragAndDrop.AcceptDrag();
+                        if (texture == null) texture = ImportPhoto(file);
+                        if (texture != null) picture.objectReferenceValue = texture;
+                    }
+                    evt.Use();
+                }
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.PropertyField(picture);
+                if (GUILayout.Button("Clear", GUILayout.Width(60))) picture.objectReferenceValue = null;
+            }
+            EditorGUILayout.PropertyField(so.FindProperty("posterZoom"));
+            EditorGUILayout.PropertyField(so.FindProperty("posterOffset"));
             so.ApplyModifiedProperties();
         }
 

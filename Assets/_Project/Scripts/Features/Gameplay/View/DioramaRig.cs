@@ -85,6 +85,8 @@ namespace Recreo.Gameplay
 
         public RenderTexture Texture => texture;
         public RawImage View => view;
+        /// The camera that draws this diorama (the tutorial's practice room projects its door with it, D81).
+        public Camera Camera => dioramaCamera;
         public bool DrawsToScreen => drawsToScreen;
 
         void OnEnable()

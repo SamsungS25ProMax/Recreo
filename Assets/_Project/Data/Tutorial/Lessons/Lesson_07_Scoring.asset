@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcbf790ace30a3a42a591e94cfd4f4b1, type: 3}
+  m_Name: Lesson_07_Scoring
+  m_EditorClassIdentifier: Recreo::Recreo.Data.TutorialLesson
+  mechanic: 5
+  titleKey: tutorial.scoring.title
+  bodyKey: tutorial.scoring.body
+  retryKey: 
+  addBins: 
+  items: []
+  itemSeconds: 0
+  mystery: 0
+  offerToken: 0
+  chargeFreeze: 0
+  fillsBin: 0
+  fillBin: 0
+  opensDoor: 0
+  slowMissedFlight: 0
+  goal: 0
+  goalCount: 1
+  clearField: 0
+  maxTries: 3
+  pointer: 4
+  pointBin: 0

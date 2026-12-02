@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b759a283e98a97a4d928399074f277a6, type: 3}
+  m_Name: TutorialConfig
+  m_EditorClassIdentifier: Recreo::Recreo.Data.TutorialConfig
+  lessons:
+  - {fileID: 11400000, guid: ca0a71dc3e920a74e8a63823cf2e9510, type: 2}
+  - {fileID: 11400000, guid: 63e7bb15a601f1f4cb6e06e9027a9bb6, type: 2}
+  - {fileID: 11400000, guid: 2db0a1e56f607644ba0bbd8f15ab7bc4, type: 2}
+  - {fileID: 11400000, guid: d13f9859d322fba47988ab79eba9c7f2, type: 2}
+  - {fileID: 11400000, guid: 6d853f5c9c8985148815b129921bf283, type: 2}
+  - {fileID: 11400000, guid: c13e72939bffcba43a8c928148d67cc7, type: 2}
+  - {fileID: 11400000, guid: 90fde75ab05f6f9488d2cfd46d1811ee, type: 2}
+  - {fileID: 11400000, guid: ade4c5a9c55117f46adc705e0f1813fa, type: 2}
+  - {fileID: 11400000, guid: 9133dd0110a39a249802b7464aba4736, type: 2}
+  - {fileID: 11400000, guid: d8f20e925c71d6647b05f52589c05d21, type: 2}
+  - {fileID: 11400000, guid: d970ffb82d1bdb94a84a6e52da1ca707, type: 2}
+  - {fileID: 11400000, guid: be4c6fb88a6d5714f9dd30f9bea56909, type: 2}
+  hudLabelKey: tutorial.hud
+  settingKey: tutorial.setting
+  spawnDelaySeconds: 0.4
+  nextLessonDelaySeconds: 0.9
+  binArriveSeconds: 0.45
+  slowMotionScale: 0.35
+  tokenSeconds: 30
+  fullBinCapacity: 4
+  doorOpenSeconds: 1.1
+  doorOpenDegrees: 95

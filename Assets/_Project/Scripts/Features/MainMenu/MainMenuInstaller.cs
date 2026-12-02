@@ -4,6 +4,7 @@ using Recreo.Core;
 using Recreo.Data;
 using Recreo.Gameplay;
 using Recreo.Town;
+using Recreo.Tutorial;
 using UnityEngine;
 
 namespace Recreo.MainMenu
@@ -30,8 +31,9 @@ namespace Recreo.MainMenu
 
             Services.TryGet<JourneyRoute>(out var route);
             var hasTown = screens.Has(MenuScreen.Town) && (dioramas == null || dioramas.Dioramas);
+            Services.TryGet<ITutorialProgressStore>(out var tutorial);
             controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>(), screens,
-                route, hasTown);
+                route, hasTown, tutorial);
             ShowBins();
         }
 

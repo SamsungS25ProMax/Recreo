@@ -591,7 +591,10 @@ def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"
     coll = bpy.data.collections.new("ExportTmp")
     bpy.context.scene.collection.children.link(coll)
     copies = []
-    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+    # 30 Nov 2026: Tidy_* (the rubbish bits round the town spots: menu_clutter.export_tidy() writes them to their own
+    # FBX, Unity hides them with the spot's litter) and Ref_* (reference copies brought in only for clash checks) stay
+    # out of the town's model
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith(("Tidy_", "Ref_"))]:
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
         c = bpy.data.objects.new(o.name + "__x", me)
         c.matrix_world = o.matrix_world.copy()
@@ -600,7 +603,9 @@ def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"
     groups, moving = {}, []
     for o, c in copies:
         # Sway_ and Drift_ move, Spin_ turns (a fan), Photo_ is a picture panel with UVs: all stay their own objects
-        if o.name.startswith(("Sway_", "Drift_", "Spin_", "Photo_")):
+        # 1 Dec 2026 (the tutorial's practice room, D81): Hinge_ turns in Unity round its origin (the door), Mark_ is a
+        # part Unity measures (the doorway the tutorial's door button covers); both stay their own objects too
+        if o.name.startswith(("Sway_", "Drift_", "Spin_", "Photo_", "Hinge_", "Mark_")):
             moving.append((o, c))
         else:
             groups.setdefault(c.data.materials[0].name if c.data.materials else "DIO_Solid", []).append(c)
@@ -1218,19 +1223,25 @@ def car(name, loc=(0, 0, 0), rot=0.0, color='#c8453b'):
 
 
 def plastic_chair(name, loc=(0, 0, 0), rot=0.0, color='#d0402f'):
-    """A moulded plastic chair (kerusi plastik, under every khemah): a dished seat, a slatted backrest leaning back,
-    armrests, four splayed legs. 0.82 m tall; the back is at +y."""
-    p = [hull(name + '_Seat', (-0.23, 0.23, 0.22), (-0.24, 0.24, 0.23), 0.42, 0.46, color, bevel=0.03, soft=True)]
-    back = hull(name + '_Back', (-0.22, 0.22, 0.025), (-0.24, 0.24, 0.025), 0.0, 0.36, color, bevel=0.02, soft=True)
-    back.rotation_euler = (math.radians(-12), 0, 0)
-    back.location = (0, 0.21, 0.45)
-    p.append(back)
+    """A moulded plastic chair (kerusi plastik, under every khemah): a seat, a backrest leaning back, four splayed legs
+    and two armrests. 0.82 m tall; the back is at +y. Rebuilt on 28 Nov 2026 after the developer's screenshot of the
+    walkable town ("some asset is not connected and straight up floating"): the first version's legs and arms did not
+    meet its seat. Every part now runs into the seat or the backrest, and the legs stand on z = 0."""
+    sz = 0.44                                                  # the seat's middle
+    p = [box(name + '_Seat', (0.46, 0.44, 0.04), (0, 0, sz), color, bevel=0.015)]
+    # the backrest, tilted 10 degrees back about its bottom edge, its bottom sunk into the seat's back edge
+    tilt = math.radians(-10)
+    p.append(box(name + '_Back', (0.44, 0.035, 0.40), (0, 0.205, sz + 0.19), color, bevel=0.012, rot=(tilt, 0, 0)))
     for sx in (-1, 1):
-        p.append(tube(name + f'_Arm{sx}', [(sx * 0.235, -0.18, 0.46), (sx * 0.25, -0.17, 0.62), (sx * 0.25, 0.1, 0.65),
-                                           (sx * 0.24, 0.24, 0.64)], 0.022, color, smooth=True))
         for sy in (-1, 1):
-            p.append(limb(name + f'_Leg{sx}{sy}', (sx * 0.27, sy * 0.25, 0.0), (sx * 0.2, sy * 0.18, 0.44), 0.024, 0.03, color,
-                          verts=12))
+            p.append(limb(name + f'_Leg{sx}{sy}', (sx * 0.215, sy * 0.195, 0.0), (sx * 0.19, sy * 0.17, sz), 0.022,
+                          0.026, color, verts=12))
+        # the armrest: a post up from the seat's front corner, a rail back into the backrest, a ball at the bend
+        p.append(limb(name + f'_ArmPost{sx}', (sx * 0.205, -0.16, sz), (sx * 0.205, -0.16, sz + 0.19), 0.018, 0.018,
+                      color, verts=10))
+        p.append(limb(name + f'_ArmRail{sx}', (sx * 0.205, -0.16, sz + 0.19), (sx * 0.195, 0.2, sz + 0.19), 0.02,
+                      0.02, color, verts=10))
+        p.append(ball(name + f'_ArmBend{sx}', 0.021, (sx * 0.205, -0.16, sz + 0.19), color, segs=12))
     return assemble(p, name, loc, rot)
 
 

@@ -656,3 +656,92 @@ MonoBehaviour:
     value: Kembali
   - key: results.backToTown
     value: Ke Bandar
+  - key: tutorial.step
+    value: '{0} / {1}'
+  - key: tutorial.hud
+    value: Latihan
+  - key: tutorial.setting
+    value: Bilik Latihan
+  - key: tutorial.next
+    value: Seterusnya
+  - key: tutorial.skip
+    value: Langkau
+  - key: tutorial.door
+    value: Ke Bandar
+  - key: howto.tutorial
+    value: Main Tutorial
+  - key: achievement.tutorial_done.name
+    value: Sedia Mengasing
+  - key: achievement.tutorial_done.desc
+    value: Tamatkan tutorial dan keluar melalui pintu ke bandar.
+  - key: tutorial.drag.title
+    value: Seret ke tong
+  - key: tutorial.drag.body
+    value: Seret surat khabar ini ke dalam tong biru, Kertas.
+  - key: tutorial.name.title
+    value: Kenali barang
+  - key: tutorial.name.body
+    value: Tidak pasti barang apa? Halakan tetikus padanya (atau ketik) untuk melihat
+      namanya. Kemudian masukkan ke tong yang betul.
+  - key: tutorial.wrongBin.title
+    value: Cuba tong yang salah
+  - key: tutorial.wrongBin.body
+    value: Silap itu perkara biasa. Cuba letak botol kaca ini ke dalam tong Kertas
+      dan lihat apa yang berlaku.
+  - key: tutorial.wrongBin.retry
+    value: Kali ini, letak botol itu ke tong Kertas dahulu, dengan sengaja.
+  - key: tutorial.guide.title
+    value: Panduan membantu
+  - key: tutorial.guide.body
+    value: Panduan menerangkan tong yang betul, dan tong itu bercahaya hijau. Sekarang
+      masukkan botol ke tong Kaca.
+  - key: tutorial.outline.title
+    value: Garis masa
+  - key: tutorial.outline.body
+    value: 'Setiap barang ada garis masa yang semakin habis: hijau, kuning, oren,
+      merah. Jangan sentuh majalah ini. Apabila masanya habis, ia terbang ke tongnya:
+      ketik ia sebelum ia masuk untuk menyelamatkannya!'
+  - key: tutorial.outline.retry
+    value: 'Ia sudah masuk ke tong. Cuba lagi: biarkan masanya habis, kemudian ketik
+      ia semasa ia terbang.'
+  - key: tutorial.rescue.title
+    value: Diselamatkan!
+  - key: tutorial.rescue.body
+    value: Barang yang diselamatkan kembali untuk beberapa saat dan mendapat separuh
+      mata. Masukkan ia ke tong Kertas sekarang.
+  - key: tutorial.scoring.title
+    value: Mata
+  - key: tutorial.scoring.body
+    value: 'Betul pada cubaan pertama: +10. Cubaan kedua: +5. Selepas itu: +2. Dalam
+      tahap sebenar, masa yang berbaki memberi bonus, dan bintang datang daripada
+      isihan betul kali pertama. Mata latihan ini tidak disimpan.'
+  - key: tutorial.skill.title
+    value: Token kemahiran
+  - key: tutorial.skill.body
+    value: 'Token emas! Ketik ia untuk ujian kemahiran: tekan Space atau ketik apabila
+      penanda berada di zon hijau. Setiap kali kena, pengganda mata naik untuk 5
+      isihan seterusnya.'
+  - key: tutorial.freeze.title
+    value: Beku
+  - key: tutorial.freeze.body
+    value: 'Lima isihan betul kali pertama berturut-turut mengisi meter Beku. Ia
+      sudah penuh: tekan butang Beku (atau F) untuk menghentikan masa semua barang
+      seketika. Kemudian isih kedua-dua barang.'
+  - key: tutorial.freeze.retry
+    value: Tekan Beku sebelum masa barang habis, kemudian isih kedua-duanya.
+  - key: tutorial.mystery.title
+    value: Barang misteri
+  - key: tutorial.mystery.body
+    value: Barang misteri hanya menunjukkan bayangnya. Halakan atau angkat ia untuk
+      melihatnya. Isih betul pada cubaan pertama untuk mendapat bonus!
+  - key: tutorial.fullBin.title
+    value: Tong penuh
+  - key: tutorial.fullBin.body
+    value: Tong boleh penuh, dan tong yang penuh tidak menerima apa-apa lagi. Tekan
+      dan tahan tong Kertas untuk mengosongkannya, lulus satu pusingan ujian, kemudian
+      masukkan sampul surat.
+  - key: tutorial.finish.title
+    value: Anda sudah bersedia!
+  - key: tutorial.finish.body
+    value: 'Itu sahaja! Anda sudah tahu semua yang perlu. Keluar melalui pintu ke
+      bandar: setiap tempat di sana ialah satu tahap.'

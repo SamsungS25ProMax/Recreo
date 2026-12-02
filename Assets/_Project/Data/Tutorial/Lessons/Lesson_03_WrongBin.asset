@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcbf790ace30a3a42a591e94cfd4f4b1, type: 3}
+  m_Name: Lesson_03_WrongBin
+  m_EditorClassIdentifier: Recreo::Recreo.Data.TutorialLesson
+  mechanic: 2
+  titleKey: tutorial.wrongBin.title
+  bodyKey: tutorial.wrongBin.body
+  retryKey: tutorial.wrongBin.retry
+  addBins: 02000000
+  items:
+  - {fileID: 11400000, guid: 42bb1a5fcb076e647b8cab866247a583, type: 2}
+  itemSeconds: 0
+  mystery: 0
+  offerToken: 0
+  chargeFreeze: 0
+  fillsBin: 0
+  fillBin: 0
+  opensDoor: 0
+  slowMissedFlight: 0
+  goal: 2
+  goalCount: 1
+  clearField: 0
+  maxTries: 2
+  pointer: 3
+  pointBin: 0

@@ -6,6 +6,7 @@ using Recreo.Core;
 using Recreo.Leaderboard;
 using Recreo.Progress;
 using Recreo.RecyclingGuide;
+using Recreo.Tutorial;
 using UnityEngine;
 
 namespace Recreo.Settings
@@ -30,7 +31,9 @@ namespace Recreo.Settings
             var progress = new IResettableProgress[]
             {
                 Services.Get<IAchievementStore>(), Services.Get<IRecyclingGuideStore>(),
-                Services.Get<IChallengeBestStore>(), Services.Get<IPersonalBestStore>(), Services.Get<IPlayerProfileStore>()
+                Services.Get<IChallengeBestStore>(), Services.Get<IPersonalBestStore>(), Services.Get<IPlayerProfileStore>(),
+                // D81: after a reset the next Journey runs the tutorial again
+                Services.Get<ITutorialProgressStore>()
             };
             // The leaderboard is not in that list: Reset keeps it, and its own button clears it (D41).
             controller = new SettingsController(view, Services.Get<ILocalizationService>(), progress,

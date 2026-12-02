@@ -547,7 +547,8 @@ namespace Recreo.EditorTools
         static readonly Dictionary<string, string[]> SceneDioramas = new()
         {
             { "MainMenu", new[] { "Menu" } },
-            { "Gameplay", new[] { "Campus", "Kitchen", "GotongRoyong" } },
+            // D81 (1 Dec 2026): "Practice" is the tutorial's practice room (not a level: SceneryView's practiceDiorama)
+            { "Gameplay", new[] { "Campus", "Kitchen", "GotongRoyong", "Practice" } },
         };
 
         // D70: the menu scene holds the five menu screens (MenuScreen) over one town. The Blender camera that marks each
@@ -741,12 +742,20 @@ namespace Recreo.EditorTools
                 if (i > 0) rigObject.SetActive(false);
             }
 
-            // Gameplay: SceneryView gets the rigs by level (element 0 = Level 1).
+            // Gameplay: SceneryView gets the rigs by level (element 0 = Level 1), and the tutorial's practice room apart.
             var scenery = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SceneryView>(true)).FirstOrDefault();
             if (scenery != null && scene.name == "Gameplay")
             {
                 var scenerySo = new SerializedObject(scenery);
-                SetArray(scenerySo.FindProperty("levelDioramas"), rigs.Cast<Object>().ToArray());
+                var levelRigs = new List<Object>();
+                DioramaRig practice = null;
+                for (var r = 0; r < rigs.Count; r++)
+                {
+                    if (names[r] == "Practice") practice = rigs[r];
+                    else levelRigs.Add(rigs[r]);
+                }
+                SetArray(scenerySo.FindProperty("levelDioramas"), levelRigs.ToArray());
+                scenerySo.FindProperty("practiceDiorama").objectReferenceValue = practice;
                 scenerySo.ApplyModifiedPropertiesWithoutUndo();
             }
 

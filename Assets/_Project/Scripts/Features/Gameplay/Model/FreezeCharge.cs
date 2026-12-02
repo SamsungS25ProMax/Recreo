@@ -53,6 +53,15 @@ namespace Recreo.Gameplay
             return true;
         }
 
+        /// Gives a ready charge at once (the tutorial's Freeze lesson, D81), up to the limit. Returns true when it added one.
+        public bool Grant()
+        {
+            if (Off || Charges >= maxCharges) return false;
+            Charges++;
+            Run = 0;
+            return true;
+        }
+
         /// Uses a charge, unless there is none or a freeze is already running. Returns true when it started.
         public bool Use()
         {

@@ -528,7 +528,8 @@ namespace Recreo.Tests
             var yaml = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
             var rigScript = AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets("t:MonoScript DioramaRig")
                 .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/DioramaRig.cs")));
-            Assert.AreEqual(3, Regex.Matches(yaml, rigScript).Count, "Gameplay needs one DioramaRig per level.");
+            // one per level, plus the tutorial's practice room (D81, SceneryView.practiceDiorama)
+            Assert.AreEqual(4, Regex.Matches(yaml, rigScript).Count, "Gameplay needs one DioramaRig per level and the practice room's.");
             var list = Regex.Match(yaml, @"levelDioramas:\s*\n((?:\s*- \{fileID: \d+\}\s*\n)+)");
             Assert.IsTrue(list.Success, "SceneryView.levelDioramas is empty.");
             Assert.AreEqual(3, Regex.Matches(list.Groups[1].Value, @"fileID: [1-9]\d*").Count,
@@ -831,6 +832,68 @@ namespace Recreo.Tests
             foreach (var scene in EditorBuildSettings.scenes)
                 StringAssert.DoesNotContain(light2DScriptGuid, File.ReadAllText(scene.path),
                     $"{scene.path} still has a Light2D (a 2D Renderer light; remove it).");
+        }
+
+        // ---------------------------------------------------------------- the tutorial (D81)
+
+        const string TutorialConfigPath = "Assets/_Project/Data/Tutorial/TutorialConfig.asset";
+
+        static string TutorialScriptGuid(string script) =>
+            AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets(script + " t:MonoScript")
+                .Select(AssetDatabase.GUIDToAssetPath).First(p => Path.GetFileNameWithoutExtension(p) == script));
+
+        /// Every mechanic has a lesson (a new mechanic needs its lesson: the developer's rule, 14 Nov 2026), and every
+        /// lesson's bubble text is in both languages.
+        [Test]
+        public void Tutorial_EveryMechanicHasALessonWithItsTextInBothLanguages()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            Assert.IsNotNull(config, "TutorialConfig is missing (Recreo → Tools → Tutorial → Build tutorial).");
+            Assert.That(config.Lessons, Has.None.Null, "TutorialConfig lists an empty lesson slot.");
+            foreach (TutorialMechanic mechanic in Enum.GetValues(typeof(TutorialMechanic)))
+                Assert.That(config.Lessons.Any(l => l.Mechanic == mechanic), $"No tutorial lesson teaches {mechanic}.");
+            foreach (var lesson in config.Lessons)
+            {
+                AssertKeyInBothTables(lesson.TitleKey);
+                AssertKeyInBothTables(lesson.BodyKey);
+                if (!string.IsNullOrEmpty(lesson.RetryKey)) AssertKeyInBothTables(lesson.RetryKey);
+            }
+            foreach (var key in new[] { TextKeys.TutorialStep, TextKeys.TutorialHud, TextKeys.TutorialSetting, TextKeys.TutorialNext,
+                         TextKeys.TutorialSkip, TextKeys.TutorialDoor, TextKeys.HowToTutorial })
+                AssertKeyInBothTables(key);
+            Assert.That(config.Lessons.Last().Goal, Is.EqualTo(TutorialGoal.Door), "The tutorial ends at the door to the town.");
+        }
+
+        /// A lesson's items can only be sorted into bins that have already arrived.
+        [Test]
+        public void Tutorial_EachLessonsItemsHaveTheirBinByThen()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            Assert.IsNotNull(config);
+            var bins = new HashSet<WasteCategory>();
+            foreach (var lesson in config.Lessons)
+            {
+                foreach (var bin in lesson.AddBins) bins.Add(bin);
+                foreach (var item in lesson.Items)
+                {
+                    Assert.IsNotNull(item, $"{lesson.name} has an empty item slot.");
+                    Assert.That(bins, Does.Contain(item.Category), $"{lesson.name}: {item.Id} needs the {item.Category} bin, which hasn't arrived yet.");
+                }
+                if (lesson.FillsBin) Assert.That(bins, Does.Contain(lesson.FillBin), $"{lesson.name} fills a bin that isn't there.");
+            }
+        }
+
+        /// The tutorial's pieces are saved in the scenes (editor-first): the overlay, the practice room's door and the bins'
+        /// row in Gameplay, and the replay button in How to Play.
+        [Test]
+        public void Tutorial_ScenesHoldItsSavedPieces()
+        {
+            var gameplay = File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity");
+            foreach (var script in new[] { "TutorialOverlayView", "PracticeRoomView", "BinRowMotion" })
+                StringAssert.Contains(TutorialScriptGuid(script), gameplay, $"Gameplay has no {script} (Recreo → Tools → Tutorial → Build tutorial).");
+            StringAssert.Contains("Diorama_Practice", gameplay, "Gameplay has no practice room rig.");
+            var howTo = File.ReadAllText("Assets/_Project/Scenes/HowToPlay.unity");
+            StringAssert.Contains("TutorialButton", howTo, "How to Play has no tutorial button (Recreo → Tools → Tutorial → Add tutorial button).");
         }
     }
 }

@@ -204,6 +204,10 @@ namespace Recreo.Gameplay
             guideItem = null;
         }
 
+        /// The card showing item on screen, or null (the tutorial's hand points at it, D81).
+        public RectTransform ViewOf(FieldItem item) =>
+            item != null && views.TryGetValue(item, out var view) && view != null ? (RectTransform)view.transform : null;
+
         /// A free place on the field, away from the items on screen (and from extra, e.g. the token itself), for the
         /// skill check token (D56). Same rules as a new item's place.
         public Vector2 FreeSpot(params Vector2[] extra)

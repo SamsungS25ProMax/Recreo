@@ -650,3 +650,90 @@ MonoBehaviour:
     value: Back
   - key: results.backToTown
     value: To Town
+  - key: tutorial.step
+    value: '{0} / {1}'
+  - key: tutorial.hud
+    value: Practice
+  - key: tutorial.setting
+    value: Practice Room
+  - key: tutorial.next
+    value: Next
+  - key: tutorial.skip
+    value: Skip
+  - key: tutorial.door
+    value: To Town
+  - key: howto.tutorial
+    value: Play the Tutorial
+  - key: achievement.tutorial_done.name
+    value: Ready to Sort
+  - key: achievement.tutorial_done.desc
+    value: Finish the tutorial and walk through the door to the town.
+  - key: tutorial.drag.title
+    value: Drag it in
+  - key: tutorial.drag.body
+    value: Drag this newspaper into the blue Paper bin.
+  - key: tutorial.name.title
+    value: Know the item
+  - key: tutorial.name.body
+    value: Not sure what something is? Point at it (or tap it) to see its name. Then
+      put it in the right bin.
+  - key: tutorial.wrongBin.title
+    value: Try a wrong bin
+  - key: tutorial.wrongBin.body
+    value: Mistakes happen. Try putting this glass bottle in the Paper bin and see
+      what happens.
+  - key: tutorial.wrongBin.retry
+    value: This time, drop the bottle in the Paper bin first, on purpose.
+  - key: tutorial.guide.title
+    value: The guide helps
+  - key: tutorial.guide.body
+    value: The guide explains where it really goes, and that bin glows green. Now
+      put the bottle in the Glass bin.
+  - key: tutorial.outline.title
+    value: The timer outline
+  - key: tutorial.outline.body
+    value: 'Every item has a timer outline that runs down: green, yellow, orange,
+      red. Don''t touch this magazine. When it runs out it flies to its bin: tap
+      it before it lands to rescue it!'
+  - key: tutorial.outline.retry
+    value: 'It landed. Try again: let it run out, then tap it while it flies.'
+  - key: tutorial.rescue.title
+    value: Rescued!
+  - key: tutorial.rescue.body
+    value: A rescued item comes back for a few seconds and earns half the points.
+      Put it in the Paper bin now.
+  - key: tutorial.scoring.title
+    value: Points
+  - key: tutorial.scoring.body
+    value: 'Right first time: +10. Second try: +5. After that: +2. In a real level,
+      time left over gives a bonus, and stars come from first-try sorts. Practice
+      points here aren''t saved.'
+  - key: tutorial.skill.title
+    value: Skill token
+  - key: tutorial.skill.body
+    value: 'A gold token! Tap it for a skill check: press Space or tap when the marker
+      is in the green zone. Each hit raises your points multiplier for the next 5
+      sorts.'
+  - key: tutorial.freeze.title
+    value: Freeze
+  - key: tutorial.freeze.body
+    value: 'Five first-try sorts in a row fill the Freeze meter. It''s full now:
+      press Freeze (or F) to stop every item''s timer for a moment. Then sort both
+      items.'
+  - key: tutorial.freeze.retry
+    value: Press Freeze before the items run out, then sort both.
+  - key: tutorial.mystery.title
+    value: Mystery item
+  - key: tutorial.mystery.body
+    value: A mystery item shows only its shadow. Point at it or pick it up to reveal
+      it. Sort it right first time for a bonus!
+  - key: tutorial.fullBin.title
+    value: A full bin
+  - key: tutorial.fullBin.body
+    value: Bins fill up, and a full bin takes nothing more. Press and hold the Paper
+      bin to empty it, pass one skill check round, then put the envelope in.
+  - key: tutorial.finish.title
+    value: You're ready!
+  - key: tutorial.finish.body
+    value: 'That''s everything! You know all you need. Walk through the door to the
+      town: each spot there is a level.'

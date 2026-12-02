@@ -380,6 +380,129 @@ namespace Recreo.EditorTools
             return string.Join("; ", report);
         }
 
+        [MenuItem("Recreo/Tools/UI kit/Cardboard Freeze buttons (Gameplay, Challenge)")]
+        static void CardboardFreezeMenu() => Debug.Log("Freeze buttons: " + CardboardFreezeButtons());
+
+        /// The Freeze button in the cardboard kit (1 Dec 2026, the developer: the round blue button "look ugly and doesn't
+        /// fit the game art style"; designed in Figma beside direction V, frame "Tutorial cursor & Freeze (D81, 1 Dec
+        /// 2026)"): the same kraft card as the Pause button (Px_Card, Tiled), the icy liquid rising inside its dashed cut
+        /// line (Liquid: Px_FreezeTank, the cut line's rounded square, with M_LiquidFill), a thin ink snowflake
+        /// (Px_IconSnowflakeLine, tinted ink: faint while charging, full when ready), the countdown in ink, and a
+        /// rounded-square glow when ready (Px_FreezeGlow). Colours: PlayFieldConfig → Freeze liquid, surface and ready
+        /// glow, and HudView → Freeze charging/ready icon colours. Replaces UiKitTool's "Round Freeze buttons" (D68).
+        /// Safe to run again; saves both scenes and the config.
+        public static string CardboardFreezeButtons()
+        {
+            if (EditorSceneManager.GetSceneManagerSetup().Any(s => EditorSceneManager.GetSceneByPath(s.path).isDirty))
+                return "the open scene has unsaved changes: save it first";
+            var card = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Card.png");
+            var tank = SpriteAt(UiKitTool.UiFolder + "Px_FreezeTank.png");
+            var snow = SpriteAt(UiKitTool.UiFolder + "Px_IconSnowflakeLine.png");
+            var glow = SpriteAt(UiKitTool.UiFolder + "Px_FreezeGlow.png");
+            if (card == null || tank == null || snow == null || glow == null)
+                return "missing sprite: Px_Card, Px_FreezeTank, Px_IconSnowflakeLine or Px_FreezeGlow";
+
+            // The liquid and glow colours (Figma: liquid #8CC4EE to #5E9FD8, surface #DDF1FF)
+            var config = AssetDatabase.LoadAssetAtPath<Data.PlayFieldConfig>("Assets/_Project/Data/Config/PlayFieldConfig.asset");
+            if (config != null)
+            {
+                var cso = new SerializedObject(config);
+                cso.FindProperty("freezeLiquidColor").colorValue = new Color32(0x78, 0xB4, 0xE6, 0xF5);
+                cso.FindProperty("freezeSurfaceColor").colorValue = new Color32(0xDD, 0xF1, 0xFF, 0xFF);
+                cso.FindProperty("freezeReadyGlowColor").colorValue = new Color32(0x7C, 0xC8, 0xFF, 0xE6);
+                cso.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(config);
+            }
+
+            var openScene = EditorSceneManager.GetActiveScene().path;
+            var report = new List<string>();
+            foreach (var path in new[] { "Assets/_Project/Scenes/Gameplay.unity", "Assets/_Project/Scenes/Challenge.unity" })
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var hud = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Gameplay.HudView>(true)).FirstOrDefault();
+                if (hud == null) { report.Add(scene.name + ": no HudView"); continue; }
+                var so = new SerializedObject(hud);
+                var button = so.FindProperty("freezeButton")?.objectReferenceValue as Button;
+                var liquid = so.FindProperty("freezeLiquid")?.objectReferenceValue as Image;
+                var glowImage = so.FindProperty("freezeGlow")?.objectReferenceValue as Image;
+                var label = so.FindProperty("freezeLabel")?.objectReferenceValue as TMP_Text;
+                var iconGo = so.FindProperty("freezeIcon")?.objectReferenceValue as GameObject;
+                var pause = so.FindProperty("pauseButton")?.objectReferenceValue as Button;
+                if (button == null || liquid == null) { report.Add(scene.name + ": no Freeze button or liquid"); continue; }
+
+                // the card: as the Pause button (Px_Card, Tiled, white, same size)
+                var baseImage = button.GetComponent<Image>();
+                baseImage.sprite = card; baseImage.type = Image.Type.Tiled; baseImage.pixelsPerUnitMultiplier = 1f;
+                baseImage.color = Color.white; baseImage.fillCenter = true;
+                var rect = (RectTransform)button.transform;
+                if (pause != null) rect.sizeDelta = ((RectTransform)pause.transform).sizeDelta;
+                EditorUtility.SetDirty(baseImage); EditorUtility.SetDirty(rect);
+
+                // the liquid inside the dashed cut line, which sits 7 of 112 px in on each side
+                var inset = rect.sizeDelta.x * 7f / 112f;
+                liquid.sprite = tank; liquid.type = Image.Type.Simple; liquid.preserveAspect = false;
+                var lr = liquid.rectTransform;
+                lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.pivot = new Vector2(0.5f, 0.5f);
+                lr.offsetMin = new Vector2(inset, inset); lr.offsetMax = new Vector2(-inset, -inset);
+                EditorUtility.SetDirty(liquid); EditorUtility.SetDirty(lr);
+
+                // the snowflake: a thin ink line icon, placed like the Pause icon
+                var icon = iconGo != null ? iconGo.GetComponent<Image>() : null;
+                if (icon != null)
+                {
+                    icon.sprite = snow; icon.preserveAspect = true;
+                    var ir = icon.rectTransform;
+                    Image pauseIcon = null;
+                    if (pause != null)
+                        foreach (var img in pause.GetComponentsInChildren<Image>(true))
+                            if (img.gameObject != pause.gameObject) { pauseIcon = img; break; }
+                    if (pauseIcon != null)
+                    {
+                        var pr = pauseIcon.rectTransform;
+                        ir.anchorMin = pr.anchorMin; ir.anchorMax = pr.anchorMax; ir.offsetMin = pr.offsetMin; ir.offsetMax = pr.offsetMax;
+                    }
+                    icon.color = new Color32(0x2A, 0x1D, 0x11, 0xFF);
+                    EditorUtility.SetDirty(icon); EditorUtility.SetDirty(ir);
+                }
+                so.FindProperty("freezeChargingIcon").colorValue = new Color32(0x2A, 0x1D, 0x11, 0x8C);
+                so.FindProperty("freezeReadyIcon").colorValue = new Color32(0x2A, 0x1D, 0x11, 0xFF);
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                if (label != null) { label.color = new Color32(0x2A, 0x1D, 0x11, 0xFF); EditorUtility.SetDirty(label); }
+
+                // the ready glow: a soft rounded square round the card (Px_FreezeGlow holds the card's 124 of 176 px)
+                if (glowImage != null)
+                {
+                    glowImage.sprite = glow; glowImage.preserveAspect = true;
+                    var gr = glowImage.rectTransform;
+                    gr.sizeDelta = rect.sizeDelta * (176f / 112f);
+                    gr.anchoredPosition = rect.anchoredPosition;
+                    EditorUtility.SetDirty(glowImage); EditorUtility.SetDirty(gr);
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                report.Add($"{scene.name}: card {rect.sizeDelta.x:F0}, liquid inset {inset:F1}, icon {(icon != null ? "ink" : "missing")}, glow {(glowImage != null ? "yes" : "none")}");
+            }
+            AssetDatabase.SaveAssets();
+            if (!string.IsNullOrEmpty(openScene)) EditorSceneManager.OpenScene(openScene, OpenSceneMode.Single);
+            return string.Join("; ", report);
+        }
+
+        // A PNG made into a single, uncompressed-alpha UI sprite (the Figma exports arrive as Default textures).
+        static Sprite SpriteAt(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
+                (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single))
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+        }
+
         /// Cream on the dark boards (green, blue, red, ink), ink on the light ones (kraft, paper, gold).
         static Color32 LabelColour(Image board, Kit kit)
         {

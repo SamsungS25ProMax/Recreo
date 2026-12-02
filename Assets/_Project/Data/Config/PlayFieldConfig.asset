@@ -63,10 +63,10 @@ MonoBehaviour:
   freezeMaxCharges: 1
   freezeSeconds: 3
   freezeColor: {r: 0.55, g: 0.85, b: 1, a: 1}
-  freezeLiquidColor: {r: 0.45, g: 0.78, b: 1, a: 0.95}
-  freezeSurfaceColor: {r: 0.92, g: 0.98, b: 1, a: 1}
+  freezeLiquidColor: {r: 0.47058824, g: 0.7058824, b: 0.9019608, a: 0.9607843}
+  freezeSurfaceColor: {r: 0.8666667, g: 0.94509804, b: 1, a: 1}
   freezeWaveHeight: 0.025
-  freezeReadyGlowColor: {r: 0.55, g: 0.9, b: 1, a: 0.9}
+  freezeReadyGlowColor: {r: 0.4862745, g: 0.78431374, b: 1, a: 0.9019608}
   wrongGlowColor: {r: 0.95, g: 0.22, b: 0.18, a: 1}
   hintGlowColor: {r: 0.28, g: 0.86, b: 0.46, a: 1}
   glowSpread: 16

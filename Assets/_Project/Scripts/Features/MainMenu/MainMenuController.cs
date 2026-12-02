@@ -3,6 +3,7 @@ using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 using Recreo.Town;
+using Recreo.Tutorial;
 using UnityEngine;
 
 namespace Recreo.MainMenu
@@ -14,10 +15,12 @@ namespace Recreo.MainMenu
         readonly IMenuScreens screens; // D70: the four icon screens are panels of this scene
         readonly JourneyRoute route;   // 28 Nov 2026: Journey goes through the walkable town
         readonly bool hasTown;
+        readonly ITutorialProgressStore tutorial; // D81: the first Journey runs the tutorial
 
         public MainMenuController(MainMenuView view, ISceneLoader scenes, ILocalizationService text, IMenuScreens screens,
-            JourneyRoute route = null, bool hasTown = false)
+            JourneyRoute route = null, bool hasTown = false, ITutorialProgressStore tutorial = null)
         {
+            this.tutorial = tutorial;
             this.view = view;
             this.scenes = scenes;
             this.screens = screens;
@@ -52,10 +55,17 @@ namespace Recreo.MainMenu
         void OnPlayClicked() => view.ShowModeChoice(true);
         void OnModeCloseClicked() => view.ShowModeChoice(false);
         // Journey opens the walkable town (28 Nov 2026), where each spot leads into a level. Without the town (dioramas
-        // switched off in the Sandbox) it starts Level 1 as before.
+        // switched off in the Sandbox) it starts Level 1 as before. The very first Journey opens the tutorial (D81).
         void OnJourneyClicked()
         {
             view.ShowModeChoice(false);
+            // D81: the first Journey on this device opens the tutorial (the practice room); its door leads to the town.
+            if (tutorial != null && !tutorial.Seen && route != null)
+            {
+                route.EnterTutorial(false);
+                scenes.Load(SceneNames.Gameplay);
+                return;
+            }
             if (hasTown) screens.Show(MenuScreen.Town);
             else
             {

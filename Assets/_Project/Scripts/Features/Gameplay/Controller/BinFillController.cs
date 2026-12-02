@@ -80,6 +80,18 @@ namespace Recreo.Gameplay
             if (nowFull) EventBus<BinFilled>.Publish(new BinFilled(category));
         }
 
+        /// The tutorial's full-bin lesson (D81): this bin becomes full at once (capacity items in it), the others keep
+        /// theirs. After it is emptied it holds capacity items again.
+        public void FillUp(WasteCategory category, int capacity)
+        {
+            if (!fills.TryGetValue(category, out var fill)) fills[category] = fill = new BinFill(capacity);
+            else fill.Reset(capacity);
+            for (var i = 0; i < capacity; i++) fill.Add();
+            var bin = Find(category);
+            if (bin != null) Show(bin, fill);
+            if (fill.IsFull) EventBus<BinFilled>.Publish(new BinFilled(category));
+        }
+
         /// Real time, every frame: the emptying check's needle, then its result.
         public void TickUnscaled(float deltaSeconds)
         {

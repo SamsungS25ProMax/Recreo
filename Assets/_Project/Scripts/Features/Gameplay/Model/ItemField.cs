@@ -40,6 +40,9 @@ namespace Recreo.Gameplay
         public bool IsStopped { get; private set; }
         /// While true (the Freeze power-up, D53), no item's countdown moves; new items still appear.
         public bool Frozen { get; set; }
+        /// True for the tutorial (D81): when takeNext returns null the field keeps asking (items come lesson by lesson)
+        /// instead of treating the source as empty. False (the levels and Challenge): null means no more items.
+        public bool WaitsForMore { get; set; }
 
         public void Tick(float deltaSeconds)
         {
@@ -65,7 +68,8 @@ namespace Recreo.Gameplay
             var data = takeNext();
             if (data == null)
             {
-                SourceEmpty = true;
+                // The tutorial (D81) hands out items lesson by lesson: "nothing yet" isn't "no more".
+                if (!WaitsForMore) SourceEmpty = true;
                 return;
             }
 

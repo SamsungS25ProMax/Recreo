@@ -42,6 +42,11 @@ PROFILES = {
                       stains=('#8a7658',), stain_amt=0.25, stain_scale=0.035, specks=0.2, cuts=0.014),
     'paper':     dict(grime='#8e8676', grime_amt=0.4, ground=0.02, dust='#d6cfbf', dust_amt=0.15, wear=None,
                       stains=('#b59a6a', '#9c9282'), stain_amt=0.45, stain_scale=0.03, specks=0.3, cuts=0.0),
+    # 30 Nov 2026 (Iteration 57): the hedge planters and bollards on the verge; soil splashed up the foot, rain streaks,
+    # pale worn arrises
+    'concrete':  dict(grime='#6b5f4e', grime_amt=0.5, ground=0.07, dust='#e2ddd2', dust_amt=0.12, wear='#ebe6dc',
+                      wear_amt=0.3, stains=('#9a917f', '#8a8574'), stain_amt=0.35, stain_scale=0.16, specks=0.18,
+                      cuts=0.3),
 }
 
 

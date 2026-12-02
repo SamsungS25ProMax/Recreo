@@ -561,6 +561,22 @@ only the part inside the rectangle is drawn. In code, the Editor reads and write
 
 ---
 
+**Lessons as data (D81, §5.30).** Instead of writing each tutorial step in code, each step is a ScriptableObject asset
+(`TutorialLesson`) that only *describes* the step: its text keys, its items, what it sets up and what ends it. One
+controller reads the list and plays any lesson the same way. Adding a step is then mostly adding an asset, and the
+designer can reorder or retune lessons in the Inspector.
+
+**A tween library (PrimeTween, D81).** A *tween* moves a value (a position, a scale) from A to B over time with an
+easing curve. PrimeTween does it without coroutines or per-object components: `Tween.UIAnchoredPosition(rect, target,
+seconds, Ease.OutBack)` returns a handle you can stop or complete; a `Sequence` chains delays and callbacks. It runs on
+game time unless told otherwise, so pausing (timeScale 0) pauses it too.
+
+**Time.timeScale for slow motion (D81).** `Time.timeScale` multiplies game time: 1 is normal, 0 is paused, 0.35 is
+slow motion. Everything ticked with `Time.deltaTime` (items, flights, the field) slows down; anything on unscaled time
+(the menus, the hand) doesn't. Whoever changes it must put it back (the tutorial does when the rescue ends).
+
+**Added with the tutorial (D81, 1 Dec 2026, §5.30):** lessons as data, a tween library, `Time.timeScale` for slow motion.
+
 **Added with the item picture fix (23 Nov 2026, §7.2):** Sprite Mode and the sprite rectangle.
 
 **Added with the cardboard UI (D72, 23 Nov 2026, §10.11):** sibling order (draw order in a canvas), TMP font style
@@ -645,6 +661,13 @@ has its own list of listeners. All lists are emptied when Play starts.
 | `FreezeCharged`, `FreezeUsed` | `FreezeController`: a Freeze was earned; one was used (D53) | `GameAudio` | — |
 | `ItemRescued` | `SortingController`, `ChallengeController`, when a missed item is tapped back (D54) | `GameAudio` | — |
 | `BinFilled`, `BinEmptied` | `BinFillController`: a bin became full; a full bin was emptied by a hit (D64) | `GameAudio` | the bin's category |
+| `TutorialLessonStarted` | `TutorialController.StartLesson` (D81) | — (for sounds and tests later) | lesson index |
+| `TutorialCompleted` | `TutorialController`, when the player taps the open door (D81) | `AchievementTracker` (`tutorial_done`) | — |
+
+**The tutorial (D81)** publishes `ItemSorted` and `ItemMissed` too (from `TutorialController`), with **`Practice =
+true`**: `GameAudio` plays their sounds; `AchievementTracker` and `RecyclingGuideTracker` ignore them. It publishes no
+`PlayStarted` or `LevelCompleted`. `MysteryItemAppeared`, `ItemRescued`, `FreezeCharged`/`FreezeUsed`,
+`SkillTokenAppeared` and `BinFilled`/`BinEmptied` come from the same controllers as in a level (section 5.30).
 
 End Game (D49) adds no message either: the pause controller raises a C# event that the installer connects to the
 level flow or the Challenge controller (section 5.19), and the ended level's `LevelCompleted` carries `EndedEarly`.
@@ -1498,6 +1521,68 @@ Claude added the new parts through the Blender MCP on top of the developer's v2 
   title text (the game hid it anyway).
 - **After a bin FBX changes:** Recreo → Tools → *Rebuild main menu bin rigs* (MainMenu open) and *Rebuild play field bin
   rigs* (Gameplay, then Challenge), and *Render bin still pictures*.
+
+**Bins v4: the lid from the developer's photos, baked grime, detailed full bins, Figma labels (28 Nov 2026, Iteration
+53, D79).** Built in Blender by Claude (`BlenderSource/Recreo3DAssets/recreo_bins_v4.blend`, `Scripts/build_bins_v4.py`;
+v3 untouched). Same object names, hinge and pivot as v3, so nothing in the game's code changed.
+
+- **Lid.** In the body's colour, like two photos of Malaysian wheelie bins:
+  - a plate with a chamfered top edge;
+  - a deep skirt with a step near its bottom, rising at the back so it clears the hinge;
+  - a raised panel, a finger tab at the front, and two carry loops at the back (`<NAME>_V4_LidLoopL/R`).
+
+  `<NAME>_Lid`, `_LidTop` and `_LidGrip` stay children of `<NAME>_LidHinge`.
+- **Grime** (Dirty and Full only).
+  - **What it is:** a picture, `BinGrime_<NAME>.png` (1024²), on material `Bin_<NAME>_Grime`, which has a white base
+    colour times the picture. It covers the body, the lid and the loops, unwrapped together.
+  - **How it was made:** baked with Cycles from a procedural stack, the blender-texturing skill's method of one
+    physical cause per layer, times noise:
+    - runs of dirt from under the rim, each its own length;
+    - a darker, uneven tide line at the base, with small splashes;
+    - pale scuffs low down, old stains, grime in corners (ambient occlusion);
+    - a dirtier inside and a fine dust film on what faces up.
+  - **Colours:** darker or paler shades of the body's own colour, so it reads as weathered plastic.
+  - **Why a picture:** the game's toon shaders read a picture, not vertex colours.
+- **Full bins.**
+  - The lid rests **30°** open (v3: 20°, and the rubbish showed through it).
+  - A black liner is folded over the front rim and the front of the sides. It stops short of the back, where the lid's
+    skirt comes down.
+  - Detailed rubbish from the town's litter builders, built with fewer sides so it isn't decimated into shards:
+    - Paper: crumpled paper, sheets, two open boxes, a bundle.
+    - Plastic & Metal: cans, PET bottles, carrier bags.
+    - Glass: glass bottles and jars.
+    - General Waste: three bin bags, food boxes, carriers, paper, cans.
+  - Each piece settles into the lowest of several spots on the heap (rays from its lowest points), stays inside the
+    walls below the rim, and is pushed under the lid's underside.
+  - All the rubbish is one object, `<NAME>_Full_Rubbish`, on one material, `Bin_Rubbish`. Each face's UVs point at its
+    colour in `BinRubbish_Palette.png` (16 × 16 colours of 8 px; Point filter, no mipmaps, so colours don't bleed).
+  - 11–27k triangles of rubbish per bin.
+- **Label.**
+  - **Design:** in Figma, file "Recreo - Bin labels v4" (https://www.figma.com/design/lERjqaZc2Sv4TrHQfMFYsl),
+    components `BinLabel/PAPER`, `/PLASTIC_METAL`, `/GLASS`, `/GENERAL`, built from `Scripts/bin_label_svgs.py`. Each
+    has:
+    - a white card in the bin's deep colour;
+    - a band with a white recycling symbol (General Waste: a wheelie bin);
+    - a big pictogram, and three chips showing what goes in.
+
+    No words, so it suits both languages.
+  - **Export:** to `BinLabel_<NAME>.png` (640 × 880, the panel's own shape), next to the FBX.
+  - **On the model:** `<NAME>_Logo` now covers the whole label panel, and the panel (`Bin_<NAME>_Label`) takes the deep
+    colour.
+  - **To change a label:** edit its component in Figma, export it over the PNG (flatten it onto the deep colour), and
+    export the bins again.
+- **The menu town's four bins** are rebuilt from the clean FBX by `BlenderSource/Dioramas/menu_bins_from_fbx.py`. The
+  label is copied into a 24 × 33 grid of vertex colours, because the menu town has no textures.
+- **Unity.**
+  - Files: the 12 FBX plus `BinGrime_*`, `BinLabel_*` and `BinRubbish_Palette` in `Art/Models/Bins/`. The FBX find
+    them by name (path mode Strip).
+  - Archived: `BinLogo_<NAME>.png` and the black-lid FBX (an earlier attempt the same day) in
+    `Archive/2026-11-28_bins_black_lids/`. The v3 originals are in `Archive/2026-11-28_bins_before_black_lids/`.
+  - Rebuilt with the commands above: the rigs and the stills.
+  - In play the D67 sticker still hides the model's label (`BinView.ApplyLogoLayout`). The new label shows on the
+    main menu's bins, in the stills and in the town.
+- **Status:** ⚠️ Not seen in Play (a full bin with its lid at 30°, the grime in a level). Seen in Blender and in the still
+  pictures.
 
 **The logo sticker in play (D67, 13 Nov 2026).** The developer tested Levels 1–3 and could not judge the logos: the
 white name tag lay over them. They asked: "Make the logo big enough and clear enough for player to recognize what bin
@@ -2495,6 +2580,16 @@ needs `M_UiShadowed`.
 
 ### 5.26 Freeze liquid meter (D62, 4 Nov 2026)
 
+**The cardboard look (Iteration 60, 1 Dec 2026).** The developer found the round blue button "ugly" and out of the
+art style, so it is now **the kit's kraft card, like the Pause button** (designed in Figma beside direction V): `FreezeButton`
+uses `Px_Card` (Tiled, 110 px), `Liquid` uses `Px_FreezeTank` (the dashed cut line's rounded square, inset 6.9 px; the
+same `M_LiquidFill`, so the meter rises inside the cut line), `Icon` is the thin ink snowflake `Px_IconSnowflakeLine`
+(`HudView` → Freeze Charging Icon ink at 55 %, Freeze Ready Icon full ink), the countdown is ink, and `FreezeGlow` is a
+soft rounded square (`Px_FreezeGlow`). Colours in `PlayFieldConfig`: Freeze Liquid `#78B4E6`, Surface `#DDF1FF`, Ready
+Glow `#7CC8FF`. Made by Recreo → Tools → UI kit → **Cardboard Freeze buttons (Gameplay, Challenge)** (safe to run again;
+it replaces the old "Round Freeze buttons"). ✅ Ready state seen in Play (the tutorial's lesson 9); ⚠️ charging and
+running, and Challenge's HUD, not yet seen.
+
 **Purpose.** The developer wanted the Freeze button round, filling "like a meter" and glowing when ready, instead of a
 ring filling around it. The rule doesn't change (section 5.22: 5 first-try sorts in a row); only the look does (ARCS
 **Confidence**, personal control: the player sees how close the power-up is).
@@ -3070,6 +3165,142 @@ its fan: Refresh Boost). Only the kitchen has a picture frame, and its picture i
 | Iteration 29 in Unity: the menu FBX imported (342,461 triangles), its rig rebuilt, MainMenu saved, no console errors | ✅ 10 Nov 2026 (Edit Mode) |
 | Iteration 29 in Play: the menu's shophouses, the fan drawn twice as often, its cost on Web/Android | ⚠️ not seen |
 
+### 5.30 The tutorial level and its practice room (D81, 1 Dec 2026, Iteration 59)
+
+**Purpose.** A new player learns every mechanic once, one at a time, before the real levels: drag, read a name, a wrong
+bin and the guide, the timer outline and the rescue tap, points, the skill check token, Freeze, a mystery item and a
+full bin. It is a **level of its own in the Gameplay scene**, played in a small practice room, on the real play field
+(the same items, bins, HUD, Freeze, skill check and pause as a level). It ends at the room's door, which leads into the
+walkable town (§10.14). ARCS: Confidence (C1 learning requirements, C2 success opportunities, C3 control), Satisfaction
+(the achievement).
+
+**When it runs.**
+- The **first time Journey is pressed** on a device (`ITutorialProgressStore.Seen` is false): `MainMenuController`
+  calls `JourneyRoute.EnterTutorial(false)` and loads Gameplay. Afterwards Journey opens the town as before.
+- **How to Play → "Main Tutorial / Play the Tutorial"** (`HowToPlayView.tutorialButton`): `EnterTutorial(true)`.
+- `GameplayInstaller` checks `route.InTutorial`: if true it builds `TutorialController` **instead of**
+  `LevelFlowController` + `SortingController` (only one of them may handle drops); the shared pieces (HUD, presenter,
+  Freeze, skill check, full bins, pause, score) are made as usual.
+- **The door** (last lesson): `store.Mark(true)`, `TutorialCompleted` (→ achievement `tutorial_done`), then
+  `route.ReturnToTown(0)` and the main menu, which opens the town at once. **Skip** (or pause → End Game):
+  `store.Mark(false)`, no achievement, then the town, or back to How to Play when it was opened from there. Pause →
+  Restart starts again at lesson 1.
+
+**The lessons are data** (`Data/Tutorial/`). `TutorialConfig` lists the `TutorialLesson` assets in order; each lesson
+says:
+
+| Field | Meaning |
+|---|---|
+| Mechanic | which `TutorialMechanic` it teaches (ContentTests: every mechanic needs a lesson) |
+| Title / Body / Retry Key | string-table keys of the bubble (Retry: shown when the lesson starts again) |
+| Add Bins | bins that arrive at the start (they pop up; the others slide aside, `BinRowMotion`) |
+| Items, Item Seconds | the items that appear (in order) and how long each lasts; 0 = no countdown |
+| Mystery, Offer Token, Charge Freeze, Fills Bin (+ Fill Bin), Opens Door, Slow Missed Flight | the extra the lesson sets up |
+| Goal, Goal Count, Clear Field | what ends it (`Continue` = Next button, `SortCorrect`, `WrongDrop`, `Missed`, `Rescued`, `SkillCheckDone`, `FreezeUsed`, `BinEmptied`, `Door`), how often, and whether its items must also be gone |
+| Max Tries | how many times it starts again when its items are gone before the goal; after that it is **passed**, so nobody gets stuck (0 = no limit) |
+| Pointer (+ Point Bin) | what the hand points at: an item, a drag from the item to a bin, a bin, the score, Freeze, the token, the door |
+
+The 12 lessons (made by Recreo → Tools → Tutorial → Build tutorial, from the table in `TutorialTool.Lessons()`; running
+it again resets them, so edit the table there or the assets afterwards):
+
+| # | Asset | Teaches | Bins | Items | Goal |
+|---|---|---|---|---|---|
+| 1 | `Lesson_01_Drag` | drag into a bin | + Paper | newspaper | sort it (hand shows the drag) |
+| 2 | `Lesson_02_ItemName` | point or tap for the name | + Plastic & Metal | drink can | sort it |
+| 3 | `Lesson_03_WrongBin` | a wrong drop | + Glass | glass bottle | drop it in a wrong bin (2 tries) |
+| 4 | `Lesson_04_Guide` | the guide and the green glow | | (the bottle) | sort it |
+| 5 | `Lesson_05_Outline` | the timer outline, the rescue tap | | magazine, 6 s | rescue it (slow motion while it flies; 3 tries) |
+| 6 | `Lesson_06_Rescue` | a rescued item's half points | | (the magazine) | sort it |
+| 7 | `Lesson_07_Scoring` | points, time bonus, stars | | | Next |
+| 8 | `Lesson_08_SkillCheck` | the skill check token | + General Waste | | finish a check (the token comes back) |
+| 9 | `Lesson_09_Freeze` | Freeze | | banana peel, cereal box, 9 s | press Freeze, then sort both (3 tries) |
+| 10 | `Lesson_10_Mystery` | a mystery item | | jam jar (mystery) | sort it |
+| 11 | `Lesson_11_FullBin` | a full bin | (Paper made full) | envelope | empty the bin, then sort the envelope |
+| 12 | `Lesson_12_Finish` | the door to the town | | | tap the door |
+
+**How a lesson runs** (`TutorialController.StartLesson`): `TutorialLessonStarted` is published; arriving bins pop up;
+the bubble shows the title, text and "3 / 12" (Next only for `Continue`); the extras are set up (`freeze.Grant()`,
+`binFill.FillUp(bin, capacity)`, `skill.Offer(seconds)`, `room.OpenDoor`); the lesson's items are queued for the field
+(a lesson without items keeps the ones already out, or brings back the last ones if none is left); the hand points.
+Then the player's actions are **reported** (`Report(goal)`): sorts and wrong drops from the presenter's `Dropped`,
+misses and rescues from `Missed` and the rescue tap, the skill check's `Completed`, and `FreezeUsed` / `BinEmptied`
+from the EventBus. When `TutorialLessonSequence.CanAdvance` (goal met, and with Clear Field no item left) the next
+lesson starts after `NextLessonDelaySeconds`. When the lesson's items are all gone and the goal isn't met,
+`CheckItemsGone` asks `Retry()`: show the retry text and the items again, or pass the lesson.
+
+**Scripts** (`Scripts/Features/Tutorial/`):
+
+| Script | Layer | Job |
+|---|---|---|
+| `Data/TutorialLesson.cs` (with the enums `TutorialMechanic`, `TutorialGoal`, `TutorialPointer`) | Data | one lesson (table above) |
+| `Data/TutorialConfig.cs` | Data | the lessons in order; HUD keys; Spawn Delay, Next Lesson Delay, Bin Arrive Seconds, Slow Motion Scale (0.35), Token Seconds (30), Full Bin Capacity (4), Door Open Seconds and Degrees |
+| `Model/TutorialStep.cs`, `Model/TutorialLessonSequence.cs` ⭐ | Model | which lesson, how much of its goal, retries; plain C#, tested |
+| `Model/TutorialScoring.cs` | Model | a level's points (`ScoringConfig`): +10 / +5 / +2, half for a rescued item, the mystery bonus, the skill multiplier; a wrong drop always asks for the guide; the score is never saved |
+| `Model/TutorialProgressStore.cs` | Model | `ITutorialProgressStore` / `PlayerPrefsTutorialProgressStore`: `Seen`, `Finished`, `Mark(finished)`, `ResetAll` (Reset progress) |
+| `TutorialEvents.cs` | Event | `TutorialCompleted`, `TutorialLessonStarted(index)` |
+| `Controller/TutorialController.cs` ⭐ | Controller | everything above; `Begin`, `Tick` (game time), `Restart`, `End` |
+| `View/TutorialOverlayView.cs` | View | the bubble, Skip, Next, the hand and the door button (below) |
+| `View/PracticeRoomView.cs` | View | the door: `CloseDoor`, `OpenDoor(seconds, degrees)` (draws the room every frame while it swings), `TryDoorwayRect` (the doorway on screen) |
+| `Features/Gameplay/View/BinRowMotion.cs` | View | bins arriving: `ShowOnly`, `Arrive` (PrimeTween; the row's layout off while they move) |
+| `Editor/TutorialTool.cs` | Editor | the two menu commands |
+
+**Scene objects and Inspector references** (all saved; made by the tool):
+- `GameplayCanvas/Tutorial` (**saved switched off**; `TutorialOverlayView`), above `PlayArea`, under the 3-2-1 and the
+  panels: `Bubble` (a copy of the hint banner's paper card, left side; `Title`, `Body`, `Step`, `SkipButton` kraft,
+  `NextButton` green, both with `LocalizedText`), `TapRing` (`Px_TapRing`, 72 px) and `Cursor` (`Px_Cursor`, 96 px;
+  both raycast off, so they never block a drag; Fingertip −27, 37.5: the arrow's tip; designed in Figma, Iteration 60), `DoorButton` (an invisible Image + Button laid over the doorway; child `Sign`, a kraft chip
+  "Ke Bandar"). Slots: bubble, title/body/step labels, Next, Skip, hand, fingertip, bob, drag seconds, door button,
+  door label.
+- `Dioramas/Diorama_Practice` (a `DioramaRig` like the levels', made by Rebuild diorama rigs from
+  `Art/Models/Dioramas/Diorama_Practice.fbx`, saved switched off) with `PracticeRoomView` (rig, `Hinge_Door`,
+  `Mark_Doorway`'s renderer, Swing Sign −1 = into the room); its picture `GameplayCanvas/Scenery/Diorama_Practice`.
+  `SceneryView.practiceDiorama` points at it; `ShowPractice()` switches the level rigs off.
+- `PlayArea/Bins` → `BinRowMotion` (its `HorizontalLayoutGroup`). `HUD` → `HudView.timerChip` (hidden with the timer).
+- `GameplayInstaller` → Tutorial (the config), Tutorial Overlay, Practice Room, Bin Row.
+- How to Play: `HowToPlayCanvas/TutorialButton` → `HowToPlayView.tutorialButton`.
+
+**What the tutorial does not do (on purpose):** no clock (the timer is hidden), no 3-2-1, no results, no personal
+best, no leaderboard, no rank title. Its `ItemSorted` / `ItemMissed` carry **`Practice = true`**: `GameAudio` plays
+their sounds, `AchievementTracker` and `RecyclingGuideTracker` ignore them. It publishes no `PlayStarted`. The rescue
+lesson sets `Time.timeScale` to 0.35 while the missed item flies and back to 1 when it is rescued or lands.
+
+**The practice room** (Blender, `BlenderSource/Dioramas/build_practice_room.py` → `Diorama_Practice.blend`): run
+`build()`, then import the two Poly Haven models (Blender MCP `import_asset`, polyhaven, models, 1k:
+`painted_wooden_cabinet`, `painted_wooden_shelves`), then `place_imported([...names], id)` for each (joins, cuts into a
+finer grid, bakes the texture into the `Col` vertex colours, stands it against the wall), `dress_shelves()`, save, and
+`dio.export('Practice')`. Then in Unity: Recreo → Tools → Tutorial → Build tutorial. The door must stay `Hinge_Door`
+(origin on the hinge) and the frame `Mark_Doorway`; `dio_kit.export` keeps both as their own objects.
+
+**Edit or add a lesson.** Change the row in `TutorialTool.Lessons()` (and its text in `Strings()`), then run Build
+tutorial; or edit the lesson asset in the Inspector (the tool would overwrite it on its next run). A **new mechanic**:
+add a `TutorialMechanic` value, a lesson, its text in both tables; if its goal is new, add a `TutorialGoal` value and
+one `Report(...)` call where the event happens. ContentTests checks every mechanic has a lesson, every lesson's text
+exists in both languages and every item's bin has arrived by its lesson.
+
+**Debugging.**
+- *The tutorial never opens from Journey:* `tutorial.seen` is set (Settings → Reset progress, or delete the key);
+  `MainMenuInstaller` found no `ITutorialProgressStore` (is `SystemsInstaller` on the Systems prefab?).
+- *Gameplay starts Level 1 instead:* `GameplayInstaller` has an empty Tutorial, Tutorial Overlay or Bin Row slot (the
+  Console lists empty slots); run Build tutorial.
+- *A lesson never ends:* check its Goal and that the event reaches `Report` (e.g. Freeze: the button must be visible,
+  which needs Charge Freeze); with Clear Field it also waits for its items.
+- *The hand points at nothing:* the target isn't there yet (an item that hasn't appeared, the token not offered).
+- *The door button is in the wrong place:* the room's camera or picture changed; `TryDoorwayRect` recomputes it at the
+  last lesson; with dioramas off it uses the saved place.
+- *Bins jump instead of sliding:* Reduce animations is on (by design), or PrimeTween is missing (compile errors).
+
+**How to test.** Reset progress (or delete `tutorial.seen`), Play from MainMenu → Play → Journey: every lesson in
+order, both languages, Skip, pause → Restart and End Game, How to Play → Play the Tutorial → Skip (back to How to
+Play), the door → the town and the achievement toast. Unit tests: `TutorialTests` (15) and three content checks.
+**Status:** lessons 1–5 and the door ✅ seen in Play (Iteration 59, from code with real drags); Skip from How to Play ✅;
+⚠️ lessons 6–11 not yet played through, the slow motion not seen, ⚠️ not on a phone, ⚠️ Malay not reviewed.
+
+**Limitations.** Pausing during the slow motion resumes at normal speed. A passed lesson lets a player finish without
+doing every step. The hand is a placeholder. With dioramas off there is no room (plain background) and the door button
+keeps its saved place.
+
+---
+
 ## 6. Challenge mode
 
 Scene `Challenge`. Folder `Scripts/Features/Challenge/`. Decisions D22 and D29.
@@ -3526,7 +3757,7 @@ its own object.
 
 Tracker on Systems; screen `Achievements`. Folder `Scripts/Features/Achievements/`.
 
-### 8.1 The 10 achievements (`AchievementTracker`)
+### 8.1 The 11 achievements (`AchievementTracker`)
 
 | Id | Malay | Unlocks when | Listens to |
 |---|---|---|---|
@@ -3540,6 +3771,7 @@ Tracker on Systems; screen `Achievements`. Folder `Scripts/Features/Achievements
 | `three_stars_all` | Juara Kitar Semula | 3 stars on all three levels in one play (a retried level counts once, with its best result) | `LevelCompleted` |
 | `guide_complete` | Panduan Lengkap | all 36 Recycling Guide cards | `GuideCardUnlocked` |
 | `challenge_champion` | Juara Cabaran | 200 points in one Challenge run | `ChallengeFinished` |
+| `tutorial_done` | Sedia Mengasing (draft) | the tutorial finished through its door (D81; Skip doesn't count) | `TutorialCompleted` |
 
 **Rank line (v1.4, D38).** Under the count, the screen shows the rank title and the best stars, for example
 "Pengasing Bijak · 4 daripada 9 bintang" (`AchievementsView.rankLabel`, filled by `AchievementsController` from
@@ -4514,8 +4746,9 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
 | `Controller/TownController.cs` | plain C# | Taps, walking, the spot card, Enter/Back, the stars total, the path's target (`UpdateGuide`) |
 | `TownInstaller.cs` | MonoBehaviour (composition root) | Builds the controller when the screen opens; camera from `TownConfig` (Camera Offset, Aim Offset, Field Of View, Follow Damping); fog on/off |
 | `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs` | views | The NavMeshAgent walk and arrival; the figure's swinging arms and legs and bob (no Animator) |
-| `View/TownSpotView.cs` | view | One spot: litter, sign name, ring (pulsing green open / grey locked / hidden clean), bobbing "!", tape when locked, clean-up burst; `HideAids` |
+| `View/TownSpotView.cs` | view | One spot: litter, sign name, bobbing "!", clean-up burst; `HideAids`. Its Locked Mark (the cones and tape) is empty since Iteration 53 and its Ring since Iteration 55 (both removed at the developer's request) |
 | `View/TownPathView.cs` | view | The dotted green line to the next spot: `NavMesh.CalculatePath` five times a second, drawn by a saved LineRenderer whose dots drift toward the spot |
+| `View/TownPosterView.cs` | view (`[ExecuteAlways]`) | The bus shelter's poster (Iteration 55): `TownConfig` → Bus stop poster (or `PH_BusStopPoster`) on `Town_Walk/Poster_BusStop`'s material `TOWN_BusPoster`, cropped to fill with Poster Zoom / Offset; set an image in Recreo → Sandbox → Town |
 | `View/TownBorderFog.cs` | view (`[ExecuteAlways]`) | Sets the Diorama shader's two globals `_TownFogBox`, `_TownFogParams`: past Half Length (26 m) along the street or Near Edge (16 m) toward the camera, the town fades into its haze colour over Fade (10 m); fades in and out over 1 s with the screen; Preview In Edit Mode to tune it |
 | `View/TownHudView.cs` | view | Back, hint (on a kraft chip), star plate, the spot card |
 | `Data/TownConfig.cs` | ScriptableObject (`Data/Config/TownConfig.asset`) | Clean Stars, Arrive Distance, walking speed and swing, camera, **Preview All Dirty** (testing only: every spot open and dirty) |
@@ -4527,7 +4760,7 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
 (CinemachineCamera + CinemachineFollow), and `TownBorderFog` on `Town` itself. `Dioramas/Diorama_Menu/Town_Walk`: the
 walk models (`Town_Walk.fbx`: row ends, kerb and hedge, trees and grass, the four `Landmark_*`, a hidden source tape).
 `MenuScreens/Screen_Town`: `TownCanvas` (TownHudView) and `TownInstaller` (references: hud, ui, player, spots,
-startPoint, townCamera, tapMask = Diorama3D, config, screens, shot, path, borderFog). All saved in Edit Mode; only the
+startPoint, townCamera, tapMask = Diorama3D, config, screens, shot, path, borderFog); `Town` → TownBorderFog → Config = TownConfig (Iteration 53). All saved in Edit Mode; only the
 path's points and the aids' pulse change at run time.
 
 **Models and where they come from.** Litter and signpost: `Art/Models/Town/Props_Town.fbx` (`BlenderSource/Town/
@@ -4552,6 +4785,39 @@ dirty? Rings or "!" on the main menu → `HideAids` runs in `TownSpotView.Awake`
 A sign hidden or unreadable → its local place is `TownTool` → SpotDef Sign At (The House's was moved out from under the
 awnings).
 
+**Iteration 53 (28 Nov 2026, D79: the developer's screenshots of the town).**
+- **Border fog.** Its numbers are in `TownConfig` → Border fog: Half Length 19 m, Near Edge 13.5 m, Fade 7 m, Strength,
+  Blend Seconds. `TownBorderFog` → Config reads them every frame (its own fields only without a config).
+  - Tune them in **Recreo → Sandbox → Town**. They change at once in Play with the town open; in Edit Mode, tick
+    Preview In Edit Mode on `Town` → TownBorderFog.
+  - The fog now starts closer: it was 26 / 16 / 10.
+- **No cones or tape.** No cones or tape round a locked spot (the developer: they clipped through things). A locked
+  spot keeps its grey ring and its card. `TownSpotView` → Locked Mark is empty; `TownTool` no longer adds them and
+  removes any left.
+- **Heights.**
+  - Each spot stands at the floor under its middle (Campus and Community Yard 0.185, Recycling Corner 0.18, the House on
+    the far pavement 0.22; all were 0.2).
+  - The walking area is baked with a **height mesh** (`NavMeshSurface` → Build Height Mesh), so the player stands on the
+    paving. Before, the agent stood about 12 cm up on the voxel NavMesh.
+- **Litter piles** (`BlenderSource/Town/build_town_props.py`):
+  - **Floor data:** `spot_ground.json` holds the floor heights and the furniture round each spot, in the pile's own
+    axes (the yaw Unity gives it). It is sampled from `Diorama_Menu.blend`.
+  - **Resting:** every piece rests on that floor; pieces over stools, tables, bins, the bicycle or the signpost are left
+    out; bags are pushed apart until they only touch, and loose pieces are pushed out of them.
+  - **Leaves:** Community Yard's swept leaves (mound and single leaves) move together and are never left out (fixed the
+    same evening: they had been dropped, leaving a bare mound).
+  - **Bubble tea:** a single clear skin for the cup and the lid, the tea solid above the pearls. The clear material
+    (`DIO_Clear`) casts no shadow.
+  - **After the menu town changes**, run `Town/sample_spot_ground.py` in `Diorama_Menu.blend` and rebuild the piles.
+- **The menu town** (`menu_town_polish.py`):
+  - the kerb blocks meet; one pillar per party wall; the arcade floors meet; the awnings reach into their pillars;
+  - the electric poles and wires on the far pavement;
+  - grass beds instead of tree pits; groove strips and drain covers almost flush.
+- **The walk models** (`walk_polish.py`): the khemah's chairs rebuilt so every part connects, the bus shelter's back
+  panel post to post, the edge kerb and the row ends fixed, the street-end trees in grass beds.
+- **Status:** ⚠️ Not seen in Play: walking on the new NavMesh, the fog from the walking camera, a locked spot without
+  tape.
+
 **Limitations.** The street trees' crowns can hide the player at the far corners of the walking area. The town adds
 about 115k triangles of walk models to the menu town (about 440k); not measured on a phone. The CC BY credit for the
 forest pack has no place in the game yet. The player figure is a placeholder.
@@ -4563,6 +4829,74 @@ forest pack has no place in the game yet. The player figure is a placeholder.
 | `TownRules` (including `NextSpot`) and `JourneyRoute` | 🧪 `TownTests` (9) |
 | Every spot's stand point reachable after the landmarks | ✅ 28 Nov 2026 (path check from code) |
 | Real taps on a phone, the frame time with the walk models, Malay text on the signs in Play | ⚠️ not tested |
+
+#### Iteration 56: everyday clutter, rubbish that tidies, kopitiam steam, the Recycling Corner at the hedge kerb (30 Nov 2026, D80)
+
+- **What the player sees.** The menu town has things people leave about: the kopitiam's chalkboard menu, stacked
+  chairs, crates of empties and its gas cylinder; a tap and coiled hose with a pail; a broom and dustpan; a helmet on a
+  scooter. Steam rises from the two kopi cups on the kopitiam's tables. Round each litter spot lie a few stray
+  recyclables (flyers, cans, bottles, flattened boxes, a newspaper bundle); they disappear together with the spot's litter
+  pile once its level earns a star. The Recycling Corner (the Challenge spot) is now at the hedge kerb beside the green
+  drop-off cage, which faces the street.
+- **How it works.** Nothing new runs in the game: the lived-in clutter is part of the menu town's model; each rubbish set
+  (`Tidy_Campus`, `Tidy_Kitchen`, `Tidy_GotongRoyong`, `Tidy_Challenge` from `Art/Models/Town/Town_Tidy.fbx`) is a child
+  of its spot's `Mess`, which `TownSpotView` already shows only while the spot is dirty (`mess.SetActive(!Cleaned)`).
+  The steam is two particle systems saved in the scene (`Dioramas/Diorama_Menu/KopitiamSteam/Cup0`, `Cup1`; loop,
+  prewarmed, 6 puffs a second, at most 14, world space, layer Diorama3D, `Art/Materials/Town/TOWN_Steam.mat`). A
+  particle system is used because the steam moves; it is made once in the Editor (not at run time) and edited in its
+  Inspector, or rebuilt with Recreo → Tools → Town → *Add kopitiam steam*.
+- **Rebuilding.** Blender: `BlenderSource/Dioramas/menu_clutter.py` in `Diorama_Menu.blend` (`build()`, then save,
+  `dio.export('Menu')` and `export_tidy()`); the cage in `Town/build_town_walk.py` → `recycling_cage()`. Unity: Recreo →
+  Tools → Town → *Place walk models* (reimports the walk models, puts each rubbish set under its Mess, rebakes the walking
+  area) and *Add kopitiam steam*. The Challenge spot's position is in `TownTool` → Spots and in
+  `Town/sample_spot_ground.py` → SPOTS (keep them the same).
+- **Status.** 375/375 Edit Mode tests; seen in Blender and in the Scene view. ⚠️ Not seen in Play: the steam moving and a
+  spot's rubbish vanishing when it is cleaned.
+
+#### Iteration 57: the hedge rebuilt, the bollards clear of it (30 Nov 2026)
+
+- **What the player sees.** Along the bottom of the walking view, behind the kerb, a clipped Ixora hedge with clusters
+  of small red-orange flowers stands in low concrete planters with soil, broken by gaps of grass; the short concrete
+  bollards (domed tops, a black band) stand on the verge between the kerb and the planters, touching neither.
+- **How it works.** Nothing runs in the game: it is part of `Art/Models/Town/Town_Walk.fbx`. The hedge and its flowers use
+  the menu town's `DIO_Foliage` material (the Diorama shader with wind: they sway together, since each flower set has
+  its hedge piece's origin); the planters, soil and bollards use `DIO_Solid`. Colour is in the vertex colours only, like
+  the rest of the town. The edge is four objects of each kind along the street (`Walk_Edge0–3`, `Walk_EdgeLeaves0–3`, cut
+  at x -23, 0 and 23 in Blender), so Unity's frustum culling skips the chunks the walking camera can't see.
+- **Rebuilding.** Blender, with `Town_Walk.blend` open: `exec(open(r"D:/Recreo/Recreo/BlenderSource/Town/build_town_walk.py",
+  encoding="utf-8").read()); rebuild_hedge()` (about 11 s: removes the old edge pieces, builds planters, hedge, flowers
+  and bollards, then moves any grass clump that touches them), save with `compress=True`, then `export_walk()`. Unity:
+  Recreo → Tools → Town → *Place walk models*. Tuning is at the top of the hedge v2 section: `HEDGE_SEGS` (places and
+  lengths), `HEDGE_TRIS_PER_M` (the hedge's triangle budget), `G` (greens), `IXORA` (flower colours), the flower density
+  in `_flowers()` (`L * 3.4` heads a piece).
+- **If something looks wrong.** Flowers hanging in the air or sunk in the hedge: they are ray cast onto the hedge, so
+  rebuild after changing the hedge (`rebuild_hedge()` does both). A grass clump in a planter: `clear_grass()`. Bollards in
+  a planter: `BOLLARD_Y` must stay between the kerb's back (y -13.22) and the planter's front (`HEDGE_Y + PLANTER_W / 2`).
+- **Status.** asset-qa clean for every hedge set (UVs, n-gons and open edges accepted, see DEVELOPMENT_LOG Iteration 57);
+  375/375 Edit Mode tests; seen in Blender and the Scene view. ⚠️ Not seen in Play.
+
+#### Iteration 58: the menu town's bicycle from Sketchfab (30 Nov 2026)
+
+- **What the player sees.** The red bicycle on the near pavement (main menu and walkable town) is now a detailed
+  roadster (mudguards, chain guard, rear rack, sprung saddle, spoked wheels) standing on its kickstand, leaning a little.
+- **How it works.** Nothing runs in the game: `Det_Bicycle` is part of the menu town's model (`Diorama_Menu.fbx`,
+  joined into `Static_Solid` with the menu town's `DIO_Solid` material). It comes from "Old red bicycle" by
+  patrakeevasveta on Sketchfab (CC BY 4.0: the credit is in `Assets/ThirdParty/old-red-bicycle/SOURCE.md` and must be
+  shown in the game, like purepoly's trees). Its texture was baked into vertex colours because the Diorama shader uses
+  none. The spokes are flat ribbons facing the side every town camera looks from: the shader's ink outline draws each
+  back face pushed out a fixed number of pixels, so round spokes turned into black bars, and a ribbon seen face-on has
+  no back face. Seen from the other side (no camera does) they would show as ink lines only.
+- **Rebuilding.** `BlenderSource/Dioramas/bicycle_roadster.py` (its header lists the steps): with
+  `Bicycle_Roadster.blend` open and its object deleted, import the model with the Blender MCP (`import_asset`, Sketchfab
+  UID `577376dfd2f142359dbac143a49a2489`, target size 1.8; it may time out and still arrive a minute later), then
+  `build('bicycle_bicycle_0')` and `save_source()`; open `Diorama_Menu.blend`, `place_in_menu()`, save,
+  `dio.export('Menu')`; in Unity, Recreo → Tools → Town → *Place walk models* (rebakes the walking area round it).
+- **If something looks wrong.** Grey discs in the wheels: the painted-spoke discs came back (`remove_spoke_discs`).
+  Black spokes: round spokes (keep the ribbons). A part missing in Unity but present in Blender: a flipped face (the
+  weld step makes the winding consistent). Green or odd colours: the colour grading's red test (`grade()`).
+- **Status.** asset-qa clean (zero-area UVs on the spokes and stand, the unused texture's UV overlap, 4 n-gons and 54
+  hidden back-to-back pairs accepted, see DEVELOPMENT_LOG Iteration 58); 18,124 triangles; 375/375 Edit Mode tests;
+  seen in Blender and the Scene view. ⚠️ Not seen in Play.
 
 ## 11. How to Play
 
@@ -4576,6 +4910,11 @@ stage, so it is flat and has no outline), with no controller: you can drag it an
 nothing handles the drop. Its caption "Cuba seret saya!" is centred under
 it. Back → main menu. Layout ✅ 17 Oct 2026; dragging the example ✅ 11 Oct 2026 (v1.1); the bin pictures and the
 newspaper render ✅ 29 Oct 2026 (screenshot).
+
+**Play the tutorial (D81, 1 Dec 2026).** `TutorialButton` (green, top right, "Main Tutorial" / "Play the Tutorial",
+auto-sized 22–36 pt) → `HowToPlayController.OnTutorialClicked`: `JourneyRoute.EnterTutorial(true)` and Gameplay. The
+tutorial's Skip comes back here; its door leads to the town (section 5.30). Made by Recreo → Tools → Tutorial → Add
+tutorial button (HowToPlay). ✅ Seen in Play (1 Dec 2026).
 
 ---
 
@@ -4600,6 +4939,8 @@ orientation flips. ⚠️ Not yet tested on a real phone or in a portrait browse
 | `leaderboard.challenge` | the top 10 Challenge scores as JSON (`{"entries":[{"nickname":…,"score":…,"dateTicks":…,"order":…}]}`) | `PlayerPrefsLeaderboardStore` | **No** (Settings → Clear leaderboard) |
 | `player.nickname` | the player's nickname (empty or missing = none) | `PlayerPrefsPlayerProfileStore` | Yes |
 | `journey.finished` | 1 once Level 3 has been finished on this device | `PlayerPrefsPlayerProfileStore` | Yes |
+| `tutorial.seen` | 1 once the tutorial was finished or skipped (the first Journey then opens the town) | `PlayerPrefsTutorialProgressStore` | Yes |
+| `tutorial.finished` | 1 once the tutorial was finished through its door | `PlayerPrefsTutorialProgressStore` | Yes |
 | `settings.reduceMotion` | 1 when Reduce animations is on (missing = off) | `MotionSettingsService` | No |
 
 **Where PlayerPrefs live:** Windows build: the registry, `HKEY_CURRENT_USER\Software\DefaultCompany\Recreo`.
@@ -4632,7 +4973,7 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **330 tests, all passing on 8 Nov 2026**
+Run them from **Window → General → Test Runner → EditMode → Run All**. **393 tests, all passing on 1 Dec 2026** (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
 (the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
@@ -4648,6 +4989,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `BinFillTests` | 6 | (D64) one item at a time, full at capacity; a full bin takes no more; fullness; capacity 0 never fills; emptying; a new capacity, and a negative one means off |
 | `DioramaConfigTests` | 3 | (D66) Web and Android get the light preset; Windows and the Editor the PC one; the light preset is cheaper (fewer draws, no bloom, no shadows) |
 | `FreezeChargeTests` | 7 | earning after 5 in a row, a mistake restarts, the maximum, using one and its countdown, one at a time, 0 = off; the meter's progress |
+| `TutorialTests` | 15 | (D81) a lesson ends when its goal happens often enough; other goals ignored; Clear Field waits for the items; retries and the pass after the tries; no limit; restart; finished; scoring (a wrong drop guides; second-try points; a rescued item's share; reset); the item field that waits for more; `FreezeCharge.Grant`; the route (from Journey, from How to Play, a level never as the tutorial); the door's achievement and practice sorts unlocking nothing |
 | `SpawnPositionsTests` | 4 | inside the area, outside blocked areas, distance from other items, crowded fallback |
 | `StreakCounterTests` | 2 | grows on first tries, restarts on a retry or reset |
 | `ScoringTests` | 16 | points table, stars, `ScoreModel` |
@@ -4748,6 +5090,14 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-12-01 | **Iteration 60: the tutorial's cursor and the cardboard Freeze button (Figma).** The pointing hand became a cardboard cursor that taps its target, with a tap ring (section 5.30); the Freeze button became the kit's kraft card with the icy liquid inside its cut line and an ink snowflake (section 5.26) | `TutorialOverlayView` (`pointer`, `tapRing`), `TutorialTool`, `CardboardKitTool` (Cardboard Freeze buttons), `PlayFieldConfig.asset`, Gameplay and Challenge scenes; new `Art/UI/Px_Cursor`, `Px_TapRing`, `Px_FreezeTank`, `Px_IconSnowflakeLine`, `Px_FreezeGlow` (from Figma); `PH_TutorialHand` archived | 393/393. Seen in Play: the cursor's drag demo, Freeze ready. ⚠️ Charging/running and Challenge not seen |
+| 2026-12-01 | **Iteration 59 (D81): the tutorial level, its practice room and the door to the town** (new section 5.30). The first Journey on a device (or How to Play → Play the Tutorial) runs 12 lessons in a practice room on the real play field: bins arrive one by one (PrimeTween), a bubble and a pointing hand, lessons as data, retries then a pass, a score never saved, practice sorts unlocking nothing; the last lesson opens the room's door into the walkable town and unlocks the 11th achievement. Sections changed: 2 (three concepts), 3.3 (two messages, `Practice`), 5.30 (new), 8.1 (11 achievements), 11 (the button), 13 (two keys), 15 (tests) | New: `Scripts/Features/Tutorial/` (`TutorialController`, `TutorialLessonSequence`, `TutorialStep`, `TutorialScoring`, `TutorialProgressStore`, `TutorialEvents`, `TutorialOverlayView`, `PracticeRoomView`), `Data/TutorialLesson.cs`, `Data/TutorialConfig.cs`, `Gameplay/View/BinRowMotion.cs`, `Editor/TutorialTool.cs`, `Tests/EditMode/TutorialTests.cs`; data `Data/Tutorial/` (12 lessons, config); art `Art/Models/Dioramas/Diorama_Practice.fbx`, `Art/Placeholder/PH_TutorialHand.png`; Blender `BlenderSource/Dioramas/build_practice_room.py`, `Diorama_Practice.blend`. Changed: `GameplayInstaller`, `JourneyRoute`, `MainMenuController`/`Installer`, `HowToPlayView`/`Controller`/`Installer`, `ItemField`, `FreezeCharge`, `FreezeController`, `BinFillController`, `ItemFieldPresenter`, `ItemLayerView`, `HudView`, `SceneryView`, `DioramaRig`, `GameplayEvents`, `AchievementTracker`, `AchievementIds`, `RecyclingGuideTracker`, `SystemsInstaller`, `SettingsInstaller`, `TextKeys`, `MenuLookTool`, `dio_kit.py`, `ContentTests`, `Recreo.asmdef` (PrimeTween), `Packages/manifest.json` | 393/393 Edit Mode. Seen in Play from code: lessons 1–5 and 12, the door into the town, Skip from How to Play. ⚠️ Lessons 6–11 in one run, the slow motion, a phone and the Malay text are for the developer's test |
+| 2026-11-30 | **Iteration 58: the menu town's bicycle from Sketchfab** ("Old red bicycle" by patrakeevasveta, CC BY 4.0; section 10.14, *Iteration 58*). No code change; `Det_Bicycle` in the menu town's model replaced | New: Blender `Dioramas/bicycle_roadster.py`, `Dioramas/Bicycle_Roadster.blend`; `Assets/ThirdParty/old-red-bicycle/` (SOURCE.md, LICENSE.txt). Changed: `Dioramas/Diorama_Menu.blend`; replaced `Art/Models/Dioramas/Diorama_Menu.fbx`; MainMenu scene (Place walk models), `NavMesh_Town.asset` (rebaked) | asset-qa clean (accepted findings listed in DEVELOPMENT_LOG Iteration 58); 375/375 Edit Mode tests; seen in Blender and the Scene view. ⚠️ Not seen in Play. Debugging: section 10.14, *Iteration 58* |
+| 2026-11-30 | **Iteration 57: the hedge rebuilt (Ixora in concrete planters), the bollards clear of it** (section 10.14, *Iteration 57*). No code change in the game; the edge is now four chunks along the street (`Walk_Edge0–3`, `Walk_EdgeLeaves0–3`) so unseen parts are culled | Changed: Blender `Town/build_town_walk.py` (hedge v2: `build_hedge`, `rebuild_hedge`, `clear_grass`; `build_edge` and `_export_walk` use them), `Town/weathering.py` (a `concrete` profile), `Town/Town_Walk.blend`. Replaced: `Art/Models/Town/Town_Walk.fbx`; MainMenu scene (`Town_Walk` re-placed), `NavMesh_Town.asset` (rebaked) | asset-qa clean (UVs, n-gons, open edges accepted); 375/375 Edit Mode tests; seen in Blender and the Scene view. ⚠️ Not seen in Play. Debugging: section 10.14, *Iteration 57* |
+| 2026-11-30 | **Iteration 56 (D80): everyday clutter, rubbish that tidies, kopitiam steam, the Recycling Corner at the hedge kerb** (section 10.14, *Iteration 56*). Lived-in clutter is part of `Diorama_Menu.fbx`; each spot's rubbish set (`Town_Tidy.fbx` → `Tidy_<Spot>`) sits under the spot's `Mess`, so `TownSpotView` hides it with the litter (no code change); the kopitiam steam is two saved particle systems; the cage and the Challenge spot moved to the hedge kerb, the cage turned to face the street | Changed: `Editor/TownTool.cs` (Spot_Challenge position, `PlaceTidy` in Place walk models, new *Add kopitiam steam*); MainMenu scene (Spot_Challenge, `Tidy_*` under each Mess, `KopitiamSteam`), `NavMesh_Town.asset`. New: `Art/Models/Town/Town_Tidy.fbx`, `Art/Materials/Town/TOWN_Steam.mat`; Blender `Dioramas/menu_clutter.py`, `Dioramas/move_recycling_corner.py`. Replaced: `Diorama_Menu.fbx`, `Town_Walk.fbx`, `Props_Town.fbx` (Challenge pile only); changed `dio_kit.export` (skips `Tidy_`, `Ref_`), `build_town_walk.recycling_cage`, `Town/sample_spot_ground.py`, `Town/spot_ground.json` | 375/375 Edit Mode tests; seen in Blender close up and in Unity's Scene view. ⚠️ Not seen in Play. Debugging: rubbish not vanishing when a spot is clean → it must be a child of that spot's `Mess` (run Place walk models again); no steam → `Dioramas/Diorama_Menu/KopitiamSteam` exists and its renderers use `TOWN_Steam`; the player can't reach the Recycling Corner → rerun Place walk models (rebakes) |
+| 2026-11-28 | **Iteration 55 (D79): the bus-stop sign, no spot rings, a poster image slot.** The bus-stop sign stands clear of the shelter roof on top of its pole; the dashed rings round the spots are gone; the bus shelter's poster is its own quad (`Poster_BusStop`) whose picture comes from `TownConfig` → Bus stop poster (new `TownPosterView`, cropped to fill, Zoom and Offset), with a drop box in Recreo → Sandbox → Town | New: `Town/View/TownPosterView.cs`, `Art/Materials/Town/TOWN_BusPoster.mat`, `Art/Models/Town/PH_BusStopPoster.png`. Changed: `TownConfig.cs`, `Editor/TownTool.cs` (`RemoveRing`, `PosterMaterial`, the poster in Place walk models), `Editor/SandboxWindow.cs` (`DrawPosterDrop`), `BlenderSource/Town/build_town_walk.py`; `Town_Walk.fbx`; scene MainMenu | 375/375 Edit Mode tests; seen in Edit Mode. ⚠️ Not in Play. Debugging: the poster shows the placeholder → TownConfig → Bus Stop Poster is empty; it shows nothing → `Poster_BusStop` must have TOWN_BusPoster and TownPosterView (run Place walk models) |
+| 2026-11-28 | **Iteration 54 (D79): the menu town's natural disorder.** Scooters, bins, potted plants, kopitiam tables and stools, drop-off boxes, planter shrubs, the bicycle and the parked cars each turned and nudged a little (seed 54; a move kept only if it touches nothing new), so the town no longer looks lined up. No game code changed | New: `BlenderSource/Dioramas/menu_natural_disorder.py`. Replaced: `Diorama_Menu.fbx`, `Props_Town.fbx` (piles rebuilt round the moved furniture), `Town/spot_ground.json`, `NavMesh_Town.asset`; scene MainMenu | Seen in Blender; ⚠️ not in Play. To undo, take `Diorama_Menu.blend` from git (it is run once: a second run moves things again) |
+| 2026-11-28 | **Iteration 53 (D79): bins v4 and the town's polish.** Bins: the lid like the developer's photos in the body's colour, baked grime (Dirty, Full), full bins with a liner and detailed rubbish under a lid resting 30° open, wordless labels designed in Figma (section 5.9, *Bins v4*). Town (section 10.14, *Iteration 53*): the border fog's numbers in `TownConfig` → Border fog, read by `TownBorderFog` → Config every frame and tunable in Recreo → Sandbox → Town (closer: Half Length 19, Near Edge 13.5, Fade 7); spots at their floor's height; no cones or tape round locked spots; the walking area baked with a height mesh (the player stood 12 cm up); `DIO_Clear` casts no shadow; the litter piles rest on the real floor with no bag through another; the menu town's kerb, pillars, floors, poles, awnings and the walk models' chairs, bus shelter and tree beds fixed | Changed: `Data/TownConfig.cs`, `Town/View/TownBorderFog.cs`, `Editor/SandboxWindow.cs`, `Editor/TownTool.cs`; `TownConfig.asset`, `DIO_Clear.mat`, `NavMesh_Town.asset`; scenes MainMenu, Gameplay, Challenge. Replaced: the 12 bin FBX, the 4 stills, `Diorama_Menu.fbx`, `Town_Walk.fbx`, `Props_Town.fbx`. New: `BinGrime_*.png`, `BinLabel_*.png`, `BinRubbish_Palette.png`; Blender `recreo_bins_v4.blend`, `build_bins_v4.py`, `bin_label_svgs.py`, `menu_town_polish.py`, `menu_bins_from_fbx.py`, `Town/walk_polish.py`, `Town/sample_spot_ground.py` → `Town/spot_ground.json`; changed `dio_kit.plastic_chair`, `build_town_walk.py`, `build_town_props.py`. Archived: `Archive/2026-11-28_bins_black_lids/` | 375/375 Edit Mode tests; seen in Edit Mode (piles, bubble tea, kerb, pillar, tree bed, stills) and Blender. ⚠️ Not seen in Play or on a phone. Debugging: fog not changing → `Town` → TownBorderFog → Config must be `TownConfig`; player floating again → the TownWalk NavMeshSurface needs Build Height Mesh (Place walk models sets it); a pile cutting the floor → rebuild the piles (`build_town_props.py`) after the menu town changes, from a fresh `spot_ground.json` |
 | 2026-11-28 | **Iteration 52 (D78): a landmark at each town spot.** Four new objects in `Town_Walk.fbx` placed by Recreo → Tools → Town → Place walk models: `Landmark_BusStop` (Campus Bus Stop), `Landmark_Home` (The House: shophouse unit 2 dressed as a home), `Landmark_Khemah` (Community Yard), `Landmark_Cage` (Recycling Corner). Each has its own `NavMeshModifier` (not ignored), which overrides the model's "ignore", so it is an obstacle on the baked walking area. The House's signpost moved out from under the awnings (`TownTool` → SpotDef Sign At) | `Editor/TownTool.cs`, MainMenu scene, `Art/Models/Town/Town_Walk.fbx`, `BlenderSource/Town/build_town_walk.py` | ⚠️ checked in Play from code only. If the player walks through a landmark: run Place walk models again (it rebakes the walking area) and check the landmark's NavMeshModifier is not set to Ignore |
 | 2026-11-28 | **Iteration 51 (D78): the walkable town's touch-up.** Walking camera higher and wider, aimed a few metres ahead (`TownConfig` → Camera Offset, new Aim Offset, Field Of View). Finding aids, on the town screen only: a dashed ring per spot (`TownSpotView` → Ring: pulses green while open and dirty, grey while locked, hidden when clean), a bobbing "!", cones and tape round a locked spot (Locked Mark), a dotted path along the NavMesh to the next spot to clean (new `TownPathView` on `Town/NextPath`; `TownRules.NextSpot` picks the first open dirty spot in play order; hidden while a card is open); `TownSpotView.HideAids` keeps them off the main menu. Border fog: the Diorama shader's `BorderFog` fades everything past a line round the town (both street ends, behind the hedge) into the haze colour through two globals; new `TownBorderFog` (on `Town`) sets them and fades the fog in and out with the town screen (Half Length 26 m, Near Edge 16 m, Fade 10 m). New `Town_Walk.fbx` (row ends, kerb, verge, hedge, bollards, tape, purepoly trees and grass); the walking area stops at the kerb. Menu town: bins grouped, right-hand scooters removed, paving grid completed | `TownConfig.cs`, `TownInstaller.cs`, `TownController.cs`, `TownRules.cs`, `TownSpotView.cs`, `TownPathView.cs` (new), `TownBorderFog.cs` (new), `Diorama.shader`, `Editor/TownTool.cs` (Add finding aids, Place walk models), `TownTests.cs`, MainMenu scene, `Art/Models/Town/Town_Walk.fbx`, `Mesh_SpotRing.asset`, `TOWN_PathDot.png`, `Art/Materials/Town/TOWN_SpotRing.mat`, `TOWN_PathDots.mat`, `Diorama_Menu.fbx` | 375/375 tests; checked in Play from code, ⚠️ not seen by the developer, not on a phone. The full write-up of the walkable town (D76, D78) follows after the beta, as agreed. Debugging: no fog → is `Town` → TownBorderFog wired to `TownInstaller` → Border Fog? No path → `TownInstaller` → Path, and a baked NavMesh; rings showing on the main menu → `HideAids` runs in `TownSpotView.Awake` and `TownInstaller.OnDisable` |
 | 2026-11-23 | **Iteration 49, fix: some item pictures were cropped on the Recycling Guide** (the developer's screenshots). Each item PNG's sprite kept the rectangle of the old Blender render and cut the new picture; new `MenuLookTool.FullSpriteRect` sets every sprite rectangle to the whole picture (same name and ID), and *Render item pictures* calls it. §7.2, §7.7, §2 (Sprite Mode) | `Editor/MenuLookTool.cs`, `Editor/Recreo.Editor.asmdef` (+ `Unity.2D.Sprite.Editor`); the 36 `Art/Items/Item_*.png.meta` (sprite rectangles) | 36 widened and read back as 512 × 512; seen in Play on all four tabs and a pop-up; 366 / 366 tests |

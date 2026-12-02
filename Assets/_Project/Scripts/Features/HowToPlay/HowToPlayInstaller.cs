@@ -1,6 +1,7 @@
 using System;
 using Recreo.Core;
 using Recreo.Data;
+using Recreo.Town;
 using UnityEngine;
 
 namespace Recreo.HowToPlay
@@ -19,8 +20,9 @@ namespace Recreo.HowToPlay
             assigned &= References.AllAssigned(this, nameof(cards), cards);
             if (!assigned) return;
 
+            Services.TryGet<JourneyRoute>(out var route);
             controller = new HowToPlayController(view, cards, categories, Services.Get<ILocalizationService>(),
-                Services.Get<ISceneLoader>());
+                Services.Get<ISceneLoader>(), route);
         }
 
         void OnDestroy() => controller?.Dispose();

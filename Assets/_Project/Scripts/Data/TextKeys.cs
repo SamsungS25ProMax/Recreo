@@ -77,6 +77,16 @@ namespace Recreo.Data
         public const string TownSpotChallenge = "town.spot.challenge";
         public const string TownBack = "town.back";
 
+        // The tutorial (D81). Each lesson's title, text and retry text are keys in its TutorialLesson asset
+        // ("tutorial.<lesson>.title" / ".body" / ".retry"); ContentTests checks they exist in both tables.
+        public const string TutorialStep = "tutorial.step";           // {0} this lesson, {1} lessons
+        public const string TutorialHud = "tutorial.hud";             // the HUD's level label
+        public const string TutorialSetting = "tutorial.setting";     // the HUD's setting label (the room)
+        public const string TutorialNext = "tutorial.next";           // the bubble's Next button
+        public const string TutorialSkip = "tutorial.skip";           // the Skip button
+        public const string TutorialDoor = "tutorial.door";           // the sign over the open door
+        public const string HowToTutorial = "howto.tutorial";         // How to Play's "Play the tutorial" button
+
         // Rank titles (D38); the keys themselves are listed in RankConfig.asset
         public const string AchievementsRank = "achievements.rank";   // {0} title, {1} best stars, {2} most stars
 

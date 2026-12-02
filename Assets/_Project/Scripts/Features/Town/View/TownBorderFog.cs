@@ -1,3 +1,4 @@
+using Recreo.Data;
 using UnityEngine;
 
 namespace Recreo.Town
@@ -14,7 +15,9 @@ namespace Recreo.Town
         static readonly int BoxId = Shader.PropertyToID("_TownFogBox");
         static readonly int ParamsId = Shader.PropertyToID("_TownFogParams");
 
-        [Tooltip("Half the clear length along the street, in metres from this object: past it each end of the street fades into the fog. The shophouse row ends at 39 m.")]
+        [Tooltip("Where the fog's numbers come from (Data/Config/TownConfig → Border fog, also in Recreo → Sandbox → Town). When set, the numbers below are not used.")]
+        [SerializeField] TownConfig config;
+        [Tooltip("Half the clear length along the street, in metres from this object: past it each end of the street fades into the fog. The shophouse row ends at 39 m. Used only without a config.")]
         [SerializeField, Min(1f)] float halfLength = 26f;
         [Tooltip("The clear area's edge toward the camera (local z, metres): past it, behind the hedge, everything fades. The pavement ends at 13 m, the verge at 18 m.")]
         [SerializeField] float nearEdge = 16f;
@@ -34,8 +37,16 @@ namespace Recreo.Town
         public void SetVisible(bool on)
         {
             visible = on;
-            if (blendSeconds <= 0f) amount = on ? 1f : 0f;
+            if (BlendSeconds <= 0f) amount = on ? 1f : 0f;
         }
+
+        // The config's numbers when it is set (28 Nov 2026), this component's own otherwise; read every frame, so a
+        // change in the Sandbox shows at once.
+        float HalfLength => config != null ? config.FogHalfLength : halfLength;
+        float NearEdge => config != null ? config.FogNearEdge : nearEdge;
+        float Fade => config != null ? config.FogFade : fade;
+        float Strength => config != null ? config.FogStrength : strength;
+        float BlendSeconds => config != null ? config.FogBlendSeconds : blendSeconds;
 
         void OnEnable()
         {
@@ -46,8 +57,8 @@ namespace Recreo.Town
         void Update()
         {
             var target = Application.isPlaying ? (visible ? 1f : 0f) : (previewInEditMode ? 1f : 0f);
-            amount = blendSeconds > 0f && Application.isPlaying
-                ? Mathf.MoveTowards(amount, target, Time.unscaledDeltaTime / blendSeconds)
+            amount = BlendSeconds > 0f && Application.isPlaying
+                ? Mathf.MoveTowards(amount, target, Time.unscaledDeltaTime / BlendSeconds)
                 : target;
             Apply();
         }
@@ -55,8 +66,8 @@ namespace Recreo.Town
         void Apply()
         {
             var p = transform.position;
-            Shader.SetGlobalVector(BoxId, new Vector4(p.x, halfLength, p.z + nearEdge, 0f));
-            Shader.SetGlobalVector(ParamsId, new Vector4(fade, strength * amount, 0f, 0f));
+            Shader.SetGlobalVector(BoxId, new Vector4(p.x, HalfLength, p.z + NearEdge, 0f));
+            Shader.SetGlobalVector(ParamsId, new Vector4(Fade, Strength * amount, 0f, 0f));
         }
 
         // Off whenever this object is (another scene, the Editor between scenes): the levels' dioramas never get it.

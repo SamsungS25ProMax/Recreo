@@ -20,12 +20,30 @@ namespace Recreo.Town
         /// True while Challenge was entered from the town's recycling corner.
         public bool ChallengeFromTown { get; private set; }
 
+        /// True while the tutorial is being played (D81): Gameplay runs it instead of the levels.
+        public bool InTutorial { get; private set; }
+
+        /// True when the tutorial was opened from How to Play (its Skip goes back there; its door still leads to the town).
+        public bool TutorialFromHowToPlay { get; private set; }
+
+        /// The first Journey (or How to Play → Play the tutorial) opens the tutorial (D81).
+        public void EnterTutorial(bool fromHowToPlay)
+        {
+            StartLevelIndex = 0;
+            FromTown = false;
+            ChallengeFromTown = false;
+            InTutorial = true;
+            TutorialFromHowToPlay = fromHowToPlay;
+        }
+
         /// A town spot opens Journey level `levelIndex` (0-based).
         public void EnterLevel(int levelIndex)
         {
             StartLevelIndex = Math.Max(0, levelIndex);
             FromTown = true;
             ChallengeFromTown = false;
+            InTutorial = false;
+            TutorialFromHowToPlay = false;
         }
 
         /// The town's recycling corner opens Challenge.
@@ -34,6 +52,8 @@ namespace Recreo.Town
             StartLevelIndex = 0;
             FromTown = false;
             ChallengeFromTown = true;
+            InTutorial = false;
+            TutorialFromHowToPlay = false;
         }
 
         /// Results (or Challenge's end) go back to the town. `finishedLevelNumber` is the Journey level just played
@@ -44,6 +64,8 @@ namespace Recreo.Town
             celebrateLevel = Math.Max(0, finishedLevelNumber);
             FromTown = false;
             ChallengeFromTown = false;
+            InTutorial = false;
+            TutorialFromHowToPlay = false;
             StartLevelIndex = 0;
         }
 
@@ -54,6 +76,8 @@ namespace Recreo.Town
             celebrateLevel = 0;
             FromTown = false;
             ChallengeFromTown = false;
+            InTutorial = false;
+            TutorialFromHowToPlay = false;
             StartLevelIndex = 0;
         }
 

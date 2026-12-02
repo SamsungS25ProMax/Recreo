@@ -38,17 +38,23 @@ namespace Recreo.EditorTools
             public Vector3? signAt;  // the signpost, local to the spot (default 1.5, 0, -1.4: left of the pile on screen)
         }
 
+        // y: the floor under the spot's middle (28 Nov 2026; it was 0.2 everywhere, so piles floated on the near pavement
+        // and sank into the far one); BlenderSource/Town/spot_ground.json, from which the piles are built, has the same.
         static readonly SpotDef[] Spots =
         {
-            new() { name = "Spot_Campus", mess = "Mess_Campus", key = TextKeys.TownSpotCampus, level = 1, pos = new Vector3(-11f, 0.2f, 8f), yaw = 20f },
+            new() { name = "Spot_Campus", mess = "Mess_Campus", key = TextKeys.TownSpotCampus, level = 1, pos = new Vector3(-11f, 0.185f, 8f), yaw = 20f },
             // its signpost on the open pavement in front (28 Nov 2026, Iteration 52): at the usual place it stood under the
             // shop awnings, which hid the (1.7x) board
-            new() { name = "Spot_Kitchen", mess = "Mess_Kitchen", key = TextKeys.TownSpotKitchen, level = 2, pos = new Vector3(4.5f, 0.2f, -5.6f), yaw = 160f,
+            new() { name = "Spot_Kitchen", mess = "Mess_Kitchen", key = TextKeys.TownSpotKitchen, level = 2, pos = new Vector3(4.5f, 0.22f, -5.6f), yaw = 160f,
                     signAt = new Vector3(1.6f, 0f, 0.6f) },
-            new() { name = "Spot_GotongRoyong", mess = "Mess_GotongRoyong", key = TextKeys.TownSpotGotongRoyong, level = 3, pos = new Vector3(11f, 0.2f, 9f), yaw = 250f },
-            // 28 Nov 2026 (Iteration 51): in front of the four bins, now grouped under the recycling sign; its signpost on
-            // the right, so it doesn't hide the glass and general waste bins
-            new() { name = "Spot_Challenge", mess = "Mess_Challenge", key = TextKeys.TownSpotChallenge, level = 0, pos = new Vector3(-2.2f, 0.2f, 6.9f), yaw = 300f,
+            new() { name = "Spot_GotongRoyong", mess = "Mess_GotongRoyong", key = TextKeys.TownSpotGotongRoyong, level = 3, pos = new Vector3(11f, 0.185f, 9f), yaw = 250f },
+            // 30 Nov 2026 (Iteration 56, the developer: "Put the landmark cage near the ref edge kerb", the spot with it):
+            // at the hedge kerb (z 13) beside the recycling cage (Landmark_Cage, x -1.45 to 1.3, z 10.95 to 12.8). The
+            // camera sits on the player's -x side (TownConfig camera offset x -4) and the cage on the spot's +x side, so
+            // the cage never stands between the camera and the pile; its signpost on the other side. Before: in front
+            // of the four grouped bins at (-2.2, 0.18, 6.9). Keep in step with
+            // BlenderSource/Town/sample_spot_ground.py (SPOTS) and build_town_walk.py (recycling_cage).
+            new() { name = "Spot_Challenge", mess = "Mess_Challenge", key = TextKeys.TownSpotChallenge, level = 0, pos = new Vector3(-3.9f, 0.18f, 9.9f), yaw = 300f,
                     signAt = new Vector3(-2.4f, 0f, -0.5f) },
         };
 
@@ -392,19 +398,17 @@ namespace Recreo.EditorTools
         const string TownMatDir = "Assets/_Project/Art/Materials/Town/";
         const float SignScale = 1.7f;
 
-        [MenuItem("Recreo/Tools/Town/Add finding aids (rings, path, sign names)")]
+        [MenuItem("Recreo/Tools/Town/Add finding aids (path, sign names)")]
         public static void AddFindingAidsFromMenu() => Debug.Log(AddFindingAids(true));
 
-        /// Adds (or updates, safe to run again) what makes the spots easy to find from the walking camera: a dashed ring
-        /// on the ground round each spot, a bigger "!" marker, each sign's Malay name saved in Edit Mode, and the dotted
+        /// Adds (or updates, safe to run again) what makes the spots easy to find from the walking camera: a bigger "!"
+        /// marker (the dashed ring round each spot was removed on 28 Nov 2026), each sign's Malay name saved in Edit Mode, and the dotted
         /// path to the next spot (Town/NextPath, wired into TownInstaller).
         public static string AddFindingAids(bool save)
         {
             var town = GameObject.Find("Dioramas/Diorama_Menu/Town");
             if (town == null) return "Open the MainMenu scene first (Dioramas/Diorama_Menu/Town missing).";
             var layer = LayerMask.NameToLayer("Diorama3D");
-            var ringMesh = RingMesh();
-            var ringMat = UnlitMaterial("TOWN_SpotRing", null, new Color(0.33f, 0.86f, 0.50f, 0.9f));   // TownSpotView's Ring Open
             var props = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFbx);
             var dots = AssetDatabase.LoadAssetAtPath<Texture2D>(DotTexturePath);
             var dotMat = UnlitMaterial("TOWN_PathDots", dots, new Color(0.22f, 0.72f, 0.40f, 1f));   // the ring's green, a shade darker
@@ -414,17 +418,9 @@ namespace Recreo.EditorTools
             var spots = town.GetComponentsInChildren<TownSpotView>(true);
             foreach (var view in spots)
             {
-                var ringGo = Child(view.transform, "Ring", layer);
-                ringGo.transform.localPosition = new Vector3(0f, 0.03f, 0f);
-                ringGo.transform.localRotation = Quaternion.identity;
-                var filter = Comp<MeshFilter>(ringGo);
-                filter.sharedMesh = ringMesh;
-                var renderer = Comp<MeshRenderer>(ringGo);
-                renderer.sharedMaterial = ringMat;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-                if (ringGo.GetComponent<NavMeshModifier>() == null) ringGo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
-                Set(view, "ring", renderer);
+                // no ring round the spot any more (28 Nov 2026, the developer: "Remove the green circle thing around
+                // the litter, it look ugly"); any left from before is removed
+                RemoveRing(view);
 
                 var marker = view.transform.Find("Marker");
                 if (marker != null)
@@ -600,14 +596,16 @@ namespace Recreo.EditorTools
 
         // ------------------------------------------------------------------ the walk models (Iteration 51, 28 Nov 2026)
         const string WalkFbx = "Assets/_Project/Art/Models/Town/Town_Walk.fbx";
+        const string TidyFbx = "Assets/_Project/Art/Models/Town/Town_Tidy.fbx";
 
-        [MenuItem("Recreo/Tools/Town/Place walk models (row ends, edge, tape) and rebake")]
+        [MenuItem("Recreo/Tools/Town/Place walk models (row ends, edge, landmarks) and rebake")]
         public static void PlaceWalkModelsFromMenu() => Debug.Log(PlaceWalkModels(true));
 
         /// Places Town_Walk.fbx (BlenderSource/Town/build_town_walk.py) on the menu town: the shophouse row's two new ends
-        /// and the near pavement's back edge (kerb, verge, hedge, lamps), with the menu town's own materials; puts a copy
-        /// of its barrier tape under each spot (TownSpotView → Locked Mark, saved hidden); limits the walking area to the
-        /// pavement (it stops at the kerb, z 13) and rebakes it. Safe to run again.
+        /// and the near pavement's back edge (kerb, verge, hedge, lamps), the landmarks and the street-end trees' grass
+        /// beds, with the menu town's own materials; removes any cones and tape left under the spots (28 Nov 2026);
+        /// limits the walking area to the pavement (it stops at the kerb, z 13) and rebakes it with a height mesh, so
+        /// the player stands on the paving. Safe to run again.
         public static string PlaceWalkModels(bool save)
         {
             var rig = GameObject.Find("Dioramas/Diorama_Menu");
@@ -654,19 +652,35 @@ namespace Recreo.EditorTools
                 landmarks++;
             }
 
-            // 3. a tape under each spot, shown while the spot is locked
+            // 3. no cones or tape round a locked spot any more (28 Nov 2026, the developer: "The cone is clipping with
+            // many object, just remove cone and tape thing"): any left from before are removed; a locked spot still
+            // shows its grey ring and its card says which level opens it
             var views = town.GetComponentsInChildren<TownSpotView>(true);
             foreach (var view in views)
             {
                 var oldTape = view.transform.Find("Tape");
                 if (oldTape != null) Object.DestroyImmediate(oldTape.gameObject);
-                var tape = CopyPart(model, "Spot_Tape", view.transform, solid, clear, leaves, layer);
-                tape.name = "Tape";
-                tape.transform.localPosition = Vector3.zero;
-                Comp<NavMeshModifier>(tape).ignoreFromBuild = true;
-                tape.SetActive(false);
-                Set(view, "lockedMark", tape);
+                Set(view, "lockedMark", null);
+                RemoveRing(view);
             }
+
+            // 3b. the bus stop's poster: TownConfig's image on its own material (28 Nov 2026, the developer: "Add an
+            // option in sandbox tuning for adding an image to this poster placeholder")
+            var poster = inst.transform.Find("Poster_BusStop");
+            if (poster != null && poster.TryGetComponent<MeshRenderer>(out var posterRenderer))
+            {
+                posterRenderer.sharedMaterial = PosterMaterial(solid);
+                posterRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var posterView = Comp<TownPosterView>(poster.gameObject);
+                Set(posterView, "config", Config());
+                Set(posterView, "fallback", AssetDatabase.LoadAssetAtPath<Texture2D>(PosterPlaceholderPath));
+                posterView.Apply();
+            }
+
+            // 3c. the rubbish bits round each spot (30 Nov 2026, Iteration 56; the developer, asked whether the town's
+            // clutter gets cleaner as levels are finished: "Rubbish bits tidy"): each spot's set goes under its Mess, so
+            // it disappears with the litter pile once the spot is clean (TownSpotView hides Mess)
+            var tidy = PlaceTidy(rig.transform, views, layer, solid);
 
             // 4. the walking area stops at the kerb (z 13): the hedge and verge behind it are not walkable
             var walk = town.Find("TownWalk");
@@ -681,6 +695,9 @@ namespace Recreo.EditorTools
             {
                 surface.center = new Vector3(0f, 1f, 2.5f);
                 surface.size = new Vector3(40f, 4f, 21f);
+                // the walking surface's true height (28 Nov 2026, the developer: "Player is also floating when
+                // playing"): without the height mesh the agent stood on the voxel NavMesh, about 12 cm above the paving
+                surface.buildHeightMesh = true;
                 surface.BuildNavMesh();
                 SaveNavMesh(surface);
                 triangles = NavMesh.CalculateTriangulation().indices.Length / 3;
@@ -691,11 +708,181 @@ namespace Recreo.EditorTools
                 EditorSceneManager.MarkSceneDirty(rig.scene);
                 EditorSceneManager.SaveScene(rig.scene);
             }
-            return $"Walk models placed: Town_Walk, {landmarks} landmarks, {views.Length} tapes, walking area rebaked ({triangles} triangles)" +
+            return $"Walk models placed: Town_Walk, {landmarks} landmarks, no tape on {views.Length} spots, rubbish bits under {tidy} spots, walking area rebaked ({triangles} triangles)" +
                    (save ? "; scene saved." : ".");
         }
 
+        /// Town_Tidy.fbx (BlenderSource/Dioramas/menu_clutter.py → export_tidy()) holds one object per spot (Tidy_Campus,
+        /// Tidy_Kitchen, Tidy_GotongRoyong, Tidy_Challenge: flattened cardboard, newspaper bundles, cans, bottles, flyers)
+        /// in the menu town's frame. The model is placed at the rig's origin like Town_Walk, unpacked, and each object is
+        /// moved under its spot's Mess with its place in the town kept. Any set placed before is replaced. Returns how
+        /// many spots got one.
+        static int PlaceTidy(Transform rig, TownSpotView[] views, int layer, Material solid)
+        {
+            var importer = AssetImporter.GetAtPath(TidyFbx) as ModelImporter;
+            if (importer == null) { Debug.LogWarning("TownTool: Town_Tidy.fbx missing: run menu_clutter.py's export_tidy() in Blender."); return 0; }
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "DIO_Solid"), solid);
+            importer.SaveAndReimport();
+
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(TidyFbx);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, rig);
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localRotation = Quaternion.identity;
+            inst.transform.localScale = Vector3.one;
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var placed = 0;
+            foreach (var view in views)
+            {
+                var mess = new SerializedObject(view).FindProperty("mess").objectReferenceValue as GameObject;
+                if (mess == null) continue;
+                var key = view.name.Replace("Spot_", "Tidy_");
+                var old = mess.transform.Find(key);
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+                var set = inst.transform.Find(key);
+                if (set == null) continue;
+                set.SetParent(mess.transform, true);
+                SetLayer(set.gameObject, layer);
+                placed++;
+            }
+            Object.DestroyImmediate(inst);
+            return placed;
+        }
+
+        // ------------------------------------------------------------------ kopitiam steam
+        const string SteamMaterialPath = "Assets/_Project/Art/Materials/Town/TOWN_Steam.mat";
+
+        // The two kopi cups on the kopitiam's pavement tables (Diorama_Menu.blend: Det_Cup0, Det_Cup1, after Iteration
+        // 54's natural disorder): their rims, local to the town rig (Unity (x, y, z) = Blender (-x, z, -y)).
+        static readonly Vector3[] SteamCups = { new(10.355f, 1.085f, -5.475f), new(8.09f, 1.085f, -5.45f) };
+
+        [MenuItem("Recreo/Tools/Town/Add kopitiam steam (open scene)")]
+        public static void AddSteamFromMenu() => Debug.Log(AddKopitiamSteam(true));
+
+        /// Steam rising from the two hot kopi cups on the kopitiam's tables (30 Nov 2026, Iteration 56; the developer
+        /// chose a Unity particle system over modelled wisps). Saved in the scene under the menu town's rig
+        /// (Dioramas/Diorama_Menu/KopitiamSteam/Cup0, Cup1), so it shows in the main menu's town and in the walkable
+        /// town, in Edit Mode too. Each cup gives a few soft, slow, fading puffs (at most 14 at once) that drift and
+        /// widen as they rise; the material is URP's Particles/Unlit with Unity's built-in soft particle texture.
+        /// Safe to run again (replaces the old steam).
+        public static string AddKopitiamSteam(bool save)
+        {
+            var rig = GameObject.Find("Dioramas/Diorama_Menu");
+            if (rig == null) return "Open the MainMenu scene first (Dioramas/Diorama_Menu missing).";
+            var layer = LayerMask.NameToLayer("Diorama3D");
+            var old = rig.transform.Find("KopitiamSteam");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var root = New("KopitiamSteam", rig.transform, Vector3.zero, layer);
+            var mat = SteamMaterial();
+            for (var i = 0; i < SteamCups.Length; i++)
+            {
+                var go = New("Cup" + i, root.transform, SteamCups[i], layer);
+                var ps = go.AddComponent<ParticleSystem>();
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = ps.main;
+                main.loop = true;
+                main.prewarm = true;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.3f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.09f, 0.14f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.08f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(1f, 1f, 1f, 0.32f);
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.maxParticles = 14;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                main.gravityModifier = -0.01f;
+                var emission = ps.emission;
+                emission.rateOverTime = 6f;
+                var shape = ps.shape;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = 0.025f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);        // the circle lies flat on the cup's rim, puffs go up
+                var size = ps.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.6f, 1f, 3.2f));
+                var color = ps.colorOverLifetime;
+                color.enabled = true;
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0.55f, 0.6f), new GradientAlphaKey(0f, 1f) });
+                color.color = g;
+                var rot = ps.rotationOverLifetime;
+                rot.enabled = true;
+                rot.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
+                var noise = ps.noise;
+                noise.enabled = true;
+                noise.strength = 0.06f;
+                noise.frequency = 0.8f;
+                noise.scrollSpeed = 0.25f;
+                noise.quality = ParticleSystemNoiseQuality.Low;
+                var r = go.GetComponent<ParticleSystemRenderer>();
+                r.sharedMaterial = mat;
+                r.renderMode = ParticleSystemRenderMode.Billboard;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.sortingFudge = -2f;                                  // drawn over the table and cup behind it
+                ps.Play();
+            }
+            if (save)
+            {
+                EditorSceneManager.MarkSceneDirty(rig.scene);
+                EditorSceneManager.SaveScene(rig.scene);
+            }
+            return $"Kopitiam steam placed: {SteamCups.Length} cups" + (save ? "; scene saved." : ".");
+        }
+
+        static Material SteamMaterial()
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(SteamMaterialPath);
+            if (m == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                m = new Material(shader) { name = "TOWN_Steam" };
+                AssetDatabase.CreateAsset(m, SteamMaterialPath);
+            }
+            m.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            m.SetColor("_BaseColor", new Color(0.97f, 0.96f, 0.93f, 1f));   // a warm white, like the town's light
+            m.SetFloat("_Surface", 1f);                                      // transparent
+            m.SetFloat("_Blend", 0f);                                        // alpha blending
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_SoftParticlesEnabled", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssets();
+            return m;
+        }
+
         // ------------------------------------------------------------------ assets
+        const string PosterMaterialPath = "Assets/_Project/Art/Materials/Town/TOWN_BusPoster.mat";
+        const string PosterPlaceholderPath = "Assets/_Project/Art/Models/Town/PH_BusStopPoster.png";
+
+        static void RemoveRing(TownSpotView view)
+        {
+            var oldRing = view.transform.Find("Ring");
+            if (oldRing != null) Object.DestroyImmediate(oldRing.gameObject);
+            Set(view, "ring", null);
+        }
+
+        /// The bus stop poster's material: the menu town's DIO_Solid (the Diorama shader, so it gets the town's light,
+        /// haze and ink) with the picture in _BaseMap, which TownPosterView fills from TownConfig.
+        static Material PosterMaterial(Material solid)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(PosterMaterialPath);
+            if (m == null)
+            {
+                m = new Material(solid) { name = "TOWN_BusPoster" };
+                AssetDatabase.CreateAsset(m, PosterMaterialPath);
+            }
+            m.SetFloat("_OutlineWidth", 0f);
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssets();
+            return m;
+        }
+
         static Material ClearMaterial(Material solid)
         {
             var path = MatDir + "DIO_Clear.mat";
@@ -710,6 +897,8 @@ namespace Recreo.EditorTools
             m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_ZWrite", 0f);
             m.SetFloat("_OutlineWidth", 0f);
+            // no shadows from see-through plastic (28 Nov 2026: the bubble tea's cup shaded its own tea dark grey)
+            m.SetShaderPassEnabled("ShadowCaster", false);
             m.renderQueue = 3000;
             EditorUtility.SetDirty(m);
             AssetDatabase.SaveAssets();

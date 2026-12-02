@@ -138,13 +138,18 @@ def bubble_tea(name, tea='#c98c5a', straw='#e46aa0'):
     def r_in(z):   # the inside of the cup's wall at height z
         return 0.0262 + (0.0392 - 0.0262) * (z - 0.0035) / (0.143 - 0.0035)
     p = []
-    cup = dio.lathe(name + '_Cup', [(0, 0.0), (0.026, 0.0), (0.0275, 0.004), (0.0405, 0.142), (0.0428, 0.1452),
-                                    (0.0414, 0.1466), (0.0392, 0.143), (0.0262, 0.0035), (0, 0.0035)], '#eef4f4', segs=48)
+    # 28 Nov 2026 (the developer: "this boba drink not rendering correctly"): in the game the clear cup's inner and
+    # outer walls and the see-through tea sorted against each other (stripes) and shaded each other dark. Now the cup
+    # and the lid are each one clear skin (the far side is culled, so only the near wall is seen through) and the tea
+    # is solid, standing on the pearls, which show through the cup at the bottom.
+    cup = dio.lathe(name + '_Cup', [(0, 0.0), (0.026, 0.0), (0.0275, 0.004), (0.0405, 0.142), (0.0428, 0.1452)],
+                    '#eef4f4', segs=48)
     p.append(tint(cup, '#eef4f4', 0.22))
     fill = 0.104
-    liquid = dio.lathe(name + '_Tea', [(0, 0.0038), (r_in(0.0038) - 0.0007, 0.0038), (r_in(fill) - 0.0007, fill),
+    base = 0.0038 + 0.0056 * 3.2                     # on top of the two layers of pearls
+    liquid = dio.lathe(name + '_Tea', [(0, base), (r_in(base) - 0.0012, base), (r_in(fill) - 0.0012, fill),
                                        (0, fill)], tea, segs=48)
-    p.append(tint(liquid, tea, 0.55))
+    p.append(dio.finish(liquid, tea, bevel=0, angle=50))
     rnd = random.Random(sum(map(ord, name)))
     pr = 0.0056
     layers = [(0.0038 + pr, [(0.0, 1), (0.0118, 6), (r_in(0.0038 + pr) - pr - 0.0009, 11)]),
@@ -155,9 +160,8 @@ def bubble_tea(name, tea='#c98c5a', straw='#e46aa0'):
                 a = k / count * math.tau + li * 0.5 + rnd.uniform(-0.1, 0.1)
                 p.append(dio.ball(f'{name}_Pearl{li}_{int(rr * 1e4)}_{k}', pr * rnd.uniform(0.92, 1.03),
                                   (math.cos(a) * rr, math.sin(a) * rr, z + rnd.uniform(-0.0005, 0.0005)), '#2b1a12', segs=14))
-    lid = dio.lathe(name + '_Lid', [(0, 0.1452), (0.0438, 0.1452), (0.0440, 0.1512), (0.0352, 0.1662), (0.016, 0.1745),
-                                    (0, 0.1755), (0, 0.1740), (0.0155, 0.1730), (0.0342, 0.1650), (0.0425, 0.1508),
-                                    (0.0422, 0.1466), (0, 0.1466)], '#f4f8f8', segs=48)
+    lid = dio.lathe(name + '_Lid', [(0.0438, 0.1452), (0.0440, 0.1512), (0.0352, 0.1662), (0.016, 0.1745),
+                                    (0, 0.1755)], '#f4f8f8', segs=48)
     p.append(tint(lid, '#f4f8f8', 0.3))
     p.append(dio.tube(name + '_Straw', [(0.006, 0.004, 0.012), (0.006, 0.004, 0.175), (0.011, 0.008, 0.232)], 0.0055,
                       straw, smooth=True, sides=14))
@@ -387,7 +391,8 @@ def on_heap(o, bags, rnd, reach=0.55, max_z=0.42):
     return False
 
 
-def pile(name, seed, bags, boxes, cans, bottles, cups, papers, carriers, food=0, teh=0, bundle=False, leaves=False):
+def pile(name, seed, bags, boxes, cans, bottles, cups, papers, carriers, food=0, teh=0, bundle=False, leaves=False,
+         ground=None):
     rnd = random.Random(seed)
     sc = Scatter(seed)
     parts = []
@@ -400,7 +405,8 @@ def pile(name, seed, bags, boxes, cans, bottles, cups, papers, carriers, food=0,
                                size, bag_colours[k % len(bag_colours)] if k else '#26282b', seed * 13 + k,
                                rnd.choice((0.0, 0.3, 0.7)), k == bags - 1 and bags > 3), 'bag', seed * 13 + k))
     bag_objs = list(parts)
-    sc.used.append((0.0, 0.0, 0.62))   # the heap itself
+    _space_bags(bag_objs)              # 28 Nov 2026: no bag passes through another (the developer: "the blue trashbag
+    sc.used.append((0.0, 0.0, 0.62))   # is also clipping"); the heap itself
     for k in range(boxes):
         x, y = sc.spot(0.3)
         b = W(as_obj(menu.cardboard_box(f'{name}_Box{k}', size=(0.46, 0.34, 0.3), seed=seed + k,
@@ -463,7 +469,143 @@ def pile(name, seed, bags, boxes, cans, bottles, cups, papers, carriers, food=0,
     if leaves:
         heap, loose = yard.leaf_pile(name + '_Leaves', loc=(1.05, -0.5, 0.0), r=0.6, h=0.26, seed=seed, leaves=320, loose=80)
         parts.extend((heap, loose))
+    if ground is not None:
+        parts = _settle(parts, bag_objs, ground)
     return dio.assemble(parts, name, pivot=(0, 0, 0))
+
+
+# ---------------------------------------------------------------- resting on the town's real floor (28 Nov 2026)
+# The developer's screenshots: "the litter is clipping with the floor" and "the blue trashbag is also clipping. It
+# should sit on the bottom along side the rest without clipping". The piles were built on a flat z = 0, but in the
+# town a pile meets drain covers, groove strips, a kerb or the arcade's step, and the bags were spaced by angle only, so
+# they passed through each other. spot_ground.json (sampled from Diorama_Menu.blend round each spot, in the pile's own
+# axes: Unity turns each pile by its spot's yaw) gives the floor's height and the cells taken by furniture (stools,
+# tables, bins, the signpost).
+SPOT_GROUND = r"D:/Recreo/Recreo/BlenderSource/Town/spot_ground.json"
+
+
+def _world_bm(o):
+    bm = bmesh.new()
+    bm.from_object(o, bpy.context.evaluated_depsgraph_get())
+    bm.transform(o.matrix_world)
+    return bm
+
+
+def _bvh(o):
+    from mathutils.bvhtree import BVHTree
+    bm = _world_bm(o)
+    t = BVHTree.FromBMesh(bm)
+    bm.free()
+    return t
+
+
+def _space_bags(bags, step=0.02, tries=40):
+    """Moves each bag after the first straight out from the heap's middle until it touches no earlier bag."""
+    bpy.context.view_layer.update()
+    for k, b in enumerate(bags[1:], 1):
+        d = Vector((b.location.x, b.location.y, 0.0))
+        d = d.normalized() if d.length > 1e-4 else Vector((math.cos(k * 2.1), math.sin(k * 2.1), 0.0))
+        for _ in range(tries):
+            bpy.context.view_layer.update()
+            tb = _bvh(b)
+            if not any(tb.overlap(_bvh(a)) for a in bags[:k]):
+                break
+            b.location += d * step
+
+
+class Ground:
+    """The floor round one spot: height (metres, relative to the floor under the spot's middle) and furniture."""
+    def __init__(self, data):
+        self.o, self.st, self.n = data['origin'], data['step'], data['n']
+        self.h, self.b = data['heights'], data['blocked']
+
+    def _ij(self, x, y):
+        i = min(self.n - 1, max(0, int(round((x - self.o) / self.st))))
+        j = min(self.n - 1, max(0, int(round((y - self.o) / self.st))))
+        return i, j
+
+    def height(self, x, y):
+        i, j = self._ij(x, y)
+        return self.h[j][i]
+
+    def blocked(self, x, y):
+        i, j = self._ij(x, y)
+        return self.b[j][i] == 1
+
+
+def _settle(parts, bags, ground):
+    """Each piece rests on the real floor (lifted to the highest floor under its lowest points; over the road it
+    drops to the road); a piece on the ground pushed out from a bag it would pass through; a piece over furniture
+    left out."""
+    bpy.context.view_layer.update()
+    keep = []
+    bag_trees = [_bvh(b) for b in bags]
+    # the swept leaves (a mound and the single leaves over it and round it) move together and are never left out
+    # (28 Nov 2026: treated as loose pieces, the leaves touched a bag, could not be pushed clear and were dropped, so
+    # only a bare brown mound was left); the pair moves out from the bags it would pass through, then rests on the floor
+    leafy = [o for o in parts if '_Leaves' in o.name]
+    if leafy:
+        mound = next((o for o in leafy if o.type == 'MESH' and not o.name.endswith('_Leaves_Leaves')), leafy[0])
+        d = Vector((mound.location.x, mound.location.y, 0.0))
+        if d.length < 1e-4:
+            bm = _world_bm(mound)
+            c = sum((v.co for v in bm.verts), Vector()) / max(1, len(bm.verts))
+            bm.free()
+            d = Vector((c.x, c.y, 0.0))
+        d = d.normalized() if d.length > 1e-4 else Vector((1.0, 0.0, 0.0))
+        for _ in range(25):
+            bpy.context.view_layer.update()
+            if not any(_bvh(mound).overlap(t) for t in bag_trees):
+                break
+            for o in leafy:
+                o.location += d * 0.03
+        bpy.context.view_layer.update()
+        bm = _world_bm(mound)
+        low = [v.co.copy() for v in bm.verts]
+        bm.free()
+        zmin = min(v.z for v in low)
+        low = [v for v in low if v.z < zmin + 0.03]
+        lift = max(ground.height(v.x, v.y) for v in low[::max(1, len(low) // 80)])
+        for o in leafy:
+            o.location.z += lift
+        keep += leafy
+    for o in parts:
+        if o in leafy:
+            continue
+        bm = _world_bm(o)
+        vs = [v.co.copy() for v in bm.verts]
+        bm.free()
+        if not vs:
+            keep.append(o)
+            continue
+        zmin = min(v.z for v in vs)
+        low = [v for v in vs if v.z < zmin + 0.03]
+        foot = low[::max(1, len(low) // 60)]
+        if any(ground.blocked(v.x, v.y) for v in foot):
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        on_heap = o not in bags and zmin > 0.05
+        if o not in bags and not on_heap and bag_trees:
+            d = Vector((o.location.x, o.location.y, 0.0))
+            d = d.normalized() if d.length > 1e-4 else Vector((1.0, 0.0, 0.0))
+            for _ in range(15):
+                bpy.context.view_layer.update()
+                if not any(_bvh(o).overlap(t) for t in bag_trees):
+                    break
+                o.location += d * 0.03
+            else:
+                bpy.data.objects.remove(o, do_unlink=True)
+                continue
+            bpy.context.view_layer.update()
+            bm = _world_bm(o)
+            vs = [v.co.copy() for v in bm.verts]
+            bm.free()
+            zmin = min(v.z for v in vs)
+            low = [v for v in vs if v.z < zmin + 0.03]
+        lift = max(ground.height(v.x, v.y) for v in low[::max(1, len(low) // 80)])
+        o.location.z += lift
+        keep.append(o)
+    return keep
 
 
 def sign(name='Spot_Sign'):
@@ -482,16 +624,22 @@ def sign(name='Spot_Sign'):
 def build():
     dio.clear_scene()
     dio.collection('Town')
+    import json
+    gd = json.load(open(SPOT_GROUND)) if os.path.exists(SPOT_GROUND) else {}
+    g = lambda n: Ground(gd[n]) if n in gd else None
     out = [
         # Campus bus stop: drinks and snacks from between lectures
-        pile('Mess_Campus', 11, bags=3, boxes=1, cans=8, bottles=4, cups=3, papers=8, carriers=2, teh=2),
+        pile('Mess_Campus', 11, bags=3, boxes=1, cans=8, bottles=4, cups=3, papers=8, carriers=2, teh=2,
+             ground=g('Mess_Campus')),
         # The house: kitchen rubbish put out by the door
-        pile('Mess_Kitchen', 23, bags=4, boxes=2, cans=4, bottles=2, cups=1, papers=5, carriers=3, food=2, bundle=True),
+        pile('Mess_Kitchen', 23, bags=4, boxes=2, cans=4, bottles=2, cups=1, papers=5, carriers=3, food=2, bundle=True,
+             ground=g('Mess_Kitchen')),
         # Community corner: a gotong-royong heap with swept leaves
-        pile('Mess_GotongRoyong', 37, bags=4, boxes=0, cans=4, bottles=3, cups=1, papers=4, carriers=2, food=1, leaves=True),
+        pile('Mess_GotongRoyong', 37, bags=4, boxes=0, cans=4, bottles=3, cups=1, papers=4, carriers=2, food=1, leaves=True,
+             ground=g('Mess_GotongRoyong')),
         # Recycling corner: everything dumped beside the bins
         pile('Mess_Challenge', 41, bags=5, boxes=2, cans=8, bottles=5, cups=2, papers=6, carriers=3, food=1, teh=1,
-             bundle=True),
+             bundle=True, ground=g('Mess_Challenge')),
         sign(),
     ]
     for k, o in enumerate(out):        # spread out in the .blend so they are easy to look at; Unity places them
