@@ -605,7 +605,8 @@ def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"
         # Sway_ and Drift_ move, Spin_ turns (a fan), Photo_ is a picture panel with UVs: all stay their own objects
         # 1 Dec 2026 (the tutorial's practice room, D81): Hinge_ turns in Unity round its origin (the door), Mark_ is a
         # part Unity measures (the doorway the tutorial's door button covers); both stay their own objects too
-        if o.name.startswith(("Sway_", "Drift_", "Spin_", "Photo_", "Hinge_", "Mark_")):
+        # 3 Dec 2026 (the tutorial's sky island, D86): Bob_ floats up and down in Unity (the floating rocks)
+        if o.name.startswith(("Sway_", "Drift_", "Spin_", "Photo_", "Hinge_", "Mark_", "Bob_")):
             moving.append((o, c))
         else:
             groups.setdefault(c.data.materials[0].name if c.data.materials else "DIO_Solid", []).append(c)

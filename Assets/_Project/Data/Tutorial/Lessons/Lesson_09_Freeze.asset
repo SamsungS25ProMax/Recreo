@@ -26,6 +26,8 @@ MonoBehaviour:
   chargeFreeze: 1
   fillsBin: 0
   fillBin: 0
+  soilSteps: 0
+  soilBin: 0
   opensDoor: 0
   slowMissedFlight: 0
   goal: 6

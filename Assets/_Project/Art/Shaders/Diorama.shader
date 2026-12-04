@@ -15,6 +15,11 @@
 //   alpha blending, no depth writing and the Transparent queue (set on the material, see _SrcBlend/_DstBlend/_ZWrite).
 // - Border fog (28 Nov 2026, the walkable town): past a line round the town everything fades into the haze colour
 //   (BorderFog below; off unless the town screen's TownBorderFog turns it on).
+// - A normal map (_BumpMap with _NORMALMAP on, 3 Dec 2026, the tutorial's sky island): the Poly Haven pictures' bumps
+//   catch the light (stone joints, bark, leaf veins). Off by default, so every existing material is unchanged.
+// - Both sides (_Cull = Off, 3 Dec 2026): for thin leaves, flowers and grass blades modelled as single sheets; the back
+//   of a sheet is lit as its front turned round. Back (one side) by default. The depth and shadow passes cull the same
+//   way, so the renderer's depth priming keeps both sides.
 // It is separate from the item shaders, so its haze and wind never touch the items and bins. Every value is on the
 // saved materials in Art/Materials/Dioramas/ (Edit Mode shows the real look).
 Shader "Recreo/3D/Diorama"
@@ -45,6 +50,9 @@ Shader "Recreo/3D/Diorama"
         _Emission ("Glow (0 = none)", Range(0, 8)) = 0
         [Toggle] _Unlit ("Unlit (sky)", Float) = 0
         [Toggle] _Clear ("See-through (vertex alpha)", Float) = 0
+        [Normal] _BumpMap ("Normal Map (with _NORMALMAP)", 2D) = "bump" {}
+        _BumpScale ("Normal Strength", Range(0, 2)) = 1
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off = both sides)", Float) = 2
         [HideInInspector] _SrcBlend ("Src Blend", Float) = 1
         [HideInInspector] _DstBlend ("Dst Blend", Float) = 0
         [HideInInspector] _ZWrite ("Z Write", Float) = 1
@@ -60,6 +68,8 @@ Shader "Recreo/3D/Diorama"
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BumpMap);
+        SAMPLER(sampler_BumpMap);
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -86,6 +96,7 @@ Shader "Recreo/3D/Diorama"
             half _Emission;
             half _Unlit;
             half _Clear;
+            half _BumpScale;
         CBUFFER_END
 
         // The walkable town's border fog (28 Nov 2026, Iteration 51): past a line round the town, surfaces fade into the
@@ -123,17 +134,20 @@ Shader "Recreo/3D/Diorama"
             Tags { "LightMode"="UniversalForward" }
             Blend [_SrcBlend] [_DstBlend]
             ZWrite [_ZWrite]
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma shader_feature_local _NORMALMAP
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
+                float4 tangentOS  : TANGENT;
                 half4 color       : COLOR;
                 float2 uv         : TEXCOORD0;
             };
@@ -145,6 +159,7 @@ Shader "Recreo/3D/Diorama"
                 float3 normalWS   : TEXCOORD1;
                 half4 color       : TEXCOORD2;
                 float2 uv         : TEXCOORD3;
+                float4 tangentWS  : TEXCOORD4;
             };
 
             Varyings vert(Attributes input)
@@ -154,6 +169,7 @@ Shader "Recreo/3D/Diorama"
                 o.positionWS = positionWS;
                 o.positionCS = TransformWorldToHClip(positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.tangentWS = float4(TransformObjectToWorldDir(input.tangentOS.xyz), input.tangentOS.w * GetOddNegativeScale());
                 o.color = input.color;
                 o.uv = input.uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
                 return o;
@@ -164,7 +180,7 @@ Shader "Recreo/3D/Diorama"
                 return smoothstep(threshold - _CelSoftness, threshold + _CelSoftness, nDotL);
             }
 
-            half4 frag(Varyings input) : SV_Target
+            half4 frag(Varyings input, bool frontFace : SV_IsFrontFace) : SV_Target
             {
                 // Blender's sRGB vertex colour, made linear (the project renders in linear colour space).
                 half3 albedo = SRGBToLinear(input.color.rgb) * _BaseColor.rgb
@@ -172,6 +188,19 @@ Shader "Recreo/3D/Diorama"
                 if (_Unlit > 0.5) return half4(albedo, 1.0);
 
                 half3 normalWS = normalize(input.normalWS);
+                #if defined(_NORMALMAP)
+                    // the picture's bumps (a tangent-space normal map), when the mesh has tangents
+                    float3 tangent = input.tangentWS.xyz;
+                    if (dot(tangent, tangent) > 1e-6)
+                    {
+                        tangent = normalize(tangent);
+                        float3 bitangent = cross(normalWS, tangent) * input.tangentWS.w;
+                        half3 bumpTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
+                        normalWS = normalize(TransformTangentToWorld(bumpTS, half3x3(tangent, bitangent, normalWS)));
+                    }
+                #endif
+                // the back of a two-sided sheet (leaves, grass) is lit as its front turned round
+                if (!frontFace) normalWS = -normalWS;
                 half3 viewWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half nDotL = dot(normalWS, sun.direction);
@@ -259,6 +288,7 @@ Shader "Recreo/3D/Diorama"
         {
             Name "ShadowCaster"
             Tags { "LightMode"="ShadowCaster" }
+            Cull [_Cull]
             ZWrite On
             ZTest LEqual
             ColorMask 0
@@ -299,6 +329,7 @@ Shader "Recreo/3D/Diorama"
             // so this pass must sway exactly like the colour pass.
             Name "DepthOnly"
             Tags { "LightMode"="DepthOnly" }
+            Cull [_Cull]
             ZWrite On
             ColorMask R
 

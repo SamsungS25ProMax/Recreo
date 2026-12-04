@@ -12,19 +12,21 @@ namespace Recreo.Gameplay
 {
     /// Correct, Wrong and Missed since v1.3 (D30); Bonus (combo points, bigger) and Golden (a golden item, gold and
     /// bigger) for Challenge mode since v1.4 (D40).
-    public enum BinFeedback { Correct, Wrong, Missed, Bonus, Golden }
+    /// Lost (D89): the points a cleaned contaminated bin's batch cost ("−30"), in red, without the shake or the red flash.
+    public enum BinFeedback { Correct, Wrong, Missed, Bonus, Golden, Lost }
 
     /// A labelled bin. Reports which item was dropped on it; does not judge the drop. Shows small feedback
     /// above itself instead of a full-screen popup, so play never stops (D30): "+10" with a bounce, "Salah"
     /// with a shake, or "Terlepas" for a missed item flying in. Since v1.5 (D48) it shows the developer's 3D bin
-    /// from the scene's ModelStage, under the game's own name tag, and its lid opens while an item is dragged over it
-    /// and closes when the item is dragged away or has gone in. Without a stage it shows the flat coloured sprite.
+    /// from the scene's ModelStage, and its lid opens while an item is dragged over it and closes when the item is
+    /// dragged away or has gone in. Without a stage it shows the flat coloured sprite. Since D88 (2 Dec 2026) the
+    /// bin's name and picture are on the label printed on the 3D bin's front (no UI sticker or name tag): this view
+    /// only picks which of the two label pictures that face shows (PlayFieldConfig → Bin Label Style).
     public class BinView : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
         IPointerUpHandler
     {
         [SerializeField] WasteCategory category;
         [SerializeField] Image body;
-        [SerializeField] TMP_Text label;
         [SerializeField] Image highlight;
         [SerializeField] float hoverScale = 1.08f;
 
@@ -59,13 +61,13 @@ namespace Recreo.Gameplay
         [Tooltip("A sparkle burst when the bin is emptied (a ParticleSystem under a UIParticle). Optional.")]
         [SerializeField] ParticleSystem emptiedBurst;
 
-        [Header("Logo and name (D67)")]
-        [Tooltip("The bin's picture logo, a big sticker on its front (Body/Logo). Its picture comes from the CategoryCatalog (Bin Logo); its size and place from the stage's PlayFieldConfig → Bin logo and name. Optional.")]
-        [SerializeField] Image logo;
-        [Tooltip("The white tag with the bin's name (NameTag). Shown only with PlayFieldConfig → Bin Name Tags on. Optional.")]
-        [SerializeField] RectTransform nameTag;
-
-        Transform modelLogo;
+        // D88: the two label pictures (CategoryCatalog) and the style the model's label face shows now.
+        Texture2D markerLabel;
+        Texture2D stencilLabel;
+        BinLabelStyle? labelApplied;
+        int labelToonApplied = -1;
+        bool? labelCrispApplied;
+        MaterialPropertyBlock labelBlock;
         Coroutine pulse;
         Coroutine floating;
         Coroutine bodyMotion;
@@ -77,6 +79,13 @@ namespace Recreo.Gameplay
         float lidOpenAmount;
         bool receiving;
         bool full;
+        // D89: batch contamination: how dirty the bin is (0 to 1) and whether it is contaminated.
+        bool contaminated;
+        float dirt;
+        string fullTagText;
+        string contaminatedTagText;
+        Color fillTint = Color.white;
+        PlayFieldConfig tintLook;
         bool holding;
         float holdTime;
         float holdSeconds = 0.5f;
@@ -87,10 +96,14 @@ namespace Recreo.Gameplay
         GameObject shownModel;
 
         public event Action<BinView, DraggableItemView> ItemDropped;
-        /// The player held this full bin long enough to start emptying it (D64).
+        /// The player held this full (D64) or contaminated (D89) bin long enough to start emptying or cleaning it.
         public event Action<BinView> HoldCompleted;
 
         public WasteCategory Category => category;
+        /// The bin's name in the current language (set by Setup).
+        public string DisplayName { get; private set; }
+        /// The bin's colour (CategoryCatalog, set by Setup); the results' mistakes list writes its name in it (D89).
+        public Color Color { get; private set; } = Color.white;
         public RectTransform DropPoint => (RectTransform)body.transform;
 
         void Awake()
@@ -106,11 +119,16 @@ namespace Recreo.Gameplay
         /// binModel: the 3D bin for this category (CategoryCatalog); picture: its still picture. Without a stage or a
         /// model the body shows the picture, or without one the flat sprite in the bin's colour. With a rig (8 Nov 2026)
         /// the stage adopts the scene's saved rig, whose model is already this bin's; otherwise it makes a slot.
-        /// logoSprite (D67): the bin's picture logo for the sticker on its front; without one, or without 3D, no sticker.
-        public void Setup(string displayName, Color color, GameObject binModel = null, Sprite picture = null, Sprite logoSprite = null)
+        /// markerLabel and stencilLabel (D88): the two pictures for the label on the 3D bin's front; the model's own
+        /// (Marker) shows when one is missing. displayName: the bin's name in the current language. Since D88 the name
+        /// is printed on the label (in English, as on real Malaysian bins), so it is only kept in DisplayName.
+        public void Setup(string displayName, Color color, GameObject binModel = null, Sprite picture = null,
+            Texture2D markerLabel = null, Texture2D stencilLabel = null)
         {
-            label.text = displayName;
-            if (logo != null && logoSprite != null) logo.sprite = logoSprite;
+            DisplayName = displayName;
+            Color = color;
+            this.markerLabel = markerLabel;
+            this.stencilLabel = stencilLabel;
             var in3D = stage != null && binModel != null && model != null;
             if (in3D && slot == null)
             {
@@ -125,10 +143,9 @@ namespace Recreo.Gameplay
                 if (lidHinge != null) lidClosed = lidHinge.localRotation;
                 if (shadow != null) shadow.UseStage(stage);
                 if (glow != null) glow.UseStage(stage);
-                modelLogo = FindModelLabel();
             }
             if (model != null) model.gameObject.SetActive(in3D);
-            ApplyLogoLayout();
+            ApplyLabel(true);
             // The body stays as the drop target (an invisible image still catches the drop); the 3D bin is drawn on it.
             if (in3D) body.color = new Color(1f, 1f, 1f, 0f);
             else if (picture != null)
@@ -194,7 +211,7 @@ namespace Recreo.Gameplay
                 floatLabel.text = text;
                 floatLabel.color = kind switch
                 {
-                    BinFeedback.Wrong => wrongColor,
+                    BinFeedback.Wrong or BinFeedback.Lost => wrongColor,
                     BinFeedback.Missed => missedColor,
                     BinFeedback.Golden => goldenColor,
                     _ => correctColor
@@ -204,6 +221,7 @@ namespace Recreo.Gameplay
                 floating = StartCoroutine(Float());
             }
 
+            if (kind == BinFeedback.Lost) return; // D89: the text only; the bin keeps its "emptied" bounce
             if (bodyMotion != null) StopCoroutine(bodyMotion);
             DropPoint.localScale = Vector3.one;
             if (kind == BinFeedback.Correct || kind == BinFeedback.Bonus || kind == BinFeedback.Golden)
@@ -237,10 +255,12 @@ namespace Recreo.Gameplay
             StopHold();
         }
 
-        // D64: holding a full bin (mouse button or finger down on it) starts emptying it.
+        // D64: holding a full bin (mouse button or finger down on it) starts emptying it; D89: a contaminated one, cleaning it.
+        bool Holdable => full || contaminated;
+
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (!full || eventData.dragging) return;
+            if (!Holdable || eventData.dragging) return;
             holding = true;
             holdTime = 0f;
             if (holdRing != null)
@@ -258,56 +278,59 @@ namespace Recreo.Gameplay
             if (holdRing != null) holdRing.gameObject.SetActive(false);
         }
 
-        // The part of the 3D bin that the sticker replaces: the whole label (<NAME>_Label: the panel, with its frame and
-        // its small logo as children), so the sticker sits on the plain front of the bin. A model without a label
-        // object gives its small logo instead.
-        Transform FindModelLabel()
+        // D88: the label on the 3D bin's front (<NAME>_Logo in the FBX, a child of <NAME>_Label) shows the picture of
+        // PlayFieldConfig → Bin Label Style. Called every frame, so a change in the Sandbox shows at once; it only writes
+        // when the label style or the toon style differs (or after a model swap, force). The picture goes in through a MaterialPropertyBlock on
+        // the label's renderer, so it survives the stage swapping the bin's materials for toon copies (D60) and no
+        // material is copied. Marker Sticker is the model's own picture, so its block carries no picture. With Crisp Bin
+        // Labels on (3 Dec 2026) the block also sets _RecreoCrisp, so the pixel look draws the label smoothly.
+        void ApplyLabel(bool force)
         {
-            if (slot == null) return null;
-            var part = slot.FindPart("Label");
-            if (part == null) part = slot.FindPart("Logo");
-            return part;
+            if (slot == null || stage == null || stage.Config == null) return;
+            var style = stage.Config.BinLabelStyle;
+            // The toon style matters too: a third-party one reads the picture from its own texture slots.
+            var toonIndex = stage.Effects != null ? stage.Effects.SelectedStyleIndex : 0;
+            var crisp = stage.Config.CrispBinLabels;
+            if (!force && labelApplied == style && labelToonApplied == toonIndex && labelCrispApplied == crisp) return;
+            labelApplied = style;
+            labelToonApplied = toonIndex;
+            labelCrispApplied = crisp;
+
+            var part = slot.FindPart("Logo");
+            if (part == null) return;
+            var picture = style == BinLabelStyle.StencilSpray ? stencilLabel : null;
+            if (labelBlock == null) labelBlock = new MaterialPropertyBlock();
+            labelBlock.Clear();
+            // Crisp Bin Labels (3 Dec 2026): the Recreo toon shaders mark the label so the pixel look draws it smoothly.
+            if (crisp) labelBlock.SetFloat(CrispId, 1f);
+            if (picture != null)
+            {
+                labelBlock.SetTexture(BaseMapId, picture);
+                labelBlock.SetTexture(MainTexId, picture);
+                // A third-party toon style reads the picture from its own texture slots (D60).
+                var toon = stage.Effects != null ? stage.Effects.SelectedStyle : null;
+                if (toon != null)
+                    foreach (var name in toon.TextureProperties) labelBlock.SetTexture(name, picture);
+            }
+            foreach (var r in part.GetComponentsInChildren<Renderer>(true))
+                r.SetPropertyBlock(picture != null || crisp ? labelBlock : null);
         }
 
-        // D67: the logo sticker follows PlayFieldConfig → Bin logo and name. Called every frame, so a change in the
-        // Sandbox shows at once; it only writes when something differs. The sticker is a white card with the bin's
-        // picture and a coloured band (designed in Figma, 13 Nov 2026); the name tag is a child of the sticker, anchored
-        // over that band, so it moves and grows with it. With the sticker on, the label on the 3D model is hidden, so
-        // the card sits on the plain front of the bin. Without a stage (a flat bin) the prefab's own layout is kept.
-        void ApplyLogoLayout()
-        {
-            var config = stage != null ? stage.Config : null;
-            var sticker = (config == null || config.BinLogoSticker) && logo != null && logo.sprite != null;
-            if (logo != null)
-            {
-                if (logo.gameObject.activeSelf != sticker) logo.gameObject.SetActive(sticker);
-                if (sticker && config != null)
-                {
-                    var size = Vector2.one * config.BinLogoSize;
-                    var rt = logo.rectTransform;
-                    if (rt.sizeDelta != size) rt.sizeDelta = size;
-                    if (rt.anchoredPosition != config.BinLogoOffset) rt.anchoredPosition = config.BinLogoOffset;
-                }
-            }
-            if (modelLogo != null && modelLogo.gameObject.activeSelf == sticker) modelLogo.gameObject.SetActive(!sticker);
-            if (nameTag != null)
-            {
-                var named = config == null || config.BinNameTags;
-                if (nameTag.gameObject.activeSelf != named) nameTag.gameObject.SetActive(named);
-            }
-        }
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        static readonly int CrispId = Shader.PropertyToID("_RecreoCrisp");
 
         void Update()
         {
-            ApplyLogoLayout();
-            if (fullTag != null && full)
+            ApplyLabel(false);
+            if (fullTag != null && Holdable)
             {
                 tagTime += Time.unscaledDeltaTime;
                 var k = UiTween.Reduced ? 0f : Mathf.Sin(tagTime * Mathf.PI * 2f / 0.8f);
                 fullTag.rectTransform.localScale = Vector3.one * (1f + 0.06f * k);
             }
             if (!holding) return;
-            if (!full || Time.timeScale <= 0f)
+            if (!Holdable || Time.timeScale <= 0f)
             {
                 StopHold();
                 return;
@@ -332,15 +355,10 @@ namespace Recreo.Gameplay
         public void ShowFill(float fullness, bool isFull, string tagText, PlayFieldConfig look)
         {
             full = isFull;
+            fullTagText = tagText;
             holdSeconds = look.EmptyHoldSeconds;
-            if (!full) StopHold();
-
-            if (fullTag != null)
-            {
-                fullTag.text = tagText;
-                fullTag.gameObject.SetActive(full);
-                if (!full) fullTag.rectTransform.localScale = Vector3.one;
-            }
+            if (!Holdable) StopHold();
+            UpdateTag();
 
             // A dirty or full model, if the art exists; otherwise the placeholder tint.
             var wanted = full && fullModel != null ? fullModel
@@ -353,12 +371,46 @@ namespace Recreo.Gameplay
                 lidHinge = slot.FindPart("LidHinge");
                 if (lidHinge != null) lidClosed = lidHinge.localRotation;
                 lidOpenAmount = 0f;
-                modelLogo = FindModelLabel(); // the new model has its own label (D67)
-                ApplyLogoLayout();
+                ApplyLabel(true); // the new model has its own label face (D88)
             }
             var hasArt = shownModel != null && shownModel != cleanModel;
-            if (model != null)
-                model.color = hasArt ? Color.white : Color.Lerp(Color.white, look.DirtColor, Mathf.Clamp01(fullness) * look.MaxDirt);
+            fillTint = hasArt ? Color.white : Color.Lerp(Color.white, look.DirtColor, Mathf.Clamp01(fullness) * look.MaxDirt);
+            tintLook = look;
+            ApplyTint();
+        }
+
+        /// D89: how dirty the bin is from wrong sorts (0 to 1, a step per wrong sort) and whether it is contaminated. The
+        /// dirt tints the 3D bin towards the grime colour (on top of the fill's models, which mean how full it is); a
+        /// contaminated bin also glows murky and shows its tag ("Contaminated! Hold to clean", which wins over "Full!") until
+        /// it is held and cleaned.
+        public void ShowContamination(float dirtiness, bool isContaminated, string tagText, PlayFieldConfig look)
+        {
+            dirt = Mathf.Clamp01(dirtiness);
+            contaminated = isContaminated;
+            contaminatedTagText = tagText;
+            holdSeconds = look.EmptyHoldSeconds;
+            tintLook = look;
+            if (!Holdable) StopHold();
+            UpdateTag();
+            ApplyTint();
+            if (glow != null) glow.SetContaminated(contaminated);
+        }
+
+        // One tag above the bin: contaminated wins over full (D89; one hold cleans and empties it).
+        void UpdateTag()
+        {
+            if (fullTag == null) return;
+            fullTag.text = contaminated ? contaminatedTagText : fullTagText;
+            fullTag.gameObject.SetActive(Holdable);
+            if (!Holdable) fullTag.rectTransform.localScale = Vector3.one;
+        }
+
+        // The fill's placeholder tint (D64) times the grime of wrong sorts (D89).
+        void ApplyTint()
+        {
+            if (model == null) return;
+            var grime = tintLook != null ? Color.Lerp(Color.white, tintLook.GrimeColor, dirt * tintLook.MaxGrime) : Color.white;
+            model.color = fillTint * grime;
         }
 
         /// The bin was emptied (D64): a sparkle and a bounce.

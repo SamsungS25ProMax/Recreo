@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -9,6 +10,10 @@ namespace Recreo.Core
         /// Loads a scene behind a fade to black (D37). (The menu's five screens are panels of one scene since D70 and
         /// switch without loading: MenuScreens.)
         void Load(string sceneName);
+
+        /// Fades to black, runs `whileDark` (a switch inside the scene, e.g. the main menu to the tutorial's sky island,
+        /// D86, 3 Dec 2026), then fades back in. Ignored while a fade is already running.
+        void FadeThrough(Action whileDark);
     }
 
     /// Loads scenes by name. With a fade overlay assigned, it fades the screen out, loads the next scene in the
@@ -44,6 +49,29 @@ namespace Recreo.Core
                 return;
             }
             StartCoroutine(FadeAndLoad(sceneName));
+        }
+
+        public void FadeThrough(Action whileDark)
+        {
+            if (loading) return;
+            if (fade == null)
+            {
+                whileDark?.Invoke();
+                return;
+            }
+            StartCoroutine(FadeAround(whileDark));
+        }
+
+        IEnumerator FadeAround(Action whileDark)
+        {
+            loading = true;
+            fade.blocksRaycasts = true;
+            yield return FadeTo(1f);
+            whileDark?.Invoke();
+            yield return null; // one frame for the new view to settle (a camera cut, a screen switched on)
+            yield return FadeTo(0f);
+            fade.blocksRaycasts = false;
+            loading = false;
         }
 
         IEnumerator FadeAndLoad(string sceneName)

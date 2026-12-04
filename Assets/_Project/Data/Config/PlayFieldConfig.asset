@@ -81,10 +81,12 @@ MonoBehaviour:
   dirtColor: {r: 0.46, g: 0.36, b: 0.22, a: 1}
   maxDirt: 0.45
   dirtyModelFrom: 0.5
-  binLogoSticker: 1
-  binLogoSize: 128
-  binLogoOffset: {x: 0, y: 13}
-  binNameTags: 1
+  grimeColor: {r: 0.42, g: 0.38, b: 0.2, a: 1}
+  maxGrime: 0.6
+  contaminatedGlowColor: {r: 0.55, g: 0.6, b: 0.12, a: 1}
+  contaminatedGlowStrength: 0.8
+  binLabelStyle: 0
+  crispBinLabels: 1
   rescueWindowSeconds: 1.1
   rescueLifetimeSeconds: 3
   clockWarningSeconds: 10

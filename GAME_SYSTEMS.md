@@ -100,7 +100,8 @@ Assets/_Project/
     Data/                     ScriptableObject classes and key/name lists
     Features/                 one folder per feature: Gameplay, Challenge, RecyclingGuide,
                               Achievements, Progress (personal bests and ranks), Leaderboard (nickname
-                              and leaderboard), Settings, MainMenu, HowToPlay, Audio, Systems, Common
+                              and leaderboard), Settings, MainMenu, HowToPlay, Audio, Systems, Common,
+                              and since v1.8 Town (the walkable town), Tutorial and Cursors (D85)
   Editor/                     Editor-only tools (assembly Recreo.Editor, never in a build): the Sandbox window
                               (Recreo → Sandbox (tuning), section 4.1)
   Tests/EditMode/             unit tests (assembly Recreo.Tests.EditMode)
@@ -332,6 +333,15 @@ children; a size fitter resizes the object to fit them. Together they make the i
 text. **Watch out:** a layout group that doesn't control its children's size only centres them when they
 fit inside it. If they are wider, it starts at its left edge and lets them spill out to the right, so the row
 looks shifted. Make the group at least as wide as its children plus the spacing.
+
+**A scrolling list (`ScrollRect`, `RectMask2D`, `Scrollbar`; first used for the credits, D82).** A `ScrollRect` is a
+window you can drag (or turn the mouse wheel over) to move a taller object, its **Content**, up and down. It needs
+three parts: the **Viewport** (the window: a `RectMask2D` cuts off anything outside its rectangle, and a clear `Image`
+lets a finger grab the list between the lines), the **Content** inside it (anchored to the viewport's top, with a
+`VerticalLayoutGroup` that stacks the texts and a `ContentSizeFitter` set to Preferred Size so it grows as tall as
+they are), and optionally a **Scrollbar** whose handle shows where you are. `verticalNormalizedPosition` is the place
+in the list from 1 (top) to 0 (bottom); `scrollSensitivity` is how far one mouse-wheel step moves; Elastic lets the
+list stretch a little past its ends and spring back. A list taller than its window scrolls; a shorter one doesn't.
 
 **TextMeshPro (`TMP_Text`).** The text component used for every label.
 
@@ -575,6 +585,105 @@ game time unless told otherwise, so pausing (timeScale 0) pauses it too.
 slow motion. Everything ticked with `Time.deltaTime` (items, flights, the field) slows down; anything on unscaled time
 (the menus, the hand) doesn't. Whoever changes it must put it back (the tutorial does when the rescue ends).
 
+**A value tween (PrimeTween `Tween.Custom`, D84).** Besides moving a position or scale, PrimeTween can run a plain
+number from 0 to 1 and call your method with it each frame: `Tween.Custom(this, 0f, 1f, seconds, (self, t) =>
+self.Apply(t), Ease.Linear, useUnscaledTime: true)`. One tween then drives several things at once (the ripple's ring
+and its four chevrons). Passing `this` as the target lets the lambda use `self` instead of capturing variables, which
+avoids a small memory allocation each time. `useUnscaledTime: true` keeps it running when the time scale is 0.
+
+**Hardware cursors (`Cursor.SetCursor`, D85).** `UnityEngine.Cursor.SetCursor(texture, hotspot, CursorMode.Auto)`
+hands a picture to the operating system, which draws it as the mouse pointer: it never lags behind the mouse and costs
+the game nothing, but it is not in the game's screenshots. The picture must be imported with Texture Type **Cursor**
+(readable, no mipmaps). The **hotspot** is the pixel that points, counted from the picture's top-left corner.
+`SetCursor(null, …)` gives back the system arrow. The code is compiled only for Windows and the Editor with
+`#if UNITY_STANDALONE_WIN || UNITY_EDITOR`, a *preprocessor directive*: code between `#if` and `#endif` is left out of
+every other build (Android has no mouse pointer).
+
+**Asking an object through an interface (`GetComponentInParent<ICursorHint>()`, D85).** `GetComponent` and
+`GetComponentInParent` also find a component by an interface it implements. The cursor service asks the object under
+the pointer for an `ICursorHint` without knowing what it is, so any view can choose its own cursor by implementing two
+properties. Kept as an interface, a destroyed object is no longer "fake null" to `==` (see above), so the service
+checks `hint is UnityEngine.Object o && o == null`.
+
+**Nullable values (`CursorKind?`, D85).** A `?` after a value type (an enum, a number) lets it also hold `null`,
+meaning "no answer". `a ?? b` takes `b` when `a` is null. `ICursorHint.HoverCursor` returns null for "use the usual
+choice". (This is safe on enums and numbers; the warning above is about Unity objects.)
+
+**Convex mesh colliders as triggers (Iteration 65).** A `MeshCollider` uses a mesh's shape for raycasts and
+collisions. A *trigger* (Is Trigger) only reports hits and blocks nothing. Unity requires a trigger mesh collider to
+be **convex**, so it builds the mesh's convex hull (the shape cling film would make round it, hollows filled; at most
+255 triangles). The town's pile tap areas use one, so a slanted ray just behind a heap misses it, which a box round
+the heap does not.
+
+**Rich text colour tags (TextMeshPro, D89).** A TMP text can colour part of a line with a tag in the string itself:
+`Sardine tin → <color=#1F5C99>Plastic & Metal</color>` draws the bin's name in that colour and the rest in the
+label's own colour. `ColorUtility.ToHtmlStringRGB(colour)` turns a Unity `Color` into the six hex digits. The tags
+only work while the label's **Rich Text** box is ticked (it is, by default). The results' mistakes list uses it.
+
+**Moving an asset keeps its GUID (`AssetDatabase.MoveAsset`, D89).** Every asset has a GUID in its `.meta` file, and
+other assets point at it by that GUID, not by its name. Moving or renaming it with `AssetDatabase.MoveAsset` (or in
+the Project window) keeps the GUID, so everything that used it still does. Deleting it and making a new one does not.
+`TutorialTool` moves `Lesson_12_Finish` to `Lesson_14_Finish` this way, so `TutorialConfig`'s list keeps it.
+
+**An alpha mark (a hidden signal in a picture, Iteration 68).** A render texture keeps four numbers per pixel: red,
+green, blue and alpha (how solid it is). One shader can write a value into alpha that never happens by itself (here
+250/255, about 0.98), and a later shader reading the picture can look for it, like an invisible stamp. The Recreo toon
+shaders stamp a bin label's pixels; `PixelSample` sees the stamp and draws those pixels smoothly. It only works because
+nothing else writes that value: a solid bin writes 1, the empty background 0, and the anti-aliased edges only quarters.
+`tex2Dlod` at a texel's centre reads that one texel exactly, with nothing blended in from its neighbours (§5.9,
+*Crisp bin labels*).
+
+**Gradient noise and an integer hash (the water shader, D86).** A shader can't store random numbers, so it makes
+them from the position: a *hash* turns a grid cell's two whole numbers into a number that looks random. *Value noise*
+gives each cell corner one random height and blends them, which shows the square grid as pale squares when it is lit
+(defect 54). *Gradient noise* gives each corner a random slope instead, so the bumps fall between the corners and the
+grid disappears. The first hash used `sin` and `frac`, which loses precision on some GPUs and drew thin seam lines; the
+integer hash (PCG, whole-number arithmetic, `#pragma target 3.5`) gives the same numbers everywhere. Three layers of it,
+each turned and moving, bend the water's normal into ripples (§5.32).
+
+**Back-face culling and winding (D86).** To save time a GPU draws only the side of a triangle that faces the camera.
+Which side is the front comes from the order of its three corners (its *winding*): counter-clockwise seen from the
+front in Blender. A mesh built with its corners the other way round is drawn from below only, so from above it is
+invisible: that is what happened to the trail (defect 55). Blender's viewport draws both sides, so it looked fine there.
+Thin things that are seen from both sides (grass blades, leaves, petals) use the Diorama shader's **Cull Off** setting
+(`_Cull`), which draws both sides.
+
+**Normal maps (D86).** A normal map is a picture whose colours are directions: for each pixel, which way the surface
+faces. The shader lights each pixel by that direction instead of the flat triangle's, so the stones of a wall or the
+planks of a door look bumpy without extra triangles. Its texture must be imported as **Normal map** (so Unity reads it
+as directions, not colours), and the Poly Haven `_nor_gl_` files are the OpenGL kind Unity expects. The Diorama shader
+uses one when its `_BumpMap` slot is filled (keyword `_NORMALMAP`).
+
+**Lofts and superellipsoids (the Blender builders, D86).** The player figure is made by Python code, not by hand. A
+*loft* sweeps a ring (an oval cross-section) along a smooth curve through a few points (a Catmull-Rom curve) and joins
+the rings into a tube, with rounded caps: one loft makes a whole arm from the shoulder to the fingertips, so there is
+no seam at the elbow or the wrist for the ink outline to catch. A *superellipsoid* is a rounded box: two exponents say
+how square or how round it is (0.3 is nearly a box, 1 a plain ellipsoid), which gives the shoes' soles and the
+backpack their soft-cornered shapes.
+
+**Cinemachine noise (the handheld wobble, D86).** A `CinemachineBasicMultiChannelPerlin` component on a Cinemachine
+camera shakes it a little every frame, following a *noise profile* (here Cinemachine's own Handheld Normal Mild). Its
+**Amplitude Gain** scales how far it moves and **Frequency Gain** how fast; both at 0 means no wobble. The component is
+saved on the shot in Edit Mode; `HandheldCamera.Apply` only sets the two gains when the screen opens.
+
+**Background mode (Blender, D86).** `blender.exe -b` runs Blender without a window: it reads a script with `-P`, does
+the work and quits. Nothing the person has open is touched, and a crash only ends that run. `--python-exit-code 1`
+makes a Python error end the run with an error code, so a broken build can't be mistaken for a good one.
+
+**Added with the sky island (D86, 3–4 Dec 2026, §5.32):** gradient noise and an integer hash, back-face culling and winding, normal maps, lofts and superellipsoids, Cinemachine noise, Blender's background mode.
+
+**Added with the crisp bin labels (Iteration 68, 3 Dec 2026, §5.9):** an alpha mark; it also relies on mipmaps
+(*Supersampling and mipmaps* above).
+
+**Added with batch contamination (D89, 3 Dec 2026, §5.31):** rich text colour tags, moving an asset keeps its GUID.
+
+**Added with the cursor set and the tap areas (D85, 2 Dec 2026, §10.18, §10.14):** hardware cursors, asking an object
+through an interface, nullable values, convex mesh colliders as triggers.
+
+**Added with the click ripple (D84, 2 Dec 2026, §10.17):** a value tween. It also uses a saved pool (four copies of
+a prefab saved in the scene, reused in turn, unlike the `Stack<T>` pool above, which makes its objects at run time)
+and a `MaterialPropertyBlock` (§5, the bins) for its colour and fade.
+
 **Added with the tutorial (D81, 1 Dec 2026, §5.30):** lessons as data, a tween library, `Time.timeScale` for slow motion.
 
 **Added with the item picture fix (23 Nov 2026, §7.2):** Sprite Mode and the sprite rectangle.
@@ -598,7 +707,7 @@ Folder: `Assets/_Project/Scripts/Core/` (assembly `Recreo.Core`), plus `Features
 
 | Object | Components |
 |---|---|
-| `Systems` | 2 × `AudioSource` (music, sound effects), `AudioService`, `SceneLoader`, `GameAudio`, `LocalizationService`, `SystemsInstaller`, and since v1.4 `MotionSettingsService` (the Reduce animations setting, section 3.8) |
+| `Systems` | 2 × `AudioSource` (music, sound effects), `AudioService`, `SceneLoader`, `GameAudio`, `LocalizationService`, `SystemsInstaller`, and since v1.4 `MotionSettingsService` (the Reduce animations setting, section 3.8), and since 2 Dec 2026 `CursorService` (the kraft cursors on Windows, D85, section 10.18) |
 | `Systems/Overlay` | Canvas (Screen Space Overlay, sorting order 100, so it draws above every scene's canvas), CanvasScaler, GraphicRaycaster |
 | `Systems/Overlay/SceneFade` | Full-screen `Image` (dark navy #16232B, Raycast Target on) and `CanvasGroup` (alpha 0, blocks raycasts off). The **first** child, so the toast and the rotate prompt draw above it. Assigned to `SceneLoader.fade` (section 3.4) |
 | `Systems/Overlay/AchievementToast` | `CanvasGroup`, `AchievementToastView` (section 8) |
@@ -628,8 +737,8 @@ what they need through their constructor. This makes the dependencies visible an
 
 Registered services: `ISceneLoader`, `IAudioService`, `ILocalizationService`, `IAchievementStore`,
 `IRecyclingGuideStore`, `IChallengeBestStore`, and since v1.4 `IPersonalBestStore`, `ILeaderboardStore`,
-`IPlayerProfileStore`, `IMotionSettings` and (D59) `UiLookConfig`, registered by its class (no interface: it is
-only read).
+`IPlayerProfileStore`, `IMotionSettings`, (D59) `UiLookConfig`, registered by its class (no interface: it is
+only read), and (D85) `ICursorService` (section 10.18).
 
 ### 3.3 EventBus (cross-feature messages)
 
@@ -647,6 +756,7 @@ has its own list of listeners. All lists are emptied when Play starts.
 | `ChallengeFinished` | `ChallengeController.Finish` | `AchievementTracker` (Challenge Champion), `GameAudio` | score, new best? |
 | `UiClicked` | `UiClickSound` on every button and the Reduce animations checkbox | `GameAudio` | — |
 | `UiHovered` | `HoverFeedback`, when the pointer moves onto a button | `GameAudio` | — |
+| `TownWalkStarted` | `TownController.OnWalkStarted`, when a tap in the walkable town (the street or a spot) has sent the player walking (D84); `SkyIslandController.OnWalkStarted`, the same on the tutorial's sky island (D86) | `GameAudio` (the tap sound) | the destination on the walking area |
 | `ItemAppeared`, `ItemPickedUp`, `ItemWarned` | `ItemFieldPresenter`: a card is created; a drag starts; an item reaches its last 2 s (once per item; there is no blink since v1.5, the timer outline shows it) | `GameAudio` | — |
 | `StreakReached` | `SortingController`, `ChallengeController`, when the streak message shows | `GameAudio` | the streak count |
 | `ClockLow`, `TimeUp` | `TimerController`: the clock turns red; it reaches 0:00 | `GameAudio` | — |
@@ -661,13 +771,15 @@ has its own list of listeners. All lists are emptied when Play starts.
 | `FreezeCharged`, `FreezeUsed` | `FreezeController`: a Freeze was earned; one was used (D53) | `GameAudio` | — |
 | `ItemRescued` | `SortingController`, `ChallengeController`, when a missed item is tapped back (D54) | `GameAudio` | — |
 | `BinFilled`, `BinEmptied` | `BinFillController`: a bin became full; a full bin was emptied by a hit (D64) | `GameAudio` | the bin's category |
+| `BinContaminated` | `BinFillController.AddWrong` (a wrong sort made a bin contaminated) and `Soil` (the tutorial soiled a bin to its limit) (D89) | `GameAudio`, `TutorialController` (lesson 12's goal) | the bin's category |
+| `BinCleaned` | `BinFillController`, when a contaminated bin is cleaned by a hit (D89) | `GameAudio` | the bin's category, items lost, points lost |
 | `TutorialLessonStarted` | `TutorialController.StartLesson` (D81) | — (for sounds and tests later) | lesson index |
 | `TutorialCompleted` | `TutorialController`, when the player taps the open door (D81) | `AchievementTracker` (`tutorial_done`) | — |
 
 **The tutorial (D81)** publishes `ItemSorted` and `ItemMissed` too (from `TutorialController`), with **`Practice =
 true`**: `GameAudio` plays their sounds; `AchievementTracker` and `RecyclingGuideTracker` ignore them. It publishes no
 `PlayStarted` or `LevelCompleted`. `MysteryItemAppeared`, `ItemRescued`, `FreezeCharged`/`FreezeUsed`,
-`SkillTokenAppeared` and `BinFilled`/`BinEmptied` come from the same controllers as in a level (section 5.30).
+`SkillTokenAppeared`, `BinFilled`/`BinEmptied` and `BinContaminated`/`BinCleaned` come from the same controllers as in a level (sections 5.30, 5.31).
 
 End Game (D49) adds no message either: the pause controller raises a C# event that the installer connects to the
 level flow or the Challenge controller (section 5.19), and the ended level's `LevelCompleted` carries `EndedEarly`.
@@ -708,7 +820,7 @@ ran for a moment, which would now show under the fade.
 
 ### 3.5 Audio
 
-- **`AudioService : IAudioService`**: `PlaySfx(clip)` plays a one-shot sound; `PlayMusic(clip)` swaps the
+- **`AudioService : IAudioService`**: `PlaySfx(clip)` plays a one-shot sound (since D84 also `PlaySfx(clip, volumeScale)`, the same at a share of the sound-effects volume, 0 to 1: used for the town tap, which plays on every tap and so is quieter); `PlayMusic(clip)` swaps the
   looping music (it does nothing if the same clip is already playing). Empty clips are skipped. Since v1.4 it also
   holds the player's **`MusicVolume`** and **`SfxVolume`** (0 to 1, from the sliders; section 9), saved in PlayerPrefs
   `audio.musicVolume` and `audio.sfxVolume` half a second after the last change. Reset progress keeps them.
@@ -727,6 +839,7 @@ ran for a moment, which would now show under the fade.
 | | challengeMusic | `Challenge` loads (empty → uses gameplayMusic) | scene loaded | `sci-fi_puzzle_in-game_1_bpm138` |
 | Buttons | click | any button is clicked, or a checkbox ticked | `UiClicked` (`UiClickSound`, on every button and the Reduce animations checkbox) | `click_001` |
 | | hover | the pointer moves onto a button | `UiHovered` (`HoverFeedback`) | (empty) |
+| Walkable town | townTap (+ townTapVolume, 0.45) | a tap in the walkable town sends the player walking, with the click ripple (D84) | `TownWalkStarted` (`TownController`) | `drop_002` (Kenney Interface Sounds, CC0) |
 | Items | itemAppear | a new item appears | `ItemAppeared` (`ItemFieldPresenter`) | (empty) |
 | | pickUp | the player starts dragging an item | `ItemPickedUp` (`ItemFieldPresenter`) | `pluck_001` |
 | | correct | right bin | `ItemSorted` | `confirmation_001` |
@@ -746,6 +859,8 @@ ran for a moment, which would now show under the fade.
 | | freezeCharged | a Freeze is earned (D53) | `FreezeCharged` (`FreezeController`) | `powerUp2` |
 | | freezeUsed | a Freeze starts (D53) | `FreezeUsed` (`FreezeController`) | `glass_005` |
 | | itemRescued | a missed item is tapped back (D54) | `ItemRescued` | `pepSound1` |
+| | binContaminated | a wrong sort makes a bin contaminated (D89) | `BinContaminated` (`BinFillController`) | `lowDown` (placeholder, also the missed item's) |
+| | binCleaned | a contaminated bin is cleaned; its batch is lost (D89) | `BinCleaned` (`BinFillController`) | `maximize_004` (placeholder, also the golden item's) |
 | Clock and rounds | countdown | "3", "2", "1" | `CountdownTicked` | `bong_001` |
 | | countdownGo | "Mula!" | `CountdownTicked` (last step) | `highUp` |
 | | clockLow | the clock turns red (10 s left) | `ClockLow` (`TimerController`) | `switch_002` |
@@ -1272,6 +1387,9 @@ that hugs its shape and works as its clock (section 5.9).
   while the bubble fades), `FadeOut()` (shrink away where it is; end of a Challenge run). Each hides the card at the
   end and calls back; the presenter then destroys it. `OnDestroy` gives the slot back to the stage and destroys the
   material copy.
+- **Cursor (D85, Windows).** The card implements `ICursorHint` (section 10.18): an open hand (Grab) over it while it
+  can be picked up, a closed hand (Drag) while it is held or dragged, and the green arrow (Hover) while a missed item
+  can be rescued. For that, `VanishInto` now turns `blocksRaycasts` on for a rescuable item (so the pointer reaches it).
 
 > **Why the drop is "handled" before the drag ends:** Unity calls the bin's `OnDrop` *before* the card's
 > `OnEndDrag`. So by the time `OnEndDrag` runs, the controller has already called `ReturnHome` or `AcceptInto`,
@@ -1458,8 +1576,8 @@ SetLidOpen: a 0.2 s tween (UiTween.Run, game time, OutCubic) of lidHinge.localRo
 
 The bin's `Model` RawImage (Bin Size in `PlayFieldConfig`, 400 × 500, anchored to the bottom centre of the 300 × 300 `Body`, raycast off) draws the
 can about 180 px wide and 330 px tall, standing on the body's bottom edge. With the bins anchored low (D26), the
-bottom quarter is still off-screen, and the game's own name tag (`NameTag`, Malay or English) sits on the can's label
-panel. The points text (`Float`) moved from 175 to 210 px above the bin's centre, above the taller can. Without a
+bottom quarter is still off-screen. The bin's name and picture are on the can's label panel (D88: printed on the
+model; until 2 Dec 2026 a UI name tag, then the D67 sticker, sat there). The points text (`Float`) moved from 175 to 210 px above the bin's centre, above the taller can. Without a
 stage or a model, `Setup` shows the bin's still picture on the `Body` instead (or, with no picture either, the old flat
 sprite in the bin's colour).
 
@@ -1569,8 +1687,8 @@ v3 untouched). Same object names, hinge and pivot as v3, so nothing in the game'
   - **Export:** to `BinLabel_<NAME>.png` (640 × 880, the panel's own shape), next to the FBX.
   - **On the model:** `<NAME>_Logo` now covers the whole label panel, and the panel (`Bin_<NAME>_Label`) takes the deep
     colour.
-  - **To change a label:** edit its component in Figma, export it over the PNG (flatten it onto the deep colour), and
-    export the bins again.
+  - **Replaced on 2 Dec 2026 (D88)** by the Marker Sticker and Stencil Spray labels, with the bin's name: see *The bin
+    labels on the 3D bins, in two looks* below (the v4 pictures are in `Archive/2026-12-02_bin_labels_v4/`).
 - **The menu town's four bins** are rebuilt from the clean FBX by `BlenderSource/Dioramas/menu_bins_from_fbx.py`. The
   label is copied into a 24 × 33 grid of vertex colours, because the menu town has no textures.
 - **Unity.**
@@ -1579,75 +1697,140 @@ v3 untouched). Same object names, hinge and pivot as v3, so nothing in the game'
   - Archived: `BinLogo_<NAME>.png` and the black-lid FBX (an earlier attempt the same day) in
     `Archive/2026-11-28_bins_black_lids/`. The v3 originals are in `Archive/2026-11-28_bins_before_black_lids/`.
   - Rebuilt with the commands above: the rigs and the stills.
-  - In play the D67 sticker still hides the model's label (`BinView.ApplyLogoLayout`). The new label shows on the
-    main menu's bins, in the stills and in the town.
+  - Since D88 the model's label is what the player sees in play too (the D67 sticker is gone).
 - **Status:** ⚠️ Not seen in Play (a full bin with its lid at 30°, the grime in a level). Seen in Blender and in the still
   pictures.
 
-**The logo sticker in play (D67, 13 Nov 2026).** The developer tested Levels 1–3 and could not judge the logos: the
-white name tag lay over them. They asked: "Make the logo big enough and clear enough for player to recognize what bin
-is it, add a setting for me to adjust the size if possible." The first sticker (a framed square picture as wide as
-the bin) looked "horrible" to them in play; they then gave two reference pictures (`PictureReference/TrashBinLogo/`)
-and asked for Figma. What follows is the second design (Iteration 32).
+**The bin labels on the 3D bins, in two looks (D88, 2 Dec 2026).** The developer's screenshot showed the D67 sticker
+(a white card drawn by the UI over the bin) poking past the Paper bin's edge. They asked: "Can we redesign the bin
+label and stick it to the bin instead of just overlapping it?" After turning down a voxel look ("not
+minecraft-looking") and a clean flat decal ("I don't want a corporate looking logo"), they chose: "I want marker
+sticker but the paper should match the bin colour slightly. Just add both stencil spray and marker sticker, make it so
+that I can swap it in sandbox setting", and agreed that the label belongs on the 3D bin itself ("shouldnt this go to
+blender so it would stick to the bin?"). So since D88 there is **no UI sticker and no name tag**: the bin's picture and
+its name are printed on the label panel of the 3D model, so the label tilts, shades, pixelates and gets dirty with the
+bin and can never stick out past it.
 
-*Why a sticker and not a bigger logo on the model.* The model's label is 0.32 m wide. On the 1920 × 1080 screen that
-is about 97 units, and the logo on it about 88: each object in the picture about 35 units. It also reaches the screen
-through the bin's small picture (320 × 400), which blurs it. So in play the logo is drawn by the UI instead: an Image
-on the bin's front, straight from a 512 × 512 PNG, as big as the setting says.
-
-*What it looks like.* A white card with rounded corners and a thin dark edge; the bin's pictogram in the bin's colour;
-under it a band of the same colour with the bin's name in white. The card and pictogram are one picture from Figma;
-the name is text the game writes, because it changes with the language.
+*The two looks.* Both show a flat icon of what goes in (Paper: sheets and a box; Plastic & Metal: a bottle and a can;
+Glass: a wine bottle and a jar; General Waste: a tied bag and an apple core), outlined in the bin's own deep colour, and
+the bin's **English** name under it (the developer's choice: real Malaysian bins are labelled in English, and a picture
+can't follow the language setting).
+- **Marker Sticker** (the default): a paper sticker tinted 20 % toward the bin's colour, stuck on slightly crooked
+  (−2.5°) with two bits of tape, the icon drawn by hand (wobbly lines, colours filled a little off the lines) and the name
+  in Permanent Marker (the main menu logo's font, D83).
+- **Stencil Spray:** sprayed straight onto the bin through a stencil, in the bin's deep colour only, with rough edges
+  and a soft overspray; the name in Saira Stencil One (the UI kit's title font, D72).
 
 | Piece | Where | What it does |
 |---|---|---|
-| The design | Figma file "Recreo - Bin logo stickers" (https://www.figma.com/design/UzInOQUgTbVndfUZ15PpJS), components `BinSticker/<Category>` | The source. Each sticker is 512 × 512: card, pictogram (vector shapes), empty band. Rows beside them preview the English and Malay names |
-| The pictures | `Art/Bins/BinSticker_Paper.png`, `_PlasticMetal`, `_Glass`, `_General` (sprites, see-through corners, mip maps) | Exported from Figma, the band without text |
-| The sticker | `UI_Bin.prefab` → `Body/Logo` (Image; after `Body/Model`, before `Body/HoldRing`) | Shows the picture. Raycast Target is off, so a drop or a hold on it reaches the bin. A child of `Body`, so it bounces and shakes with the bin |
-| The name | `UI_Bin.prefab` → `Body/Logo/NameTag` → `Label` (TextMeshPro: white, bold, auto-sized, one line) | Anchored over the band (x 40–472, y 36–140 of the 512 picture), so it moves and grows with the sticker. `BinView.Setup` writes the name from the string tables |
-| Its picture per bin | `CategoryCatalog.asset` → each category's **Bin Logo** | `Bins.Setup` passes it to `BinView.Setup` |
-| In the scenes | Gameplay and Challenge → `PlayArea/Bins/Bin_<Category>/Body/Logo` | Each saved bin already carries its own sticker and name, so Edit Mode shows them |
-| The model's label | `<NAME>_Label` on the 3D bin (panel, frame, small logo) | Switched off while the sticker shows: by `BinView` in Play, and saved off in the play-field rigs by *Rebuild play field bin rigs* |
-| Settings | `PlayFieldConfig.asset` → *Bin logo and name (D67)* | Below |
-| Code | `BinView.ApplyLogoLayout` | Runs every frame and writes only when something differs, so a change in the Sandbox shows at once |
+| The design | Figma file "Recreo - Bin labels v4" (https://www.figma.com/design/lERjqaZc2Sv4TrHQfMFYsl), section *Bin labels v7 (in the game)*, components `BinLabel v7 Marker/<NAME>` and `BinLabel v7 Stencil/<NAME>` (640 × 880, the label panel's shape) | The source. Built by `BlenderSource/Recreo3DAssets/Scripts/bin_labels_v7.js` (run with the Figma MCP's `use_figma`) |
+| The Marker pictures | `Art/Models/Bins/BinLabel_<NAME>.png` (and the same files in `BlenderSource/Recreo3DAssets/Textures/`) | The model's own label picture: the FBX's `Bin_<NAME>_Logo` material finds it by name. So Edit Mode, the still pictures and the menu town all show the Marker look |
+| The Stencil pictures | `Art/Models/Bins/BinLabel_<NAME>_Stencil.png` (also copied to `BlenderSource/Recreo3DAssets/Textures/`) | Only used in Play, when the Sandbox picks Stencil Spray. Same import settings as the Marker ones (sRGB, alpha is transparency, max 2048; since 3 Dec 2026 mipmaps on, Trilinear, see *Crisp bin labels* below) |
+| The pictures per bin | `CategoryCatalog.asset` → each category's **Bin Label Marker** and **Bin Label Stencil** (Texture2D) | `CategoryCatalog.Entry.BinLabel(style)` gives the one for a style; `Bins.Setup` passes both to `BinView.Setup` |
+| The switch | `PlayFieldConfig.asset` → *Bin label (D88)* → **Bin Label Style** (`BinLabelStyle` enum: Marker Sticker, Stencil Spray) | Recreo → Sandbox → Items & 3D (the tab draws PlayFieldConfig's Inspector, so the field appears there by itself). Changes at once, also during play |
+| The label face | `<NAME>_Logo` on each 3D bin (a child of `<NAME>_Label`, which is the panel with its frame) | `BinView` finds it with `slot.FindPart("Logo")` and sets its picture |
+| Code | `BinView.ApplyLabel(force)` | Below |
 
-*Settings (Recreo → Sandbox → Items & 3D → Bin logo and name).*
-- **Bin Logo Sticker** (on): the sticker. Off = only the small logo on the 3D model's label.
-- **Bin Logo Size** (128; 60 to 300): the sticker's width and height in screen units. The bin's front is about 150
-  wide and 160 high above the screen's bottom edge; above about 150 the card covers the whole front.
-- **Bin Logo Offset** (0, 13): its middle, from the bin's middle. Lower values push its bottom off the screen.
-- **Bin Name Tags** (on): the name on the band. Off = an empty band.
+*What `ApplyLabel` does.* It runs in `Setup`, every frame in `Update`, and again after a swap to the dirty or full model
+(`ShowFill`), because the new model has its own label face.
+1. It reads `stage.Config.BinLabelStyle` and the selected toon style. If neither changed since the last time (and it
+   isn't forced), it stops, so most frames cost nothing.
+2. **Stencil Spray:** it fills a `MaterialPropertyBlock` (per-renderer values over a material, explained in section 5.29, *New concept, MaterialPropertyBlock*) with the stencil picture under `_BaseMap` and `_MainTex`,
+   and under the selected toon style's own texture names (`ToonStyle.TextureProperties`; a third-party toon shader may
+   call its picture something else), and sets that block on every renderer under `<NAME>_Logo`.
+3. **Marker Sticker:** it clears the block (`SetPropertyBlock(null)`), so the renderer shows its material's own picture,
+   which is the Marker one. (Since 3 Dec 2026 the block also carries the crisp mark when Crisp Bin Labels is on, so it is cleared only
+   with that switch off: see *Crisp bin labels* below.)
 
-*What `ApplyLogoLayout` does.*
-1. The sticker is shown when the setting is on and the logo has a picture.
-2. It gets the size and offset from the settings.
-3. While the sticker shows, the model's label (found with `slot.FindPart("Label")`) is switched off, so the card sits
-   on the plain front of the bin. After a swap to the dirty or the full model (`ShowFill`), the new model's label is
-   found and hidden again.
-4. The name tag follows Bin Name Tags. A bin with no stage (the flat fallback) keeps the prefab's own layout.
+*Why a MaterialPropertyBlock and not a new material.* `ModelStage` swaps every bin renderer's materials for toon copies
+when toon shading or the style changes (D58, D60). A material set by `BinView` would be overwritten by that swap; a
+property block belongs to the renderer and survives it, and nothing is copied. (The SRP Batcher can't batch a renderer
+that has a block; four label faces is nothing.)
 
-*To change a sticker.* Open the Figma file, edit the component, export it as PNG at 1× over
-`Assets/_Project/Art/Bins/BinSticker_<Category>.png`. Keep the band where it is (or move `NameTag`'s anchors in
-`UI_Bin.prefab` to match). Don't put the name in the picture: it would not follow the language.
+*What was removed.* `UI_Bin.prefab` → `Body/Logo` (the sticker Image) with `NameTag/Label` (the name text);
+`BinView`'s `label`, `logo` and `nameTag` slots, `FindModelLabel` and `ApplyLogoLayout`; `PlayFieldConfig`'s Bin Logo
+Sticker, Bin Logo Size, Bin Logo Offset and Bin Name Tags; `CategoryCatalog`'s Bin Logo. *Rebuild play field bin rigs*
+no longer saves the model's label off. The four sticker pictures are archived in `Archive/2026-12-02_bin_stickers_D67/`,
+the turned-down Figma scripts (voxel v5, flat v6) in `Archive/2026-12-02_bin_label_trials/`, and the bins v4 labels
+in `Archive/2026-12-02_bin_labels_v4/`. `BinView.Setup` still takes the bin's name (kept in `DisplayName`), but nothing
+on screen shows it now.
 
-*How to test.* Start Level 1: each bin on screen has its sticker with its name. Change the language in Settings: the
-names follow. Open the Sandbox and move Bin Logo Size: the stickers follow at once. Drop an item on a sticker: it goes
-into the bin. Hold a full bin on its sticker: the ring starts.
+*The label panel's colour.* The panel round the label face (`Bin_<NAME>_Label`, built in `build_bins_v4.py` in the
+bin's deep colour) shows as a darker frame round the sticker, like a recessed label holder. It was left as it is; to
+change it, edit `LABEL_DEEP` in `build_bins_v4.py` and export the 12 bin FBX again.
 
-*Debugging.* No sticker: Bin Logo Sticker is off, the category has no Bin Logo in the catalog, or `BinView` → Logo is
-empty. A white square with no pictogram: the Image has no sprite (the test `TheBinLogoSticker_IsSetUp…` catches it in
-the prefab). The model's small label shows behind the card: the model's label object is not named `<NAME>_Label`, or
-the rigs were not rebuilt. The name is missing: Bin Name Tags is off, or `NameTag` is not under `Body/Logo`. A drop on
-the sticker does nothing: its Raycast Target was switched on.
+*To change a label.* Edit its component in Figma (or the colours and shapes in `bin_labels_v7.js` and run it again),
+export it 1× as PNG over the file above (Marker: both copies), then in Unity run Recreo → Tools → Render bin still
+pictures (for How to Play and the Recycling Guide), and rebuild the menu town's bins in Blender
+(`menu_bins_from_fbx.py` in `Diorama_Menu.blend`, save, `dio.export('Menu')`), because the menu town copies the Marker
+picture into vertex colours. The bin FBX don't need exporting again: they read the PNG by name.
 
-*Limits.* The sticker is flat: no toon or pixel look, it does not tilt with the bin, and it stays clean on a dirty
-bin. A long name is written small. The main menu's bins and the still pictures keep the small logo on the model.
+*How to test.* Start Level 1: both bins show the Marker label on their fronts. Open Recreo → Sandbox → Items & 3D and
+set Bin Label Style to Stencil Spray: the labels change at once; set it back. Change the toon style in the Visual
+Effects tab while Stencil Spray is picked: the stencil stays. Play Level 2 until a bin is dirty and full: its label
+keeps the picked look.
+
+*Debugging.* The label face shows the Marker look while Stencil Spray is picked: the category's Bin Label Stencil is
+empty in the catalog, or the model has no object ending in `_Logo`. The label is blank white: the Marker PNG is not
+next to the FBX under its exact name (reimport the FBX). A bin hidden at the start of a level (Level 1's Glass and
+General) catches up as soon as it shows, because `Update` only runs on an active bin.
+
+*Limits.* The name is in English in both languages. The label is small on screen (the panel is about 90 × 100 units on
+a 1920 × 1080 screen), so the name is readable but small. The menu town's bins show only the Marker look, as a 24 × 33
+grid of vertex colours.
+
+**Crisp bin labels (a fix of D88, 3 Dec 2026).** The developer found the label text "too pixelated" in Play (a
+screenshot of the Paper, Plastic & Metal and Glass bins). The selected toon style, Recreo Cel + Ink, has Pixel Size 2,
+so the bins' pixel look (`PixelSample`, section 5.25) drew the whole bin, label included, in 2-texel blocks; and the
+label pictures had no mipmaps, so their thin strokes broke up when the label was shrunk into the bin's render texture.
+Now the label is drawn smoothly while the rest of the bin keeps its blocks.
+
+*New concept: mipmaps.* A mipmap chain is a set of smaller copies of a texture (½, ¼, ⅛ … of its size) made when it is
+imported. When a texture is drawn much smaller than it really is, the GPU reads the copy closest to the size on screen,
+so every screen pixel gets the average of the texels it covers. Without them it picks one texel here and there, and thin
+lines (like a marker stroke) break up or flicker. Trilinear filtering also blends between two neighbouring copies.
+
+*New concept: an alpha mark.* The bin's render texture has four channels (red, green, blue, alpha). An opaque surface
+normally writes alpha 1; around the bin the texture is transparent (alpha 0), and at the bin's anti-aliased edges alpha
+comes only in quarters (4× MSAA: 0.25, 0.5, 0.75). So a value like 250/255 (0.98) can't occur by chance, and a shader
+can write it on purpose to tell a later shader "this pixel is a label".
+
+| Piece | Where | What it does |
+|---|---|---|
+| The switch | `PlayFieldConfig.asset` → *Bin label (D88)* → **Crisp Bin Labels** (on) | Recreo → Sandbox → Items & 3D, under Bin Label Style. Off = the label in blocks like the bin (the look before the fix) |
+| The mark | `Toon.shader`, `ToonCelInk.shader`, `ToonPixelCel.shader` → hidden property `_RecreoCrisp` (0 by default) | With it at 1, an opaque surface writes alpha 250/255 instead of 1; colour and shading don't change. The three third-party styles don't have it |
+| Who sets it | `BinView.ApplyLabel` | Puts `_RecreoCrisp` = 1 in the label face's MaterialPropertyBlock (the same block that carries the Stencil picture), so only `<NAME>_Logo` is marked |
+| Who reads it | `PixelSample.shader` | Reads the alpha of the exact texel under the pixel (`tex2Dlod` at the texel's centre, no filtering). 250/255 (± 0.006) → the picture is read smoothly, with `tex2Dgrad` and the mipmaps; anything else → blocks as before. An alpha above 0.97 is then drawn as 1, so the label isn't see-through |
+| The pictures | the eight `Art/Models/Bins/BinLabel_*.png` | Mipmaps on, Trilinear, anisotropic level 4 (still Sprite, 640 × 880) |
+
+*What `ApplyLabel` does now.* Step 1 also reads `stage.Config.CrispBinLabels` and stops only if the style, the toon
+style and the switch are all unchanged. The block is cleared and filled every time: `_RecreoCrisp` = 1 when the switch is
+on, plus the Stencil picture when that look is on. Each label renderer gets the block if either is set, or no block
+(`SetPropertyBlock(null)`) when the Marker look is on with the switch off.
+
+*How to test.* Start Level 1 with the default Cel + Ink style: the names "PAPER" and "PLASTIC + METAL" read cleanly
+while the bins' outlines and lids stay in blocks. Sandbox → Items & 3D → untick Crisp Bin Labels: the names break into
+blocks at once; tick it again. Swap Bin Label Style to Stencil Spray: still smooth. Level 3 shows all four.
+
+*Debugging.* Still in blocks: the switch is off; the selected toon style is a third-party one (no `_RecreoCrisp`); the
+label face isn't found (`slot.FindPart("Logo")`); the surface is see-through (`_Surface` 1, the mark is opaque only).
+A label that looks faintly see-through: the PixelSample fix for alpha > 0.97 is missing. Odd smooth dots elsewhere on a
+bin: something else writes alpha near 250/255 (check a new shader on the bins). `ContentTests.TheBinLabels_StayReadable_InThePixelLook`
+checks the switch, the mipmaps and both shaders' parts.
 
 | Check | Status |
 |---|---|
-| The catalog's four logos, the settings' defaults, the prefab's slots, the sticker has a picture and does not catch clicks, the name tag is on the sticker | ✅ 13 Nov 2026 (`ContentTests`) |
-| Gameplay in Edit Mode: four cards with the right pictograms and the Malay names on their bands, no label behind them | ✅ 13 Nov 2026 (screenshot `it32_bins2.png`) |
-| In Play: the stickers in a level and in Challenge, the English names, a drop and a hold on a sticker, the size changed live, a dirty and a full bin | ⚠️ not seen (the developer tests it) |
+| Labels readable in Play with Cel + Ink at Pixel Size 2 (Levels 1 and 3, Marker Sticker and Stencil Spray) | ✅ 3 Dec 2026 (screenshots) |
+| The switch off brings the blocks back, live | ✅ 3 Dec 2026 |
+| The Recreo Toon and Recreo Pixel Cel styles with the mark; Challenge; a phone | ⚠️ not seen |
+
+| Check | Status |
+|---|---|
+| Both pictures per bin, 640 × 880, in `Art/Models/Bins`; Marker is the default; no Logo or NameTag in `UI_Bin`; every bin model's `_Logo` uses the Marker picture | ✅ 2 Dec 2026 (`ContentTests.TheBinLabels_AreOnThe3DBins_InTwoLooks`) |
+| The play-field rigs rebuilt in Gameplay and Challenge with their labels on; the four stills rendered again (the Paper still looked at) | ✅ 2 Dec 2026 (Edit Mode readback) |
+| In Play, Level 1: the Marker labels on Paper and Plastic & Metal; Stencil Spray picked during play shows the stencil on both; back to Marker clears it | ✅ 3 Dec 2026 (screenshot `Screenshot/bin_labels_D88_stencil_play.png`, property blocks read back) |
+| The menu town's four bins with the Marker mosaic | ✅ 3 Dec 2026 (in Blender); ⚠️ not seen in Unity |
+| A hidden bin catching up when it shows, a dirty or full bin's label, a toon style change while Stencil is picked, Challenge, a phone | ⚠️ not seen (the developer tests it) |
 - **Debugging.** *A white or blank square on the label:* the logo material lost its picture; the PNG must sit next to
   the FBX under its exact name, then reimport the FBX. *No dirty or full bin in a level:* that level's Bin Capacity is
   0 (Level 1), or the category's slot in `CategoryCatalog` is empty (the bin is then only tinted). *The lid snaps shut
@@ -1741,7 +1924,7 @@ project (`Archive/2026-10-24_item_photos/`), so the game no longer needs their c
 ### 5.12 Results and the next level
 
 `LevelResult.Create` collects: items score, time bonus, total, stars, all-first-try, guide shown, time left and
-limit, and **missed items**. (The wrong and total drop counts went with the contamination rate in v1.5, D47.) `ResultsView.Show(ResultsDisplay)` fills the card, including
+limit, **missed items**, and since D89 the contaminated bins and what they cost (the collection report, below). (The wrong and total drop counts went with the contamination rate in v1.5, D47.) `ResultsView.Show(ResultsDisplay)` fills the card, including
 the line "Terlepas: 2" and, since v1.4, the level's best ("Terbaik: 166") with the "Rekod baharu!" and
 "Naik pangkat!" badges (section 5.18). After Level 3, Next says "Selesai" (Finish) and the Menu button is hidden.
 Since v1.4 the Level 3 result also marks Journey as finished on the device, and Selesai opens the nickname pop-up
@@ -1753,6 +1936,22 @@ Tahap, Tahap Seterusnya** (v1.4, the developer's request: the forward button sit
 it; D43). The contamination line and its note were removed in v1.5 (D47) and the gap closed: the card is now
 1100 × 940, with the stars and badges at −455, the fact panel at −645 (Challenge: the golden line at −425, the
 leaderboard line at −475).
+
+**The collection report (D89, 3 Dec 2026).** Since Iteration 67 a level's results (not Challenge's) have a column
+beside the card, `Card/Report`, and the card moves left by **Card Shift** (−282) so the two stay centred together.
+Top to bottom: a title plate, "Laporan Kutipan" / "Collection Report"; the **verdict** (Levels 2–3 only, where bin
+contamination is on): "Semua tong bersih: kitar semula anda sampai ke pusat kitar semula." / "All bins clean: your
+recycling reached the recycling centre.", or "1 tong tercemar. Barang ke tapak pelupusan: 2 (−20 mata)." / "1 bin
+contaminated. Items sent to landfill: 2 (−20 points).", or (more bins) "{0} bins contaminated. …", or, when every
+contaminated bin was empty, "Contaminated bins: 1. They were empty, so no points were lost."; then the **mistakes**
+panel, "Kesilapan anda" / "Your mistakes": one row per item the player dropped in a wrong bin or let run out, each
+once, in the order it happened, as "Item → Bin" with the bin's name in the bin's colour (darkened 30 % so it reads on
+the paper), up to five rows and then "+N more" in the sixth; with no mistakes, "Tiada kesilapan. Syabas!" / "No
+mistakes. Well done!". Level 1 shows the mistakes only (no verdict). Items that End Game counts as missed are not
+listed. `LevelResult` now also carries `ContaminationOn`, `ContaminatedBins`, `ItemsLost` and `PointsLost`;
+`LevelFlowController.AddReport` turns them and `LevelModel.Mistakes` into `ResultsDisplay` → `ShowReport`, `Verdict`,
+`Mistakes`, `MoreMistakes`, `NoMistakes`; `ResultsView.ShowReport` fills the saved rows. How the bins get contaminated:
+section 5.31.
 
 **The recycling fact (D14, D36).** Each level's `LevelData` has a `factKey` (`fact.level1`, `fact.level2`,
 `fact.level3`) and a `factSource` (the citation, kept for the report and never shown in the game).
@@ -1874,8 +2073,9 @@ The bins' `category` must match their name; `Bins.Setup` gives them their text, 
   banner. If its rectangle is too small for a card, `SpawnArea` becomes inverted and every card appears at its
   centre.
 - **Failure case:** if a bin's `category` is wrong in the Inspector, items are judged against the wrong bin.
-- **The name tag on the bins stays** (the developer's choice, 29 Oct): the 3D bins' English title is hidden and the
-  tag shows the bin's name in the player's language, on the can's label panel.
+- **The bin's name** is printed on the 3D bin's label in English (D88, 2 Dec 2026); the UI name tag that showed it in
+  the player's language (the developer's choice on 29 Oct) and the D67 sticker are gone. The 3D bins' old English
+  title mesh (`_Title`) is still hidden.
 
 ### 5.16 How to test and debug
 
@@ -2503,6 +2703,8 @@ grid, so each block of pixels shows one colour (see *point sampling* in section 
 - `Recreo/UI/PixelSample` (`Art/Materials/M_PixelSample.mat`), new, on the bins' `Body/Model` RawImage in `UI_Bin` and
   on the main menu's four bins.
 `OnDestroy` puts the global back to 1, so the menu and the play screens don't keep each other's value.
+Since 3 Dec 2026 `PixelSample` leaves a bin's label out of the blocks: the Recreo toon shaders mark the label's pixels
+(alpha 250/255) and `PixelSample` reads those smoothly, so the name stays readable (section 5.9, *Crisp bin labels*).
 
 **Sharper pictures with the pixel look (fixed 4 Nov 2026).** The developer found that switching Sharper pictures on
 made the models *more* blurry. Two causes, both fixed:
@@ -2693,6 +2895,11 @@ Levels 2 and 3 and in Challenge; Level 1 stays a warm-up.
   (`ModelStage.SwapModel`; the lid hinge is found again on the new model). With a slot left empty, the 3D bin is
   instead tinted towards a dirt colour as it fills (up to Max Dirt, 45 %), as it was before the models existed.
   ⚠️ The swap with the real models has not been seen in Play yet.
+
+**Since D89 (3 Dec 2026)** the same bins can also be **contaminated** by wrong sorts (section 5.31). The two share
+the hold and the one-round check: a contaminated bin is cleaned first, even if it is also full ("contaminated wins"),
+and cleaning empties it too. Emptying a full bin now also **banks** its batch: the items in it went to recycling, so
+their points are safe from a later contamination (the dirt from wrong sorts stays).
 
 **Scripts.**
 - `BinFill` (Model, plain C#, tested): `Capacity`, `Count`, `IsFull`, `Fullness` (0–1), `Add()` (true on the item that
@@ -3168,16 +3375,22 @@ its fan: Refresh Boost). Only the kitchen has a picture frame, and its picture i
 ### 5.30 The tutorial level and its practice room (D81, 1 Dec 2026, Iteration 59)
 
 **Purpose.** A new player learns every mechanic once, one at a time, before the real levels: drag, read a name, a wrong
-bin and the guide, the timer outline and the rescue tap, points, the skill check token, Freeze, a mystery item and a
-full bin. It is a **level of its own in the Gameplay scene**, played in a small practice room, on the real play field
+bin and the guide, the timer outline and the rescue tap, points, the skill check token, Freeze, a mystery item, a
+full bin, and (since D89) a dirty and a contaminated bin. It is a **level of its own in the Gameplay scene**, played in a small practice room, on the real play field
 (the same items, bins, HUD, Freeze, skill check and pause as a level). It ends at the room's door, which leads into the
 walkable town (§10.14). ARCS: Confidence (C1 learning requirements, C2 success opportunities, C3 control), Satisfaction
 (the achievement).
 
 **When it runs.**
-- The **first time Journey is pressed** on a device (`ITutorialProgressStore.Seen` is false): `MainMenuController`
-  calls `JourneyRoute.EnterTutorial(false)` and loads Gameplay. Afterwards Journey opens the town as before.
-- **How to Play → "Main Tutorial / Play the Tutorial"** (`HowToPlayView.tutorialButton`): `EnterTutorial(true)`.
+- The **first time Journey is pressed** on a device (`ITutorialProgressStore.Seen` is false): since D86 (3 Dec 2026)
+  `MainMenuController` first opens the tutorial's **sky island**, a screen of the menu scene, behind a fade
+  (`JourneyRoute.EnterSkyIsland(false, false)`; §5.32). Its tower door's Go inside calls
+  `JourneyRoute.EnterTutorial(false, 2)` and loads Gameplay, so the practice room's steps go on from the island's two
+  ("3 / 16"). With the dioramas switched off there is no island: `EnterTutorial(false)` and Gameplay at once, as before
+  D86. Afterwards Journey opens the town as before.
+- **How to Play → "Main Tutorial / Play the Tutorial"** (`HowToPlayView.tutorialButton`): since D86
+  `EnterSkyIsland(true, true)` and the MainMenu scene, which opens the island at once (`TakeOpenSkyIsland`); Go inside
+  then calls `EnterTutorial(true, 2)`.
 - `GameplayInstaller` checks `route.InTutorial`: if true it builds `TutorialController` **instead of**
   `LevelFlowController` + `SortingController` (only one of them may handle drops); the shared pieces (HUD, presenter,
   Freeze, skill check, full bins, pause, score) are made as usual.
@@ -3195,12 +3408,12 @@ says:
 | Title / Body / Retry Key | string-table keys of the bubble (Retry: shown when the lesson starts again) |
 | Add Bins | bins that arrive at the start (they pop up; the others slide aside, `BinRowMotion`) |
 | Items, Item Seconds | the items that appear (in order) and how long each lasts; 0 = no countdown |
-| Mystery, Offer Token, Charge Freeze, Fills Bin (+ Fill Bin), Opens Door, Slow Missed Flight | the extra the lesson sets up |
-| Goal, Goal Count, Clear Field | what ends it (`Continue` = Next button, `SortCorrect`, `WrongDrop`, `Missed`, `Rescued`, `SkillCheckDone`, `FreezeUsed`, `BinEmptied`, `Door`), how often, and whether its items must also be gone |
+| Mystery, Offer Token, Charge Freeze, Fills Bin (+ Fill Bin), Soil Steps (+ Soil Bin), Opens Door, Slow Missed Flight | the extra the lesson sets up (Soil Steps, D89: that bin starts with this many steps of dirt, out of `TutorialConfig` → Contaminate After, 3) |
+| Goal, Goal Count, Clear Field | what ends it (`Continue` = Next button, `SortCorrect`, `WrongDrop`, `Missed`, `Rescued`, `SkillCheckDone`, `FreezeUsed`, `BinEmptied`, `BinContaminated`, `BinCleaned`, `Door`), how often, and whether its items must also be gone |
 | Max Tries | how many times it starts again when its items are gone before the goal; after that it is **passed**, so nobody gets stuck (0 = no limit) |
 | Pointer (+ Point Bin) | what the hand points at: an item, a drag from the item to a bin, a bin, the score, Freeze, the token, the door |
 
-The 12 lessons (made by Recreo → Tools → Tutorial → Build tutorial, from the table in `TutorialTool.Lessons()`; running
+The 14 lessons (12 until D89 added two on 3 Dec 2026; made by Recreo → Tools → Tutorial → Build tutorial, from the table in `TutorialTool.Lessons()`; running
 it again resets them, so edit the table there or the assets afterwards):
 
 | # | Asset | Teaches | Bins | Items | Goal |
@@ -3216,15 +3429,17 @@ it again resets them, so edit the table there or the assets afterwards):
 | 9 | `Lesson_09_Freeze` | Freeze | | banana peel, cereal box, 9 s | press Freeze, then sort both (3 tries) |
 | 10 | `Lesson_10_Mystery` | a mystery item | | jam jar (mystery) | sort it |
 | 11 | `Lesson_11_FullBin` | a full bin | (Paper made full) | envelope | empty the bin, then sort the envelope |
-| 12 | `Lesson_12_Finish` | the door to the town | | | tap the door |
+| 12 | `Lesson_12_DirtyBin` | a dirty bin (D89) | (Paper soiled 2 of 3) | drink can | drop the can in the Paper bin on purpose: it becomes contaminated (another bin: the retry text) |
+| 13 | `Lesson_13_CleanBin` | cleaning a contaminated bin (D89) | (Paper contaminated, 3 of 3) | (the can) | hold the Paper bin and hit the check, then sort the can into Plastic & Metal (Clear Field; the cleaned batch's points come off the practice score) |
+| 14 | `Lesson_14_Finish` | the door to the town | | | tap the door (was lesson 12; moved with `AssetDatabase.MoveAsset`, so its GUID and the config's reference are kept) |
 
 **How a lesson runs** (`TutorialController.StartLesson`): `TutorialLessonStarted` is published; arriving bins pop up;
-the bubble shows the title, text and "3 / 12" (Next only for `Continue`); the extras are set up (`freeze.Grant()`,
-`binFill.FillUp(bin, capacity)`, `skill.Offer(seconds)`, `room.OpenDoor`); the lesson's items are queued for the field
+the bubble shows the title, text and "3 / 14" (Next only for `Continue`); the extras are set up (`freeze.Grant()`,
+`binFill.FillUp(bin, capacity)`, `binFill.Soil(bin, steps, limit)` (D89), `skill.Offer(seconds)`, `room.OpenDoor`); the lesson's items are queued for the field
 (a lesson without items keeps the ones already out, or brings back the last ones if none is left); the hand points.
 Then the player's actions are **reported** (`Report(goal)`): sorts and wrong drops from the presenter's `Dropped`,
-misses and rescues from `Missed` and the rescue tap, the skill check's `Completed`, and `FreezeUsed` / `BinEmptied`
-from the EventBus. When `TutorialLessonSequence.CanAdvance` (goal met, and with Clear Field no item left) the next
+misses and rescues from `Missed` and the rescue tap, the skill check's `Completed`, and `FreezeUsed` / `BinEmptied` / `BinContaminated`
+from the EventBus, and a clean from `BinFillController.Cleaned` (D89). When `TutorialLessonSequence.CanAdvance` (goal met, and with Clear Field no item left) the next
 lesson starts after `NextLessonDelaySeconds`. When the lesson's items are all gone and the goal isn't met,
 `CheckItemsGone` asks `Retry()`: show the retry text and the items again, or pass the lesson.
 
@@ -3267,8 +3482,11 @@ lesson sets `Time.timeScale` to 0.35 while the missed item flies and back to 1 w
 **The practice room** (Blender, `BlenderSource/Dioramas/build_practice_room.py` → `Diorama_Practice.blend`): run
 `build()`, then import the two Poly Haven models (Blender MCP `import_asset`, polyhaven, models, 1k:
 `painted_wooden_cabinet`, `painted_wooden_shelves`), then `place_imported([...names], id)` for each (joins, cuts into a
-finer grid, bakes the texture into the `Col` vertex colours, stands it against the wall), `dress_shelves()`, save, and
-`dio.export('Practice')`. Then in Unity: Recreo → Tools → Tutorial → Build tutorial. The door must stay `Hinge_Door`
+finer grid, bakes the texture into the `Col` vertex colours, stands it against the wall), `dress_shelves()`, then
+`practice_cabinet_paint.py` (2 Dec 2026: the cabinet's baked chipped-paint texture read as a patchy white in the game, so
+each part gets one clean colour: off-white paint #DED7C7 on the body, drawers and doors, dark wood #422C1E on the top,
+dark metal on the pulls, knob and hinges, and a dark wood #5C4634 on the hidden faces inside, found by a ray from each
+face along its normal), save, and `dio.export('Practice')`. Then in Unity: Recreo → Tools → Tutorial → Build tutorial. The door must stay `Hinge_Door`
 (origin on the hinge) and the frame `Mark_Doorway`; `dio_kit.export` keeps both as their own objects.
 
 **Edit or add a lesson.** Change the row in `TutorialTool.Lessons()` (and its text in `Strings()`), then run Build
@@ -3299,7 +3517,327 @@ Play), the door → the town and the achievement toast. Unit tests: `TutorialTes
 doing every step. The hand is a placeholder. With dioramas off there is no room (plain background) and the door button
 keeps its saved place.
 
+### 5.31 Batch contamination and the collection report (D89, 3 Dec 2026, Iteration 67)
+
+**Purpose.** A wrong sort now has a lasting, visible consequence, the one the game teaches about: in real recycling a
+contaminated batch is sent to landfill. The supervisor suggested contamination; the developer set the rules (3 Dec
+2026). ARCS: **Relevance** (a real consequence), **Confidence** (the dirt builds up one visible step at a time, so the
+player can see the risk and stop it; the report then shows each mistake with its right bin), a little **Satisfaction**
+(a fair loss: the bin's own batch, shown as "−N"). Levels 2 and 3 only: **off in Level 1** (a warm-up) and **not in
+Challenge** "for now".
+
+**Rules (as built).**
+- Each bin keeps its own count. Every **wrong item dropped on a bin** makes *that* bin one step dirtier: the 3D bin is
+  tinted a little more towards a grime colour (on top of the full-bin models, section 5.28). Items that run out and
+  fly into their bin don't count, and neither does a correct sort.
+- At **Contaminate After** wrong sorts on one bin (`LevelData`; Level 1 **0** = off, Level 2 **3**, Level 3 **3**) the
+  bin is **contaminated**: it reaches the full grime tint (Max Grime), glows a steady murky olive, and its tag reads
+  "Tercemar! / Tahan untuk bersihkan" ("Contaminated! / Hold to clean", two lines). It plays the Bin Contaminated
+  sound.
+- A contaminated bin **refuses drops** until it is cleaned: the item glides back with "Tercemar!" over the bin. The
+  drop isn't judged: no attempt, no penalty, no change to the streak, the Freeze meter or the dirt. Only that bin is
+  blocked.
+- **Cleaning** is the full bin's hold (Empty Hold Seconds, 0.5 s) and **one skill check round**, titled "Bersihkan
+  tong!" ("Clean the bin!"), with the game paused. **Hit:** the bin is clean (no grime, no glow) and empty, "Tong
+  dibersihkan. Isinya ke tapak pelupusan." ("Bin cleaned. Its contents went to landfill."), and its **batch is lost**:
+  "−N" in red over the bin and N points off the score (never below 0). **Miss:** it stays contaminated ("Masih
+  tercemar. Tahan sekali lagi"); hold it again.
+- **The batch** is what was sorted into the bin since it was last emptied or cleaned: its items and the points each
+  correct sort earned there (with any mystery bonus or multiplier). **Emptying a full bin** (section 5.28) sends the
+  batch to recycling: its points are safe from then on, but **the dirt stays** (only cleaning removes it). There is no
+  early clean of a dirty, not-yet-contaminated bin.
+- **Contaminated wins over full:** a bin that is both shows the contaminated tag, and one hold cleans and empties it.
+- **At the level's end** (the last item sorted or missed, or End Game) a bin still contaminated loses its batch as if
+  it had been cleaned, and counts in the verdict (so leaving a bin dirty never keeps its points; a choice made while
+  building it, Iteration 67). A new level starts with every bin clean and empty.
+- **The Results** show a collection report (section 5.12): the verdict on the bins and the list of mistakes.
+
+**Execution flow.**
+1. `SortingController.Begin` → `binFill.Begin(level.Data.BinCapacity, level.Data.ContaminateAfter)`: every bin gets a
+   fresh `BinFill` and a fresh `BinContaminationState(limit)`.
+2. A drop → `SortingController.OnDropped`: first `binFill.IsContaminated(bin)` → `presenter.Refuse(…, "Tercemar!")`
+   and stop; then the full-bin check; then `LevelModel.Sort`.
+3. A correct sort → `binFill.Add(bin, points)`: one more item in the bin's fill and its batch.
+4. A wrong sort → `presenter.Reject(…)` (the item goes home, the guide if due), then `binFill.AddWrong(bin)`:
+   `BinContaminationState.AddWrong()` adds a step; `BinView.ShowContamination` redraws the tint, glow and tag; when it
+   became contaminated, `BinContaminated` is published (the sound). `LevelModel` adds the item to `Mistakes`.
+5. The player holds the bin → `BinView.HoldCompleted` → `BinFillController.OnHoldCompleted`: contaminated → a cleaning
+   check (`cleaning = true`), else full → an emptying check; time stops; the panel opens with the title.
+6. A hit → `OnCompleted`: `state.Clean()` returns a `BatchLoss`; the bin is redrawn, bounces and shows "−N";
+   `BinCleaned` is published (the sound) and the C# event `Cleaned(category, loss)` → `SortingController.OnBinCleaned`
+   → `LevelModel.ForfeitBatch(loss)`. (An emptying hit calls `state.BankBatch()` instead.)
+7. The level ends → `SortingController.CheckDone` (or `EndEarly`) → `ForfeitContaminated()`:
+   `binFill.TakeContaminatedBatches()` → `ForfeitBatch` for each, then `binFill.Reset()`.
+8. `LevelResult.Create` copies `ContaminatedBins`, `ItemsLost`, `PointsLost` and whether it was on;
+   `LevelFlowController.AddReport` writes the verdict and the rows; `ResultsView.ShowReport` shows them.
+
+**Scripts.**
+- `BinContaminationState` (Model, plain C#, `Gameplay/Model/BinContaminationState.cs`, new): one per bin. `Limit`
+  (0 = off), `WrongSorts`, `IsContaminated` (`Limit > 0 && WrongSorts >= Limit`), `Dirt` (0 to 1, for the tint),
+  `BatchItems`, `BatchPoints`; `AddWrong()` (true on the sort that contaminates it; nothing when off or already
+  contaminated), `AddToBatch(points)`, `BankBatch()`, `Clean()` → `BatchLoss`, `Soil(steps, limit)` (the tutorial),
+  `Reset(limit)`. `BatchLoss` is a `readonly struct` with `Items` and `Points`.
+- `BinFillController` (section 5.28): a second dictionary, `dirt`, of `BinContaminationState` per category.
+  `Begin(capacity, contaminateAfter = 0)`; `IsContaminated(category)`; `AddWrong(category)`; `Add(category, points)`
+  (the batch); `Soil(category, steps, limit)`; `TakeContaminatedBatches()`; the C# event `Cleaned`; `Reset()` also
+  cleans every bin. `Show(bin)` draws both the contamination and the fill.
+- `SortingController`: the refusal, `AddWrong`, the batch's points, `OnBinCleaned`, `ForfeitContaminated` (above).
+  `ChallengeController` calls `binFill.Begin(config.BinCapacity)` with no limit and never `AddWrong`, so Challenge is
+  unchanged.
+- `LevelModel`: `ForfeitBatch(BatchLoss)` (points off, never below 0; counts `ContaminatedBins`, `ItemsLost`,
+  `PointsLost`; an empty batch still counts the bin) and `Mistakes` (each item once, in order; wrong drops and real
+  misses). `LevelResult`: `ContaminationOn`, `ContaminatedBins`, `ItemsLost`, `PointsLost`.
+- `BinView.ShowContamination(dirt, contaminated, tagText, look)`: keeps the dirt and redraws: the 3D bin's colour is
+  the fill's tint (section 5.28) times `Color.Lerp(white, GrimeColor, dirt × MaxGrime)`; `glow.SetContaminated`; the
+  one tag (`FullTag`): contaminated wins over full. The hold works on a contaminated bin. `ShowFeedback(text,
+  BinFeedback.Lost)`: the "−N" in the wrong colour, without the shake or the red flash.
+- `ModelGlowView.SetContaminated(on)`: a steady glow (Contaminated Glow Color at Glow Strength × Contaminated Glow
+  Strength) whenever nothing stronger shows: the red flash of a wrong drop and the hint's green win over it.
+- `LevelFlowController.AddReport` and `ResultsView.ShowReport` (section 5.12).
+- `GameAudio`: `BinContaminated` → Bin Contaminated, `BinCleaned` → Bin Cleaned.
+- Tutorial (section 5.30): `TutorialMechanic.Contamination`; `TutorialGoal.BinContaminated`, `BinCleaned`;
+  `TutorialLesson` → Soil Steps, Soil Bin; `TutorialConfig` → Contaminate After (3); `TutorialController` soils the
+  lesson's bin, refuses drops on a contaminated bin, calls `AddWrong` on a wrong drop (only a soiled bin has a
+  limit, so only it gets dirtier), and on `Cleaned` calls `TutorialScoring.Forfeit(points)`.
+- `ContaminationTool` (Editor, `Editor/ContaminationTool.cs`, new): **Recreo → Tools → Contamination → Build (data,
+  text, results card)**. Sets the three levels (0/3/3), fills the two sound slots only if they are empty, writes the
+  strings in both tables, makes `UI_Bin`'s tag 360 × 100 at y 275, rebuilds `UI_ResultsPanel` → `Card/Report` and
+  wires `ResultsView`, runs `TutorialTool.BuildLessons()`. Running it again rebuilds the report column and the
+  lessons (hand changes to them are lost).
+- Text keys (`TextKeys`): `bin.contaminatedTag`, `bin.cleanTitle`, `bin.cleaned`, `bin.stillContaminated`,
+  `feedback.binContaminated`, `feedback.batchLost`, `results.reportTitle`, `results.verdictClean`, `results.verdictOne`,
+  `results.verdictMany`, `results.verdictNoLoss`, `results.mistakesTitle`, `results.mistakeRow`, `results.mistakesMore`,
+  `results.noMistakes`; the tutorial's `tutorial.dirtyBin.*` and `tutorial.cleanBin.*`; How to Play's `howto.steps`
+  gained step 5. Malay drafts for the developer to review.
+
+**Events.** `BinContaminated` (category) and `BinCleaned` (category, items, points), both from `BinFillController`
+(section 3.3). The score change goes through the C# event `BinFillController.Cleaned`, not the EventBus, because the
+mode that owns the score (the level or the tutorial) must take the points off, not any listener.
+
+**Required objects and Inspector values.**
+- `UI_Bin.prefab`: `FullTag` (TMP, 360 × 100 at (0, 275), saved off) shows both tags; **Glow** (`ModelGlowView`) on
+  the bin. No new slot on `BinView`.
+- `UI_ResultsPanel.prefab` → `Card/Report` (saved **inactive**): `TitlePlate`, `Verdict`, `MistakesPanel` →
+  `MistakesTitle`, `Row_1` … `Row_6` (one line each, no wrap, auto-size 28 → 18 pt), `More` (at Row_6's place).
+  `ResultsView` → *Collection report (D89)*: **Card** (`Card`), **Card Shift** (−282), **Report Column**
+  (`Card/Report`), **Verdict Label**, **Mistake Rows** (the six rows), **More Mistakes Label**.
+- `LevelData` (each level, Sandbox → Levels): **Contaminate After** (0–10; 0 = off).
+- `PlayFieldConfig` → *Bin contamination (D89)* (Sandbox → Items & 3D): **Grime Color** (0.42, 0.38, 0.20), **Max
+  Grime** 0.6, **Contaminated Glow Color** (0.55, 0.60, 0.12), **Contaminated Glow Strength** 0.8. The hold and the
+  check's sweep and zone are the full bins' (*Full bins (D64)*).
+- `AudioConfig` → **Bin Contaminated** (`lowDown.ogg`), **Bin Cleaned** (`maximize_004.ogg`): placeholders reused from
+  other events (`ASSET_TRACKER.md` AU-06).
+- `TutorialConfig` → **Contaminate After** (3); `Lesson_12_DirtyBin` (Soil Steps 2), `Lesson_13_CleanBin` (Soil Steps 3).
+- No scene object, tag, layer or Animator parameter is new.
+
+**Design decisions and limits.**
+- The supervisor's version contaminated a bin with **one** dirty item; the developer's rule counts **3 wrong sorts on
+  one bin**, so a single slip is a warning, not a loss (`REPORT_CHANGES.md` §10.9).
+- A refused drop costs nothing, as with a full bin. The points lost are only the bin's batch, never the player's whole
+  score, and the score never goes below 0.
+- Dirt is per bin and never fades by itself: a player who keeps dropping wrong items on one bin will lose that bin's
+  batch; spreading mistakes over bins delays it (3 per bin). With 3 and the levels' item counts, a careless Level 3
+  can contaminate more than one bin.
+- The tint is the only "dirtier" sign before contamination (no number), and the glow is subtle against the bins' own
+  colours: tune Max Grime and the glow in the Sandbox if testers miss it.
+- The hold needs a pointer on the bin (no keyboard clean), as for full bins.
+- The mistakes list holds wrong drops and items that ran out; End Game's unsorted items are counted as missed but not
+  listed. A level with more than six mistakes shows five and "+N more".
+- Failure cases: if `ContaminationTool` hasn't been run, `ResultsView`'s report slots are empty and the card stays in
+  the middle with no report (no error); if a level's Contaminate After is 0 nothing gets dirty.
+
+**How to test.** Level 2 (Sandbox → Levels → Level 2 → Contaminate After 3): drop a wrong item on one bin three times
+→ each time a little more grime; the third time the glow, the tag and the sound; drop any item on it → it comes back
+with "Tercemar!", nothing else changes; sort a few items correctly into *another* bin, then hold the contaminated bin →
+the check; miss → still contaminated; hold and hit → clean, empty, "−N" (the points of what it held) and the score
+lower by that. Fill a bin to full, empty it, then contaminate it → it holds nothing, so "no points were lost". Leave a
+bin contaminated and press End Game → its batch counts in the verdict. Results: the verdict, the mistakes in order with
+coloured bin names, "+N more" past five; Level 1: mistakes only; Challenge: no report, the card in the middle. Tutorial:
+How to Play → Play the Tutorial, lessons 12 and 13. In Malay too.
+
+**Debugging.**
+- Nothing gets dirty: the level's Contaminate After is 0, or the drop is a correct one (only wrong sorts count), or
+  you are in Challenge or Level 1.
+- The bin doesn't look dirtier: Max Grime is 0, or the toon style hides the tint (the tint multiplies the model's
+  colour); look at `BinContaminationState.WrongSorts` in the debugger.
+- No glow: Contaminated Glow Strength or Glow Strength is 0, or a red flash or the hint's glow is showing (they win).
+- The hold does nothing: the bin is neither contaminated nor full, the game is paused, or another check is open.
+- The points don't come off: `SortingController` isn't subscribed to `BinFillController.Cleaned` (the installer), or
+  the batch was empty (emptied before it was contaminated).
+- No report on the Results: `ResultsView` → Report Column is empty (run Recreo → Tools → Contamination → Build), or it
+  is Challenge (no report by design).
+- A row reads "item → bin" without colour: the label's Rich Text is off.
+
+| Check | Status |
+|---|---|
+| Dirt steps, contamination at the limit, limit 0 off, cleaning loses the batch, emptying banks it and keeps the dirt, `Soil`, `Reset` | ✅ 3 Dec 2026 (`BinContaminationTests`) |
+| `ForfeitBatch` (points off, never below 0, counts), the mistakes list, the result's numbers | ✅ 3 Dec 2026 (`BinContaminationTests`) |
+| Levels 0/3/3, the look values, the sounds, the report slots and column saved inactive, the keys in both tables, How to Play's step 5, lessons 12–13 | ✅ 3 Dec 2026 (`ContentTests`) |
+| Level 2 in Play (drops through `BinView.OnDrop`, the hold's completion called from code): a step of grime per wrong sort, contaminated at the third (tag on two lines, glow), a drop refused; a clean with a hit, the score −10 | ✅ 3 Dec 2026 |
+| End Game with a bin still contaminated: its batch forfeited and counted | ✅ 3 Dec 2026 |
+| The report: "1 bin contaminated. Items sent to landfill: 1 (−10 points).", the mistakes with coloured bin names, "+7 more" | ✅ 3 Dec 2026 (English) |
+| The tutorial's lessons 12 → 13 → 14 (the can contaminates the Paper bin, the clean, the can sorted, the door) | ✅ 3 Dec 2026 |
+| The "no points lost" verdict on screen; the forfeit when time runs out; the "−N" over the bin (seen through the score) | ⚠️ not seen |
+| Challenge's results unchanged (in code: no report, the card centred); Level 1's report (mistakes only) | ⚠️ not seen |
+| The sounds by ear; the Malay text on screen; a real mouse hold and drag; a phone | ⚠️ |
+
 ---
+
+### 5.32 The tutorial's sky island (D86, 3–4 Dec 2026, Iteration 69)
+
+**Purpose.** The tutorial starts outside, on a small walkable sky island, before the practice room (§5.30). It
+teaches the two things the walkable town (§10.14) asks for and the practice room can't: **walking by tapping the
+ground** and **a place's card with its Enter button**. The developer's brief (3 Dec 2026): "Let's make a fantasy looking
+corridor, player walk on a stone bridge, a sky island. So player feel relaxed. Textured and asset can be imported."
+ARCS: Confidence (C1, C2: one easy thing per lesson, with a pointer), Attention (A1, A2: a living new place, a door
+that invites the player in), Confidence C3 (Skip; Reduce animations steadies the camera).
+
+**What the player sees.** Two floating islands at golden hour, joined by a stone arch bridge with lanterns; on the
+far island a small stone tower with a red slate roof, a sign ("Practice Tower"), pots and a crate by its door; on the
+near one a pond in a ring of mossy rocks, trees, ferns and flowers, a bench, worn trails. Floating rocks bob, clouds
+drift, the water ripples, the plants sway, the wind blows, and the camera moves a little as if held by hand.
+
+**Execution flow.**
+1. *The way in.* The first Journey on a device: `MainMenuController` calls `route.EnterSkyIsland(false, false)` and
+   `scenes.FadeThrough(() => screens.ShowNow(MenuScreen.SkyIsland))` (a fade to black, the switch, a fade back; the
+   camera cuts instead of flying). How to Play → Play the Tutorial: `route.EnterSkyIsland(true, true)` and the MainMenu
+   scene loads; `MainMenuController` reads `route.TakeOpenSkyIsland()` once and opens the island at once. With the
+   dioramas switched off (no island) both go straight to the practice room as before.
+2. *The screen opens.* `MenuScreens` switches `Screen_SkyIsland` on, so `SkyIslandInstaller.OnEnable` runs: it checks
+   its references (`References.AllAssigned`), gets the services, sets the shot (`ApplyCamera`: field of view, the follow
+   offset (0, 7.5, −9.5) and the fixed look towards the aim (0, 0.6, 2.2), damping 0.6, then `HandheldCamera.Apply`),
+   calls `island.Enter` (the island's own sun on and the town's off, the door shut, the wind fading in over 1.5 s to
+   0.55 × the sound effects volume) and builds `SkyIslandController`, then `Open()`: the player at `StartPoint` facing
+   `TapHere`, the card and path hidden, lesson 1 shown.
+3. *Each frame* (`SkyIslandInstaller.Update`, only once the canvas is interactable): the wind follows the slider, then
+   `controller.Tick(unscaled time)`. A press that is not over the interface (`EventSystem.RaycastAll`) is raycast
+   against the tap mask (Diorama3D: the ground's and the door's triggers). The door in the door lesson walks the
+   player to `DoorStand` (or opens the card at once when already there); anything else walks to the hit point (the
+   door outside its lesson walks to its stand too). `TownPlayerView.WalkTo` samples the NavMesh and raises
+   `WalkStarted`.
+4. *Lesson 1, "Walk around"* (`Lesson_I1_Walk`, goal Walked × 2, pointer Floor). On `WalkStarted` the controller plays a
+   click ripple at the destination, publishes `TownWalkStarted` (→ `GameAudio`'s tap sound, as in the town) and reports
+   Walked. After the second walk the lesson ends and the next starts `NextLessonDelaySeconds` later.
+5. *Lesson 2, "Into the tower"* (`Lesson_I2_Door`, goal Door, pointer Door). The green path (`TownPathView`) runs from
+   the player to `DoorStand`; the pointer taps the doorway. When the player arrives after a door tap, `OnArrived` opens
+   the card (a copy of the town's spot card: "Practice Tower", its text, Go inside). Close hides it again; a tap on the
+   island also closes it.
+6. *Go inside* (`OnEnter`): Door is reported, the pointer and path hide, the player stops, `island.OpenDoor(0.9 s)`
+   swings `Hinge_Door` 95° into the tower (at once with Reduce animations); then `GoInside` calls
+   `route.EnterTutorial(FromHowToPlay, 2)` and loads Gameplay, where the practice room shows "3 / 16".
+7. *Skip* (`OnSkip`): from How to Play, back to How to Play; from the first Journey, `store.Mark(false)` (the tutorial
+   counts as seen, no achievement, as a Skip in the practice room) and the walkable town through a fade.
+8. *The screen closes* (`OnDisable`): the controller is disposed (all its event handlers removed, the cursor's hover
+   cleared), the wind fades out, the town's sun comes back, the path, ripples and pointer hide.
+
+**Scripts.**
+
+| Script | Kind | Responsibility |
+|---|---|---|
+| `Features/Tutorial/SkyIslandInstaller.cs` | MonoBehaviour (composition root) on `MenuScreens/Screen_SkyIsland` | Builds and disposes the controller with the screen; the shot's settings; the wind's volume |
+| `Features/Tutorial/Controller/SkyIslandController.cs` | plain C# (`IDisposable`) | The two lessons (`TutorialLessonSequence`, the practice room's rules), taps, the card, Go inside, Skip, the pointer's anchor, path, ripples, the cursor over the door |
+| `Features/Tutorial/View/SkyIslandView.cs` | MonoBehaviour (passive) on `Dioramas/SkyIsland` | The places, the door's swing, the sun swap, the wind's fade, the bobbing rocks; `TryScreenPoint` |
+| `Features/Common/HandheldCamera.cs` | static helper | The walking shots' wobble from `DioramaConfig` (also used by `TownInstaller`) |
+| `Editor/SkyIslandTool.cs` | Editor tool | Recreo → Tools → Tutorial → Build sky island (MainMenu, open scene): builds, wires and saves everything below |
+| `Art/Shaders/Water.shader` | shader (Recreo/3D/Water) | The pond's water |
+| Reused | — | `TownPlayerView` (the walking figure), `TownHudView` (the card), `TutorialOverlayView` (bubble, Skip, pointer), `TownPathView`, `TapRipplePool`, `TutorialLessonSequence`, `DioramaMotion` (the clouds), the Diorama shader's wind (the plants) |
+
+**Events.** Publishes `TownWalkStarted` (the tap sound). Listens to C# events, not the EventBus: `TownPlayerView`
+`WalkStarted` and `Arrived`; `TownHudView` `EnterClicked` and `CloseClicked`; `TutorialOverlayView` `NextClicked` and
+`SkipClicked`; `ILocalizationService.LanguageChanged` (the lesson's text is shown again). It publishes no
+`TutorialCompleted`: the achievement belongs to the practice room's door.
+
+**Scene objects (MainMenu, all saved in Edit Mode).**
+- `Dioramas/SkyIsland` (Diorama3D layer, 1000 m along x from the dioramas' root, beyond the town camera's 400 m reach):
+  the model `Diorama_SkyIsland` (its `Mark_*` hidden), `Places` (`StartPoint`, `TapHere`, `DoorStand`, `DoorTarget`,
+  empties put at the Blender marks), `Taps` (`TapGround`, `DoorTap`: trigger copies of the marks' meshes), `IslandWalk`
+  (NavMeshSurface over `Mark_WalkArea`, baked to `Scenes/MainMenu/NavMesh_SkyIsland.asset`), `Player` (a copy of the
+  town's figure with `TownPlayerView` and a NavMeshAgent), `DoorPath` (LineRenderer + `TownPathView`), the click ripples,
+  `Sun` (saved off), `Wind` (AudioSource, `amb_wind_sky_island.wav`, loop), the sign's `SignLabel`, `Shot_SkyIsland`
+  (CinemachineCamera + CinemachineFollow + CinemachineBasicMultiChannelPerlin), and `SkyIslandView` + `DioramaMotion` on
+  the root.
+- `MenuScreens/Screen_SkyIsland` (saved off): `IslandCanvas` (a copy of the town's canvas: its `SpotCard` is the door's
+  card; the star plate, hint and Back removed), the tutorial overlay copied from Gameplay's practice room, `PointerAnchor`,
+  and `SkyIslandInstaller`.
+- **Inspector references** (`SkyIslandInstaller`): island, player, card, ui (the canvas's CanvasGroup), overlay,
+  pointerAnchor, islandCamera (the menu rig's camera), tapMask = Diorama3D, config = `TutorialConfig`, screens, shot =
+  `Shot_SkyIsland`, path, ripples, dioramas = `DioramaConfig`. `SkyIslandView`: the five places, door = `Hinge_Door`,
+  doorSign, doorDegrees 95, sun, townSun (`Diorama_Menu/Sun`), wind, bobbing (`Bob_*`), bobMetres 0.35, bobSeconds 6.
+- Created at run time: nothing permanent. The controller is plain C#; the ripples are the saved copies reused.
+
+**Configuration.** `Data/Tutorial/TutorialConfig.asset` → Sky Island Lessons (`Lesson_I1_Walk`, `Lesson_I2_Door`) and
+*Sky island (D86)*: Island Camera Offset (0, 7.5, −9.5), Island Aim Offset (0, 0.6, 2.2), Island Field Of View 40,
+Island Follow Damping 0.6, Island Walk Speed 3.2 m/s, Island Arrive Distance 0.9 m, Island Door Seconds 0.9, Wind
+Volume 0.55, Wind Fade Seconds 1.5. `Data/Config/DioramaConfig.asset` → *Handheld camera*: on, Amplitude 0.8, Frequency
+0.6. The lessons' text is in the string tables (`tutorial.islandWalk.*`,
+`tutorial.islandDoor.*`, `tutorial.island.*`; Malay drafts), written by `TutorialTool`; How to Play's step 6
+mentions the island. New `TutorialMechanic` values Walk and SpotCard, goal `Walked` (and `Door` reused), pointers
+`Floor` and `Door`, all added at the end of their enums (the assets store the number).
+
+**The art.**
+- *The model.* `BlenderSource/Dioramas/build_sky_island.py` (layout, islands, bridge, tower, pond, pots, crate) and
+  `sky_island_assets.py` (the Poly Haven models thinned with Decimate and placed, the trail, the grass blades, the
+  lanterns' candles, the rocks) are run by `run_sky_island.py` in Blender's background mode (§2): build, attribute check,
+  save to `Diorama_SkyIsland.blend`, QA report, export to `Art/Models/Dioramas/Diorama_SkyIsland.fbx` (400,659
+  triangles in Unity), and with `--shots DIR` review renders. Command:
+  `cd BlenderSource/Dioramas && D:/BLENDER/blender.exe -b --factory-startup --python-exit-code 1 -P run_sky_island.py -- [--no-export] [--shots DIR]`.
+  Then run Recreo → Tools → Tutorial → Build sky island in Unity.
+- *Materials.* `Art/Materials/Dioramas/SkyIsland/`: `SKY_*` (Stone, Rock, Grass, Roof, Wood, Path, Trail) with the
+  Poly Haven pictures and their normal maps (`Assets/ThirdParty/PolyHaven/Textures/`, CC0, `SOURCE.md`), `PH_*` for the
+  imported models, `DIO_*` for the sky, glow, foliage and grass, `SKY_Pond` on `Recreo/3D/Water`. The Diorama shader
+  now takes a normal map and can draw both sides (`_Cull` Off for grass, leaves and petals).
+- *The water* (`Recreo/3D/Water`): three layers of gradient noise bend the normal (ripples that drift); a
+  shallow-to-deep colour from the mesh's depth mask, lit by the sun; the golden-hour sky reflected by the Fresnel term
+  (more at grazing angles); a sun glint; foam round the rim from the foam mask, broken up by noise and the streak picture
+  `T_SKY_WaterStreaks.png`; the same distance haze as the islands. The masks are the pond mesh's vertex colours (red =
+  foam, blue = depth, alpha = opacity), written in Blender. It moves with `_Time`, so it also moves in Edit Mode.
+- *The wind*: `Audio/Ambience/amb_wind_sky_island.wav` (our own, `ArtSource/Audio/make_wind_ambience.py`).
+- *The player figure* (`Art/Models/Characters/PH_Character_Player.fbx`, v3, 4 Dec 2026; shared with the town):
+  `BlenderSource/Characters/build_player.py` builds it from lofts and superellipsoids (§2): the simple face (oval eyes,
+  ears, a small nose), one smooth hair shell tucked into the scalp, continuous arms and legs with mitten hands, straps
+  into the backpack's lower corners, trainers, a rounded backpack with zips and a pocket. 26,560 triangles, 1.62 m.
+  Its part names and pivots are what `TownPlayerView`'s walk swings, so keep them when changing it. Command:
+  `cd BlenderSource/Characters && D:/BLENDER/blender.exe -b --factory-startup --python-exit-code 1 -P build_player.py -- --headless [--shots DIR]`
+  (it always exports the FBX), then Build sky island again (it copies the figure) and check the town's player.
+
+**Design decisions.** A screen of the menu scene, not a scene of its own, so it reuses the town's player, card, path,
+ripples, cursor and camera rig, and opening it loads nothing. Far from the town (1000 m), so one camera never sees both,
+with its own sun swapped in because a directional light lights every Diorama3D object. The island's two lessons use
+the practice room's lesson rules and overlay, so the count runs on across both (16 steps). The figure and the island
+are built by scripts, so a change is a re-run, not hand work, and Blender runs headless so a crash can't take a live
+session down (defect 51).
+
+**Limitations and failure cases.** About 400k triangles drawn live; Android's frame time is not measured. If the island
+is missing from the scene (or dioramas are off), the tutorial opens straight in the practice room. A tap outside the
+NavMesh (a cliff edge) does nothing beyond the nearest walkable point within 2.5 m. A tap on the door in the walking
+lesson only walks there (no card). The wobble is on by default; only Reduce animations or DioramaConfig → Handheld
+camera turn it off. The figure has no rig; its hair is one shell; a slight crease shows where the sleeve meets the torso.
+
+**Debugging.**
+- *The island screen opens black or shows the town:* run Recreo → Tools → Tutorial → Build sky island again; check
+  `SkyIslandInstaller`'s references in the Inspector (the console names a missing one) and that `Shot_SkyIsland` is the
+  shot `MenuScreens` uses for SkyIsland.
+- *Taps do nothing:* the tap mask must be Diorama3D, `TapGround` must be a trigger on that layer, the canvas's
+  CanvasGroup must be interactable, and `NavMesh_SkyIsland.asset` must be baked (rebuild).
+- *The card never opens:* the door must be tapped during lesson 2, and the player must reach `DoorStand` within Island
+  Arrive Distance.
+- *The trail, grass or a flower is invisible from above:* wrong winding or Cull Back on a one-sided mesh (§2).
+- *Pale squares or seams on the water:* the Water shader must compile at target 3.5 (gradient noise and the integer
+  hash).
+- *The camera shakes too much or not at all:* DioramaConfig → Handheld camera; Reduce animations turns it off; an
+  older scene without the noise component needs the tool again (`HandheldCamera.Apply` returns false).
+
+**How to test.** Edit Mode tests: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`,
+`TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`
+(the lessons in order, their text in both languages, the saved objects and assets). In Play: Settings → Reset progress
+(back up PlayerPrefs first), Play → Journey: the island opens; tap the grass twice; follow the path to the door; Go
+inside → the practice room at "3 / 16". Also How to Play → Play the Tutorial → Skip (back to How to Play), and Skip from
+the first Journey (the town opens).
+
+**Status.** ✅ Seen in Play (3 Dec, English, the first island build): lesson 1 with the pointer and two walks, lesson 2
+with the path and the door's card; the pond after the waterfall's removal. 🧪 413/413 Edit Mode tests. ⚠️ Not seen in
+Play: the later polish (rocks round the pond, pots, crate), the figure v3 walking, Go inside → the practice room at
+"3 / 16", both Skips, the wobble's feel, the wind's loudness, Malay, a phone.
 
 ## 6. Challenge mode
 
@@ -3896,15 +4434,18 @@ small icons in the corners.
 
 | Where | Element | What it does |
 |---|---|---|
+| Top centre | The logo: **Recreo** in Permanent Marker on a tilted kraft plate with two tapes and ↑↑ (since 2 Dec 2026, D83) | Floats gently (`MenuIdleMotion`); 10.16 |
 | Centre | **Main** (Play), 560 × 150, yellow | Opens the mode choice |
 | Under Play | **Cara Bermain** (How to Play), 400 × 96, light blue | Opens How to Play |
-| Top right (`IconButtons`) | **?** | Opens the Recycling Guide |
+| Top right (`IconButtons`) | **i** (since 2 Dec 2026, D82) | Opens the credits (10.15) |
+| | **book** (a bookmark line at its bottom right since 2 Dec 2026) | Opens the Recycling Guide |
 | | **trophy** | Opens Achievements |
 | | **podium** (since v1.4, D41) | Opens the Leaderboard |
 | | **gear** | Opens Settings |
 | Bottom right | **X** | Quits (hidden in the web build) |
-| Bottom left | `v1.3` | The version (10.6) |
+| Bottom left | `v0.7` | The version: cream stencil text with an ink outline (10.6) |
 | Over everything, hidden until Play | **Pilih Mod** panel (`ModePanel`) | **Kembara** (Journey: the three levels) → `Gameplay`; **Cabaran** (Challenge) → `Challenge`; **X** closes the panel |
+| Over everything, hidden until **i** | **Kredit** panel (`CreditsPanel`, D82) | A scrolling list of who made the game and every asset, font, sound and tool used; **X** closes it (10.15) |
 
 The normal mode is called **Kembara / Journey** because the player travels through three places: campus,
 home kitchen, gotong-royong. Each mode card has a one-line description so new players know what they're
@@ -3916,16 +4457,18 @@ choosing.
 MainMenuInstaller.Start() → new MainMenuController(view, ISceneLoader, ILocalizationService)
   ├─ version label = text.Format("menu.version", Application.version)   → "v1.3"
   ├─ Quit hidden if the game runs in a browser (WebGL)
-  ├─ mode panel hidden
-  └─ subscribes to the view's 10 events
+  ├─ mode panel and credits hidden
+  └─ subscribes to the view's 12 events
 Main          → OnPlayClicked      → view.ShowModeChoice(true)   (the ModePanel pops in, section 3.8)
-  Kembara     → OnJourneyClicked   → scenes.Load("Gameplay")
+  Kembara     → OnJourneyClicked   → the tutorial the first time (D81), then the walkable town (10.14)
   Cabaran     → OnChallengeClicked → scenes.Load("Challenge")
   X           → OnModeCloseClicked → view.ShowModeChoice(false)
 Cara Bermain  → scenes.Load("HowToPlay")
-? / trophy / podium / gear → scenes.Load("RecyclingGuide" / "Achievements" / "Leaderboard" / "Settings")
+i             → OnCreditsClicked      → view.ShowCredits(true)   (the CreditsPanel pops in, list at the top; D82)
+  X           → OnCreditsCloseClicked → view.ShowCredits(false)
+book / trophy / podium / gear → screens.Show(RecyclingGuide / Achievements / Leaderboard / Settings)   (panels of this scene, 10.12)
 X (Quit)      → Application.Quit()   (in the Editor it only logs "Quit requested…")
-Leaving the scene → MainMenuInstaller.OnDestroy → controller.Dispose() unsubscribes all 10 events
+Leaving the scene → MainMenuInstaller.OnDestroy → controller.Dispose() unsubscribes all 12 events
 ```
 
 The mode panel's dark background (an Image with Raycast Target on) covers the whole screen, so while it is
@@ -3935,10 +4478,12 @@ open, clicks can't reach the menu behind it.
 
 | Script | Layer | Important members |
 |---|---|---|
-| `MainMenuView` | View (on `MainMenuCanvas`) | Fields for every button, the mode panel and the version label. Events: `PlayClicked`, `JourneyClicked`, `ChallengeClicked`, `ModeCloseClicked`, `HowToPlayClicked`, `RecyclingGuideClicked`, `AchievementsClicked`, `LeaderboardClicked`, `SettingsClicked`, `QuitClicked`. Methods: `ShowModeChoice(bool)`, `SetQuitVisible(bool)`, `ShowVersion(string)`. In `Awake` it connects each button's `onClick` to its event |
+| `MainMenuView` | View (on `MainMenuCanvas`) | Fields for every button, the mode panel, the credits (D82: `creditsButton`, `creditsPanel`, `creditsCloseButton`, `creditsScroll`) and the version label. Events: `PlayClicked`, `JourneyClicked`, `ChallengeClicked`, `ModeCloseClicked`, `HowToPlayClicked`, `RecyclingGuideClicked`, `AchievementsClicked`, `LeaderboardClicked`, `SettingsClicked`, `QuitClicked`, `CreditsClicked`, `CreditsCloseClicked`. Methods: `ShowModeChoice(bool)`, `ShowCredits(bool)`, `SetQuitVisible(bool)`, `ShowVersion(string)`. In `Awake` it connects each button's `onClick` to its event |
 | `MainMenuController` | Controller | Decides what each click does (table above); never touches GameObjects directly |
 | `MainMenuInstaller` | Installer | Checks `view` is assigned, creates the controller, disposes it on destroy |
 | `HoverFeedback` | Common | 10.4 |
+| `CreditsTool` | Editor (`Editor/CreditsTool.cs`) | Recreo → Tools → Credits → Build credits (MainMenu, open scene): the credits text, the "i" button and the pop-up (10.15) |
+| `MenuLogoTool` | Editor (`Editor/MenuLogoTool.cs`) | Recreo → Tools → UI kit → Main menu logo (MainMenu, open scene): the logo's font asset, the plate's look, its tapes and arrows (10.16) |
 
 ### 10.4 Hover feedback (every button in the game)
 
@@ -3975,7 +4520,7 @@ size). With Reduce animations on, the button keeps its size (the tooltip still s
 | `UI_Button.prefab` (so every copy has it: menu, results, pause, settings, Back buttons) | 1.08 | — |
 | Main (Play) | 1.06 (it is already big) | — |
 | Mode cards (Kembara, Cabaran) | 1.05 | — |
-| Menu icon buttons (?, trophy, podium, gear) and the Quit X | 1.12 | their `Tooltip` child |
+| Menu icon buttons (i, book, trophy, podium, gear) and the Quit X | 1.12 | their `Tooltip` child |
 | Mode panel X, HUD pause button | 1.12 / 1.08 | — |
 | `UI_GuideCard.prefab` (Recycling Guide cards) | 1.05 (the cards are only 10 px apart) | — |
 
@@ -3994,10 +4539,12 @@ second one: two copies fight over the size and the button jitters.
 | `ModelStage` (D59) | `ModelStage`, children `KeyLight`, `FillLight`, `BackLight` | a copy of the Gameplay stage (config, effects, lights) for the menu's live 3D bins |
 | `PostVolume`, `Main Camera` (D59) | `Volume` (global, `MenuPostProfile`); camera with Post Processing on, `MenuPostView`, culling mask without `Models3D` | section 10.10 |
 | `MainMenuCanvas` | `MenuIdleMotion` (v1.4, D37) | title = `Title`; bins = `BinsDecor/Bin1..4` (pivot at the bottom centre, so they rock on the ground; since v1.5 240 × 240 showing the 3D bin pictures `Art/Bins/Bin_<category>.png`, section 5.9); playButton = `MenuButtons/PlayButton`'s `HoverFeedback`; titleFloatPixels 6, titleFloatSeconds 4, wiggleEverySeconds 3–5, wiggleDegrees 6, wiggleSeconds 0.6, pulseEverySeconds 4 |
-| `MainMenuCanvas` | `MainMenuView` | playButton = `MenuButtons/PlayButton`; howToPlayButton = `MenuButtons/HowToPlayButton`; recyclingGuideButton, achievementsButton, leaderboardButton, settingsButton = `IconButtons/…`; quitButton = `QuitButton`; versionLabel = `VersionLabel`; modePanel = `ModePanel`; journeyButton, challengeButton, modeCloseButton = `ModePanel/Card/…` |
-| `IconButtons` | `RectTransform` | top right, at (−30, −30), 560 × 130. The four icons are 110 × 110, 140 px apart: ? at −485, trophy −345, podium −205, gear −65 |
+| `MainMenuCanvas` | `MainMenuView` | playButton = `MenuButtons/PlayButton`; howToPlayButton = `MenuButtons/HowToPlayButton`; creditsButton = `IconButtons/InfoButton`; recyclingGuideButton, achievementsButton, leaderboardButton, settingsButton = `IconButtons/…`; quitButton = `QuitButton`; versionLabel = `VersionLabel`; modePanel = `ModePanel`; journeyButton, challengeButton, modeCloseButton = `ModePanel/Card/…`; creditsPanel = `CreditsPanel`, creditsCloseButton = `CreditsPanel/Card/CloseButton`, creditsScroll = `CreditsPanel/Card/Scroll` (D82) |
+| `IconButtons` | `RectTransform` | top right, at (−30, −30), 700 × 130 since D82 (was 560). The five icons are 110 × 110, 140 px apart: i at −625, book −485, trophy −345, podium −205, gear −65 |
+| `IconButtons/InfoButton` (D82) | a copy of `SettingsButton` | `Icon` = `Art/UI/Px_IconInfo.png` (Figma); `Tooltip/Label` key `menu.credits` |
+| `CreditsPanel` (D82, saved **off**) | a copy of `ModePanel`: `Image` (55 % black, blocks clicks), `CanvasGroup`, `PopupPanel` (card = `Card`) | `Card` 1240 × 740 at y −40 → `TitlePlate/Title` (`credits.title`), `Scroll` (`ScrollRect`) with `Viewport` and `Scrollbar`, `CloseButton` (10.15) |
 | `IconButtons/RecyclingGuideButton`, `AchievementsButton`, `LeaderboardButton`, `SettingsButton`, and `QuitButton` | `Image` (`PH_Circle`, #8FC9E6), `Button`, `UiClickSound`, `HoverFeedback` (tooltip = its `Tooltip`) | children: `Icon` (`PH_Question` / `PH_Trophy` / `PH_Podium` / `PH_Gear` / `PH_Cross`, #263D4C); `Tooltip` (off by default) → `Label` with `LocalizedText` (`menu.recyclingGuide` / `menu.achievements` / `menu.leaderboard` / `menu.settings` / `menu.quit`) |
-| `Title` | TMP text ("RECREO", 200 pt) | centre anchor at y 290 (was 330 before v1.4: moved down 40 px so the ? icon doesn't touch it at 16:9) |
+| `TitlePlate` (the logo, D83) | `Image` (Tiled `Px_Cardboard`, material `M_UiShadowed`), `HorizontalLayoutGroup`, `ContentSizeFitter`, `UiSoftShadow`; rotated −1.5°, scale 0.8 | children `Title` (TMP "Recreo", `PermanentMarker SDF`, 156 pt, ink #2C1E12), `Arrows` (`Px_TitleArrows`), `TapeLeft`, `TapeRight` (cream Images, no sprite); centre anchor at y ≈ 248. `MenuIdleMotion.title` = `TitlePlate` (10.16) |
 | `ModePanel` (off by default) | `Image` (55 % black, blocks clicks), `CanvasGroup`, `PopupPanel` (card = `Card`) | `Card` → `Title` (`menu.chooseMode`), `JourneyButton` (`Name` = `menu.journey`, `Description` = `menu.journeyDesc`), `ChallengeButton` (`menu.challenge`, `menu.challengeDesc`), `CloseButton` (`Icon` = `PH_Cross`) |
 
 `PlayButton` and `HowToPlayButton` are copies of `UI_Button.prefab`. **Since 23 Nov 2026 they are the same size** (the supervisor's request): both 560 × 150 with their label auto-sized up to 84 pt; How to Play sits 30 units below Play (anchored y −20 and −200); only the colour (yellow Play, blue How to Play) tells them apart. To change it yourself: open MainMenu (Recreo → Tools → Menu screens → Preview: Main menu), select `MenuScreens/Screen_MainMenu/MainMenuCanvas/MenuButtons/HowToPlayButton`, set its Rect Transform's Width and Height, and its child label's Auto Size Max on the TextMeshPro component, then save the scene. The four icon buttons were **unpacked**
@@ -4006,30 +4553,38 @@ So restyling `UI_Button` doesn't change them.
 
 ### 10.6 Version label
 
-The main menu shows the game's version at the bottom left ("v1.6"). `MainMenuController` builds it with
+The main menu shows the game's version at the bottom left ("v0.8"). `MainMenuController` builds it with
 `text.Format("menu.version", Application.version)`, and `Application.version` is whatever is typed in
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
-**Current values (31 Oct 2026, v1.6):** Version **1.6**, Android Bundle Version Code **7**.
+**Current values (4 Dec 2026, v0.8, the beta builds):** Version **0.8**, Android Bundle Version Code **11**. (Before: 0.7 and 10, 2 Dec.)
 
-**Since 4 Nov 2026 (D60)** the label's text is also saved in the scene ("v1.6"), so Edit Mode shows the right
+**Renumbered on 2 Dec 2026 (D87):** the game is a beta, so the first number is 0 until the finished game (the developer's mapping: v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta). The old numbers still appear in commit messages, the tag `v1.8-beta-fallback` and older notes; the table below gives both.
+
+**How the label looks (D87):** Saira Stencil One (the kit's title font) at 34, letter spacing 4, cream `#F6EBD6` with an ink outline, 28 × 24 units in from the bottom-left corner, no box. The outline comes from the saved TMP material preset `Art/Materials/Fonts/SairaStencilOne SDF Version Outline.mat` (a copy of the font's material with Outline on: width 0.24, colour ink `#2A1D11`, face dilate 0.12 so the cream letters stay thick). A **material preset** is how TextMesh Pro gives one label an outline or shadow without changing every text that uses the font. To restyle it, change the values in `CardboardKitTool.VersionLabel` and run Recreo → Tools → UI kit → **Version label (MainMenu, open scene)** with `MainMenu` open; or select `MainMenuCanvas/VersionLabel` and change it in the Inspector, then save the scene.
+
+**Since 4 Nov 2026 (D60)** the label's text is also saved in the scene ("v0.8"), so Edit Mode shows the right
 version. When you change Player Settings → Version, also change `MainMenuCanvas/VersionLabel`'s text in the
 `MainMenu` scene. `ContentTests` fails until the two match.
 
 | Version | Date | What it contains |
 |---|---|---|
-| v1.0 | 7 Oct 2026 | First playable prototype |
-| v1.1 | 11 Oct 2026 | Adults 18+, four Malaysian bins, timer, achievements, Malay / English, facts |
-| v1.2 | 11 Oct 2026 | Contamination rate, Recycling Guide, Challenge mode, real-life settings, harder levels |
-| v1.3 | 17 Oct 2026 | New main menu, lower bins, items that appear and disappear (feedback at the bins, names on hover, countdown, streak), item photos, sound effects |
-| v1.4 | 29 Oct 2026 | Music, UI animation and Reduce animations, personal bests and ranks, bin meters, Challenge combo and golden item, nickname and leaderboard, pause Restart and Settings, sound sliders |
-| v1.5 | 29 Oct 2026 | 3D items and bins (spinning items, a timer outline, bin lids), six items swapped, the Blender pictures, contamination rate and bin meters removed, golden items shorter-lived |
-| v1.6 | 31 Oct 2026 | End Game in the pause menu, the nickname asked on the Challenge end card (Change nickname removed), the Skill check quick-time event (replacing the first Perfect drop), Mystery items, Freeze with its meter, Rescue a missed item |
+| v0.1 (was v1.0) | 7 Oct 2026 | First playable prototype |
+| v0.1 (was v1.1) | 11 Oct 2026 | Adults 18+, four Malaysian bins, timer, achievements, Malay / English, facts |
+| v0.2 (was v1.2) | 11 Oct 2026 | Contamination rate, Recycling Guide, Challenge mode, real-life settings, harder levels |
+| v0.2 (was v1.3) | 17 Oct 2026 | New main menu, lower bins, items that appear and disappear (feedback at the bins, names on hover, countdown, streak), item photos, sound effects |
+| v0.3 (was v1.4) | 29 Oct 2026 | Music, UI animation and Reduce animations, personal bests and ranks, bin meters, Challenge combo and golden item, nickname and leaderboard, pause Restart and Settings, sound sliders |
+| v0.3 (was v1.5) | 29 Oct 2026 | 3D items and bins (spinning items, a timer outline, bin lids), six items swapped, the Blender pictures, contamination rate and bin meters removed, golden items shorter-lived |
+| v0.4 (was v1.6) | 31 Oct 2026 | End Game in the pause menu, the nickname asked on the Challenge end card (Change nickname removed), the Skill check quick-time event (replacing the first Perfect drop), Mystery items, Freeze with its meter, Rescue a missed item |
+| v0.5 (was v1.7) | 4 Nov 2026 | Visual effects and toon styles (D58, D60, D61), the menu look (D59), the Freeze liquid meter, bin glows, full bins (D62–D65), 3D dioramas (D66) |
+| v0.6 (was v1.8) | 28 Nov 2026 | Camera moves and the one-scene menu (D69, D70), the Universal Renderer (D71), the cardboard UI (D72), the walkable town (D76–D80), the tutorial (D81) |
+| v0.7 | 2 Dec 2026 | Renumbered (D87), the version label in cream stencil text, then this week's features (credits, logo, click ripple, cursors, bin labels, batch contamination, the sky island) |
+| v0.8 | 4 Dec 2026 | **The beta builds** (Windows and Android), the game frozen for the beta: everything up to Iteration 69 (the tutorial's sky island and the player figure v3) |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
 2. At the top of the Player page, find **Version** (just under Company Name and Product Name). Type the new number
-   without the "v", for example `1.4`. This one field is used by every platform (Windows, Web and Android).
+   without the "v", for example `0.8`. This one field is used by every platform (Windows, Web and Android).
 3. **Android only:** click the Android tab (the robot icon), open **Other Settings**, and under *Identification*
    raise **Bundle Version Code** by one (4 → 5). Android refuses to install an update whose code isn't higher than
    the one already installed. It is never shown to players.
@@ -4038,15 +4593,15 @@ version. When you change Player Settings → Version, also change `MainMenuCanva
    new version too.
 6. Record it: add a row to the version table in `DEVELOPMENT_LOG.md` §A3 (and to the table above).
 
-**When to use which number:** go up by 0.1 (1.3 → 1.4) for a set of changes you would show your supervisor or
-testers; save 2.0 for the final submitted version if you like. There is no need to change the version for every
+**When to use which number:** go up by 0.1 (0.7 → 0.8) for a set of changes you would show your supervisor or
+testers; 1.0 is the finished game (D87: below 1.0 means a beta). There is no need to change the version for every
 small fix: change it when you make a build for other people, so the label tells you which build they played.
 
 **How to make a Windows build (the .exe) yourself** (the v1.6 build for the lecturer was made this way on 31 Oct 2026):
 1. Save the open scene (**File → Save**), and check the version (above).
-2. **File → Build Profiles** (Unity 6), pick **Windows**, and check the **Scene List** has all 8 scenes ticked, with
-   `MainMenu` first.
-3. Click **Build**, make an empty folder such as `Builds/Windows_v1.7`, and name the file `Recreo.exe`. It takes about
+2. **File → Build Profiles** (Unity 6), pick **Windows**, and check the **Scene List** has all 4 scenes ticked, with
+   `MainMenu` first (MainMenu, HowToPlay, Gameplay, Challenge; since D70 the other menu screens are panels of MainMenu).
+3. Click **Build**, make an empty folder such as `Builds/Windows_v0.8`, and name the file `Recreo.exe`. It takes about
    a minute and a half. `Builds/` is ignored by Git, so builds are never committed.
 4. The game is the **whole folder**, not just the .exe: `Recreo.exe`, `Recreo_Data`, `UnityPlayer.dll`,
    `UnityCrashHandler64.exe`, `MonoBleedingEdge` and `D3D12`. Leave out `Recreo_BurstDebugInformation_DoNotShip`
@@ -4056,6 +4611,22 @@ small fix: change it when you make a build for other people, so the label tells 
 6. A build keeps its own saved progress (the registry key `HKEY_CURRENT_USER\Software\DefaultCompany\Recreo`),
    separate from the Editor's, so your Editor progress isn't in it and the tester starts fresh.
 7. Record it in `DEVELOPMENT_LOG.md` (§A1 build targets, §A3 Current status).
+
+**How to make an Android build (the .apk) yourself** (the v0.8 beta build was made this way on 4 Dec 2026, from code
+with `BuildPipeline.BuildPlayer`; the menus do the same):
+1. Save the open scene and check the version and the Bundle Version Code (above).
+2. **File → Build Profiles**, pick **Android** and press **Switch Platform** if it isn't the active one (a few minutes
+   of re-importing). Check the same 4 scenes are ticked, `MainMenu` first.
+3. In the profile, leave **Build App Bundle (Google Play)** off (an .apk installs by hand; an .aab is only for the Play
+   Store) and **Development Build** off. Player Settings already has IL2CPP, ARM64 and the package `com.recreo.game`.
+4. Click **Build** and save it as, for example, `Builds/Android_v0.8/Recreo_v0.8.apk`. It takes about 9 minutes (IL2CPP
+   turns the C# into C++ first). Ship only the .apk; the `_BackUpThisFolder_ButDontShipItWithYourGame` and
+   `BurstDebugInformation_DoNotShip` folders stay with you.
+5. Install it: copy the .apk to the phone and open it (allow installing from unknown sources when asked), or with the
+   phone plugged in and USB debugging on, `adb install -r Recreo_v0.8.apk`. Without a custom keystore Unity signs it
+   with its debug key: fine for testers, not for the Play Store.
+6. The build reports a shader error from the third-party NiloCat Toon Lit style (`LODFadeCrossFade`): harmless, the game
+   doesn't use that style (§10.6 note, `DEVELOPMENT_LOG.md` Iteration 70).
 
 **If the label is wrong:** it still shows the old number → the project wasn't saved, or the Editor was in Play Mode
 when you typed (Play Mode changes to Project Settings are kept, but check the field after stopping). It shows
@@ -4071,7 +4642,7 @@ when you typed (Play Mode changes to Project Settings are kept, but check the fi
   notice.
 - **Limitation:** on touch screens the icon names only appear while the icon is pressed.
 - **Limitation:** there is no keyboard or controller navigation (for example, Esc doesn't close the mode
-  panel).
+  panel or the credits).
 - **Failure case:** if `modePanel`, `journeyButton`, `challengeButton` or `modeCloseButton` is empty in the
   Inspector, `MainMenuView.Awake` throws a `NullReferenceException` and no menu button works.
 
@@ -4083,10 +4654,12 @@ when you typed (Play Mode changes to Project Settings are kept, but check the fi
 3. Main → the "Pilih Mod" panel. Hover a card (it grows). X → the panel closes.
 4. Main → Kembara → Level 1. Back to the menu (Pause → Menu) → Main → Cabaran → Challenge.
 5. In a level, Pause and hover Resume: it still grows while the game is paused.
+6. **i** → the credits pop in at the top of the list; scroll with the wheel or by dragging; X closes them (10.15).
 
 | Problem | Check |
 |---|---|
 | Main does nothing | `MainMenuView.modePanel` is assigned; Console for a `NullReferenceException` |
+| **i** does nothing | `MainMenuView.creditsButton` and `creditsPanel` are assigned (run Recreo → Tools → Credits → Build credits) |
 | A button doesn't grow | it has a `HoverFeedback`; its `Image` has Raycast Target on; the button is interactable |
 | A button jitters or grows twice | it has two `HoverFeedback` components; remove the extra one |
 | Text sits on top of an icon | the `Label` must be inside `Tooltip`, not directly under the button |
@@ -4101,6 +4674,8 @@ when you typed (Play Mode changes to Project Settings are kept, but check the fi
 | Four icons with the podium; the title clear of them at 16:9; podium → Leaderboard | ✅ 25 Oct 2026 (screenshots) |
 | Idle motion (title 284–296, Play pulse 1.06, a bin 5.3°) and the press and spring-back | ✅ 25 Oct 2026 (values read) |
 | Quit closes the Windows build (TC07) | ⚠️ |
+| The "i" button in the icon row; a click opens the credits (English), the list scrolls to its end, X closes them; no console errors (D82) | ✅ 2 Dec 2026 (Play, simulated clicks, screenshots) |
+| The credits in Malay, the mouse wheel and a finger drag on the list, a phone's 19.5:9 screen (D82) | ⚠️ |
 | The new menu in Malay (the Editor was set to English during the test) | ⚠️ |
 | Press feedback on a touch screen | ⚠️ |
 
@@ -4345,7 +4920,8 @@ instances in scenes keep inheriting from their prefab).**
    Horizontal Layout Group, a Content Size Fitter) that grows with the text; since D72 also the headings of
    `UI_PausePanel` (Card and SettingsCard), `UI_ResultsPanel` and `UI_NicknamePanel` (table `PanelTitles`). The title is
    Saira in ink capitals, 128 on the main menu and 56 elsewhere, its line box trimmed (negative top and bottom margins)
-   so the plate hugs the word.
+   so the plate hugs the word. Since D83 (2 Dec 2026) the main menu's logo is in Permanent Marker, so this step (it
+   only picks texts in the title font) leaves it alone; the logo has its own tool (10.16).
 4. *Add HUD chips (Gameplay, Challenge)*: a kraft chip (`HUD/ScoreLabelChip`, `TimerLabelChip`, `LevelLabelChip`) just
    behind each label, sized for the longest text the label shows in either language ("Skor: 8888", "8:88",
    "Tahap 3"), aligned with the text (left, centre or right). A label saved off gets no chip (Challenge's level label,
@@ -4724,12 +5300,13 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
 
 **How a visit runs.**
 1. `MainMenuController` (Play → Journey) shows `MenuScreen.Town`; `MenuScreens` flies the camera to the town shot.
-2. `TownInstaller.OnEnable` (on `MenuScreens/Screen_Town`) sets the camera from `TownConfig`, turns on the border fog,
+2. `TownInstaller.OnEnable` (on `MenuScreens/Screen_Town`) sets the camera from `TownConfig` (since D86 with the handheld
+   wobble, `HandheldCamera.Apply` from `DioramaConfig`, §5.32; none with Reduce animations), turns on the border fog,
    builds a `TownController` and calls `Open`: every spot shows its state (`TownRules`), the star total and hint are
    written, the player is placed (at the spot they come back from, or at `StartPoint`), and a spot just cleaned plays
    its burst.
 3. Each frame `TownController.Tick` reads a tap (Input System pointer; taps on the interface are ignored), raycasts the
-   `Diorama3D` layer: a spot's tap area walks the player to its stand point; anywhere else walks there
+   `Diorama3D` layer: any of a spot's tap areas (its pile, its sign's board and pole, its "!"; Iteration 65) walks the player to its stand point; anywhere else walks there
    (`TownPlayerView.WalkTo`, a NavMeshAgent). On arrival the spot's card opens (title, level, stars, clean or not,
    locked text); Enter stores the choice in `JourneyRoute` and loads Gameplay (or Challenge).
 4. After the level, Results' "Ke Bandar" calls `JourneyRoute.ReturnToTown`; the menu scene opens the town at once
@@ -4746,21 +5323,22 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
 | `Controller/TownController.cs` | plain C# | Taps, walking, the spot card, Enter/Back, the stars total, the path's target (`UpdateGuide`) |
 | `TownInstaller.cs` | MonoBehaviour (composition root) | Builds the controller when the screen opens; camera from `TownConfig` (Camera Offset, Aim Offset, Field Of View, Follow Damping); fog on/off |
 | `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs` | views | The NavMeshAgent walk and arrival; the figure's swinging arms and legs and bob (no Animator) |
-| `View/TownSpotView.cs` | view | One spot: litter, sign name, bobbing "!", clean-up burst; `HideAids`. Its Locked Mark (the cones and tape) is empty since Iteration 53 and its Ring since Iteration 55 (both removed at the developer's request) |
+| `View/TownSpotView.cs` | view | One spot: litter, sign name, bobbing "!", clean-up burst; `HideAids`; its tap areas (Tap Area, the pile's, off once clean; More Tap Areas: board, pole, "!") and `Owns(collider)` (Iteration 65). Its Locked Mark (the cones and tape) is empty since Iteration 53 and its Ring since Iteration 55 (both removed at the developer's request) |
 | `View/TownPathView.cs` | view | The dotted green line to the next spot: `NavMesh.CalculatePath` five times a second, drawn by a saved LineRenderer whose dots drift toward the spot |
 | `View/TownPosterView.cs` | view (`[ExecuteAlways]`) | The bus shelter's poster (Iteration 55): `TownConfig` → Bus stop poster (or `PH_BusStopPoster`) on `Town_Walk/Poster_BusStop`'s material `TOWN_BusPoster`, cropped to fill with Poster Zoom / Offset; set an image in Recreo → Sandbox → Town |
 | `View/TownBorderFog.cs` | view (`[ExecuteAlways]`) | Sets the Diorama shader's two globals `_TownFogBox`, `_TownFogParams`: past Half Length (26 m) along the street or Near Edge (16 m) toward the camera, the town fades into its haze colour over Fade (10 m); fades in and out over 1 s with the screen; Preview In Edit Mode to tune it |
 | `View/TownHudView.cs` | view | Back, hint (on a kraft chip), star plate, the spot card |
+| `View/TapRippleView.cs`, `View/TapRipplePool.cs` | views | The click ripple where a tap sends the player (D84, section 10.17) |
 | `Data/TownConfig.cs` | ScriptableObject (`Data/Config/TownConfig.asset`) | Clean Stars, Arrive Distance, walking speed and swing, camera, **Preview All Dirty** (testing only: every spot open and dirty) |
 
 **Scene objects (MainMenu).** `Dioramas/Diorama_Menu/Town`: `Player`, `StartPoint`, `Spots/Spot_*` (each: `Mess`,
-`Sign` with its `Label`, `Marker`, `Ring`, `Tape`, `StandPoint`, a trigger BoxCollider as tap area), `NextPath`
+`Sign` with its `Label`, `Marker`, `Ring`, `Tape`, `StandPoint`, and since Iteration 65 four trigger tap areas: `TapArea_Pile`, `TapArea_SignBoard`, `TapArea_SignPole`, `Marker/TapArea`), `NextPath`
 (LineRenderer + TownPathView), `TapFloor` (a trigger the taps hit), `TownWalk` (NavMeshSurface, baked to
 `Scenes/MainMenu/NavMesh_Town.asset`; volume x ±20, z −8 to 13: the pavements, the road and the arcade), `TownShot`
 (CinemachineCamera + CinemachineFollow), and `TownBorderFog` on `Town` itself. `Dioramas/Diorama_Menu/Town_Walk`: the
 walk models (`Town_Walk.fbx`: row ends, kerb and hedge, trees and grass, the four `Landmark_*`, a hidden source tape).
 `MenuScreens/Screen_Town`: `TownCanvas` (TownHudView) and `TownInstaller` (references: hud, ui, player, spots,
-startPoint, townCamera, tapMask = Diorama3D, config, screens, shot, path, borderFog); `Town` → TownBorderFog → Config = TownConfig (Iteration 53). All saved in Edit Mode; only the
+startPoint, townCamera, tapMask = Diorama3D, config, screens, shot, path, borderFog, ripples (D84: `Town/TapRipples`, four saved `Town_TapRipple` copies, 10.17)); `Town` → TownBorderFog → Config = TownConfig (Iteration 53). All saved in Edit Mode; only the
 path's points and the aids' pulse change at run time.
 
 **Models and where they come from.** Litter and signpost: `Art/Models/Town/Props_Town.fbx` (`BlenderSource/Town/
@@ -4770,7 +5348,8 @@ menu_walk_fixes.py`. Player: `PH_Character_Player.fbx` (placeholder). Ring: `Mes
 `Art/Materials/Town/TOWN_SpotRing.mat` (URP Unlit, transparent); path: `TOWN_PathDot.png` and `TOWN_PathDots.mat`.
 
 **Editor commands** (Recreo → Tools → Town): *Build town in MainMenu* (everything from scratch), *Add finding aids*,
-*Place walk models (… and rebake)*; the last two are safe to run again and save the scene.
+*Place walk models (… and rebake)*, *Fit spot tap areas (MainMenu, open scene)* (Iteration 65) and *Build tap
+ripples* (10.17); all but the first are safe to run again and save the scene.
 
 **How to test.** Take a PlayerPrefs backup. Enter Play in MainMenu, Play → Journey. Walk with clicks; check the path
 leads to the next dirty spot, a locked spot's card says which level opens it, Enter starts the level, "Ke Bandar"
@@ -4778,7 +5357,8 @@ returns to the town at that spot. Walk to both ends of the street (the fog) and 
 round them). To see every spot dirty on a finished save, tick `TownConfig` → Preview All Dirty (untick before a build).
 
 **Debugging.** Taps do nothing → `TownInstaller` → Tap Mask must be Diorama3D, the screen's CanvasGroup must be
-interactable, `TapFloor` must exist. The player won't move or walks through things → run *Place walk models* (rebakes;
+interactable, `TapFloor` must exist. A tap on the paving behind a pile walks the player to the pile, or a tap on a
+pile or sign does nothing → run *Fit spot tap areas* and check the spot's `TownSpotView` → Tap Area and More Tap Areas. The player won't move or walks through things → run *Place walk models* (rebakes;
 the landmarks' NavMeshModifiers must not be set to Ignore). No path → `TownInstaller` → Path, and is any spot open and
 dirty? Rings or "!" on the main menu → `HideAids` runs in `TownSpotView.Awake` and `TownInstaller.OnDisable`. No fog →
 `TownInstaller` → Border Fog; the shader globals are zero whenever `TownBorderFog` is off (so the levels never get it).
@@ -4826,7 +5406,7 @@ forest pack has no place in the game yet. The player figure is a placeholder.
 |---|---|
 | Walking, the spot card, Enter → Level 1, "Ke Bandar" back to the town | ✅ 28 Nov 2026 (the developer, Iteration 50) |
 | Camera, rings, "!", path, tape, signs, hint chip, fog at the street's end, grouped bins, landmarks, the main menu without aids | ✅ 28 Nov 2026 (screenshots in Play, from code) |
-| `TownRules` (including `NextSpot`) and `JourneyRoute` | 🧪 `TownTests` (9) |
+| `TownRules` (including `NextSpot`) and `JourneyRoute` | 🧪 `TownTests` (11; +2 for the sky island's route, D86) |
 | Every spot's stand point reachable after the landmarks | ✅ 28 Nov 2026 (path check from code) |
 | Real taps on a phone, the frame time with the walk models, Malay text on the signs in Play | ⚠️ not tested |
 
@@ -4898,12 +5478,510 @@ forest pack has no place in the game yet. The player figure is a placeholder.
   hidden back-to-back pairs accepted, see DEVELOPMENT_LOG Iteration 58); 18,124 triangles; 375/375 Edit Mode tests;
   seen in Blender and the Scene view. ⚠️ Not seen in Play.
 
+#### Iteration 65: tap areas that hug the pile, the sign and the "!" (2 Dec 2026)
+
+- **The bug** (the developer's screenshot, 2 Dec): a click on the paving just behind a spot's litter pile walked the
+  player to the front of the pile. Each spot had one invisible trigger box on its root, 3.6 m wide and 1.9 m tall,
+  round the pile and the sign. The town camera looks down at about 30°, so a ray aimed at the paving behind the pile
+  went through the top of that box first, and `TownController` took it as a tap on the spot.
+- **Now** each spot has four smaller triggers round what can be seen, all on the Diorama3D layer:
+  - `TapArea_Pile`: a **convex mesh collider** made from the litter pile's own mesh (`Mess`), on a child placed
+    exactly where `Mess` is (the pile model stays a plain model). Unity's triggers must be convex, so it is the heap's
+    convex hull (its outline with the hollows filled). A box round the pile was tried first: its top corners stood
+    above the heap's sloping edges and still hid about a metre of paving behind it. Switched off once the spot is clean,
+    as before.
+  - `TapArea_SignBoard`: a box round the sign's board (its vertices more than 1.9 m above the spot's root), 6 cm bigger
+    on every side and at least 0.3 m deep (the board is 0.16 m thick).
+  - `TapArea_SignPole`: a 0.3 m square from the ground up to the board, in the middle of the sign's base plate (the
+    pole's mesh has vertices only at its two ends, so its place is read from the plate).
+  - `Marker/TapArea`: a 0.6 × 1.05 × 0.35 m box round the bobbing "!", a child of `Marker`, so it moves with it.
+- **Code.** `TownSpotView` → **Tap Area** (the pile's) and the new list **More Tap Areas** (board, pole, marker);
+  `Owns(collider)` says whether a collider is one of them. `TownController.SpotOf(collider)` asks each spot. The walking
+  area is baked from render meshes, so the triggers don't change where the player can walk. The same areas give the
+  green arrow over a spot on Windows (10.18).
+- **The tool.** `Editor/TownTapAreaTool.cs`, menu **Recreo → Tools → Town → Fit spot tap areas (MainMenu, open
+  scene)**: removes the old box, measures the pile and sign models, makes or updates the four areas, wires them and
+  saves the scene. Safe to run again; run it after a pile or sign model changes. *Build town in MainMenu* calls it for
+  each spot it builds. The sizes are constants at the top of the tool (Board Split 1.9 m, Board Pad 0.06 m, Board Min
+  Depth 0.3 m, Pole Width 0.3 m, Marker Size).
+- **Limits.** The hull fills the heap's hollows, so a tap into a hollow, at the very edge of the outline or on the "!"
+  still counts as the spot. Behind the House (Kitchen) spot, at the town's edge, there is no walkable ground, so a tap
+  there does nothing.
+- **How to test.** Play → Journey; click the paving just behind each pile (the developer's red circles were behind
+  the Recycling Corner and Campus Bus Stop piles): the player walks there. Click the pile, the sign's board, its pole
+  and the "!": the player walks to the spot. `ContentTests.Town_SpotTapAreas_HugThePileSignAndMarker` checks the saved
+  scene (four of each area, the slots filled, the pile areas convex trigger mesh colliders) and `TownSpotView.Owns`.
+- **Status.** ✅ 2 Dec 2026: Edit Mode rays from the town camera at paving 0.3 m or more behind each heap's outline reach
+  the tap floor; in Play a click behind the Campus pile walked the player there (0.13 m from the aim). ⚠️ Not seen: the
+  other three spots in Play, a phone.
+
+### 10.15 Credits (D82, 2 Dec 2026, Iteration 62)
+
+**Purpose.** The beta (4 Dec 2026) is the first build given to other people, so the game must credit what it uses.
+Two models are **CC BY 4.0** and *require* a credit that names the title, the creator, the source, the licence and
+that they were changed: purepoly's "Free Low Poly Forest" (the walkable town's trees and grass) and patrakeevasveta's
+"Old red bicycle" (the menu town's bicycle). The fonts (SIL Open Font License) and the MIT code expect a credit;
+the CC0 sounds, music and Poly Haven props don't need one, but naming them is good practice. The credits sit behind
+an **"i" info button** at the left of the main menu's icon row and open as a **pop-up card** over the main menu, like
+the mode choice, not as a menu screen of its own (the camera stays where it is). It is not a game mechanic, so it has
+no tutorial lesson or How to Play page. ARCS: none directly (it is information, not motivation).
+
+**What the player sees.** Hover the "i": it grows and shows "Kredit / Credits". Click it: the dark layer fades in and
+the kraft card grows into place (`PopupPanel`, 3.8), with "KREDIT" on its stencil plate and a list that starts at the
+top: a one-line description of Recreo; *Dibangunkan oleh / Made by* (developer, supervisor, the UiTM final-year
+project: **placeholders in brackets** until the developer gives the names); *Model 3D / 3D models* (the two CC BY
+models with their links and "modified", the two Poly Haven props, the CC BY licence link, and that every other
+model was made for Recreo in Blender); *Fon / Fonts*; *Bunyi dan muzik / Sound and music* (Kenney's three packs,
+MintoDog's three tracks); *Perisian dan kod / Software and code* (Unity's packages, PrimeTween, mob-sakai's three
+packages, the two MIT toon shaders); *Alat / Tools* (Blender, Figma); "Terima kasih kerana bermain! / Thank you for
+playing!". The list scrolls (mouse wheel, drag, or the slim scrollbar at the right). X closes the card.
+
+**How it works.**
+```
+MainMenuView.Awake → creditsButton.onClick → CreditsClicked;  creditsCloseButton.onClick → CreditsCloseClicked
+MainMenuController (constructor) → view.ShowCredits(false)   (closed when the menu opens)
+i → OnCreditsClicked      → view.ShowCredits(true)  → PopupPanel.SetOpen(creditsPanel, true); Content back to the top
+X → OnCreditsCloseClicked → view.ShowCredits(false) → PopupPanel.SetOpen(creditsPanel, false)
+Each text's LocalizedText puts in the Malay or English line from the string tables (3.7).
+```
+No EventBus message is involved: only the main menu needs to know, so the view's own C# events are enough (the same
+as the mode choice). `ShowCredits` puts the list back at the top by setting the Content's `anchoredPosition.y` to 0
+(the Content's pivot is at its top), not with `verticalNormalizedPosition`, because a panel that was just switched on
+hasn't rebuilt its layout yet and a normalized position could be lost. The view's credits fields are null-checked, so
+a MainMenu scene without the credits still works (the "i" just isn't there).
+
+**Scripts.** `MainMenuView` (fields `creditsButton`, `creditsPanel`, `creditsCloseButton`, `creditsScroll`; events
+`CreditsClicked`, `CreditsCloseClicked`; method `ShowCredits(bool)`), `MainMenuController` (`OnCreditsClicked`,
+`OnCreditsCloseClicked`, subscribed in the constructor and removed in `Dispose`), and the Editor tool `CreditsTool`.
+
+**The objects (saved in MainMenu, built by `CreditsTool`).**
+| Object | What it is |
+|---|---|
+| `MainMenuCanvas/IconButtons/InfoButton` | A copy of `SettingsButton` (kraft card, `Button`, `UiClickSound`, `HoverFeedback`, `UiSoftShadow`) with `Icon` = `Art/UI/Px_IconInfo.png` (white, tinted ink; drawn in Figma on the kit's 24-unit icon grid, file "Recreo - UI mockup v1.8 (Copy)", frame `Export/Px_IconInfo`, imported like `Px_IconGear`) and `Tooltip/Label` key `menu.credits`. The row grew to 700 × 130 and the other four buttons kept their places |
+| `MainMenuCanvas/CreditsPanel` (saved **off**, last child so it covers everything) | A copy of `ModePanel`: full-screen 55 % black `Image` that blocks clicks, `CanvasGroup`, `PopupPanel` (card = its `Card`) |
+| `…/Card` | Kraft card, 1240 × 740, 40 below the middle (its top stays under the icon row, also on a 19.5:9 phone) |
+| `…/Card/TitlePlate/Title` | Saira Stencil One on the cardboard plate, key `credits.title` |
+| `…/Card/Scroll` | `ScrollRect` (vertical only, Elastic 0.1, inertia, wheel sensitivity 40, scrollbar always shown); 70 in from the sides, 168 below the top, 46 above the bottom |
+| `…/Scroll/Viewport` | `RectMask2D` + a clear `Image` (catches drags); 40 narrower than Scroll, for the scrollbar |
+| `…/Viewport/Content` | `VerticalLayoutGroup` (spacing 6, padding 4/4/4/24, controls the children's width and height) + `ContentSizeFitter` (vertical: Preferred Size); 14 texts named after their keys: a heading (Archivo Bold 34, ink, 22 above it) and a body (Archivo Medium 26, ink, 10 between paragraphs) per section; the first and last lines centred (Archivo Bold 30). Raycast Target off on the texts |
+| `…/Scroll/Scrollbar` | 14 wide at the right: kraft track `#C1A47E`, muted brown handle `#6A5642` (`Sliding Area/Handle`) |
+| `…/Card/CloseButton` | The mode panel's X, drawn over the list |
+
+**Changing the text.** Every line is in `Data/Localization/StringTable_ms.asset` and `StringTable_en.asset` (keys
+`menu.credits`, `credits.title`, `credits.intro`, `credits.<section>.heading` and `.body` for team, models, fonts,
+sound, code and tools, `credits.thanks`). Edit them there, in both tables; a body's lines are separated by line
+breaks. **The developer's, supervisor's and programme names** are the bracketed placeholders in `credits.team.body`.
+Running *Build credits* again writes the tool's text back (its table is `CreditsTool.Strings()`), so after editing
+the tables by hand, copy the change into `Strings()` too, or don't run the tool again. A new section needs a pair in
+`CreditsTool.Sections` and its keys in `Strings()`, then *Build credits*. A new asset that needs a credit (for
+example the Permanent Marker font for the logo, D83, added on 2 Dec 2026): add it to the right body in `Strings()`
+and run the tool.
+
+**Rebuilding.** Open MainMenu (Recreo → Tools → Menu screens → Preview: Main menu), then **Recreo → Tools → Credits →
+Build credits (MainMenu, open scene)**. It sets the strings, imports the icon, deletes and re-copies `InfoButton`
+and `CreditsPanel` (so hand changes to them are lost: change the tool instead), wires `MainMenuView` and saves the
+scene. To look at the card in Edit Mode, tick `CreditsPanel` on, look, and tick it off again before saving.
+
+**Design decisions and limits.**
+- A pop-up, not a seventh menu screen (the developer, 2 Dec 2026): it opens instantly over the main menu, needs no
+  camera spot in the town, and reuses the mode choice's look and animation.
+- One text per section rather than one long text: each heading and body is translated on its own, and the layout
+  grows with the text, so a longer Malay line can't overflow.
+- The links are plain text (not clickable): the beta needs the credit shown, not a browser. The MIT licences ask for
+  their full notice "in all copies"; showing the name and licence here is the usual practice for games, and the full
+  texts stay with the packages (⚠️ ship them as a text file if the university or a store asks).
+- The developer's, supervisor's and programme names are placeholders ("Placeholders for now", 2 Dec 2026); no AI
+  credit line was chosen (`REPORT_CHANGES.md` U106j).
+- Failure cases: an empty `creditsButton` / `creditsPanel` slot → the "i" does nothing (the null checks keep the rest
+  of the menu working); `Px_IconInfo.png` missing → the copied button keeps the gear icon (the tool reports it); a
+  `credits.*` key missing in one table → `ContentTests` fails.
+
+**How to test.** Play from MainMenu: hover the "i" (grows, "Kredit"); click it (the card pops in at the top of the
+list); scroll to "Terima kasih kerana bermain!" with the wheel and by dragging; X closes it; open it again (back at
+the top); switch the language in Settings and open it again; with Reduce animations on it still opens and closes.
+`ContentTests.MainMenu_HasTheCredits_WithTheRequiredCcByCredits` checks the button, the panel saved off, the four
+view slots and that both tables keep the two CC BY credits (title, creator, link, licence link, "modified" twice).
+
+| Problem | Check |
+|---|---|
+| The "i" isn't there | run *Build credits* with MainMenu open |
+| The "i" does nothing | `MainMenuView` → Credits Button / Credits Panel; Console for errors |
+| The list doesn't scroll | `Scroll` → Content and Viewport are set; `Content` has its `ContentSizeFitter`; the text is taller than the window |
+| The list opens halfway down | `Content`'s pivot must be y 1 (top) |
+| A line shows a key name (`credits.…`) | the key is missing in that language's table |
+| A drag on the list moves nothing | `Viewport`'s clear `Image` has Raycast Target on |
+
+**Verification.** ✅ 2 Dec 2026 in Play (English, simulated clicks, screenshots): the "i" opens the card under the
+icon row, the list scrolls to its end, X closes it, no console errors; the icon row in Edit Mode. 394/394 Edit Mode
+tests. ⚠️ Not seen: the Malay text in Play, a real mouse wheel and finger drag, a phone's 19.5:9 screen, Reduce
+animations on.
+
+### 10.16 Main menu logo (D83, 2 Dec 2026, Iteration 63)
+
+**Purpose.** The game's name on the main menu is its logo, so it gets a look of its own: the word **Recreo** written in
+marker on a piece of kraft board stuck up with two strips of tape, with "this side up" arrows at its top right. The
+developer chose this on 2 Dec 2026 from the Figma mockups: direction U's marker plate with direction V's arrows, for the
+main menu logo only. Every other title (the menu screens, Pause, Results, the nickname card) keeps V's stencil plate.
+
+**Where in Figma.** File "Recreo - UI mockup v1.8 (Copy)", frame "Main menu extras · V", component
+"Logo/Recreo (U marker + V arrows)" (node `2028:5145`); the arrows are node `2028:5214`.
+
+**What is in the scene** (`MainMenu`, `MenuScreens/Screen_MainMenu/MainMenuCanvas/TitlePlate`, all saved, visible in
+Edit Mode):
+
+| Object | Components | Values |
+|---|---|---|
+| `TitlePlate` | `Image` (Tiled `Px_Cardboard`, white, material `M_UiShadowed`, no raycast), `HorizontalLayoutGroup`, `ContentSizeFitter`, `UiSoftShadow` | z rotation −1.5° (clockwise), scale 0.8; padding 170 / 170 / 11 / 19, so the plate is Figma's 866 × 252 (253 after rounding) |
+| `TitlePlate/Title` | `TextMeshProUGUI` (and a disabled `UiTextShadow`) | "Recreo", `PermanentMarker SDF`, 156 pt, ink #2C1E12, centred, no wrap, no raycast |
+| `TitlePlate/Arrows` | `Image` (`Px_TitleArrows`, preserve aspect), `LayoutElement` (ignore layout) | 70 × 60, anchored to the plate's top-right corner, centre (−93, −48), so the arrow tips almost touch the right tape |
+| `TitlePlate/TapeLeft` | `Image` (no sprite), `LayoutElement` (ignore layout) | 150 × 44, cream #F3E3B5 at 88 %, top-left corner, centre (39, −16), −8° |
+| `TitlePlate/TapeRight` | same | top-right corner, centre (−51, 7), 7° |
+
+The children are drawn in that order, so the tapes lie over the board and the arrows. `MainMenuCanvas`'s
+`MenuIdleMotion` still floats `TitlePlate` (it only moves `anchoredPosition`), and the `MenuScreens` entrance multiplies
+the stored scale, so the 0.8 is kept. No script reads the logo at run time: it is plain saved UI.
+
+**Assets.**
+- `Assets/ThirdParty/PermanentMarker/PermanentMarker-Regular.ttf` with `LICENSE.txt` (Apache License 2.0) and
+  `SOURCE.md` (Font Diner, Google Fonts); the font is credited in the credits (10.15, `credits.fonts.body`).
+- `Art/Fonts/PermanentMarker SDF.asset`: a dynamic TMP font asset made by `UiKitTool.MakeFont` (SDFAA, 72 pt sampling,
+  padding 7, 1024 atlas). Permanent Marker draws lower case as small capitals, so "Recreo" looks like the design.
+- `Art/UI/Px_TitleArrows.png`: the two arrows exported from Figma (210 × 180, ink at 75 %), imported as a Sprite by
+  the `PixelUiImport` rule for `Px_*` files.
+
+**The tool.** `Editor/MenuLogoTool.cs`, menu **Recreo → Tools → UI kit → Main menu logo (MainMenu, open scene)**.
+`Build()`:
+1. checks that `MainMenu` is the open scene and makes the font asset if it is missing;
+2. finds `TitlePlate` and its `Title` under `MenuScreens` (D70) and restyles them in place, so the idle motion's
+   reference and the plate's position are kept;
+3. measures the word with `TMP_Text.GetPreferredValues` and sets the layout padding so the plate is Figma's size
+   whatever the font's line box (`TextLift` 4 px raises the word a little, as in Figma);
+4. tilts and scales the plate, adds `UiSoftShadow` with `M_UiShadowed`;
+5. deletes and remakes `Arrows`, `TapeLeft` and `TapeRight` (`Piece()`: anchored to a plate corner, centre pivot,
+   ignored by the layout group);
+6. saves the scene and reports the word's size, the plate's size and the padding.
+
+All the numbers are constants at the top of the file, in Figma's pixels. It is safe to run again.
+
+**Design decisions and limits.**
+- Scaled to 80 %: at Figma's full size the right tape would cover the "i" button (10.15). At 0.8 it clears the icon
+  row by about 20 px on a 16:9 screen. ⚠️ A narrower window (4:3) or a phone's 19.5:9 screen has not been looked at.
+- The arrows were moved up from Figma's y −76 to −48 at the developer's word ("Make the upward arrow to the top right
+  tape ..., almost touching").
+- The tapes are plain cream rectangles, as in Figma (no torn edges).
+- No soft text shadow on the word: it smudges dark lettering on cardboard (the same rule as the other plates).
+- *Put titles on cardboard* (10.11) skips the logo because it only picks texts in the Saira title font; if somebody
+  sets the logo back to Saira, that step would restyle it as a stencil plate again.
+- Failure cases: `PermanentMarker SDF.asset` missing → the word falls back to TMP's default font (run the tool to make
+  it again); the tool run with another scene open → "open the MainMenu scene first"; `TitlePlate` renamed or moved →
+  "...TitlePlate/Title (with its layout group) not found".
+
+**How to test.** Open `MainMenu` in Edit Mode: the logo is tilted, taped and has its arrows. Press Play: the logo floats
+gently with the menu, the tapes and arrows move with it, the "i" at the top right is not covered. Try a 4:3 and a 19.5:9
+Game view. `ContentTests.MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited` checks the font asset and licence, that
+the scene uses the font, the three pieces and the arrows sprite, and that both string tables credit Permanent Marker.
+
+| Problem | Check |
+|---|---|
+| The logo is in the stencil font again | someone ran *Put titles on cardboard* after setting the logo to Saira; run *Main menu logo* |
+| Squares instead of letters | `PermanentMarker SDF.asset` lost its atlas or the TTF moved: run *Main menu logo* (it remakes the font) |
+| The tape covers the "i" | the plate's scale (should be 0.8) or the icon row moved; `MenuLogoTool.Scale` |
+| The logo doesn't float | `MainMenuCanvas` → `MenuIdleMotion` → Title must be `TitlePlate` |
+| The tapes sit wrongly after a size change | the tapes are anchored to the plate's corners: change `PlateSize` / padding, run the tool again |
+
+**The book icon (same day).** At the developer's request the Recycling Guide's book icon (`Px_IconBook.png`, top right
+of the main menu) has a short bookmark line at its bottom right, half a unit inside the cover's right side (x 19.5 of the
+24-unit grid, from y 18 to 23), "almost in line with the book cover". The original is archived in
+`Archive/2026-12-02_book_icon/`; `ArtSource/UI/make_cardboard_ui.py` (`i_book`) draws the same line. The icon is white
+and tinted ink by the button, like the other icons.
+
+**Verification.** ✅ 2 Dec 2026 in Edit Mode (scene view and Game view screenshots: the plate, tapes and arrows) and in
+Play (English, 16:9): the logo floats, tilted at 80 %, the arrows nearly touch the right tape, no console errors; the
+book icon's new line seen in Play. 395/395 Edit Mode tests. ⚠️ Not seen: 4:3 and phone screens, Reduce animations on,
+the Malay menu in Play (the logo itself has no translated text).
+
+### 10.17 Click ripple in the walkable town (D84, 2 Dec 2026, Iteration 64)
+
+**Purpose.** In the walkable town (10.14) the player taps where the figure should walk. Until now nothing showed where
+the tap landed, so a tap on a far corner felt like nothing happened until the figure turned. Now a small green **ripple**
+appears on the ground at the place the figure walks to: a ring grows and fades while four chevrons close in on it, in
+about 0.4 s, with a soft tap sound. It is Recreo's version of the "click to move" marker of many games (ARCS: Confidence,
+the player sees that the tap was understood). Designed in Figma beside direction V; the developer approved the plan and
+asked for the sound on 2 Dec 2026.
+
+**Where in Figma.** File "Recreo - UI mockup v1.8 (Copy)", frame "Main menu extras · V" (node `2028:4972`): the
+components **Click/Ring** (`2028:5087`) and **Click/Chevron** (`2028:5091`), exported from the frames
+**Export/Px_ClickRing** (`2028:5206`, 256 px) and **Export/Px_ClickChevron** (`2028:5210`, 128 px). The ring is the kit
+green with a dark ink edge; the chevron is a small green arrowhead with the same edge.
+
+**When it shows (the developer's answers, 2 Dec).**
+- A tap on the **street** (anywhere on the walking area): at the point the figure walks to (the nearest walkable
+  point under the tap).
+- A tap on a **spot** (Level 1–3, Challenge): at that spot's stand point, where the figure walks to.
+- Only when the walk really starts: a tap that finds no walkable point shows nothing (and plays no sound).
+- **Reduce animations on: no ripple at all** (the sound still plays: it is a sound, not motion).
+- Quick taps: up to four ripples fade at once; a fifth tap restarts the oldest.
+- Nothing about the ripple is taught in the tutorial or How to Play for now (the developer: the tutorial's walkable
+  area, D86, will teach tap-to-move itself).
+
+**How it runs.**
+1. `TownController.Tick` reads a tap and calls `TownPlayerView.WalkTo(point)` (10.14, step 3).
+2. `WalkTo` snaps the point to the NavMesh (`NavMesh.SamplePosition`) and calls `agent.SetDestination`. Only if that
+   succeeds it raises its C# event **`WalkStarted(destination)`**, with the snapped point.
+3. `TownController.OnWalkStarted` (subscribed in its constructor, removed in `Dispose`):
+   - calls `TapRipplePool.Play(destination)` if the installer gave it a pool;
+   - publishes **`TownWalkStarted`** on the EventBus (3.3).
+4. `TapRipplePool.Play` returns at once when `MotionPreference.Reduced` is on. Otherwise it picks the first saved
+   ripple that is not playing (or the one that started longest ago) and calls its `Play`.
+5. `TapRippleView.Play` moves the ripple to the point (5 cm up, so it clears the paving), switches it on and starts one
+   PrimeTween value tween from 0 to 1 over `seconds`, on **unscaled time**. Each step calls `Apply(t)`, which sets the
+   ring's size and the chevrons' places, sizes and alpha. When the tween ends the ripple switches itself off.
+6. `GameAudio` hears `TownWalkStarted` and plays `AudioConfig` → Town Tap at Town Tap Volume (3.5).
+7. When the town screen closes, `TownInstaller.OnDisable` calls `TapRipplePool.HideAll()`, so no ripple is left on
+   the main menu's view of the town.
+
+**What one ripple does over its 0.4 s** (`TapRippleView.Apply(t)`, t from 0 to 1):
+
+| Part | Size or place | Alpha |
+|---|---|---|
+| Ring | grows from 0.3 m to 1.05 m wide, fast at first then slowing (ease-out) | full until 45 % of the time, then fades to 0 |
+| Four chevrons (N, E, S, W) | start 0.85 m from the middle and close in to 0.25 m (smooth start and end); each 0.2 m wide, pointing at the middle | fade in over the first 8 %, full until 60 %, then fade to 0 |
+
+The colours are not in the materials: both materials are white and the textures are white with a dark edge, so the
+view multiplies them by its **tint** (#5DBB63, the kit green) through a `MaterialPropertyBlock` (`_BaseColor`, with the
+alpha in it). The dark ink edge stays dark whatever the tint. No material is copied at run time.
+
+**Scripts.**
+
+| Script | Kind | Job |
+|---|---|---|
+| `View/TapRippleView.cs` | view (MonoBehaviour, on the prefab root) | One ripple: `Play(ground)`, `Hide()`, `Apply(t)` (also used by the tool to save the prefab half-way, so it can be seen in the Prefab view), `ChevronRotation(i)` (the turn that lays a chevron flat pointing at the middle), `Playing`, `StartedAt` |
+| `View/TapRipplePool.cs` | view (MonoBehaviour, on `Town/TapRipples`) | Holds the saved ripples (`ripples` slot); `Play(ground)` (skips with Reduce animations; picks a free or the oldest ripple), `HideAll()`, `Count` |
+| `TownEvents.cs` | message | `TownWalkStarted` (readonly struct; `Destination`) |
+| `View/TownPlayerView.cs` (changed) | view | New `event Action<Vector3> WalkStarted`, raised in `WalkTo` after `SetDestination` succeeds |
+| `Controller/TownController.cs` (changed) | plain C# | New optional constructor argument `ripples` (after `path`); `OnWalkStarted` plays the ripple and publishes `TownWalkStarted` |
+| `TownInstaller.cs` (changed) | composition root | New slot **Ripples** (`TapRipplePool`), passed to the controller; `OnDisable` hides all ripples |
+| `Core/Services/AudioService.cs`, `Data/AudioConfig.cs`, `Audio/GameAudio.cs` (changed) | service, data, view | `PlaySfx(clip, volumeScale)`; the Walkable town slots `townTap`, `townTapVolume`; `TownWalkStarted` → the tap sound |
+| `Editor/TapRippleTool.cs` | Editor tool | Builds everything below (see "The tool") |
+
+**What is saved (all visible in Edit Mode).**
+- Prefab **`Prefabs/Town/Town_TapRipple.prefab`**: root `Town_TapRipple` (layer Diorama3D; `NavMeshModifier` with
+  Ignore From Build, so a rebake of the walking area never counts it; `TapRippleView`), children `Ring` (a quad laid
+  flat, `TOWN_ClickRing.mat`) and `Chevron_N`, `Chevron_E`, `Chevron_S`, `Chevron_W` (quads laid flat and turned to point
+  inward, `TOWN_ClickChevron.mat`). The quads have **no collider** (taps go through them to the floor), cast and receive
+  no shadows, use no light or reflection probes and draw no motion vectors. Saved half-way through (`Apply(0.5)`).
+- Scene `MainMenu`: **`Dioramas/Diorama_Menu/Town/TapRipples`** (`TapRipplePool`) with four prefab copies
+  `Ripple_1` … `Ripple_4`, saved **inactive** (they show only while they play); `MenuScreens/Screen_Town/TownInstaller`
+  → Ripples = that pool.
+- Materials `Art/Materials/Town/TOWN_ClickRing.mat`, `TOWN_ClickChevron.mat`: URP Unlit, transparent, white (made by
+  `TownTool.UnlitMaterial`, like `TOWN_PathDots`).
+- Textures `Art/Models/Town/TOWN_ClickRing.png` (256 px) and `TOWN_ClickChevron.png` (128 px), from the Figma exports.
+  Imported as plain textures (Default, sRGB, alpha is transparency, mipmaps, clamped, trilinear, aniso 4). They are not
+  in `Art/UI`: the `PixelUiImport` rule turns every `Art/UI/Px_*` file into a UI sprite without mipmaps, and on a slanted
+  ground the thin ink edge would shimmer without mipmaps.
+- Sound `Audio/SFX/drop_002.ogg` (Kenney, "Interface Sounds", CC0; 0.19 s), in `AudioConfig.asset` → Town Tap, at Town
+  Tap Volume 0.45. Kenney's sounds are already named in the credits (10.15).
+
+**Why the copies are saved, not made at run time.** The ripples are a pool of saved objects (editor-first rule): you
+can select `Ripple_1`, switch it on and see it in the Scene view; the prefab holds the look. Only their place, size and
+alpha change while playing. Four is enough for quick taps (each lasts 0.4 s).
+
+**The tool.** `Editor/TapRippleTool.cs`, menu **Recreo → Tools → Town → Build tap ripples (MainMenu, open scene)**:
+sets the two textures' import, makes the two materials, saves the prefab, rebuilds `Town/TapRipples` with `PoolSize`
+(4) copies, wires `TownInstaller` → Ripples and `AudioConfig` → Town Tap, and saves the scene. Safe to run again (it
+rebuilds its own prefab and pool). Change the ripple's timing, sizes and colour on the prefab's `TapRippleView`, not in
+the tool.
+
+**Inspector settings** (`Town_TapRipple` → `TapRippleView`):
+
+| Field | Default | What it does |
+|---|---|---|
+| Ring, Chevrons | the five quads | the renderers it animates (chevrons in the order N, E, S, W) |
+| Seconds | 0.4 | how long one ripple lasts |
+| Ring Fade From, Chevron Fade From | 0.45, 0.6 | when each part starts to fade, as a share of the time |
+| Ring Start Size, Ring End Size | 0.3, 1.05 m | the ring's width at the start and the end |
+| Chevron Start Radius, Chevron End Radius | 0.85, 0.25 m | how far from the middle the chevrons start and end |
+| Chevron Size | 0.2 m | one chevron's width |
+| Tint | #5DBB63 | multiplies the white parts |
+| Lift | 0.05 m | the height above the walking area (the same as the dotted path) |
+
+`AudioConfig` → Walkable town → **Town Tap** (the clip; empty = silent) and **Town Tap Volume** (0 to 1, a share of the
+sound-effects slider).
+
+**Design decisions and limits.**
+- The ripple is drawn by the town camera, in 3D on the ground, not as UI, so it sits in the scene with the right depth
+  (a lamp post or the figure in front of it hides it) and is seen at the camera's slant like the dotted path.
+- The ripple marks where the figure **will walk to**, not the exact pixel tapped: a tap on a wall or a tree shows the
+  ripple on the nearest walkable ground, which is what the player needs to know.
+- With Reduce animations the ripple is skipped completely (the developer's choice), but the sound stays, so a tap still
+  has feedback.
+- Unscaled time: the town is a menu screen; if anything ever pauses the time scale, a ripple must not freeze on the street.
+- The tap sound plays on every walk-starting tap, so it is quieter than a button click (0.45).
+- Failure cases: `TownInstaller` → Ripples empty → no ripple, everything else works (the slot is optional); the pool's
+  list empty → no ripple; the textures moved back into `Art/UI` → they become sprites without mipmaps (the content test
+  fails); `AudioConfig` → Town Tap empty → silent taps.
+
+**How to test.** Take a PlayerPrefs backup. Enter Play in `MainMenu`, Play → Journey. Tap the street: the figure walks
+and a green ring with closing chevrons appears where it walks to, then fades; a soft tap sounds. Tap a spot's sign: the
+ripple shows at the spot's stand point. Tap quickly four or five times: several ripples fade at once, nothing sticks.
+Press Back: no ripple stays on the main menu. Settings → Reduce animations on, Journey again: taps walk the figure with
+the sound but no ripple. To watch one slowly, set `Ripple_1` … `Ripple_4` → Seconds to 5 in Play Mode (it reverts on
+leaving Play). `ContentTests.Town_HasTheClickRipple_SavedPoolPrefabAndSound` checks the prefab (view, ring, four
+chevrons each pointing at the middle, no colliders, layer Diorama3D, NavMeshModifier ignoring the build), both textures
+imported as plain textures with mipmaps, the saved pool in the scene (at least three copies of the prefab), and the tap
+sound wired with a volume between 0.05 and 1.
+
+| Problem | Check |
+|---|---|
+| No ripple at all | Reduce animations on? `TownInstaller` → Ripples set? `TapRipples` → Ripples list filled? Run *Build tap ripples* |
+| A white or black square instead of a ring | the materials lost their texture or became opaque: run *Build tap ripples* |
+| The ring flickers or is half hidden by the paving | `TapRippleView` → Lift (0.05) |
+| The thin edge shimmers at a distance | the textures' mipmaps are off (moved into `Art/UI`?): move them back to `Art/Models/Town` and run the tool |
+| Chevrons point outward | `TapRippleView.ChevronRotation` changed: run the tool again (it re-lays the chevrons) and the content test |
+| A ripple stays on the main menu | `TownInstaller.OnDisable` must call `HideAll` |
+| No tap sound | `AudioConfig` → Town Tap, the sound-effects slider, `GameAudio` on Systems |
+| The figure walks oddly round the ripple | the prefab's `NavMeshModifier` must Ignore From Build; rebake the walking area (Place walk models) |
+
+**Verification.** ✅ 2 Dec 2026 in Play (English, 16:9, a street tap by simulated click): the figure walked and the
+ripple appeared at its destination, a green ring with its dark edge, flat on the ground at the camera's slant, the
+chevrons pointing inward, behind nearer objects; no console errors (watched with Seconds raised to 40 in Play Mode
+only, as tool calls are slower than 0.4 s). ✅ Saved objects read back (prefab, pool of four, slots, the textures'
+import, the sound slot). 396/396 Edit Mode tests. ⚠️ Not seen: a spot tap's ripple at the stand point, the tap sound
+heard, Reduce animations giving no ripple, the real 0.4 s by eye, quick taps reusing the pool, a phone.
+
+### 10.18 Kraft cursor set (D85, 2 Dec 2026, Iteration 65)
+
+**Purpose.** On Windows the mouse pointer was the system's white arrow, the one thing on screen not in the cardboard
+kit's look, and it never showed what a click would do. Now the game draws its own cursors, and the cursor changes
+before the click: a green arrow over anything that responds, an open hand over an item that can be picked up, a closed
+hand while carrying it (ARCS: Confidence, with a little Attention). Android has no mouse pointer, so nothing changes
+there. Designed in Figma beside direction V; the developer turned down the first hands ("the finger look thin and the
+thumb look abnormal") and approved the redrawn ones on 2 Dec 2026.
+
+**The five cursors** (`CursorKind`, 48 × 48 px, each with a thick cream edge and a soft shadow, like the kit's stickers):
+
+| Kind | Picture | Shown when | Hotspot (px from the top-left) |
+|---|---|---|---|
+| Default | ink arrow | nothing else applies | (4, 3), the tip |
+| Hover | dark green arrow | over an interactable button (any `Selectable`: buttons, toggles, sliders, dropdowns), over a town spot (its tap areas, 10.14), over a missed item that can be rescued (D54) | (4, 3) |
+| Press | a smaller, lighter green arrow | while the left mouse button is held, wherever it went down (a street click too), unless an item was pressed | (4, 3) |
+| Grab | open hand | over an item that can be picked up | (24, 22), the palm |
+| Drag | closed hand | while an item is held: from the press, through the drag, until the button is let go | (24, 24), the middle |
+
+These rules are Claude's recommendations, used because the developer left the questions unanswered: Press shows on any
+click but not while carrying; a rescuable item shows Hover (it is tapped, not carried); there is no Settings switch.
+
+**Where in Figma.** File "Recreo - UI mockup v1.8 (Copy)", frame "Main menu extras · V": the components
+**Cursor/Default** (`2028:4990`), **Cursor/Hover** (`2028:5000`), **Cursor/Press** (`2028:5010`), **Cursor/Grab**
+(`2028:5031`), **Cursor/Drag** (`2028:5065`), exported 48 px from the frames **Export/Cursor_Default** …
+**Export/Cursor_Drag** (`2028:5158`–`2028:5162`). The hotspots are written on the components.
+
+**How it runs.**
+1. `Bootstrap` creates the Systems prefab before the first scene (3.1). `CursorService` sits on its root next to
+   `AudioService`, so it lives for the whole game. Its `Awake` (`[DefaultExecutionOrder(-1000)]`, before other
+   scripts) registers it as `ICursorService` and decides whether it is **Active**: only in a Windows build or the
+   Editor (`#if UNITY_STANDALONE_WIN || UNITY_EDITOR`), only with a `CursorConfig`, and in the Editor only while
+   CursorConfig → **Use In Editor** is ticked. If active it shows Default.
+2. Each frame, in `LateUpdate` (after the EventSystem and the scene's scripts have handled the pointer), `Choose()`
+   picks a cursor, in this order:
+   1. **The left button is held.** On the first frame it sees the button held, it notes the object under the pointer
+      (`pressedOn`, its `ICursorHint`). While held, it shows that object's `HeldCursor` (Drag for an item), else Press.
+   2. **The pointer is over the interface** (`EventSystem.RaycastAll` finds a raycast target; the first hit is the top
+      one). The top object's `ICursorHint.HoverCursor` if it has one, else Hover over an interactable `Selectable`,
+      else Default (a panel, a picture, text).
+   3. **Otherwise** the world hover a 3D screen reported with `SetWorldHover` (Hover over a town spot), else Default.
+3. `Show(kind)` calls `Cursor.SetCursor(picture, hotspot, CursorMode.Auto)` only when the choice changes (2). An empty
+   picture slot shows the system arrow.
+4. The walkable town reports its hover: `TownController.UpdateHover()`, at the start of each `Tick`, only while the
+   service is Active, casts the same ray a tap would (Diorama3D, triggers included) from the mouse and calls
+   `SetWorldHover(Hover)` if it hits one of a spot's tap areas, else `SetWorldHover(null)`. `Dispose` (the town
+   screen closing) sets it back to null. A pointer over the town's own buttons still gets the interface's answer
+   first (rule 2).
+5. Items answer through `ICursorHint` (`DraggableItemView`, 5.5): `HoverCursor` is Grab while the item can be picked
+   up, Hover while a missed item can be rescued, else null; `HeldCursor` is Drag while it is held or being dragged.
+   A rescuable item now has its `CanvasGroup` → `blocksRaycasts` on (in `VanishInto`), so the service's raycast sees it.
+6. `OnDisable` (leaving Play Mode, quitting) gives back the system arrow.
+
+**Scripts.**
+
+| Script | Kind | Job |
+|---|---|---|
+| `Scripts/Data/CursorConfig.cs` | ScriptableObject (`Data/Config/CursorConfig.asset`) + enum `CursorKind` | One `CursorLook` (Texture, Hotspot) per kind; Use In Editor; `Get(kind)`; `Set(...)` for the tool (Editor only) |
+| `Scripts/Features/Cursors/CursorService.cs` | MonoBehaviour service (Systems prefab) + interfaces `ICursorService`, `ICursorHint` | The choice above; `Active`; `SetWorldHover(kind)` |
+| `Scripts/Features/Gameplay/View/DraggableItemView.cs` (changed) | view | Implements `ICursorHint` (Grab, Hover for a rescue, Drag) |
+| `Scripts/Features/Town/Controller/TownController.cs`, `TownInstaller.cs` (changed) | controller, composition root | `UpdateHover`; the optional `ICursorService` constructor argument (after `ripples`), from `Services.TryGet` in the installer |
+| `Editor/CursorTool.cs` | Editor tool | Builds the set (below) |
+
+The service lives in the `Recreo` assembly (not `Recreo.Core` with `AudioService`) because it reads `CursorConfig`,
+which is in `Scripts/Data`, and Core cannot see Data. Its namespace is `Recreo.Cursors`, not `Recreo.Pointer`, because a
+`Pointer` namespace would hide the Input System's `Pointer` class that `TownController` uses.
+
+**What is saved (all visible in Edit Mode).**
+- `Art/UI/Cursors/Cursor_Default.png`, `Cursor_Hover.png`, `Cursor_Press.png`, `Cursor_Grab.png`, `Cursor_Drag.png`:
+  imported as **Texture Type Cursor**, readable, no mipmaps, uncompressed, point filter, clamped. They have a folder of
+  their own: the `Art/UI/Px_*` import rule would make them UI sprites.
+- `Data/Config/CursorConfig.asset`: the five pictures and hotspots, Use In Editor on.
+- `Resources/Systems.prefab` → root → `CursorService` → Config = `CursorConfig`.
+
+**The tool.** `Editor/CursorTool.cs`, menu **Recreo → Tools → UI kit → Cursor set (Systems prefab)**: sets the five
+pictures' import, makes or updates `CursorConfig` with the pictures and the Figma hotspots, and adds `CursorService` to
+the Systems prefab's root with its config (opening the prefab's contents and saving them). Safe to run again. To change
+a picture, export it from Figma at 48 px over the old file and run the tool; to move a hotspot, change it in
+`CursorConfig` (or in the tool's `Set` list, so a rerun keeps it).
+
+**Inspector settings** (`Data/Config/CursorConfig`):
+
+| Field | Default | What it does |
+|---|---|---|
+| Use In Editor | on | show the kraft cursors in the Editor's Play Mode; untick to keep the system arrow while working (the Windows build always shows them) |
+| Default Cursor, Hover, Press, Grab, Drag → Texture | the five pictures | an empty slot shows the system arrow for that kind |
+| … → Hotspot | (4, 3) arrows, (24, 22) Grab, (24, 24) Drag | the pixel that points, from the picture's top-left |
+
+**Design decisions and limits.**
+- **Hardware cursors** (`CursorMode.Auto`): Windows draws them, so they never lag behind the mouse, cost nothing in the
+  game's frame and work over every scene and pop-up. But Windows draws them at their own size (48 px) whatever the
+  screen's scaling or its large-cursor setting, so on a 4K screen they may look small (not looked at).
+- One service for the whole game: views that want their own cursor implement `ICursorHint`; the service knows nothing
+  about items or the town (loose coupling, `UNITY_ARCHITECTURE.md`).
+- The press is noted on the first frame the service sees the button held, not from `wasPressedThisFrame`, which a frame
+  can miss (seen with queued input): otherwise a press on an item could show Press instead of Drag.
+- The town's hover ray runs only while the service is Active, so Android does no extra work.
+- Failure cases: no `CursorConfig` → a warning in the Console and the system arrow; Use In Editor off → the system
+  arrow in the Editor only; a picture imported as something other than Cursor → Unity warns that it is not a cursor
+  texture and may draw it wrongly (the content test fails); a view that blocks raycasts over an item would hide its
+  Grab.
+
+**How to test.** In the Editor (Use In Editor on) enter Play in `MainMenu`. Move over Play: a green arrow; over empty
+space: the ink arrow; hold the button: the lighter, smaller arrow. Play → Journey: over a litter pile, its sign or the
+"!": the green arrow; on the paving behind the pile: the ink arrow. Start Level 1: over an item an open hand; press and
+drag it: a closed hand; let go: the open hand again. In Level 2, let an item vanish and point at it while it can be
+rescued: the green arrow. In a Windows build all of the same. `ContentTests.Cursors_AreImportedConfiguredAndInTheSystemsPrefab`
+checks the config, that every kind has a picture in `Art/UI/Cursors` imported as a readable Cursor texture without
+mipmaps and a hotspot inside it, and that the Systems prefab's `CursorService` uses that config.
+
+| Problem | Check |
+|---|---|
+| Always the system arrow | Editor: CursorConfig → Use In Editor; the Systems prefab has `CursorService` with its Config (run the tool); a warning "no CursorConfig" in the Console |
+| The cursor points a little off (clicks land beside the tip) | the kind's Hotspot in `CursorConfig` |
+| A blurred or fringed cursor | the picture's import: run the tool (Cursor, point filter, no mipmaps, uncompressed) |
+| No hand over an item | the item's `CanvasGroup` must block raycasts while it can be picked up; something above it in the canvas catching the pointer |
+| No green arrow over a town spot | the spot's tap areas (run *Fit spot tap areas*, 10.14); `TownInstaller` gets the service from `Services` |
+| The cursor stays a hand after the item is gone | a destroyed item counts as none (`Alive`); if it stays, check for a script error in the Console |
+
+**Verification.** ✅ 2 Dec 2026 in Play (English, 16:9; mouse input queued through the Input System and the service's
+choice read back from code): the main menu (Hover over Play, Default over empty space, Press while held, Default after
+release), the walkable town (Hover over a pile on and off screen, Default on the paving behind it, Hover over Back) and
+Level 1 (Grab over an item, Drag on the press and while dragging, Grab after release); no console errors. ✅ Saved
+assets read back. 398/398 Edit Mode tests. ⚠️ Not seen: the cursors themselves on screen (the system cursor is not in
+screenshots: their size, crispness and a high-DPI screen), a rescuable item's Hover, the Windows build, Android
+unchanged.
+
 ## 11. How to Play
 
 Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
 Card_Glass, Card_General) with each bin's name, sentence and, since v1.5, the still picture of its 3D bin
 (`CategoryCatalog` → `binPicture`; without one the placeholder bin is tinted in the bin's colour). The `Instructions` text (key `howto.steps`)
-has four steps: items appear and vanish if left; drag each to the right bin; point at or tap an item to see its
+has five steps (the fifth since D89, 3 Dec 2026: "Wrong items make a bin dirty. Too many and it's contaminated: hold it to clean it, but its points are lost."; ⚠️ its fit in the box not seen): items appear and vanish if left; drag each to the right bin; point at or tap an item to see its
 name; first try scores most, finishing fast gives a time bonus. It sits on the left (1180 × 270, auto-size
 28–36 pt). `ExampleItem` is a copy of `UI_ItemCard` showing the newspaper's Blender render (the scene has no model
 stage, so it is flat and has no outline), with no controller: you can drag it and it always glides home, because
@@ -4960,20 +6038,23 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 - **Tags:** none are used. Everything is found through Inspector references.
 - **Layers:** since v1.5 one: `Models3D` (layer 8), for the 3D models in the model stage (section 5.9). The main
-  camera leaves it out; the stage cameras and lights see only it. Nothing else uses layers.
+  camera leaves it out; the stage cameras and lights see only it. Since D66 also `Diorama3D` (layer 9), the dioramas'
+  models: the walkable town's taps and the cursor's hover raycast only this layer (`TapFloor` and the spots' tap
+  areas, section 10.14).
 - **Animator:** not used; there are no Animator Controllers or parameters. All movement is done by
   `UiTween` coroutines (`Run`, `Fade`, `ScaleTo`, `Scale`, `Move`, `MoveAndScale`, `Shake`, `PulseAlpha`, and
   `MoveUnscaled` for the toast, `CountUp` for numbers), `PopupPanel` for pop-up panels, `SceneLoader` for the scene
   fade, and the small motion components `HoverFeedback`, `MenuIdleMotion` and `ListStagger`, all shaped by the `Ease`
   curves (section 3.8). No animation packages (such as DOTween) are used.
-- **Physics:** none. No colliders or Rigidbodies; drag and drop goes through the UI EventSystem and each
-  Canvas's GraphicRaycaster.
+- **Physics:** no Rigidbodies. Colliders only in the walkable town: triggers that the taps' raycasts hit (`TapFloor`
+  and each spot's tap areas, the pile's a convex mesh collider, Iteration 65). The play field's drag and drop goes
+  through the UI EventSystem and each Canvas's GraphicRaycaster.
 
 ---
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **393 tests, all passing on 1 Dec 2026** (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
+Run them from **Window → General → Test Runner → EditMode → Run All**. **413 tests, all passing on 4 Dec 2026** (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
 (the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
@@ -4987,9 +6068,11 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `SkillMultiplierTests` | 9 | the value for each number of hits (5 cases), an empty table, 0-point sorts don't use a sort, rounding, 1 or no sorts clears it |
 | `SkillCheckTests` | 6 | starts at 12 o'clock outside the zone; one turn per sweep and wrap-around; in the zone and just outside; the zone within its limits (2 rolls); a stopped check is never perfect |
 | `BinFillTests` | 6 | (D64) one item at a time, full at capacity; a full bin takes no more; fullness; capacity 0 never fills; emptying; a new capacity, and a negative one means off |
+| `BinContaminationTests` | 10 | (D89) a step of dirt per wrong sort until the limit contaminates the bin; limit 0 is off; cleaning loses the batch and leaves the bin clean and empty; emptying a full bin keeps its points but not its dirt; `Soil`; `Reset` with a new limit; `LevelModel.ForfeitBatch` takes the points and counts the loss, never below 0; the mistakes list; `LevelResult` carries the numbers (the old class of that name went with the contamination rate, D47) |
 | `DioramaConfigTests` | 3 | (D66) Web and Android get the light preset; Windows and the Editor the PC one; the light preset is cheaper (fewer draws, no bloom, no shadows) |
 | `FreezeChargeTests` | 7 | earning after 5 in a row, a mistake restarts, the maximum, using one and its countdown, one at a time, 0 = off; the meter's progress |
 | `TutorialTests` | 15 | (D81) a lesson ends when its goal happens often enough; other goals ignored; Clear Field waits for the items; retries and the pass after the tries; no limit; restart; finished; scoring (a wrong drop guides; second-try points; a rescued item's share; reset); the item field that waits for more; `FreezeCharge.Grant`; the route (from Journey, from How to Play, a level never as the tutorial); the door's achievement and practice sorts unlocking nothing |
+| `TownTests` | 11 | (D76) the town's rules and `JourneyRoute`; (D86) the sky island from How to Play opens once and counts its two lessons into the practice room, and from the first Journey opens in place and is forgotten later |
 | `SpawnPositionsTests` | 4 | inside the area, outside blocked areas, distance from other items, crowded fallback |
 | `StreakCounterTests` | 2 | grows on first tries, restarts on a retry or reset |
 | `ScoringTests` | 16 | points table, stars, `ScoreModel` |
@@ -5047,7 +6130,7 @@ and anything you can only see. Those need the Play Mode checks in each section.
 | The clock doesn't move in the Editor | Play Mode pauses while Unity is in the background (Player Settings → Run In Background is off, which is what the builds should do) | click inside the Game view so Unity has focus; don't change the Player Setting just for testing |
 | A listener runs twice, or after its scene closed | a missing `-=` in `Dispose` / `OnDisable` | make sure every `+=` has a matching `-=` |
 | A scene change isn't kept | the scene wasn't saved, or a change to a prefab copy wasn't recorded as an override | File → Save; for prefab copies change values in the Inspector (or record them from code) |
-| A bin's name is missing or sits under the bin | `Label` must be inside the bin's `NameTag`; the tag must be the last child so it draws on top of the can |
+| A bin's label shows the wrong look, or is blank | the bin's name and picture are on the 3D model's label face (D88): check the category's Bin Label Marker and Bin Label Stencil in `CategoryCatalog`, and that the Marker PNG sits next to the FBX; section 5, *The bin labels on the 3D bins* |
 | A pop-up panel appears with no animation | it has no `PopupPanel`, or its `CanvasGroup` is missing | section 3.8 |
 | A pop-up panel stays see-through, or its card stays small | its `PopupPanel.card` is empty, or the coroutine was stopped because a parent was switched off | assign **Card**; open the panel with `PopupPanel.SetOpen` |
 | The screen stays dark after a click, or clicks do nothing for a moment | the scene fade is running (0.5 s); if it never ends, the scene name is not in Build Settings (Console error) | section 3.4 |
@@ -5079,6 +6162,8 @@ and anything you can only see. Those need the Play Mode checks in each section.
 | The results buttons can't be clicked | the reveal is still running (about 1.5 s), or `buttonsGroup` is empty on `ResultsView` | tap the card to skip; section 5.12 |
 | A list's items stay invisible | the container has no `CanvasGroup`, or something stopped the screen's coroutines | section 3.8 (list stagger) |
 | Restart leaves old cards on screen | `SortingController.Abort` wasn't called (the installer's `RestartRequested` wiring) | section 5.13 |
+| The mouse shows the Windows arrow, not the kraft cursors | CursorConfig → Use In Editor is off (Editor only), or the Systems prefab's `CursorService` has no Config | section 10.18 |
+| A tap behind a litter pile walks the player to the pile | the spot's tap areas are out of date | Recreo → Tools → Town → Fit spot tap areas; section 10.14 |
 | Something changed by mistake | — | `git restore <file>` puts back the last committed version |
 
 **Useful habits:** keep the Console open while playing (errors show in red); select a GameObject while
@@ -5090,6 +6175,16 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-12-04 | **Iteration 70: the v0.8 beta builds** (section 10.6). Version 0.8, Android code 11, the saved label "v0.8"; `Builds/Android_v0.8/Recreo_v0.8.apk` (115 MB, IL2CPP ARM64) and `Builds/Windows_v0.8/Recreo.exe` (309 MB); the game frozen for the beta. §10.6: current values, the version table, 4 scenes (not 8), and a new *How to make an Android build* | `ProjectSettings.asset`, `MainMenu.unity` | 413/413; the Windows build started and ran; ⚠️ the APK not on a phone |
+| 2026-12-04 | **Iteration 69 (D86): the tutorial's sky island, its polish and the player figure v3** (new section 5.32; sections 2, 3.3, 5.30, 10.14, 15). The first Journey (and How to Play → Play the Tutorial) opens a walkable sky island in the MainMenu scene before the practice room: lesson 1 walk by tapping (twice; ripple and tap sound), lesson 2 the tower door's card and Go inside; the practice room counts on ("3 / 16"); Skip goes back to How to Play or into the town. Handheld wobble on the island's and the town's shots (DioramaConfig; off with Reduce animations). The island built in Blender's background mode with Poly Haven CC0 models and textures, a new water shader, a wind ambience; polished after the developer's reviews (no waterfall or bushes, rocks round the pond, pots with soil, an empty crate). The player figure v3 (26,560 triangles) | New: `SkyIslandInstaller.cs`, `SkyIslandController.cs`, `SkyIslandView.cs`, `HandheldCamera.cs`, `Editor/SkyIslandTool.cs`, `Art/Shaders/Water.shader`, `Lesson_I1_Walk.asset`, `Lesson_I2_Door.asset`, `NavMesh_SkyIsland.asset`, `Diorama_SkyIsland.fbx`, `Art/Materials/Dioramas/SkyIsland/`, `Assets/ThirdParty/PolyHaven/`, `amb_wind_sky_island.wav`, `BlenderSource/Dioramas/*sky_island*.py`. Changed: `TutorialConfig`, `TutorialLesson`, `DioramaConfig`, `TextKeys`, `JourneyRoute`, `MenuScreens`, `MainMenuController`, `MainMenuInstaller`, `HowToPlayController`, `TutorialController`, `TutorialOverlayView`, `TownInstaller`, `SceneLoader`, `Diorama.shader`, `TutorialTool`, `CreditsTool`, `ContentTests`, `TownTests`, `PH_Character_Player.fbx`, `build_player.py`; MainMenu.unity | ✅ the first island build's lessons and the pond seen in Play; ⚠️ the polish and the figure v3 walking not seen in Play; 413/413 |
+| 2026-12-03 | **Iteration 68 (a fix of D88): the bin labels' text drawn smoothly in the pixel look** (sections 5.9, 5.25, 15). The developer found the label names too pixelated (screenshot). The eight label pictures have mipmaps; the three Recreo toon shaders mark a bin label's pixels (alpha 250/255, `_RecreoCrisp`, set by `BinView.ApplyLabel`) and `PixelSample` reads them smoothly while the rest of the bin keeps its blocks; Sandbox switch PlayFieldConfig → Crisp Bin Labels (on) | `Art/Shaders/Toon.shader`, `ToonCelInk.shader`, `ToonPixelCel.shader`, `PixelSample.shader`; `PlayFieldConfig.cs` and `.asset`; `BinView.cs`; `ContentTests.cs`; the eight `BinLabel_*.png.meta` | ✅ Play, Levels 1 and 3, both looks, the switch off and on; 410/410. ⚠️ Challenge, a phone, the other two Recreo styles |
+| 2026-12-03 | **Iteration 67 (D89): batch contamination and the Results' collection report** (new section 5.31; sections 2, 3.3, 3.5, 5.12, 5.28, 5.30, 11, 15). In Levels 2–3 each wrong item dropped on a bin makes it a step dirtier (grime tint); the third contaminates it (murky glow, "Contaminated! Hold to clean", drops refused); a hold and one skill check round clean and empty it and its batch's points are lost ("−N"); emptying a full bin banks its points but keeps the dirt; bins left contaminated at the level's end lose their batches too. Off in Level 1 and Challenge. The Results card moves left for a collection report: the verdict (Levels 2–3) and up to five mistakes "Item → Bin" with the bin's name in its colour, then "+N more". Tutorial lessons 12–13 (the door is 14); How to Play step 5 | New: `BinContaminationState.cs`, `ContaminationTool.cs`, `BinContaminationTests.cs`, `Lesson_12_DirtyBin`, `Lesson_13_CleanBin`; moved `Lesson_12_Finish` → `Lesson_14_Finish`. Changed: `LevelData`, `PlayFieldConfig`, `AudioConfig`, `TutorialConfig`, `TutorialLesson`, `TextKeys`, `LevelModel`, `LevelResult`, `BinFillController`, `SortingController`, `LevelFlowController`, `BinView`, `ModelGlowView`, `ResultsView`, `GameplayEvents`, `GameAudio`, `TutorialController`, `TutorialScoring`, `TutorialTool`, `ContentTests`; `UI_ResultsPanel.prefab` (`Card/Report`), `UI_Bin.prefab` (`FullTag`), `Level_1–3`, `AudioConfig.asset`, both string tables, `TutorialConfig.asset` | 409/409 Edit Mode. Seen in Play in Level 2 and the tutorial (English); ⚠️ Challenge, Level 1's report, the "no points lost" verdict, a time-out, the sounds, Malay, a phone. Malay strings are drafts |
+| 2026-12-03 | **Iteration 66 (D88): the bin labels on the 3D bins, in two looks; the practice room's cabinet repainted.** The D67 UI sticker and the name tag are gone; each bin's picture and English name are printed on the 3D model's label face, in two looks drawn in Figma: Marker Sticker (the default: a bin-tinted paper sticker with tape, a hand-drawn icon, Permanent Marker) and Stencil Spray (the bin's deep colour sprayed on, Saira Stencil One), swapped by PlayFieldConfig → Bin Label Style in the Sandbox, live, through a MaterialPropertyBlock on `<NAME>_Logo` (`BinView.ApplyLabel`). The menu town's bins and the bin stills rebuilt with the Marker label. The practice room's Poly Haven cabinet repainted in flat colours (`practice_cabinet_paint.py`). Section 5 (*The bin labels on the 3D bins, in two looks*, replacing the D67 section), 5.15, the troubleshooting table, section 5.30 (the cabinet) | Changed: `BinView.cs`, `Bins.cs`, `CategoryCatalog.cs`, `PlayFieldConfig.cs`, `Editor/MenuLookTool.cs`, `ContentTests.cs`; `UI_Bin.prefab`, `Gameplay.unity`, `Challenge.unity`, `CategoryCatalog.asset`, `PlayFieldConfig.asset`; `Art/Models/Bins/BinLabel_<NAME>.png` (Marker), `Art/Bins/Bin_<Category>.png` (stills), `Diorama_Menu.fbx`/`.blend`, `Diorama_Practice.fbx`/`.blend`. New: `BinLabel_<NAME>_Stencil.png` (4), `bin_labels_v7.js`, `practice_cabinet_paint.py`. Archived: `BinSticker_*.png`, the v4 labels, the v5/v6 trial scripts | 398 / 398 tests. Seen in Play (Level 1): Marker, Stencil Spray picked live, back to Marker. The menu town's bins and the cabinet seen in Blender only. Not yet: a dirty or full bin's label, Challenge, a phone, the cabinet in the tutorial |
+| 2026-12-02 | **Iteration 65 (D85): the kraft cursor set, and taps behind a litter pile** (new section 10.18; section 10.14, *Iteration 65*). On Windows and in the Editor `CursorService` (Systems prefab) shows five 48 px cursors from Figma: an ink arrow, a green arrow over buttons, town spots and rescuable items, a lighter arrow while the button is held, an open hand over an item and a closed hand while carrying it; Android unchanged. Each spot's one tall tap box replaced by four triggers round its pile (a convex mesh collider from the pile's mesh), sign board, sign pole and "!", so a tap on the paving behind a pile walks there | New: `Scripts/Data/CursorConfig.cs`, `Scripts/Features/Cursors/CursorService.cs`, `Editor/CursorTool.cs`, `Editor/TownTapAreaTool.cs`; `Data/Config/CursorConfig.asset`; `Art/UI/Cursors/Cursor_*.png` (5). Changed: `DraggableItemView` (`ICursorHint`, a rescuable item catches the pointer), `TownController` (`SpotOf`, `UpdateHover`), `TownInstaller`, `TownSpotView` (More Tap Areas, `Owns`), `Editor/TownTool.cs` (calls the tap-area tool), `ContentTests` (+2), `Systems.prefab` (`CursorService`), `MainMenu.unity` (the tap areas) | 398/398 Edit Mode tests. ✅ Seen in Play: a click behind the Campus pile walks there; the cursor's choice read back on the menu, in the town and in Level 1. ⚠️ Not seen: the cursors on screen, a high-DPI screen, a rescuable item's arrow, the Windows build |
+| 2026-12-02 | **Iteration 64 (D84): the click ripple in the walkable town.** A tap that sends the player walking shows a green ring with four chevrons closing in on it at the destination (a spot's stand point for a spot), in about 0.4 s, and plays a soft tap sound (Kenney's drop_002, CC0); none with Reduce animations on (the sound stays). Four saved ripples in a pool under `Town`, a prefab drawn from the Figma components Click/Ring and Click/Chevron. Sections changed: 2 (a value tween), 3.3 (`TownWalkStarted`), 3.5 (`PlaySfx` with a volume, the Walkable town slot), 10.14 (scripts and scene objects), 10.17 (new), 15 | New: `Scripts/Features/Town/View/TapRippleView.cs`, `View/TapRipplePool.cs`, `TownEvents.cs`, `Editor/TapRippleTool.cs`; `Prefabs/Town/Town_TapRipple.prefab`; `Art/Materials/Town/TOWN_ClickRing.mat`, `TOWN_ClickChevron.mat`; `Art/Models/Town/TOWN_ClickRing.png`, `TOWN_ClickChevron.png`; `Audio/SFX/drop_002.ogg`. Changed: `TownPlayerView` (`WalkStarted`), `TownController`, `TownInstaller` (Ripples), `AudioService`, `AudioConfig` (+`AudioConfig.asset`), `GameAudio`, `Editor/TownTool.cs` (`UnlitMaterial` internal), `ContentTests` (+1), `MainMenu.unity` (`Town/TapRipples`, the slot) | 396/396 Edit Mode tests. ✅ Seen in Play: a street tap's ripple at the destination. ⚠️ Not seen: a spot tap, the sound heard, Reduce animations, the real speed by eye, quick taps, a phone |
+| 2026-12-02 | **Iteration 62 (D82): the credits behind an "i" button.** A fifth icon button at the left of the main menu's icon row opens a pop-up card (a copy of the mode choice) with a scrolling list of credits: Recreo, the team (placeholder names), the 3D models (the two required CC BY 4.0 credits, the Poly Haven props), fonts, sounds and music, software and code, tools. All text in both string tables (16 keys, Malay drafts). Sections changed: 2 (a scrolling list), 10.1, 10.2 (12 events; the icon screens are panels since D70), 10.3, 10.4, 10.5, 10.7, 10.8, 10.9, 10.15 (new), 15 | Changed: `MainMenuView.cs`, `MainMenuController.cs`, `ContentTests.cs` (+1), `MainMenu.unity` (`IconButtons/InfoButton`, `CreditsPanel`, the icon row 700 wide), `StringTable_ms.asset`, `StringTable_en.asset`. New: `Editor/CreditsTool.cs`, `Art/UI/Px_IconInfo.png` (Figma) | 394/394 tests. Seen in Play (English): open, scroll to the end, close, no errors. ⚠️ Malay in Play, a real wheel and drag, a phone not seen. Debugging: 10.15 |
+| 2026-12-02 | **Iteration 63 (D83): the main menu logo, and a bookmark line on the book icon.** The RECREO plate takes Figma direction U's marker look with V's arrows: "Recreo" in Permanent Marker (Font Diner, Apache 2.0) on the kraft board, tilted −1.5°, two cream tapes, the "this side up" arrows almost touching the right tape, the whole logo at 80 % so the tape clears the "i". The font is credited. The Recycling Guide's book icon gains a short line at its bottom right, almost in line with the cover. Sections changed: 10.1, 10.3, 10.5, 10.11, 10.15, 10.16 (new), 15 | Changed: `MainMenu.unity` (`TitlePlate`, `Title`; new `Arrows`, `TapeLeft`, `TapeRight`; `CreditsPanel` rebuilt), `CreditsTool.cs` (fonts line), `ContentTests.cs` (+1), both string tables, `Px_IconBook.png`, `ArtSource/UI/make_cardboard_ui.py`. New: `Editor/MenuLogoTool.cs`, `ThirdParty/PermanentMarker/` (TTF, licence, SOURCE.md), `Art/Fonts/PermanentMarker SDF.asset`, `Art/UI/Px_TitleArrows.png` (Figma), `Archive/2026-12-02_book_icon/` | 395/395 tests. Seen in Edit Mode and Play (English, 16:9): the logo floats, no errors; the book icon's line. ⚠️ 4:3 and phone screens not seen. Debugging: 10.16 |
+| 2026-12-02 | **Iteration 61 (D87): version 0.7 and the version label restyled.** The versions renumbered for the beta (v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta); Player Settings → Version 0.7, Android version code 10. The main menu's version is cream Saira Stencil One with an ink outline (a saved TMP material preset), no box; a new Editor tool builds it. Section 10.6 (current values, the renumbering, how the label looks, the version table) and the main menu table updated | `ProjectSettings.asset`; `MainMenu.unity` (VersionLabel); `CardboardKitTool.cs` (`VersionLabel`, `OutlinePreset`); new `Art/Materials/Fonts/SairaStencilOne SDF Version Outline.mat` | 393 / 393 tests. Seen in the Game view in Edit Mode; ⚠️ not in Play or on a phone |
 | 2026-12-01 | **Iteration 60: the tutorial's cursor and the cardboard Freeze button (Figma).** The pointing hand became a cardboard cursor that taps its target, with a tap ring (section 5.30); the Freeze button became the kit's kraft card with the icy liquid inside its cut line and an ink snowflake (section 5.26) | `TutorialOverlayView` (`pointer`, `tapRing`), `TutorialTool`, `CardboardKitTool` (Cardboard Freeze buttons), `PlayFieldConfig.asset`, Gameplay and Challenge scenes; new `Art/UI/Px_Cursor`, `Px_TapRing`, `Px_FreezeTank`, `Px_IconSnowflakeLine`, `Px_FreezeGlow` (from Figma); `PH_TutorialHand` archived | 393/393. Seen in Play: the cursor's drag demo, Freeze ready. ⚠️ Charging/running and Challenge not seen |
 | 2026-12-01 | **Iteration 59 (D81): the tutorial level, its practice room and the door to the town** (new section 5.30). The first Journey on a device (or How to Play → Play the Tutorial) runs 12 lessons in a practice room on the real play field: bins arrive one by one (PrimeTween), a bubble and a pointing hand, lessons as data, retries then a pass, a score never saved, practice sorts unlocking nothing; the last lesson opens the room's door into the walkable town and unlocks the 11th achievement. Sections changed: 2 (three concepts), 3.3 (two messages, `Practice`), 5.30 (new), 8.1 (11 achievements), 11 (the button), 13 (two keys), 15 (tests) | New: `Scripts/Features/Tutorial/` (`TutorialController`, `TutorialLessonSequence`, `TutorialStep`, `TutorialScoring`, `TutorialProgressStore`, `TutorialEvents`, `TutorialOverlayView`, `PracticeRoomView`), `Data/TutorialLesson.cs`, `Data/TutorialConfig.cs`, `Gameplay/View/BinRowMotion.cs`, `Editor/TutorialTool.cs`, `Tests/EditMode/TutorialTests.cs`; data `Data/Tutorial/` (12 lessons, config); art `Art/Models/Dioramas/Diorama_Practice.fbx`, `Art/Placeholder/PH_TutorialHand.png`; Blender `BlenderSource/Dioramas/build_practice_room.py`, `Diorama_Practice.blend`. Changed: `GameplayInstaller`, `JourneyRoute`, `MainMenuController`/`Installer`, `HowToPlayView`/`Controller`/`Installer`, `ItemField`, `FreezeCharge`, `FreezeController`, `BinFillController`, `ItemFieldPresenter`, `ItemLayerView`, `HudView`, `SceneryView`, `DioramaRig`, `GameplayEvents`, `AchievementTracker`, `AchievementIds`, `RecyclingGuideTracker`, `SystemsInstaller`, `SettingsInstaller`, `TextKeys`, `MenuLookTool`, `dio_kit.py`, `ContentTests`, `Recreo.asmdef` (PrimeTween), `Packages/manifest.json` | 393/393 Edit Mode. Seen in Play from code: lessons 1–5 and 12, the door into the town, Skip from How to Play. ⚠️ Lessons 6–11 in one run, the slow motion, a phone and the Malay text are for the developer's test |
 | 2026-11-30 | **Iteration 58: the menu town's bicycle from Sketchfab** ("Old red bicycle" by patrakeevasveta, CC BY 4.0; section 10.14, *Iteration 58*). No code change; `Det_Bicycle` in the menu town's model replaced | New: Blender `Dioramas/bicycle_roadster.py`, `Dioramas/Bicycle_Roadster.blend`; `Assets/ThirdParty/old-red-bicycle/` (SOURCE.md, LICENSE.txt). Changed: `Dioramas/Diorama_Menu.blend`; replaced `Art/Models/Dioramas/Diorama_Menu.fbx`; MainMenu scene (Place walk models), `NavMesh_Town.asset` (rebaked) | asset-qa clean (accepted findings listed in DEVELOPMENT_LOG Iteration 58); 375/375 Edit Mode tests; seen in Blender and the Scene view. ⚠️ Not seen in Play. Debugging: section 10.14, *Iteration 58* |

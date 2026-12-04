@@ -2,6 +2,15 @@ using UnityEngine;
 
 namespace Recreo.Data
 {
+    /// D88 (2 Dec 2026): the two looks of the label printed on each 3D bin's front (PlayFieldConfig → Bin Label Style).
+    public enum BinLabelStyle
+    {
+        /// A paper sticker tinted toward the bin's colour, taped on, drawn by hand (BinLabel_<NAME>.png, the model's own).
+        MarkerSticker,
+        /// Sprayed through a stencil straight onto the bin, in the bin's deep colour (BinLabel_<NAME>_Stencil.png).
+        StencilSpray,
+    }
+
     /// The play field's look and feel in one asset (the developer's "sandbox", 30 Oct 2026): how big the items are and
     /// how far apart they appear, the timer outline and its colours, the 3D items and bins, the lids, and a few
     /// timings. Everything here is read while the game runs, so a change made in the Inspector during Play Mode shows at
@@ -164,15 +173,21 @@ namespace Recreo.Data
         [Tooltip("A bin swaps to its dirty model (if it has one) from this share full.")]
         [SerializeField, Range(0f, 1f)] float dirtyModelFrom = 0.5f;
 
-        [Header("Bin logo and name (D67)")]
-        [Tooltip("On: each bin shows its logo sticker on its front (a white card with the bin's picture and, on a coloured band, its name; the image is CategoryCatalog → Bin Logo, designed in Figma), and the label on the 3D model is hidden. Off: only the small logo on the model's label.")]
-        [SerializeField] bool binLogoSticker = true;
-        [Tooltip("The sticker's width and height on screen, in the canvas's units (the bin's front is about 150 wide and 160 high above the screen's bottom edge). Bigger = easier to recognise; above about 150 it covers the whole front of the bin.")]
-        [SerializeField, Range(60f, 300f)] float binLogoSize = 128f;
-        [Tooltip("Where the sticker's middle sits, from the bin's middle (x to the right, y up). The bin's lower part is below the screen's edge, so a lower value hides the sticker's bottom.")]
-        [SerializeField] Vector2 binLogoOffset = new(0f, 13f);
-        [Tooltip("On: the bin's name is written on the sticker's coloured band, in the player's language. Off: the band stays empty.")]
-        [SerializeField] bool binNameTags = true;
+        [Header("Bin contamination (D89)")]
+        [Tooltip("The grime colour a bin is tinted towards with each wrong sort dropped on it (the dirt from contamination, on top of the full-bin models). How many wrong sorts contaminate a bin: each level's Contaminate After.")]
+        [SerializeField] Color grimeColor = new(0.42f, 0.38f, 0.2f, 1f);
+        [Tooltip("How far a contaminated bin is tinted towards the grime colour (0 = not at all, 1 = completely). Each wrong sort before that adds an equal step.")]
+        [SerializeField, Range(0f, 1f)] float maxGrime = 0.6f;
+        [Tooltip("The steady glow around a contaminated bin until it is cleaned.")]
+        [SerializeField] Color contaminatedGlowColor = new(0.55f, 0.6f, 0.12f, 1f);
+        [Tooltip("The contaminated glow's strength, as a share of Glow Strength.")]
+        [SerializeField, Range(0f, 1f)] float contaminatedGlowStrength = 0.8f;
+
+        [Header("Bin label (D88)")]
+        [Tooltip("The picture on the label of each 3D bin's front, printed on the model itself (designed in Figma, 2 Dec 2026; CategoryCatalog → Bin Label Marker and Bin Label Stencil). Marker Sticker: a paper sticker tinted toward the bin's colour, drawn by hand, the name in Permanent Marker. Stencil Spray: sprayed through a stencil straight onto the bin, the name in Saira Stencil One. Changes at once, also during play.")]
+        [SerializeField] BinLabelStyle binLabelStyle = BinLabelStyle.MarkerSticker;
+        [Tooltip("Draw the bin labels smoothly while the rest of the bin keeps the toon style's pixel look (a style with Pixel Size 2 or more), so their text stays readable (the developer, 3 Dec 2026: the text was too pixelated). Works with the three Recreo toon styles (not the third-party ones); off = the label in blocks like the bin.")]
+        [SerializeField] bool crispBinLabels = true;
 
         [Header("Rescue a missed item (D54)")]
         [Tooltip("How long a missed item can be tapped to rescue it, from when it runs out (game time). It holds still long enough for this even with Reduce animations.")]
@@ -263,10 +278,12 @@ namespace Recreo.Data
         public Color DirtColor => dirtColor;
         public float MaxDirt => maxDirt;
         public float DirtyModelFrom => dirtyModelFrom;
-        public bool BinLogoSticker => binLogoSticker;
-        public float BinLogoSize => Mathf.Clamp(binLogoSize, 60f, 300f);
-        public Vector2 BinLogoOffset => binLogoOffset;
-        public bool BinNameTags => binNameTags;
+        public Color GrimeColor => grimeColor;
+        public float MaxGrime => maxGrime;
+        public Color ContaminatedGlowColor => contaminatedGlowColor;
+        public float ContaminatedGlowStrength => contaminatedGlowStrength;
+        public BinLabelStyle BinLabelStyle => binLabelStyle;
+        public bool CrispBinLabels => crispBinLabels;
         public float RescueWindowSeconds => rescueWindowSeconds;
         public float RescueLifetimeSeconds => rescueLifetimeSeconds;
 

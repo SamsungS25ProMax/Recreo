@@ -464,9 +464,9 @@ namespace Recreo.EditorTools
                 if (entry == null || entry.BinModel == null) { done.Add($"{view.name}: no model for {view.Category}"); continue; }
 
                 var texture = RigTexture("RT_PlayBin", view.Category, size, playField.AntiAliasing, effects.PictureScale > 1.01f);
-                // D67: with the logo sticker on, the model's own label is saved off, so Edit Mode matches the game.
-                var rig = BuildBinRig(rigsRoot, view.Category, i, entry.BinModel, texture, layer, playField, size,
-                    playField.BinLogoSticker);
+                // D88: the model's own label stays on (it carries the bin's name and picture; Edit Mode shows the
+                // Marker Sticker picture, the FBX's own; BinView swaps it in Play when the Sandbox picks Stencil Spray).
+                var rig = BuildBinRig(rigsRoot, view.Category, i, entry.BinModel, texture, layer, playField, size);
 
                 // The bin (a UI_Bin prefab instance) keeps these as scene overrides: its rig, the texture on Model and
                 // Shadow, and a see-through Body (it stays the drop target; BinView.Setup sets the same in Play).
@@ -1370,7 +1370,7 @@ namespace Recreo.EditorTools
         // orthographic camera on the Models3D layer drawing into the saved texture, framed with room for the lid. An
         // old rig of the same name is replaced.
         static ModelRig BuildBinRig(Transform parent, WasteCategory category, int index, GameObject binModel,
-            RenderTexture texture, int layer, PlayFieldConfig playField, Vector2Int size, bool hideLabel = false)
+            RenderTexture texture, int layer, PlayFieldConfig playField, Vector2Int size)
         {
             var old = parent.Find($"BinRig_{category}");
             if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
@@ -1393,13 +1393,6 @@ namespace Recreo.EditorTools
             }
             var bounds = ModelStage.Bounds(model);
             model.transform.position += pivot.position - bounds.center;
-            if (hideLabel)
-            {
-                // The play field's logo sticker replaces the label (the panel, its frame and its small logo); BinView
-                // switches it back on in Play if the sticker is turned off. Done after the bounds were measured.
-                var label = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("_Label"));
-                if (label != null) label.gameObject.SetActive(false);
-            }
 
             var cameraObject = new GameObject("Camera", typeof(Camera), typeof(UniversalAdditionalCameraData));
             cameraObject.layer = layer;

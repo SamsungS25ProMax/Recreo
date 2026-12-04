@@ -1,10 +1,9 @@
 # NextUpdate.md: hand-over for the next session
 
 First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026 and again on 28 Nov 2026
-(late evening, after Iteration 55), on 30 Nov 2026 (after Iteration 56, then after Iteration 57 in the evening) and on 1 Dec 2026 (after Iteration 59, the tutorial)** for the next chat (the developer moves to a new chat after each long session).
-The developer runs the sessions on **Opus 5.5**, so this file spells out each step. **Start with section 0.0000 (Iteration 59, the tutorial level, 1 Dec), then 0.000 (Iterations 57–58), then 0.00 (Iteration 56), then 0.0a (Iterations 53–55, also
-uncommitted), then 0.0 (where things stood before them), then 0.3 (the beta week plan), then section 8 (the
-renderer phases, for B3).** When a task here is finished, tick it in section 4 and move its
+(late evening, after Iteration 55), on 30 Nov 2026 (after Iteration 56, then after Iteration 57 in the evening), on 1 Dec 2026 (after Iteration 59, the tutorial) and on 2 Dec 2026 (the commit `1690fb3` and the plan of one feature per session, then after each of Iterations 61–65) and on 3 Dec 2026 (after Iteration 66, the bin labels, then after Iteration 67, batch contamination, and after Iteration 68, the readable bin labels) and on 4 Dec 2026 (after Iteration 69, the tutorial's sky island, its polish and the player figure v3, then Iteration 70, the v0.8 beta builds)** for the next chat (the developer moves to a new chat after each long session, and since 2 Dec after each feature).
+The developer runs the sessions on **Opus 5.5**, so this file spells out each step. **Start with section 0.00000 (2 Dec: the order of the next features, one per session), then 0.0000 (Iteration 59, the tutorial level, 1 Dec), then 0.000 (Iterations 57–58), then 0.00 (Iteration 56), then 0.0a (Iterations 53–55), then 0.0 (where things stood before them), then 0.3 (the beta week plan), then section 8 (the
+renderer phases, for B3).** Iterations 53–60 are committed (`1690fb3`, 2 Dec). When a task here is finished, tick it in section 4 and move its
 record into the usual documents (section 6); when the whole file is done, say so and ask the developer whether to
 archive it (`Archive/`), never delete it.
 
@@ -34,7 +33,192 @@ If anything here disagrees with what you find in the project, **the project wins
   Thursday 3 Dec, beta on Friday 4 Dec.
 - **Next free decision number: D80** (D79 = bins v4 and the town's polish, Iterations 53–54).
 
-### 0.0000 Iteration 59: the tutorial level, its practice room and the door (1 Dec 2026; NOT committed). Start here.
+### 0.00000 2 Dec 2026: the plan for the rest of the beta week, one feature per session. Start here.
+
+- **Committed and pushed (2 Dec):** Iterations 53–60 as **`1690fb3`** "Recreo v1.8: bins v4, town polish and clutter,
+  tutorial level (D79-D81)" on `renderer-universal` (the developer: "commit and push to github"). Left out on purpose,
+  as before: the two URP settings files and the four font atlases. `ProjectSettings.asset` (Unity's Android
+  texture-compression default) went in. So everything in 0.0000–0.0a below is now committed.
+- **New working rule (the developer, 2 Dec):** "We'll do it one at a time, not all at once. Save the markdown file after
+  completing one update feature." Build **one feature per session**; as soon as it is done, update the markdown files
+  (`DEVELOPMENT_LOG.md` iteration + §A3 + *Project at a glance*, `GAME_SYSTEMS.md`, `ASSET_TRACKER.md`,
+  `REPORT_CHANGES.md`, this file), then stop and tell the developer. They `/clear` the chat and start the next feature
+  in a fresh session. Also (same day): "Make sure to update relevant markdown file after each update to the game."
+- **Tools on 2 Dec:** Funplay (Unity) and Figma connected; **Blender not connected** (closed, or its MCP server not
+  started): ask the developer to open Blender and press *Connect to MCP server* before the tutorial area (item 6).
+- **The order (the developer's answers, 2 Dec), one feature per session:**
+  1. ✅ **Credits (D82): built 2 Dec, Iteration 62, not committed** (what was built: the bullet "Later still on 2 Dec"
+     below). The plan as it was: an "i" **info button** in the main menu's top-right icon row (left of the Recycling Guide), the
+     same kraft IconButton, opens a **pop-up card** (V kit, like `ModePanel` with `PopupPanel`) with a scrolling credits
+     list over the main menu (not a seventh menu screen). The developer asked whether credits are necessary: **yes**
+     for the two CC BY 4.0 models (purepoly's "Free Low Poly Forest", patrakeevasveta's "Old red bicycle": title, link,
+     licence and "modified"; the beta is the first build given to other people), expected for the OFL fonts and MIT
+     code, good practice for CC0. Content: `REPORT_CHANGES.md` U106a–i and the `SOURCE.md` files in
+     `Assets/ThirdParty/` (forest, bicycle, Poly Haven cabinet and shelves, Kenney sounds, MintoDog music, Archivo,
+     Saira Stencil One, Permanent Marker (item 2), DELTation toon (MIT), NiloCat Toon (MIT), Unity Toon Shader (Unity
+     Companion License), mob-sakai UIEffect and ParticleEffectForUGUI (MIT), PrimeTween (check its licence), Unity,
+     URP, Cinemachine, AI Navigation, Blender, Figma), plus **the developer as developer and the supervisor + UiTM as
+     placeholder lines** ("Placeholders for now": ask them for the exact names; they did not pick an AI-assistance
+     line). All text in the string tables (headings in both languages; names and titles untranslated; Malay drafts for
+     the developer). How: an Editor tool (e.g. `Editor/CreditsTool.cs`, Recreo → Tools → Credits → Build credits
+     (MainMenu, open scene), safe to run again) that copies `MainMenuCanvas/IconButtons/SettingsButton` into
+     `InfoButton` (icon `Px_IconInfo`, tooltip) and `MainMenuCanvas/ModePanel` into `CreditsPanel` (Card, TitlePlate,
+     a ScrollRect with the text, CloseButton; saved inactive), adds `MainMenuView` slots and events, and
+     `MainMenuController` opens and closes it (`PopupPanel.SetOpen`). The four icon buttons sit at fixed places (no
+     layout group on `IconButtons`): move them to fit a fifth.
+  2. ✅ **Main menu logo (D83): built 2 Dec, Iteration 63, not committed** (what was built: the bullet "End of 2 Dec"
+     below). The plan as it was: the RECREO plate takes direction U's look: **Permanent Marker** font, tilt −1.5°, two
+     cream tapes (`#F3E3B5` at 88 %, rotated −8° and 7°), plus V's "this side up" arrows at the top right; **the main
+     menu logo only** (every other title keeps V's stencil plate). The developer **approved downloading**
+     `PermanentMarker-Regular.ttf` (about 75 KB) from Google's fonts repository on GitHub (github.com/google/fonts,
+     `apache/permanentmarker/`, Apache License 2.0) into `Assets/ThirdParty/PermanentMarker/` with its LICENSE and a
+     SOURCE.md; make a TextMeshPro SDF font asset in `Art/Fonts/`; add the font to the credits. Arrows: `Px_TitleArrows`.
+  3. ✅ **Click ripple (D84): built 2 Dec, Iteration 64, not committed** (what was built: the bullet "Night of 2 Dec"
+     below). The plan as it was: when a tap moves the player in the walkable town (later also in the tutorial's area), a
+     ripple at the NavMesh point (+0.02 m, so it doesn't z-fight): a ring that expands and fades while four chevrons
+     close in, about 0.4 s; a pool of 3–5 reused (quick taps leave 2–3 fading ripples); a **saved prefab** (editor-first)
+     with flat sprites on the ground, tinted the kit green (`#5DBB63` in the preview) with the ink edge, not additive
+     neon (it would wash out on the light paving); PrimeTween; brief and still with Reduce animations. This adapts the
+     Gemini prompt the developer pasted on 2 Dec. Hook: `Town/View/TownPlayerView.cs` (about line 55,
+     `agent.SetDestination(hit.position)`). Sprites `Px_ClickRing`, `Px_ClickChevron`.
+  4. ✅ **Kraft cursor set (D85): built 2 Dec, Iteration 65, not committed**, with the fix for taps behind a litter
+     pile (what was built: the bullet "Late night of 2 Dec" below). The plan as it was: Windows only (Android has no cursor). Default (ink arrow, cream outline), Hover (kit
+     green arrow, over buttons and town spots), Press (smaller, lighter green), Grab (green open hand over a draggable
+     item), Drag (lighter green closed hand while carrying an item); 48 × 48; hotspots in each Figma component's
+     description (arrows (4, 3), Grab (24, 22), Drag (24, 24)). Import as **Texture Type Cursor** with Alpha Is
+     Transparency, no compression, no mipmaps; `Cursor.SetCursor(texture, hotspot, CursorMode.Auto)`; folder
+     `Art/UI/Cursors/`; a cursor service in the Systems scene (the project's architecture, not a "CursorManager"),
+     switched by UI hover and drag. It must look different from the tutorial's guide pointer (`Px_Cursor`).
+  5. ✅ **Contamination + Results verdict (D89): built 3 Dec, Iteration 67, not committed** (what was built: the bullet
+     "Morning of 3 Dec" below). The plan as it was (0.3, item 4: the supervisor's batch contamination). **The developer's
+     answers (3 Dec 2026, before the session that builds it; log them as D89 when it is built):**
+     - **Wrong sorts contaminate the bin bit by bit** (the developer corrected their first answer the same day: "Not
+       every wrong sort contaminate the bin. Item that sorted wrongly can increasingly contaminate the bin, show this
+       by making the bin dirtier every wrong sort until up to a point."). Each wrong sort on a bin makes it visibly
+       **dirtier**; at a set number of wrong sorts it becomes **contaminated**, and the rules below apply from then.
+       The number is still to settle (the supervisor's note in D77 said 2 wrong drops; a config value, perhaps per
+       level, tunable in the Sandbox). No "dirty item" flag on the items (a dirty item in a recycling bin is a wrong
+       sort anyway), which differs from the supervisor's "or 1 dirty item": record it in `REPORT_CHANGES.md` and
+       remind the developer to tell the supervisor. **Watch out:** the bins' dirty model already means "half full"
+       (D64, bins v4: clean / dirty / full models), so the dirt from wrong sorts needs its own look that grows each
+       step (for example a grime tint or overlay on the 3D bin) or a new plan for the models: propose one.
+     - **Cleaning is a skill check:** hold the contaminated bin, as for a full bin (D64), for one skill check round;
+       a hit cleans it, a miss leaves it contaminated and it can be held again.
+     - **It costs points: "lose the batch".** Cleaning also **empties** the bin, and the points earned by the items
+       in it since it was last emptied are taken away (a spoiled truckload goes to landfill). Show the loss clearly
+       (a "−N" at the bin) and in the Results verdict.
+     - **A contaminated bin refuses drops** until it is cleaned, like a full bin: the item goes back with a
+       "Tercemar / Contaminated" note, no attempt counted. The wrong drop itself still works as today (0 points,
+       the item comes back, the guide shows).
+     - **Level 1: off** (D77, unchanged). **Challenge: not for now** ("We will decide later. Don't implement it in
+       challenge mode for now").
+     - Still to settle with the developer while building: how many wrong sorts make a bin contaminated, how the
+       dirt grows on the 3D bin (and how it differs from the fill models), whether a dirty bin that is not yet
+       contaminated can be cleaned early and whether that dirt costs anything before the threshold (suggested: no),
+       the Results verdict's wording and the mistakes list's
+       layout, what shows when a bin is full and contaminated at once, and the tutorial lesson's steps (every new
+       mechanic gets a `TutorialLesson`, `GAME_SYSTEMS.md` §5.30, and a How to Play mention).
+     - **Settled on 3 Dec, before building (the developer took every recommended answer):** 3 wrong sorts per bin,
+       per level (Level 1 = 0, off); a grime tint that grows each step, plus a murky glow and the tag "Contaminated!
+       Hold to clean" when contaminated; the dirt stays (no early clean; emptying a full bin banks its points but keeps
+       the dirt); the Results' report as a right-hand column with the verdict, up to five "Item → Bin" rows (the bin's
+       name in its colour) and "+N more", Level 1 mistakes only, Challenge unchanged; contaminated wins over full; two
+       tutorial lessons (12 and 13), the door becoming 14.
+  6. **The tutorial's walkable area (D86): built 3–4 Dec as a sky island (Iteration 69), see the bullet "4 Dec" below.** The developer chose **a new small walkable area** (its own little Blender
+     diorama, screen, camera and NavMesh) that leads to the practice room, **not** a fifth spot in the town. Before
+     building, ask what place it is (for example a campus courtyard or a community hall's yard) and confirm the first
+     Journey opens it instead of jumping straight into the practice room (`MainMenuController.OnJourneyClicked`,
+     `JourneyRoute.EnterTutorial`). Needs Blender. About 1–2 days. **The developer's wish (2 Dec, answering about the
+     ripple): "just click/tap to move tutorial"**: this area should teach tap-to-move (and so show the click ripple, D84,
+     which needs `TapRipplePool` there too: give that screen's installer its own pool, or reuse the prefab
+     `Prefabs/Town/Town_TapRipple`). Confirm with the developer whether that means a lesson (a `TutorialMechanic` value +
+     `TutorialLesson` asset, `GAME_SYSTEMS.md` §5.30) or a hint on the area's screen.
+  7. **B3 live levels** (section 8.5). The developer put the walkable area before B3, so B3 is the most likely to miss
+     the beta; whatever isn't stable by Thursday 3 Dec afternoon stays on the branch (fallback: tag
+     `v1.8-beta-fallback`).
+- **Figma, drawn on 2 Dec, not yet checked by eye or exported.** File "Recreo - UI mockup v1.8 (Copy)" (key
+  `DbXwJNShXhvWpHKIFiGp2E`), page "v1.9 UI directions", new frame **"Main menu extras · V (2 Dec 2026, D82–D85)"**
+  (node `2028:4972`, at x 14100, y 31000, right of the tutorial cursor frame): `IconButton/info` (`2028:4974`, a copy
+  of the kit's gear button), components `Cursor/Default` `2028:4990`, `Cursor/Hover` `2028:5000`, `Cursor/Press`
+  `2028:5010`, `Cursor/Grab` `2028:5031`, `Cursor/Drag` `2028:5065`, `Click/Ring` `2028:5087`, `Click/Chevron`
+  `2028:5091`, three staged ripple previews, `Logo/Recreo (U marker + V arrows)` `2028:5145` (a copy of U's logo with
+  V's arrows), and export frames with PNG export settings: `Export/Px_IconInfo` `2028:5153` (96 px, 1×, white),
+  `Export/Cursor_Default` … `Cursor_Drag` `2028:5158`–`2028:5162` (48 px, 1×), `Export/Px_ClickRing` `2028:5206` (256
+  px, 1×, white with ink edge), `Export/Px_ClickChevron` `2028:5210` (64 px, 2×), `Export/Px_TitleArrows`
+  `2028:5214` (3×). **Before using them:** `create_session` again (sessions don't survive /clear), take one
+  `get_screenshot` of `2028:4972`, fix what looks off (the hands are built from rounded rectangles; check the arrows
+  clear the right-hand tape), let the developer look, then `download_assets` each export frame (it uses the frame's
+  export settings) into `Art/UI/` (cursors into `Art/UI/Cursors/`).
+- The kit's other icons come from `ArtSource/UI/make_cardboard_ui.py` (Pillow, not installed in this Python now: ask
+  before installing). The info icon was drawn in Figma on the same 24-unit grid (ring radius 9, stroke 2.4, a stem and
+  a dot), so it matches `Px_IconHelp`.
+- **Planned decision numbers:** D82 credits, D83 logo look, D84 click ripple, D85 cursor set (all four built and
+  logged on 2 Dec), D86 the tutorial's sky island (built and logged 3–4 Dec, Iteration 69). D87 was used on 2 Dec for the version and D88 on 2–3 Dec for the bin labels and D89 on 3 Dec for batch contamination (all below). **Next free: D90.**
+- **Later on 2 Dec (Iteration 61, D87, not committed; 393/393):** the game is **version 0.7** (was 1.8; Android version code 10), the older versions renumbered as v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta (the developer's mapping); the main menu's bottom-left version is cream Saira Stencil One with an ink outline, no box (Recreo → Tools → UI kit → Version label). Changed: `ProjectSettings.asset`, `MainMenu.unity`, `CardboardKitTool.cs`, a new font material preset. **Then feature 1, credits (D82), was built the same day (next bullet).**
+- **Later still on 2 Dec (Iteration 62, D82, not committed; 394/394):** the **credits**. `MainMenuCanvas/IconButtons/InfoButton` (a copy of the Settings button, icon `Art/UI/Px_IconInfo.png` downloaded from the Figma export frame `2028:5153`, tooltip "Kredit" / "Credits"), first in the row; the row is 700 × 130 with the five buttons 140 apart. `MainMenuCanvas/CreditsPanel` (a copy of `ModePanel`, saved inactive): card 1240 × 740 at y −40, title plate, X, a `ScrollRect` list of 14 texts (intro; Made by; 3D models; fonts; sound and music; code and packages; tools; thank-you) with a slim tan scrollbar. 16 keys (`menu.credits`, `credits.*`) in both string tables. `MainMenuView` (slots `creditsButton`, `creditsPanel`, `creditsCloseButton`, `creditsScroll`; events; `ShowCredits`) and `MainMenuController` open and close it. Built by **Recreo → Tools → Credits → Build credits (MainMenu, open scene)** (`Editor/CreditsTool.cs`; the text is in its `Strings()`: change it there and run the tool again). New test `ContentTests.MainMenu_HasTheCredits_WithTheRequiredCcByCredits`. Seen in Play in English (opened, scrolled, closed, no errors); ⚠️ not seen in Malay, with a real wheel or drag, or on a phone. **Waiting for the developer:** the three placeholder lines in `credits.team.body` (developer's name, supervisor's name, programme and faculty: `ASSET_TRACKER.md` TXT-01) and their look at the Malay drafts. Docs: `DEVELOPMENT_LOG.md` Iteration 62, D82, §A4, §A7, §A8, §A10, §C2; `GAME_SYSTEMS.md` §10.15; `REPORT_CHANGES.md` §10.4 (U109–U110).
+- **End of 2 Dec (Iteration 63, D83, not committed; 395/395):** the **main menu logo**. `MenuScreens/Screen_MainMenu/MainMenuCanvas/TitlePlate` restyled in place: "Recreo" in **Permanent Marker** (156 pt, ink #2C1E12; `Assets/ThirdParty/PermanentMarker/` with LICENSE and SOURCE.md, font asset `Art/Fonts/PermanentMarker SDF.asset`) on the kraft board at Figma's 866 × 252, tilted −1.5°, `UiSoftShadow`, new children `TapeLeft`, `TapeRight` (cream, −8° and 7°) and `Arrows` (`Art/UI/Px_TitleArrows.png` from the Figma export frame `2028:5214`), the arrows moved up to almost touch the right tape at the developer's word. The whole logo is at **80 %** so the right tape clears the "i". Built by **Recreo → Tools → UI kit → Main menu logo (MainMenu, open scene)** (`Editor/MenuLogoTool.cs`; the numbers are constants at its top). Permanent Marker is in the credits (`credits.fonts.body`, both languages; Build credits run again). Also at the developer's request: the Recycling Guide's **book icon** (`Art/UI/Px_IconBook.png`) has a short bookmark line at its bottom right, almost in line with the cover (original in `Archive/2026-12-02_book_icon/`; `ArtSource/UI/make_cardboard_ui.py` `i_book` matches). New test `ContentTests.MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`. Seen in Edit Mode and in Play (English, 16:9, no errors); ⚠️ not seen on a 4:3 window or a phone. **Waiting for the developer:** a look at the logo and the book icon (narrow window, phone). Docs: `DEVELOPMENT_LOG.md` Iteration 63, D83, §A4, §A7, §A8, §A9, §A10, §C2; `GAME_SYSTEMS.md` §10.16; `ASSET_TRACKER.md` 2D-36, 2D-37, 2D-05; `REPORT_CHANGES.md` §10.5 (U111–U113).
+- **Night of 2 Dec (Iteration 64, D84, not committed; 396/396):** the **click ripple** in the walkable town. A tap that sends the player walking shows, at the destination (a spot's stand point for a spot), a green ring (#5DBB63, dark ink edge) growing 0.3→1.05 m and fading while four chevrons close in 0.85→0.25 m, in 0.4 s on unscaled time; **no ripple with Reduce animations** (the developer's answer), but the tap sound stays. Sound: `Audio/SFX/drop_002.ogg` (Kenney, Interface Sounds, CC0; the developer said yes to the download; only this file copied), `AudioConfig` → Walkable town → Town Tap, volume 0.45. How it fits: `TownPlayerView.WalkTo` raises `WalkStarted(point)` once `SetDestination` succeeds → `TownController.OnWalkStarted` → `TapRipplePool.Play` + EventBus `TownWalkStarted` → `GameAudio` (`AudioService.PlaySfx(clip, volumeScale)`, new). Saved: prefab `Prefabs/Town/Town_TapRipple.prefab` (ring + `Chevron_N/E/S/W` quads, no colliders, `NavMeshModifier` ignoring the build), pool `Dioramas/Diorama_Menu/Town/TapRipples` with `Ripple_1`…`Ripple_4` saved inactive, `TownInstaller` → Ripples; materials `Art/Materials/Town/TOWN_ClickRing.mat`, `TOWN_ClickChevron.mat`; textures **`Art/Models/Town/TOWN_ClickRing.png` and `TOWN_ClickChevron.png`** (from the Figma export frames `2028:5206`, `2028:5210`; **not** `Art/UI/Px_Click*`: the UI import rule makes every `Art/UI/Px_*` a sprite without mipmaps). Built by **Recreo → Tools → Town → Build tap ripples (MainMenu, open scene)** (`Editor/TapRippleTool.cs`); timing, sizes and colour are fields on the prefab's `TapRippleView`. New test `ContentTests.Town_HasTheClickRipple_SavedPoolPrefabAndSound`. No tutorial lesson or How to Play page for the ripple (the developer: tap-to-move belongs in the tutorial's walkable area, item 6). Seen in Play on a street tap (no errors); ⚠️ not seen: a spot tap, the sound heard, Reduce animations, the real speed, quick taps, a phone. **Waiting for the developer:** walk the town, tap the street and a spot, listen, tap quickly, try Reduce animations and the phone. Docs: `DEVELOPMENT_LOG.md` Iteration 64, D84, §A4, §A7, §A8, §A9, §A10, §C2; `GAME_SYSTEMS.md` §10.17 (and 2, 3.3, 3.5, 10.14, 15); `ASSET_TRACKER.md` 2D-38, 2D-39, AU-05; `REPORT_CHANGES.md` §10.6 (U114–U117).
+- **Late night of 2 Dec (Iteration 65, D85, not committed; 398/398):** the **kraft cursor set** and the developer's **tap bug**. Cursors: five 48 px pictures from the Figma export frames `2028:5158`–`2028:5162` (the hands redrawn once: the developer found the first ones' fingers thin and the thumb odd, then said "Use these") in **`Art/UI/Cursors/Cursor_Default|Hover|Press|Grab|Drag.png`**, imported as Texture Type Cursor; `Data/Config/CursorConfig.asset` (pictures, hotspots (4, 3) / (24, 22) / (24, 24), **Use In Editor**); **`CursorService`** (`Scripts/Features/Cursors/`, namespace `Recreo.Cursors`) on the root of `Resources/Systems.prefab`, registered as `ICursorService`; Windows and the Editor only. Each LateUpdate: button held → the pressed object's `HeldCursor` (Drag for an item) or Press; over the interface → its `ICursorHint` (`DraggableItemView`: Grab, Hover for a rescue), Hover over an interactable `Selectable`, else Default; otherwise the town's `SetWorldHover` (Hover over a spot, from `TownController.UpdateHover`). The developer's other questions were left unanswered, so Claude's recommendations were used: Press on any click but not while carrying; a rescuable item shows Hover; no Settings switch (the build always shows them; untick Use In Editor to keep the system arrow in the Editor). Built by **Recreo → Tools → UI kit → Cursor set (Systems prefab)** (`Editor/CursorTool.cs`). The tap bug ("when I click a place above the trash, it will make the player go toward infront of the bin"): each spot's single 3.6 × 1.9 m trigger box caught the slanted ray aimed at the paving behind the pile; now four triggers per spot: `TapArea_Pile` (a **convex mesh collider** from the pile's mesh; a box was tried first and still caught a metre behind), `TapArea_SignBoard`, `TapArea_SignPole`, `Marker/TapArea`; `TownSpotView` → More Tap Areas, `Owns(collider)`. Built by **Recreo → Tools → Town → Fit spot tap areas (MainMenu, open scene)** (`Editor/TownTapAreaTool.cs`; Build town calls it). New tests `ContentTests.Town_SpotTapAreas_HugThePileSignAndMarker` and `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`. Seen in Play: a click behind the Campus pile walked there; the cursor's choice read back on the menu, in the town and in Level 1 (no errors). ⚠️ Not seen: the cursors themselves on screen (the system cursor is not in screenshots), a high-DPI screen, a rescuable item's arrow (Level 2), the Windows build. No tutorial lesson (a pointer look, not a mechanic). **Waiting for the developer:** move the mouse over the menu, the town and a level, carry an item, try Rescue in Level 2, tap behind the piles, and say whether the cursors are the right size. Funplay's `execute_code` works again after the Editor restart. Docs: `DEVELOPMENT_LOG.md` Iteration 65, D85, §A4, §A7, §A8, §A9, §A10 (and defect 42), §C2; `GAME_SYSTEMS.md` §10.18 and §10.14 *Iteration 65* (and 2, 3.1, 3.2, 5.5, 14, 15, 16); `ASSET_TRACKER.md` 2D-40; `REPORT_CHANGES.md` §10.7 (U118–U121).
+- **Night of 2 Dec to early 3 Dec (Iteration 66, D88, not committed; 398/398):** the **bin labels on the 3D bins**, asked for outside the list (the developer: "The paper logo is going over the bin. Can we redesign the bin label and stick it to the bin instead of just overlapping it?"), and the practice room's **cabinet** ("Yes, fix it too"). The way there: a voxel icon and a flat cream decal were drawn and turned down ("not too commercial and not minecraft-looking", "I don't want a corporate looking logo"); the developer then chose "marker sticker but the paper should match the bin colour slightly. Just add both stencil spray and marker sticker, make it so that I can swap it in sandbox setting" and "shouldnt this go to blender so it would stick to the bin?". Built: each bin's icon and **English name** are printed on the 3D model's own label face (`<NAME>_Logo`) in two looks, **Marker Sticker** (default; `Art/Models/Bins/BinLabel_<NAME>.png`, the FBX's own picture, so Edit Mode, the stills and the menu town show it) and **Stencil Spray** (`BinLabel_<NAME>_Stencil.png`, Play only), both 640 × 880 from Figma ("Recreo - Bin labels v4", section *Bin labels v7 (in the game)*, built by `Scripts/bin_labels_v7.js`). `PlayFieldConfig` → **Bin Label Style** (Sandbox → Items & 3D) switches live: `BinView.ApplyLabel` sets the Stencil picture through a `MaterialPropertyBlock` on the label renderers (`_BaseMap`, `_MainTex` and the toon style's texture properties, so it survives the toon swaps) and clears it for Marker; `CategoryCatalog` → Bin Label Marker / Bin Label Stencil; `Bins.cs` passes both. **Removed:** `UI_Bin` → `Body/Logo` (the D67 sticker and `NameTag/Label`), PlayFieldConfig's *Bin logo and name* settings, the catalog's Bin Logo, `MenuLookTool`'s hide-label option; the four `Art/Bins/BinSticker_*.png` archived in `Archive/2026-12-02_bin_stickers_D67/`, the trial scripts in `Archive/2026-12-02_bin_label_trials/`. **Rebuilt:** the play-field bin rigs (Gameplay, Challenge, saved), the four bin stills, the menu town's bins (`Diorama_Menu.blend` → `.fbx`). **The cabinet:** its baked photo colours looked patchy white, so `BlenderSource/Dioramas/practice_cabinet_paint.py` gives each part one flat colour (off-white paint, dark wood top, dark metal handles, dark insides; `Diorama_Practice.blend` → `.fbx`). New test `ContentTests.TheBinLabels_AreOnThe3DBins_InTwoLooks`. Seen in Play in Level 1 (both looks, the switch both ways, no errors; PlayerPrefs restored). ⚠️ Not seen in Unity: the menu town's bins and the cabinet (seen in Blender only; a capture that writes a file was blocked by Funplay's safety guard and not worked round), a dirty or full bin's label, Challenge, a phone. **Waiting for the developer:** play Levels 1–2 and Challenge, try both looks (Sandbox → Items & 3D → Bin Label Style), look at the menu town's bins and the tutorial's cabinet, and say whether the name on the label is big enough. Docs: `DEVELOPMENT_LOG.md` Iteration 66, D88, §A4, §A7, §A8, §A9, §A10 (defects 43–44), §C2; `GAME_SYSTEMS.md` §5.9 (*The bin labels on the 3D bins, in two looks*, replacing D67) and §5.30; `ASSET_TRACKER.md` 3D-01, 3D-04, DIO-06, DIO-07; `REPORT_CHANGES.md` §10.8 (U122–U125; U86 superseded).
+- **Morning of 3 Dec (Iteration 67, D89, not committed; 409/409):** **batch contamination and the Results' collection
+  report** (item 5). In Levels 2–3 each wrong item dropped on a bin makes it a step dirtier (a grime tint); the third
+  contaminates it (murky glow, "Tercemar! / Tahan untuk bersihkan", drops refused, not judged); a hold + one skill
+  check round clean and empty it and its batch's points come off ("−N"); emptying a full bin banks its points but keeps
+  the dirt; bins left contaminated at the level's end lose their batches too. The Results card moves left for
+  `Card/Report` (verdict in Levels 2–3, the mistakes "Item → Bin", "+N more"). Tutorial lessons `Lesson_12_DirtyBin`,
+  `Lesson_13_CleanBin`, the door moved to `Lesson_14_Finish`; How to Play's step 5. New: `BinContaminationState`,
+  `ContaminationTool` (Recreo → Tools → Contamination → Build (data, text, results card); re-runnable),
+  `BinContaminationTests`. Seen in Play (Level 2 and the tutorial, English, from code); ⚠️ not seen: Challenge's
+  results, Level 1's report, the "no points lost" verdict, a time-out, the sounds, Malay, a phone. **Choices made while
+  building, for the developer to confirm** (`DEVELOPMENT_LOG.md` Iteration 67): a bin left contaminated at the end
+  loses its batch; a bin contaminated while empty gets "no points were lost"; End Game's unsorted items are not listed
+  as mistakes; small wording changes to the approved drafts. **Tell the supervisor** how the rule differs from theirs
+  (`REPORT_CHANGES.md` §10.9: no "1 dirty item", 3 wrong sorts not 2, the batch lost). Noticed in passing, not fixed:
+  the guide's hint box text overflows for the milk bottle's longer hint (it was there before).
+- **Evening of 3 Dec (Iteration 68, a fix of D88, not committed; 410/410):** the developer, with a screenshot: "Let's
+  not freeze our game yet, fix this first, the text is too pixelated." The bins' label names are now drawn smoothly
+  while the rest of the bin keeps its pixel blocks: mipmaps on the eight `BinLabel_*.png`; the three Recreo toon
+  shaders mark the label (`_RecreoCrisp`, alpha 250/255, set by `BinView.ApplyLabel`) and `PixelSample` reads it
+  smoothly; Sandbox switch PlayFieldConfig → Crisp Bin Labels (on). Seen in Play (Levels 1 and 3, both looks, the
+  switch off). Details: `DEVELOPMENT_LOG.md` Iteration 68, `GAME_SYSTEMS.md` §5.9 *Crisp bin labels*; report rows
+  `REPORT_CHANGES.md` §10.10 (U133–U135).
+- **Tools, night of 2 Dec:** Funplay, Figma and Blender connected. Funplay's **`execute_code` stopped working** mid-session (EXECUTION_JOURNAL_UNAVAILABLE, then JOURNAL_FORMAT_OR_INTEGRITY_INVALID on `Library/FunplayMcp/.../journal.json`, although the file is valid JSON; `recover_journal` failed). Its history was **not** cleared (that would remove the record of earlier runs: ask the developer first). Work-round used: run the Editor tool with `execute_menu_item` and read back with the structured tools (`get_component_properties`, `get_asset_import_settings`, `find_game_objects`). **Ask the developer to restart the Unity Editor** at the start of the next session; that should bring `execute_code` back. Taps in Play: `simulate_mouse_click` with `input_route` new_input_system, `coordinate_space` render_pixels, origin bottom_left; it fails with INPUT_DEVICE_DISABLED once the Game view loses focus (runInBackground is off by default).
+- **Tools, later on 2 Dec:** Funplay (Unity), Figma and **Blender connected**. Funplay's `prepare_editor` fails with OPERATION_JOURNAL_UNAVAILABLE (its file `Library/FunplayMcp/Operations/editor-operations.json` can't be read); the compile still happens: run `execute_code` (without skip_refresh) to trigger the refresh, then `get_compilation_errors`. Play Mode captures need `Application.runInBackground = true` first; the main menu's canvas is Screen Space Camera, so `capture_scene_view` with include_ui comes out blank: check it in Play.
+- **3–4 Dec (Iteration 69, D86, not committed; 413/413):** **the tutorial's sky island** (item 6). The developer's
+  brief: "Let's make a fantasy looking corridor, player walk on a stone bridge, a sky island. So player feel relaxed.
+  Textured and asset can be imported." The first Journey (and How to Play → Play the Tutorial) opens a sky island in
+  the MainMenu scene (`Dioramas/SkyIsland`, screen `Screen_SkyIsland`, shot `Shot_SkyIsland`): two lessons, walk by
+  tapping (twice) and the tower door's card with Go inside, then the practice room at "3 / 16". Skip → How to Play or
+  the town. A handheld camera wobble on the island and in the town (`DioramaConfig`; off with Reduce animations), a wind
+  ambience, a new water shader, eight Poly Haven CC0 models and seven CC0 textures. Built in Blender's **background
+  mode** (`BlenderSource/Dioramas/run_sky_island.py`; the live session crashed twice), then placed by Recreo → Tools →
+  Tutorial → Build sky island. Polished after the developer's reviews: no waterfall or bushes, rocks round the pond,
+  medium-poly pots with soil, an empty slat crate, and the **player figure v3** (`BlenderSource/Characters/build_player.py`,
+  26,560 triangles; v1 and v2 archived). Island 400,659 triangles. Seen in Play: the first island build's two lessons
+  and the pond; ⚠️ not seen in Play: the later polish, figure v3 walking, Go inside → the practice room, both Skips,
+  Malay, a phone, Android's cost. Details: `DEVELOPMENT_LOG.md` Iteration 69 (defects 51–58), `GAME_SYSTEMS.md` §5.32,
+  `ASSET_TRACKER.md` DIO-08 to DIO-11, AU-07, ENC-10. **`REPORT_CHANGES.md` rows written on 4 Dec after the beta: §10.12 (U139–U149).**
+- **4 Dec, about 1 a.m. (Iteration 70, not committed; 413/413): the v0.8 beta builds; the game is frozen for the
+  beta** (the developer: "Let's do Beta builds now, we'll freeze the game build for now. This update version number to
+  v0.8. Make an android and desktop build in D:\Recreo\Recreo\Builds"). Version 0.8, Android code 11, the menu label
+  "v0.8". `Builds/Android_v0.8/Recreo_v0.8.apk` (115 MB, IL2CPP ARM64, `com.recreo.game`, Unity's debug key) and
+  `Builds/Windows_v0.8/Recreo.exe` (309 MB folder; zip it without `Recreo_BurstDebugInformation_DoNotShip`). Both
+  reports count a shader error from the unused third-party NiloCat Toon Lit style (harmless). The Windows build was
+  started once: it ran, no exceptions; its log has NavMesh agent warnings at start-up that the Editor never shows (the
+  town and the island `Warp` the player onto the walking area when they open, which should cover it; ⚠️ walking in a
+  build not tried). The APK was not tried on a phone. The Editor's build target is now **StandaloneWindows64**. Details:
+  `DEVELOPMENT_LOG.md` Iteration 70, `GAME_SYSTEMS.md` §10.6 (now with *How to make an Android build*).
+- **The next session:** the skipped `REPORT_CHANGES.md` rows were written on 4 Dec after the beta (§10.12–10.13, U139–U151),
+  and the developer is back from the beta with feedback to work through: start there (if walking failed in a build,
+  look at the NavMesh warnings in Iteration 70 first). Then their choice (ask first) between
+  1. **the gameplay audio update** they raised on 4 Dec ("I think gameplay audio need a bit of an update since most use
+     plain 8-bit audio"): the proposal is in `DEVELOPMENT_LOG.md` §C3 (4 Dec). Ask before downloading any sound, name
+     its source and licence, and record it in `ASSET_TRACKER.md`;
+  2. **B3 live levels** (item 7, section 8.5);
+  3. committing Iterations 61–70 when they say so (nothing is committed since `1690fb3`).
+  Next free decision number: **D90**.
+
+### 0.0000 Iteration 59: the tutorial level, its practice room and the door (1 Dec 2026; committed 2 Dec as `1690fb3`).
 
 - **Built (D81):** the first Journey on a device opens the **tutorial** in a practice room (Gameplay scene): 12 lessons,
   one per mechanic (drag, name, wrong bin + guide, outline + rescue, rescued item, points, skill check token, Freeze,

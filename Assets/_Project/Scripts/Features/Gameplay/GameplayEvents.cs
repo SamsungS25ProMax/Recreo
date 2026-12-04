@@ -115,6 +115,30 @@ namespace Recreo.Gameplay
         public BinEmptied(WasteCategory category) => Category = category;
     }
 
+    /// Published when a wrong sort makes a bin contaminated (D89): it refuses drops until it is cleaned. For its sound and
+    /// the tutorial's dirty-bin lesson.
+    public readonly struct BinContaminated
+    {
+        public readonly WasteCategory Category;
+        public BinContaminated(WasteCategory category) => Category = category;
+    }
+
+    /// Published when the player cleans a contaminated bin with its skill check (D89): its batch went to landfill. For its
+    /// sound and the tutorial's cleaning lesson.
+    public readonly struct BinCleaned
+    {
+        public readonly WasteCategory Category;
+        public readonly int ItemsLost;
+        public readonly int PointsLost;
+
+        public BinCleaned(WasteCategory category, int itemsLost, int pointsLost)
+        {
+            Category = category;
+            ItemsLost = itemsLost;
+            PointsLost = pointsLost;
+        }
+    }
+
     /// Published on the EventBus when the streak message appears (D32).
     public readonly struct StreakReached
     {

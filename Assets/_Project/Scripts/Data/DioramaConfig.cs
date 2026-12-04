@@ -191,6 +191,14 @@ namespace Recreo.Data
         [Tooltip("How fast fans turn (objects named Spin_*: the kitchen's ceiling fan), in turns per second. 0 = still. The background is drawn only a few times a second, so above about 1 the blades look jumpy.")]
         [SerializeField, Range(0f, 3f)] float fanSpeed = 0.5f;
 
+        [Header("Handheld camera (D86: the walkable town and the tutorial's sky island)")]
+        [Tooltip("On: the walking cameras wobble a little, as if held by hand (Cinemachine noise, the Handheld Normal Mild profile). Off, or with Reduce animations on: steady.")]
+        [SerializeField] bool handheldCamera = true;
+        [Tooltip("How much the walking cameras wobble (1 = the profile as made).")]
+        [SerializeField, Range(0f, 3f)] float handheldAmplitude = 0.8f;
+        [Tooltip("How fast they wobble (1 = the profile as made).")]
+        [SerializeField, Range(0f, 3f)] float handheldFrequency = 0.6f;
+
         [Header("Menu camera moves (D69)")]
         [Tooltip("On: going from the main menu to Recycling Guide, Achievements, Leaderboard or Settings (and back) flies the camera through the town instead of fading to black. Off, or with Reduce animations on: the usual fade.")]
         [SerializeField] bool menuCameraMoves = true;
@@ -258,6 +266,9 @@ namespace Recreo.Data
         public float DriftMetres => driftMetres;
         public float DriftSpeed => driftSpeed;
         public float CameraSwayDegrees => cameraSwayDegrees;
+        public bool HandheldCamera => handheldCamera;
+        public float HandheldAmplitude => handheldAmplitude;
+        public float HandheldFrequency => handheldFrequency;
         public float FanSpeed => fanSpeed;
         public bool MenuCameraMoves => menuCameraMoves;
         public float MoveSeconds => Mathf.Clamp(moveSeconds, 0.3f, 3f);

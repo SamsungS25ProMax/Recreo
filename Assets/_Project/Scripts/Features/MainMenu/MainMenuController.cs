@@ -15,11 +15,13 @@ namespace Recreo.MainMenu
         readonly IMenuScreens screens; // D70: the four icon screens are panels of this scene
         readonly JourneyRoute route;   // 28 Nov 2026: Journey goes through the walkable town
         readonly bool hasTown;
+        readonly bool hasSkyIsland;               // D86: the tutorial starts on the sky island when it is there
         readonly ITutorialProgressStore tutorial; // D81: the first Journey runs the tutorial
 
         public MainMenuController(MainMenuView view, ISceneLoader scenes, ILocalizationService text, IMenuScreens screens,
-            JourneyRoute route = null, bool hasTown = false, ITutorialProgressStore tutorial = null)
+            JourneyRoute route = null, bool hasTown = false, ITutorialProgressStore tutorial = null, bool hasSkyIsland = false)
         {
+            this.hasSkyIsland = hasSkyIsland;
             this.tutorial = tutorial;
             this.view = view;
             this.scenes = scenes;
@@ -32,7 +34,10 @@ namespace Recreo.MainMenu
             // A browser tab can't be closed by the game, so the web build has no Quit button.
             view.SetQuitVisible(Application.platform != RuntimePlatform.WebGLPlayer);
             view.ShowModeChoice(false);
+            view.ShowCredits(false);
 
+            view.CreditsClicked += OnCreditsClicked;
+            view.CreditsCloseClicked += OnCreditsCloseClicked;
             view.PlayClicked += OnPlayClicked;
             view.JourneyClicked += OnJourneyClicked;
             view.ChallengeClicked += OnChallengeClicked;
@@ -47,6 +52,17 @@ namespace Recreo.MainMenu
             // Back from a level entered from the town: open the town at once (no flight from the main menu's shot, so
             // the player never sees the main menu in between).
             if (route != null && route.TakeOpenTown() && hasTown) screens.ShowNow(MenuScreen.Town);
+            // D86: How to Play → Play the Tutorial loads this scene to open the sky island at once. Without the island
+            // (dioramas switched off) the practice room opens instead.
+            if (route != null && route.TakeOpenSkyIsland())
+            {
+                if (hasSkyIsland) screens.ShowNow(MenuScreen.SkyIsland);
+                else
+                {
+                    route.EnterTutorial(route.SkyIslandFromHowToPlay);
+                    scenes.Load(SceneNames.Gameplay);
+                }
+            }
         }
 
         // The four icon screens are panels of this scene over the same town: the camera flies there (D69, D70). How
@@ -54,14 +70,25 @@ namespace Recreo.MainMenu
         // Play doesn't start a game directly: it asks which mode first.
         void OnPlayClicked() => view.ShowModeChoice(true);
         void OnModeCloseClicked() => view.ShowModeChoice(false);
+        // D82: the "i" button opens the credits as a pop-up over the main menu (not a menu screen of its own, so the
+        // camera stays where it is). Their text is in the string tables (credits.*), set up by Editor/CreditsTool.cs.
+        void OnCreditsClicked() => view.ShowCredits(true);
+        void OnCreditsCloseClicked() => view.ShowCredits(false);
         // Journey opens the walkable town (28 Nov 2026), where each spot leads into a level. Without the town (dioramas
         // switched off in the Sandbox) it starts Level 1 as before. The very first Journey opens the tutorial (D81).
         void OnJourneyClicked()
         {
             view.ShowModeChoice(false);
-            // D81: the first Journey on this device opens the tutorial (the practice room); its door leads to the town.
+            // D81: the first Journey on this device opens the tutorial; its door leads to the town. Since D86 it starts on
+            // the sky island (a screen of this scene, behind a fade to black), then the practice room.
             if (tutorial != null && !tutorial.Seen && route != null)
             {
+                if (hasSkyIsland)
+                {
+                    route.EnterSkyIsland(false, false);
+                    scenes.FadeThrough(() => screens.ShowNow(MenuScreen.SkyIsland));
+                    return;
+                }
                 route.EnterTutorial(false);
                 scenes.Load(SceneNames.Gameplay);
                 return;
@@ -94,6 +121,8 @@ namespace Recreo.MainMenu
 
         public void Dispose()
         {
+            view.CreditsClicked -= OnCreditsClicked;
+            view.CreditsCloseClicked -= OnCreditsCloseClicked;
             view.PlayClicked -= OnPlayClicked;
             view.JourneyClicked -= OnJourneyClicked;
             view.ChallengeClicked -= OnChallengeClicked;

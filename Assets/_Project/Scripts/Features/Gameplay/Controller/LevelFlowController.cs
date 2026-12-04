@@ -148,6 +148,37 @@ namespace Recreo.Gameplay
 
         void OnCountdownStepped(int index, bool isGo) => EventBus<CountdownTicked>.Publish(new CountdownTicked(isGo));
 
+        // D89: the collection report beside the results card: the verdict on the bins (only where contamination is on) and
+        // the mistakes, each "item → its bin" with the bin's name in the bin's colour (darkened to read on paper).
+        void AddReport(ref ResultsDisplay display, LevelResult result, LevelModel level)
+        {
+            display.ShowReport = true;
+            if (result.ContaminationOn)
+                display.Verdict = result.ContaminatedBins == 0 ? text.Get(TextKeys.ResultsVerdictClean)
+                    // contaminated while empty: nothing went to landfill ("0 (−0 points)" read as a bug)
+                    : result.ItemsLost == 0 ? text.Format(TextKeys.ResultsVerdictNoLoss, result.ContaminatedBins)
+                    : result.ContaminatedBins == 1 ? text.Format(TextKeys.ResultsVerdictOne, result.ItemsLost, result.PointsLost)
+                    : text.Format(TextKeys.ResultsVerdictMany, result.ContaminatedBins, result.ItemsLost, result.PointsLost);
+
+            var rows = results.MistakeRowCount;
+            var mistakes = level.Mistakes;
+            var shown = Math.Min(rows, mistakes.Count);
+            // With more mistakes than rows, the last row says "+N more" instead (MoreMistakes), so one row fewer is used.
+            if (mistakes.Count > rows && rows > 0) shown = rows - 1;
+            display.Mistakes = new string[shown];
+            for (var i = 0; i < shown; i++)
+            {
+                var item = mistakes[i];
+                var bin = bins.FirstOrDefault(b => b.Category == item.Category);
+                var colour = UnityEngine.ColorUtility.ToHtmlStringRGB(UnityEngine.Color.Lerp(bin != null ? bin.Color : UnityEngine.Color.black,
+                    UnityEngine.Color.black, 0.3f));
+                display.Mistakes[i] = text.Format(TextKeys.ResultsMistakeRow, text.Get(TextKeys.ItemName(item)),
+                    $"<color=#{colour}>{text.Get(TextKeys.CategoryName(item.Category))}</color>");
+            }
+            if (mistakes.Count > shown) display.MoreMistakes = text.Format(TextKeys.ResultsMistakesMore, mistakes.Count - shown);
+            display.NoMistakes = text.Get(TextKeys.ResultsNoMistakes);
+        }
+
         void OnLevelFinished(LevelModel level)
         {
             playing = false;
@@ -177,7 +208,7 @@ namespace Recreo.Gameplay
                 if (IsFinalLevel) profile.MarkJourneyFinished();
             }
 
-            results.Show(new ResultsDisplay
+            var display = new ResultsDisplay
             {
                 Title = text.Get(result.EndedEarly ? TextKeys.ResultsLevelEnded
                     : IsFinalLevel ? TextKeys.ResultsAllComplete : TextKeys.ResultsLevelComplete),
@@ -198,7 +229,9 @@ namespace Recreo.Gameplay
                 // can't land on the main menu by mistake (the developer's test, 28 Nov 2026)
                 ShowMenuButton = !IsFinalLevel && !FromTown,
                 ShowRetryButton = true
-            });
+            };
+            AddReport(ref display, result, level);
+            results.Show(display);
         }
 
         void OnNextClicked()

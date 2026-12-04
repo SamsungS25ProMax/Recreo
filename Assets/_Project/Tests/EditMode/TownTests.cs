@@ -114,5 +114,43 @@ namespace Recreo.Tests
             Assert.That(route.ChallengeFromTown, Is.False);
             Assert.That(route.TakeOpenTown(), Is.False);
         }
+
+        // D86: How to Play loads the menu scene, which opens the sky island once; its door then starts the practice
+        // room with the island's lessons already counted, and the room's Skip still goes back to How to Play.
+        [Test]
+        public void SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons()
+        {
+            var route = new JourneyRoute();
+            route.EnterSkyIsland(true, true);
+            Assert.That(route.SkyIslandFromHowToPlay, Is.True);
+            Assert.That(route.InTutorial, Is.False);
+            Assert.That(route.TakeOpenSkyIsland(), Is.True);
+            Assert.That(route.TakeOpenSkyIsland(), Is.False);
+            route.EnterTutorial(route.SkyIslandFromHowToPlay, 2);
+            Assert.That(route.InTutorial, Is.True);
+            Assert.That(route.TutorialFromHowToPlay, Is.True);
+            Assert.That(route.TutorialStepsBefore, Is.EqualTo(2));
+            Assert.That(route.SkyIslandFromHowToPlay, Is.False);
+        }
+
+        // D86: the first Journey opens the island in place (nothing to open after a scene load); a level, Challenge or
+        // Clear forgets the island and its step count.
+        [Test]
+        public void SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater()
+        {
+            var route = new JourneyRoute();
+            route.EnterSkyIsland(false, false);
+            Assert.That(route.SkyIslandFromHowToPlay, Is.False);
+            Assert.That(route.TakeOpenSkyIsland(), Is.False);
+            route.EnterTutorial(false, -3);
+            Assert.That(route.TutorialStepsBefore, Is.EqualTo(0));
+            route.EnterTutorial(false, 2);
+            route.EnterLevel(1);
+            Assert.That(route.TutorialStepsBefore, Is.EqualTo(0));
+            route.EnterSkyIsland(true, true);
+            route.Clear();
+            Assert.That(route.TakeOpenSkyIsland(), Is.False);
+            Assert.That(route.SkyIslandFromHowToPlay, Is.False);
+        }
     }
 }

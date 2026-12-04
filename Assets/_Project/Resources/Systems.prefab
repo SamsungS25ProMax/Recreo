@@ -616,6 +616,7 @@ GameObject:
   - component: {fileID: 6775795217952792658}
   - component: {fileID: 7514835550216618651}
   - component: {fileID: 8095100010480908080}
+  - component: {fileID: 7760386248727679366}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -917,6 +918,8 @@ MonoBehaviour:
   leaderboardPrefsKey: leaderboard.challenge
   nicknamePrefsKey: player.nickname
   journeyFinishedPrefsKey: journey.finished
+  tutorialSeenPrefsKey: tutorial.seen
+  tutorialFinishedPrefsKey: tutorial.finished
 --- !u!114 &8095100010480908080
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -930,6 +933,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Recreo.Core::Recreo.Core.MotionSettingsService
   prefsKey: settings.reduceMotion
+--- !u!114 &7760386248727679366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7037676951238599866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a16ce0e8ab88544cb51064fd3874810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Recreo::Recreo.Cursors.CursorService
+  config: {fileID: 11400000, guid: 88b1f7cce15b60b4f854ac2967f27613, type: 2}
 --- !u!1 &7566152371482049728
 GameObject:
   m_ObjectHideFlags: 0

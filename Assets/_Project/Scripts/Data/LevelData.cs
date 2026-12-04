@@ -33,6 +33,8 @@ namespace Recreo.Data
         [SerializeField, Range(1f, 15f)] float skillTokenSeconds = 5f;
         [Tooltip("D64: how many items fill a bin in this level, so it must be emptied (hold it, then a skill check). 0 = bins never fill (Level 1).")]
         [SerializeField, Range(0, 20)] int binCapacity;
+        [Tooltip("D89: how many wrong sorts dropped on one bin make it contaminated (each one before that makes it a step dirtier). A contaminated bin refuses drops until it is cleaned (hold it, then a skill check), and cleaning loses the points of the items sorted into it since it was last emptied. 0 = off (Level 1).")]
+        [SerializeField, Range(0, 10)] int contaminateAfter;
 
         [Header("Real-life setting (M4)")]
         [Tooltip("String table key of the setting's name, shown under the level number.")]
@@ -58,6 +60,7 @@ namespace Recreo.Data
         public float SkillTokenTo => skillTokenTo;
         public float SkillTokenSeconds => skillTokenSeconds;
         public int BinCapacity => binCapacity;
+        public int ContaminateAfter => contaminateAfter;
         public string SettingKey => settingKey;
         public Sprite Background => background;
         public string FactKey => factKey;

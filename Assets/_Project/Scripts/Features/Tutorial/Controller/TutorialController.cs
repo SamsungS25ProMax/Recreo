@@ -53,6 +53,7 @@ namespace Recreo.Tutorial
         bool leaving;
         bool slowMotion;
         float nextLessonIn = -1f;
+        readonly int stepsBefore; // D86: the sky island's lessons, already played ("3 / 16" goes on from them)
 
         public TutorialController(TutorialConfig config, ScoringConfig scoringConfig, ScoreModel score, HudView hud,
             SceneryView scenery, CountdownView countdown, IReadOnlyList<BinView> bins, BinRowMotion binRow,
@@ -80,6 +81,7 @@ namespace Recreo.Tutorial
             this.route = route;
             this.store = store;
             scoring = new TutorialScoring(scoringConfig, score);
+            stepsBefore = route != null ? route.TutorialStepsBefore : 0;
 
             var steps = new List<TutorialStep>();
             foreach (var lesson in config.Lessons) steps.Add(TutorialStep.From(lesson));
@@ -95,6 +97,8 @@ namespace Recreo.Tutorial
             view.DoorClicked += OnDoorClicked;
             EventBus<FreezeUsed>.Subscribe(OnFreezeUsed);
             EventBus<BinEmptied>.Subscribe(OnBinEmptied);
+            EventBus<BinContaminated>.Subscribe(OnBinContaminated);
+            binFill.Cleaned += OnBinCleaned;
         }
 
         TutorialLesson Lesson => sequence.IsFinished ? null : config.Lessons[sequence.Index];
@@ -203,7 +207,8 @@ namespace Recreo.Tutorial
             if (arriving.Count > 0) binRow.Arrive(bins, arriving, config.BinArriveSeconds);
 
             view.ShowLesson(text.Get(lesson.TitleKey), text.Get(lesson.BodyKey),
-                text.Format(TextKeys.TutorialStep, sequence.Index + 1, sequence.Count), lesson.Goal == TutorialGoal.Continue);
+                text.Format(TextKeys.TutorialStep, stepsBefore + sequence.Index + 1, stepsBefore + sequence.Count),
+                lesson.Goal == TutorialGoal.Continue);
 
             if (lesson.ChargeFreeze)
             {
@@ -211,6 +216,8 @@ namespace Recreo.Tutorial
                 freeze.Grant();
             }
             if (lesson.FillsBin) binFill.FillUp(lesson.FillBin, config.FullBinCapacity);
+            // D89: the dirty-bin lessons: the bin one wrong sort from contaminated, or contaminated.
+            if (lesson.SoilSteps > 0) binFill.Soil(lesson.SoilBin, lesson.SoilSteps, config.ContaminateAfter);
             if (lesson.OfferToken) skill.Offer(config.TokenSeconds);
             if (lesson.OpensDoor) OpenDoor();
 
@@ -232,7 +239,8 @@ namespace Recreo.Tutorial
         }
 
         static bool NeedsItems(TutorialGoal goal) => goal is TutorialGoal.SortCorrect or TutorialGoal.WrongDrop
-            or TutorialGoal.Missed or TutorialGoal.Rescued or TutorialGoal.FreezeUsed or TutorialGoal.BinEmptied;
+            or TutorialGoal.Missed or TutorialGoal.Rescued or TutorialGoal.FreezeUsed or TutorialGoal.BinEmptied
+            or TutorialGoal.BinContaminated or TutorialGoal.BinCleaned;
 
         void OnSpawned(FieldItem item)
         {
@@ -314,6 +322,12 @@ namespace Recreo.Tutorial
                 presenter.ReturnHome(item);
                 return;
             }
+            // A contaminated bin takes nothing until it is cleaned (D89); the drop isn't judged.
+            if (binFill.IsContaminated(bin.Category))
+            {
+                presenter.Refuse(item, bin, text.Get(TextKeys.FeedbackBinContaminated));
+                return;
+            }
             // A full bin takes nothing until it is emptied (D64); the drop isn't judged.
             if (binFill.IsFull(bin.Category))
             {
@@ -328,7 +342,7 @@ namespace Recreo.Tutorial
             if (result.Correct)
             {
                 field.Remove(item);
-                binFill.Add(bin.Category);
+                binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
                 presenter.Accept(item, bin, Points(result), result.MysteryBonus || result.Multiplier > 1f
                     ? BinFeedback.Bonus : BinFeedback.Correct);
                 freeze.Record(result.Attempt == 1 && !item.Rescued);
@@ -342,6 +356,8 @@ namespace Recreo.Tutorial
             freeze.Record(false);
             // The guide explains the right bin on the first mistake here (in a level, once only it is left).
             presenter.Reject(item, bin, text.Get(TextKeys.FeedbackIncorrect), GuideMessage.Build(item.Data, text));
+            // D89: only a soiled bin (the dirty-bin lesson) gets dirtier here; the others have no limit.
+            binFill.AddWrong(bin.Category);
             Report(TutorialGoal.WrongDrop);
         }
 
@@ -411,6 +427,15 @@ namespace Recreo.Tutorial
 
         void OnFreezeUsed(FreezeUsed evt) => Report(TutorialGoal.FreezeUsed);
         void OnBinEmptied(BinEmptied evt) => Report(TutorialGoal.BinEmptied);
+        void OnBinContaminated(BinContaminated evt) => Report(TutorialGoal.BinContaminated);
+
+        // D89: cleaned: the batch's points come off the practice score (the bin shows "−N"), as in a level.
+        void OnBinCleaned(WasteCategory category, BatchLoss loss)
+        {
+            if (!running || leaving) return;
+            scoring.Forfeit(loss.Points);
+            Report(TutorialGoal.BinCleaned);
+        }
         void OnNextClicked() => Report(TutorialGoal.Continue);
 
         // ---------------------------------------------------------------- lesson progress
@@ -544,6 +569,8 @@ namespace Recreo.Tutorial
             view.DoorClicked -= OnDoorClicked;
             EventBus<FreezeUsed>.Unsubscribe(OnFreezeUsed);
             EventBus<BinEmptied>.Unsubscribe(OnBinEmptied);
+            EventBus<BinContaminated>.Unsubscribe(OnBinContaminated);
+            binFill.Cleaned -= OnBinCleaned;
             if (field != null) field.Spawned -= OnSpawned;
         }
     }

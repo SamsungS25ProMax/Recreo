@@ -17,7 +17,7 @@ namespace Recreo.EditorTools
 {
     /// Builds the walkable town (28 Nov 2026) into the open MainMenu scene as saved objects, so it can be seen and edited
     /// in Edit Mode: under the menu town's rig (Dioramas/Diorama_Menu/Town) the player, the four spots (litter pile,
-    /// signpost, stand point, tap area), the walking area (NavMeshSurface, baked and saved), the tap floor and the
+    /// signpost, stand point, tap areas), the walking area (NavMeshSurface, baked and saved), the tap floor and the
     /// town's camera shot; under MenuScreens a Screen_Town with its canvas (Back, hint, star total, spot card) and
     /// installer. Running it again rebuilds those objects. Recreo → Tools → Town → Build town in MainMenu (open scene).
     public static class TownTool
@@ -158,7 +158,7 @@ namespace Recreo.EditorTools
         }
 
         // ------------------------------------------------------------------ the 3D parts
-        static GameObject BuildPlayer(Transform parent, Vector3 at, GameObject model, Material solid, TownConfig config, int layer)
+        internal static GameObject BuildPlayer(Transform parent, Vector3 at, GameObject model, Material solid, TownConfig config, int layer)
         {
             var go = New("Player", parent, at, layer);
             var agent = go.AddComponent<NavMeshAgent>();
@@ -221,11 +221,6 @@ namespace Recreo.EditorTools
                 new Vector2(0.6f, 0.8f), 7f, new Color32(0x2f, 0x9a, 0x57, 0xff), layer);
             marker.text = "!";
             var stand = New("StandPoint", root.transform, new Vector3(0f, 0f, 2f), layer);
-            var tap = root.AddComponent<BoxCollider>();
-            tap.isTrigger = true;
-            // the tap area covers the pile and the signpost (0.4 and 3.6 m wide with the sign at its usual x 1.5)
-            tap.center = new Vector3(signAt.x * 0.27f, 0.9f, -0.3f);
-            tap.size = new Vector3(3.6f + Mathf.Max(0f, Mathf.Abs(signAt.x) - 1.5f), 1.9f, 3.4f);
 
             var view = root.AddComponent<TownSpotView>();
             var so = new SerializedObject(view);
@@ -233,10 +228,12 @@ namespace Recreo.EditorTools
             so.FindProperty("nameKey").stringValue = d.key;
             so.ApplyModifiedPropertiesWithoutUndo();
             Set(view, "standPoint", stand.transform);
-            Set(view, "tapArea", tap);
             Set(view, "mess", mess);
             Set(view, "signLabel", label);
             Set(view, "marker", marker.gameObject);
+            // the tap areas round the pile, the sign's board and pole, and the "!" (Iteration 65: one tall box caught
+            // taps on the paving behind the pile)
+            TownTapAreaTool.Fit(view);
             return view;
         }
 
@@ -566,7 +563,7 @@ namespace Recreo.EditorTools
         }
 
         /// A URP Unlit, transparent, two-sided material in Art/Materials/Town (created once, then updated).
-        static Material UnlitMaterial(string name, Texture2D texture, Color color)
+        internal static Material UnlitMaterial(string name, Texture2D texture, Color color)
         {
             Directory.CreateDirectory(TownMatDir);
             var path = TownMatDir + name + ".mat";
@@ -927,14 +924,14 @@ namespace Recreo.EditorTools
             EditorUtility.SetDirty(surface);
         }
 
-        static Camera GetRigCamera(GameObject rig)
+        internal static Camera GetRigCamera(GameObject rig)
         {
             var so = new SerializedObject(rig.GetComponent<Recreo.Gameplay.DioramaRig>());
             return so.FindProperty("dioramaCamera").objectReferenceValue as Camera;
         }
 
         // ------------------------------------------------------------------ helpers
-        static GameObject New(string name, Transform parent, Vector3 localPos, int layer)
+        internal static GameObject New(string name, Transform parent, Vector3 localPos, int layer)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -943,12 +940,12 @@ namespace Recreo.EditorTools
             return go;
         }
 
-        static void SetLayer(GameObject go, int layer)
+        internal static void SetLayer(GameObject go, int layer)
         {
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
         }
 
-        static void Set(Object target, string field, Object value)
+        internal static void Set(Object target, string field, Object value)
         {
             var so = new SerializedObject(target);
             var p = so.FindProperty(field);
@@ -957,7 +954,7 @@ namespace Recreo.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void SetArray(Object target, string field, Object[] values)
+        internal static void SetArray(Object target, string field, Object[] values)
         {
             var so = new SerializedObject(target);
             var p = so.FindProperty(field);

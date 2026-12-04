@@ -33,11 +33,13 @@ namespace Recreo.HowToPlay
         void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
 
         // D81: the tutorial again, whenever the player wants (its Skip comes back here; its door leads to the town).
+        // D86: it starts on the sky island, a screen of the menu scene (the menu opens it at once); without the island
+        // (dioramas off) the menu sends it straight on to the practice room.
         void OnTutorialClicked()
         {
             if (route == null) return;
-            route.EnterTutorial(true);
-            scenes.Load(SceneNames.Gameplay);
+            route.EnterSkyIsland(true, true);
+            scenes.Load(SceneNames.MainMenu);
         }
 
         public void Dispose()

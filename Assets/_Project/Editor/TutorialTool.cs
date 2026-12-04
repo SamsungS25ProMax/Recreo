@@ -39,6 +39,19 @@ namespace Recreo.EditorTools
         [MenuItem("Recreo/Tools/Tutorial/Build tutorial (Gameplay, open scene)")]
         static void BuildMenu() => Debug.Log("Tutorial: " + Build());
 
+        /// The lesson assets, the config's list and the tutorial's text only (no scene change): for a lesson added or
+        /// edited in Lessons() (D89, 3 Dec 2026).
+        [MenuItem("Recreo/Tools/Tutorial/Rebuild lessons and text only")]
+        static void LessonsMenu() => Debug.Log("Tutorial lessons: " + BuildLessons());
+
+        public static string BuildLessons()
+        {
+            var report = new List<string>();
+            BuildData(report);
+            report.Add(UiKitTool.SetStrings(Strings()) ?? "strings set");
+            return string.Join("; ", report);
+        }
+
         public static string Build()
         {
             var scene = EditorSceneManager.GetActiveScene();
@@ -140,16 +153,19 @@ namespace Recreo.EditorTools
             public readonly int Count, Tries;
             public readonly bool Clear, Retry, Mystery, Token, Freeze, Fill, Door, Slow;
             public readonly TutorialPointer Pointer;
-            public readonly WasteCategory PointBin, FillBin;
+            public readonly WasteCategory PointBin, FillBin, SoilBin;
+            public readonly int Soil;
 
             public LessonRow(string file, string id, TutorialMechanic mechanic, WasteCategory[] addBins, string[] items,
                 float seconds, TutorialGoal goal, TutorialPointer pointer, WasteCategory pointBin = default, int count = 1,
                 bool clear = false, int tries = 3, bool retry = false, bool mystery = false, bool token = false,
-                bool freeze = false, bool fill = false, WasteCategory fillBin = default, bool door = false, bool slow = false)
+                bool freeze = false, bool fill = false, WasteCategory fillBin = default, bool door = false, bool slow = false,
+                int soil = 0, WasteCategory soilBin = default)
             {
                 File = file; Id = id; Mechanic = mechanic; AddBins = addBins; Items = items; Seconds = seconds; Goal = goal;
                 Pointer = pointer; PointBin = pointBin; Count = count; Clear = clear; Tries = tries; Retry = retry;
                 Mystery = mystery; Token = token; Freeze = freeze; Fill = fill; FillBin = fillBin; Door = door; Slow = slow;
+                Soil = soil; SoilBin = soilBin;
             }
         }
 
@@ -181,38 +197,50 @@ namespace Recreo.EditorTools
             new LessonRow("11_FullBin", "fullBin", TutorialMechanic.FullBin, None, new[] { "envelope" }, 0f,
                 TutorialGoal.BinEmptied, TutorialPointer.Bin, WasteCategory.Paper, clear: true, tries: 0, fill: true,
                 fillBin: WasteCategory.Paper),
-            new LessonRow("12_Finish", "finish", TutorialMechanic.Finish, None, new string[0], 0f,
+            // D89 (3 Dec 2026): contamination in two lessons. Soil counts out of TutorialConfig → Contaminate After (3):
+            // 2 = one wrong sort from contaminated; 3 = contaminated (so lesson 13 never waits on a bin that is clean).
+            new LessonRow("12_DirtyBin", "dirtyBin", TutorialMechanic.Contamination, None, new[] { "drink_can" }, 0f,
+                TutorialGoal.BinContaminated, TutorialPointer.DragItemToBin, WasteCategory.Paper, retry: true, soil: 2,
+                soilBin: WasteCategory.Paper),
+            new LessonRow("13_CleanBin", "cleanBin", TutorialMechanic.Contamination, None, new string[0], 0f,
+                TutorialGoal.BinCleaned, TutorialPointer.Bin, WasteCategory.Paper, clear: true, tries: 0, soil: 3,
+                soilBin: WasteCategory.Paper),
+            new LessonRow("14_Finish", "finish", TutorialMechanic.Finish, None, new string[0], 0f,
                 TutorialGoal.Door, TutorialPointer.Door, door: true, tries: 0),
         };
+
+        /// D86 (3 Dec 2026): the sky island's lessons, played before the practice room's (TutorialConfig → Sky Island
+        /// Lessons): walk by tapping the ground (twice), then the tower door's card. Files I1_, I2_ in the same folder.
+        static LessonRow[] IslandLessons() => new[]
+        {
+            new LessonRow("I1_Walk", "islandWalk", TutorialMechanic.Walk, None, new string[0], 0f,
+                TutorialGoal.Walked, TutorialPointer.Floor, count: 2, tries: 0),
+            new LessonRow("I2_Door", "islandDoor", TutorialMechanic.SpotCard, None, new string[0], 0f,
+                TutorialGoal.Door, TutorialPointer.Door, tries: 0),
+        };
+
+        // Lessons renamed when lessons were added before them (D89: the door lesson 12 → 14). Moved, so the asset keeps its
+        // GUID and nothing that points at it breaks.
+        static readonly (string from, string to)[] Renamed = { ("12_Finish", "14_Finish") };
 
         static TutorialConfig BuildData(List<string> report)
         {
             EnsureFolder(DataFolder);
             EnsureFolder(LessonFolder);
-            var lessons = new List<TutorialLesson>();
-            var missing = new List<string>();
-            foreach (var row in Lessons())
+            foreach (var (from, to) in Renamed)
             {
-                var path = $"{LessonFolder}/Lesson_{row.File}.asset";
-                var lesson = AssetDatabase.LoadAssetAtPath<TutorialLesson>(path);
-                if (lesson == null)
+                var fromPath = $"{LessonFolder}/Lesson_{from}.asset";
+                var toPath = $"{LessonFolder}/Lesson_{to}.asset";
+                if (AssetDatabase.LoadAssetAtPath<TutorialLesson>(fromPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<TutorialLesson>(toPath) == null)
                 {
-                    lesson = ScriptableObject.CreateInstance<TutorialLesson>();
-                    AssetDatabase.CreateAsset(lesson, path);
+                    var error = AssetDatabase.MoveAsset(fromPath, toPath);
+                    report.Add(string.IsNullOrEmpty(error) ? $"renamed {from} → {to}" : error);
                 }
-                var items = new List<WasteItemData>();
-                foreach (var id in row.Items)
-                {
-                    var item = AssetDatabase.LoadAssetAtPath<WasteItemData>($"{ItemFolder}Item_{id}.asset");
-                    if (item != null) items.Add(item); else missing.Add(id);
-                }
-                var key = "tutorial." + row.Id;
-                lesson.EditorSet(row.Mechanic, key + ".title", key + ".body", row.Retry ? key + ".retry" : "",
-                    row.AddBins.ToList(), items, row.Seconds, row.Goal, row.Count, row.Clear, row.Tries, row.Pointer,
-                    row.PointBin, row.Mystery, row.Token, row.Freeze, row.Fill, row.FillBin, row.Door, row.Slow);
-                EditorUtility.SetDirty(lesson);
-                lessons.Add(lesson);
             }
+            var missing = new List<string>();
+            var lessons = Lessons().Select(row => LessonAsset(row, missing)).ToList();
+            var islandLessons = IslandLessons().Select(row => LessonAsset(row, missing)).ToList();
             var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(ConfigPath);
             if (config == null)
             {
@@ -220,11 +248,45 @@ namespace Recreo.EditorTools
                 AssetDatabase.CreateAsset(config, ConfigPath);
             }
             config.EditorSetLessons(lessons);
+            config.EditorSetSkyIslandLessons(islandLessons);
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
-            report.Add($"{lessons.Count} lessons" + (missing.Count > 0 ? " (missing items: " + string.Join(", ", missing) + ")" : ""));
+            report.Add($"{lessons.Count} lessons, {islandLessons.Count} on the sky island" +
+                       (missing.Count > 0 ? " (missing items: " + string.Join(", ", missing) + ")" : ""));
             return config;
         }
+
+        // One lesson asset from its row (made when missing, filled every run).
+        static TutorialLesson LessonAsset(LessonRow row, List<string> missing)
+        {
+            var path = $"{LessonFolder}/Lesson_{row.File}.asset";
+            var lesson = AssetDatabase.LoadAssetAtPath<TutorialLesson>(path);
+            if (lesson == null)
+            {
+                lesson = ScriptableObject.CreateInstance<TutorialLesson>();
+                AssetDatabase.CreateAsset(lesson, path);
+            }
+            var items = new List<WasteItemData>();
+            foreach (var id in row.Items)
+            {
+                var item = AssetDatabase.LoadAssetAtPath<WasteItemData>($"{ItemFolder}Item_{id}.asset");
+                if (item != null) items.Add(item); else missing.Add(id);
+            }
+            var key = "tutorial." + row.Id;
+            lesson.EditorSet(row.Mechanic, key + ".title", key + ".body", row.Retry ? key + ".retry" : "",
+                row.AddBins.ToList(), items, row.Seconds, row.Goal, row.Count, row.Clear, row.Tries, row.Pointer,
+                row.PointBin, row.Mystery, row.Token, row.Freeze, row.Fill, row.FillBin, row.Door, row.Slow, row.Soil,
+                row.SoilBin);
+            EditorUtility.SetDirty(lesson);
+            return lesson;
+        }
+
+        /// How to Play's numbered steps (D89 added 5, contamination; D86 added 6, walking and a place's card on a Journey).
+        /// ContaminationTool sets the same text.
+        internal const string HowToStepsMs =
+            "1. Item sisa muncul di merata tempat dan hilang jika dibiarkan.\n2. Seret setiap item ke tong yang betul.\n3. Halakan tetikus atau ketik item untuk melihat namanya.\n4. Betul pada cubaan pertama = mata paling tinggi. Selesai cepat untuk bonus masa!\n5. Barang yang salah mengotorkan tong. Terlalu banyak, tong tercemar: tahan untuk bersihkan, tetapi matanya hilang.\n6. Dalam Perjalanan, ketik tanah untuk berjalan. Ketik sesuatu tempat untuk membuka kadnya, kemudian tekan butangnya.";
+        internal const string HowToStepsEn =
+            "1. Waste items pop up around the screen and vanish if left too long.\n2. Drag each one into the right bin.\n3. Point at or tap an item to see its name.\n4. Right on the first try scores the most. Finish fast for a time bonus!\n5. Wrong items make a bin dirty. Too many and it's contaminated: hold it to clean it, but its points are lost.\n6. On a Journey, tap the ground to walk. Tap a place to open its card, then press its button.";
 
         /// Every tutorial string, Malay (drafts for the developer to review) and English.
         static Dictionary<string, (string ms, string en)> Strings() => new()
@@ -236,6 +298,20 @@ namespace Recreo.EditorTools
             { TextKeys.TutorialSkip, ("Langkau", "Skip") },
             { TextKeys.TutorialDoor, ("Ke Bandar", "To Town") },
             { TextKeys.HowToTutorial, ("Main Tutorial", "Play the Tutorial") },
+
+            // D86: the sky island (Malay drafts for the developer to review)
+            { "tutorial.islandWalk.title", ("Berjalan", "Walk around") },
+            { "tutorial.islandWalk.body", ("Ketik tanah untuk berjalan ke situ. Cuba dua kali.",
+                "Tap the ground to walk there. Try it twice.") },
+            { "tutorial.islandDoor.title", ("Masuk ke menara", "Into the tower") },
+            { "tutorial.islandDoor.body", ("Pintu menara itu membawa ke bilik latihan. Ketik pintunya (atau ikut laluan hijau), kemudian tekan Masuk pada kadnya.",
+                "The tower's door leads to the practice room. Tap the door (or follow the green path), then press Go inside on its card.") },
+            { TextKeys.IslandCardTitle, ("Menara Latihan", "Practice Tower") },
+            { TextKeys.IslandCardBody, ("Di dalam ada bilik latihan: belajar mengasingkan sampah ke empat tong, satu langkah demi satu.",
+                "Inside is the practice room: learn to sort rubbish into the four bins, one step at a time.") },
+            { TextKeys.IslandSign, ("Menara Latihan", "Practice Tower") },
+            { TextKeys.IslandCardEnter, ("Masuk", "Go inside") },
+            { "howto.steps", (HowToStepsMs, HowToStepsEn) },
             { "achievement.tutorial_done.name", ("Sedia Mengasing", "Ready to Sort") },
             { "achievement.tutorial_done.desc", ("Tamatkan tutorial dan keluar melalui pintu ke bandar.",
                 "Finish the tutorial and walk through the door to the town.") },
@@ -279,6 +355,14 @@ namespace Recreo.EditorTools
             { "tutorial.fullBin.title", ("Tong penuh", "A full bin") },
             { "tutorial.fullBin.body", ("Tong boleh penuh, dan tong yang penuh tidak menerima apa-apa lagi. Tekan dan tahan tong Kertas untuk mengosongkannya, lulus satu pusingan ujian, kemudian masukkan sampul surat.",
                 "Bins fill up, and a full bin takes nothing more. Press and hold the Paper bin to empty it, pass one skill check round, then put the envelope in.") },
+            { "tutorial.dirtyBin.title", ("Tong kotor", "A dirty bin") },
+            { "tutorial.dirtyBin.body", ("Setiap barang yang salah menjadikan tong lebih kotor. Tong Kertas ini sudah kotor: satu lagi barang salah dan ia tercemar. Cuba letak tin minuman ke dalam tong Kertas.",
+                "Every wrong item makes a bin dirtier. This Paper bin is already dirty: one more wrong item and it's contaminated. Try dropping the drink can in the Paper bin.") },
+            { "tutorial.dirtyBin.retry", ("Kali ini, letak tin itu ke tong Kertas dahulu, dengan sengaja.",
+                "This time, drop the can in the Paper bin first, on purpose.") },
+            { "tutorial.cleanBin.title", ("Tong tercemar", "A contaminated bin") },
+            { "tutorial.cleanBin.body", ("Tong yang tercemar tidak menerima apa-apa. Tekan dan tahan tong Kertas, lulus satu pusingan ujian untuk membersihkannya. Isinya dihantar ke tapak pelupusan, jadi matanya hilang. Kemudian masukkan tin ke tong Plastik & Logam.",
+                "A contaminated bin takes nothing. Press and hold the Paper bin and pass one skill check round to clean it. What was in it goes to landfill, so you lose its points. Then put the can in the Plastic & Metal bin.") },
             { "tutorial.finish.title", ("Anda sudah bersedia!", "You're ready!") },
             { "tutorial.finish.body", ("Itu sahaja! Anda sudah tahu semua yang perlu. Keluar melalui pintu ke bandar: setiap tempat di sana ialah satu tahap.",
                 "That's everything! You know all you need. Walk through the door to the town: each spot there is a level.") },

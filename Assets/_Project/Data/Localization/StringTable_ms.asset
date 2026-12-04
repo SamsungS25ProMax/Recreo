@@ -40,7 +40,14 @@ MonoBehaviour:
       item untuk melihat namanya.
 
       4. Betul pada cubaan pertama = mata paling
-      tinggi. Selesai cepat untuk bonus masa!'
+      tinggi. Selesai cepat untuk bonus masa!
+
+      5. Barang yang salah mengotorkan
+      tong. Terlalu banyak, tong tercemar: tahan untuk bersihkan, tetapi matanya
+      hilang.
+
+      6. Dalam Perjalanan, ketik tanah untuk berjalan. Ketik sesuatu
+      tempat untuk membuka kadnya, kemudian tekan butangnya.'
   - key: howto.tryDragging
     value: Cuba seret saya!
   - key: hud.score
@@ -745,3 +752,137 @@ MonoBehaviour:
   - key: tutorial.finish.body
     value: 'Itu sahaja! Anda sudah tahu semua yang perlu. Keluar melalui pintu ke
       bandar: setiap tempat di sana ialah satu tahap.'
+  - key: menu.credits
+    value: Kredit
+  - key: credits.title
+    value: Kredit
+  - key: credits.intro
+    value: 'Recreo: permainan mengasing sisa untuk orang dewasa di Malaysia.'
+  - key: credits.team.heading
+    value: Dibangunkan oleh
+  - key: credits.team.body
+    value: 'Pembangun: [nama pembangun]
+
+      Penyelia: [nama penyelia]
+
+      Projek
+      Tahun Akhir, [program dan fakulti], Universiti Teknologi MARA (UiTM)'
+  - key: credits.models.heading
+    value: Model 3D
+  - key: credits.models.body
+    value: "\u201CFree Low Poly Forest\u201D (skfb.ly/oq6IA) oleh purepoly, berlesen
+      CC BY 4.0, diubah suai: pokok dan rumput di pekan.\n\u201COld red bicycle\u201D
+      (sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489)
+      oleh patrakeevasveta, berlesen CC BY 4.0, diubah suai: basikal di pekan.\n\u201CPainted
+      Wooden Cabinet\u201D dan \u201CPainted Wooden Shelves\u201D oleh Kirill Sannikov
+      (polyhaven.com), CC0: Bilik Latihan.\n\u201CIsland Tree 02\u201D, \u201CCelandine
+      01\u201D, \u201CDandelion 01\u201D dan \u201CFern 02\u201D oleh Rob Tuytel
+      dan Rico Cilliers, \u201CFlower Gazania\u201D oleh James Ray Cock dan Jenelle
+      van Heerden, \u201CPeriwinkle Plant\u201D oleh Amal Kumar, \u201CWooden Lantern
+      01\u201D oleh James Ray Cock dan \u201CRock Moss Set 01\u201D oleh Kless Gyzen
+      (polyhaven.com), CC0, diringankan untuk permainan: pokok, bunga, paku-pakis,
+      tanglung dan batu di pulau langit.\nTekstur batu, rumput, bumbung, kayu dan
+      denai oleh Rob Tuytel, Charlotte Baglioni dan Amal Kumar (polyhaven.com), CC0:
+      pulau langit.\nCC BY 4.0: creativecommons.org/licenses/by/4.0\nModel 3D lain,
+      pekan, pulau langit dan bilik-bilik dibuat untuk Recreo dalam Blender."
+  - key: credits.fonts.heading
+    value: Fon
+  - key: credits.fonts.body
+    value: 'Archivo dan Saira Stencil One oleh Omnibus-Type, SIL Open Font License
+      1.1.
+
+      Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).'
+  - key: credits.sound.heading
+    value: Bunyi dan muzik
+  - key: credits.sound.body
+    value: "Kesan bunyi: Kenney (kenney.nl), pek Interface Sounds, Digital Audio
+      dan Music Jingles, CC0.\nMuzik: MintoDog (opengameart.org), \u201CCozy Puzzle
+      Title\u201D, \u201CCozy Puzzle In-Game 2\u201D dan \u201CSci-fi Puzzle In-Game
+      1\u201D, CC0."
+  - key: credits.code.heading
+    value: Perisian dan kod
+  - key: credits.code.body
+    value: 'Unity 6.3, Universal Render Pipeline, Cinemachine, AI Navigation, Input
+      System, TextMeshPro dan Unity Toon Shader (Unity Companion License) oleh Unity
+      Technologies.
+
+      PrimeTween oleh Kyrylo Kuzyk.
+
+      UIEffect, ParticleEffectForUGUI
+      dan SoftMaskForUGUI oleh mob-sakai, Lesen MIT.
+
+      URP Toon Shader oleh
+      Vladislav Kantaev (Delt06), Lesen MIT.
+
+      URP Toon Lit Shader Example oleh
+      ColinLeung-NiloCat, Lesen MIT.'
+  - key: credits.tools.heading
+    value: Alat
+  - key: credits.tools.body
+    value: Blender (Blender Foundation) dan Figma.
+  - key: credits.thanks
+    value: Terima kasih kerana bermain!
+  - key: bin.contaminatedTag
+    value: 'Tercemar!
+
+      Tahan untuk bersihkan'
+  - key: bin.cleanTitle
+    value: Bersihkan tong!
+  - key: bin.cleaned
+    value: Tong dibersihkan. Isinya ke tapak pelupusan.
+  - key: bin.stillContaminated
+    value: Masih tercemar. Tahan sekali lagi
+  - key: feedback.binContaminated
+    value: Tercemar!
+  - key: feedback.batchLost
+    value: "\u2212{0}"
+  - key: results.reportTitle
+    value: Laporan Kutipan
+  - key: results.verdictClean
+    value: 'Semua tong bersih: kitar semula anda sampai ke pusat kitar semula.'
+  - key: results.verdictOne
+    value: "1 tong tercemar. Barang ke tapak pelupusan: {0} (\u2212{1} mata)."
+  - key: results.verdictMany
+    value: "{0} tong tercemar. Barang ke tapak pelupusan: {1} (\u2212{2} mata)."
+  - key: results.mistakesTitle
+    value: Kesilapan anda
+  - key: results.mistakeRow
+    value: "{0} \u2192 {1}"
+  - key: results.mistakesMore
+    value: +{0} lagi
+  - key: results.noMistakes
+    value: Tiada kesilapan. Syabas!
+  - key: tutorial.dirtyBin.title
+    value: Tong kotor
+  - key: tutorial.dirtyBin.body
+    value: 'Setiap barang yang salah menjadikan tong lebih kotor. Tong Kertas ini
+      sudah kotor: satu lagi barang salah dan ia tercemar. Cuba letak tin minuman
+      ke dalam tong Kertas.'
+  - key: tutorial.dirtyBin.retry
+    value: Kali ini, letak tin itu ke tong Kertas dahulu, dengan sengaja.
+  - key: tutorial.cleanBin.title
+    value: Tong tercemar
+  - key: tutorial.cleanBin.body
+    value: Tong yang tercemar tidak menerima apa-apa. Tekan dan tahan tong Kertas,
+      lulus satu pusingan ujian untuk membersihkannya. Isinya dihantar ke tapak pelupusan,
+      jadi matanya hilang. Kemudian masukkan tin ke tong Plastik & Logam.
+  - key: results.verdictNoLoss
+    value: 'Tong tercemar: {0}. Tong itu kosong, jadi tiada mata hilang.'
+  - key: tutorial.islandWalk.title
+    value: Berjalan
+  - key: tutorial.islandWalk.body
+    value: Ketik tanah untuk berjalan ke situ. Cuba dua kali.
+  - key: tutorial.islandDoor.title
+    value: Masuk ke menara
+  - key: tutorial.islandDoor.body
+    value: Pintu menara itu membawa ke bilik latihan. Ketik pintunya (atau ikut laluan
+      hijau), kemudian tekan Masuk pada kadnya.
+  - key: tutorial.island.cardTitle
+    value: Menara Latihan
+  - key: tutorial.island.cardBody
+    value: 'Di dalam ada bilik latihan: belajar mengasingkan sampah ke empat tong,
+      satu langkah demi satu.'
+  - key: tutorial.island.sign
+    value: Menara Latihan
+  - key: tutorial.island.cardEnter
+    value: Masuk

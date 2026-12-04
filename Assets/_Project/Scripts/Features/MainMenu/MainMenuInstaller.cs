@@ -31,9 +31,11 @@ namespace Recreo.MainMenu
 
             Services.TryGet<JourneyRoute>(out var route);
             var hasTown = screens.Has(MenuScreen.Town) && (dioramas == null || dioramas.Dioramas);
+            // D86: the tutorial's sky island, a 3D screen like the town (so it needs the dioramas switched on too)
+            var hasSkyIsland = screens.Has(MenuScreen.SkyIsland) && (dioramas == null || dioramas.Dioramas);
             Services.TryGet<ITutorialProgressStore>(out var tutorial);
             controller = new MainMenuController(view, Services.Get<ISceneLoader>(), Services.Get<ILocalizationService>(), screens,
-                route, hasTown, tutorial);
+                route, hasTown, tutorial, hasSkyIsland);
             ShowBins();
         }
 

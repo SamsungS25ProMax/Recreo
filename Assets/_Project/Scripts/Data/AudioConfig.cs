@@ -22,6 +22,12 @@ namespace Recreo.Data
         [Tooltip("The pointer moves onto a button. Leave empty for silence.")]
         [SerializeField] AudioClip hover;
 
+        [Header("Walkable town")]
+        [Tooltip("D84: a tap in the walkable town sends the player walking (with the click ripple). Leave empty for silence.")]
+        [SerializeField] AudioClip townTap;
+        [Tooltip("D84: the town tap's loudness, as a share of the sound-effects volume (it plays on every tap, so it is quieter than a button click).")]
+        [Range(0f, 1f)] [SerializeField] float townTapVolume = 0.45f;
+
         [Header("Items")]
         [Tooltip("A new item appears on screen. Leave empty for silence.")]
         [SerializeField] AudioClip itemAppear;
@@ -66,6 +72,10 @@ namespace Recreo.Data
         [SerializeField] AudioClip binFull;
         [Tooltip("D64: a full bin is emptied.")]
         [SerializeField] AudioClip binEmptied;
+        [Tooltip("D89: a wrong sort makes a bin contaminated.")]
+        [SerializeField] AudioClip binContaminated;
+        [Tooltip("D89: a contaminated bin is cleaned (its batch is lost).")]
+        [SerializeField] AudioClip binCleaned;
 
         [Header("Clock and rounds")]
         [Tooltip("\"3\", \"2\" and \"1\" of the countdown.")]
@@ -102,6 +112,9 @@ namespace Recreo.Data
         public AudioClip Click => click;
         public AudioClip Hover => hover;
 
+        public AudioClip TownTap => townTap;
+        public float TownTapVolume => townTapVolume;
+
         public AudioClip ItemAppear => itemAppear;
         public AudioClip PickUp => pickUp;
         public AudioClip Correct => correct;
@@ -123,6 +136,8 @@ namespace Recreo.Data
         public AudioClip ItemRescued => itemRescued;
         public AudioClip BinFull => binFull;
         public AudioClip BinEmptied => binEmptied;
+        public AudioClip BinContaminated => binContaminated;
+        public AudioClip BinCleaned => binCleaned;
 
         public AudioClip Countdown => countdown;
         public AudioClip CountdownGo => countdownGo;

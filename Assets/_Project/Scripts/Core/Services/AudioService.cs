@@ -5,6 +5,8 @@ namespace Recreo.Core
     public interface IAudioService
     {
         void PlaySfx(AudioClip clip);
+        /// Plays a sound effect at a share of the effects volume (0–1), for a sound that comes often (the town tap).
+        void PlaySfx(AudioClip clip, float volumeScale);
         void PlayMusic(AudioClip clip);
 
         /// The player's music volume, 0 (off) to 1 (full). Saved on the device; Reset progress keeps it.
@@ -66,6 +68,11 @@ namespace Recreo.Core
         public void PlaySfx(AudioClip clip)
         {
             if (clip != null && sfxVolume > 0f) sfxSource.PlayOneShot(clip);
+        }
+
+        public void PlaySfx(AudioClip clip, float volumeScale)
+        {
+            if (clip != null && sfxVolume > 0f && volumeScale > 0f) sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
         }
 
         public void PlayMusic(AudioClip clip)

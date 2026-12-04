@@ -18,6 +18,10 @@ namespace Recreo.Town
         /// Raised once when the player reaches the point it was sent to.
         public event Action Arrived;
 
+        /// Raised when WalkTo has set off, with the point on the walking area the player is walking to (D84: the
+        /// controller shows the click ripple there).
+        public event Action<Vector3> WalkStarted;
+
         /// The player's position on the ground.
         public Vector3 Position => transform.position;
 
@@ -54,6 +58,7 @@ namespace Recreo.Town
             if (!NavMesh.SamplePosition(point, out var hit, 2.5f, NavMesh.AllAreas)) return false;
             if (!agent.SetDestination(hit.position)) return false;
             moving = true;
+            WalkStarted?.Invoke(hit.position);
             return true;
         }
 

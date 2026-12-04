@@ -40,7 +40,13 @@ MonoBehaviour:
       its name.
 
       4. Right on the first try scores the most. Finish fast for
-      a time bonus!'
+      a time bonus!
+
+      5. Wrong items make a bin dirty. Too many and it''s contaminated:
+      hold it to clean it, but its points are lost.
+
+      6. On a Journey, tap the
+      ground to walk. Tap a place to open its card, then press its button.'
   - key: howto.tryDragging
     value: Try dragging me!
   - key: hud.score
@@ -737,3 +743,138 @@ MonoBehaviour:
   - key: tutorial.finish.body
     value: 'That''s everything! You know all you need. Walk through the door to the
       town: each spot there is a level.'
+  - key: menu.credits
+    value: Credits
+  - key: credits.title
+    value: Credits
+  - key: credits.intro
+    value: 'Recreo: a waste-sorting game for adults in Malaysia.'
+  - key: credits.team.heading
+    value: Made by
+  - key: credits.team.body
+    value: 'Developer: [developer''s name]
+
+      Supervisor: [supervisor''s name]
+
+      Final
+      Year Project, [programme and faculty], Universiti Teknologi MARA (UiTM)'
+  - key: credits.models.heading
+    value: 3D models
+  - key: credits.models.body
+    value: "\u201CFree Low Poly Forest\u201D (skfb.ly/oq6IA) by purepoly, licensed
+      under CC BY 4.0, modified: the town's trees and grass.\n\u201COld red bicycle\u201D
+      (sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489)
+      by patrakeevasveta, licensed under CC BY 4.0, modified: the town's bicycle.\n\u201CPainted
+      Wooden Cabinet\u201D and \u201CPainted Wooden Shelves\u201D by Kirill Sannikov
+      (polyhaven.com), CC0: the Practice Room.\n\u201CIsland Tree 02\u201D, \u201CCelandine
+      01\u201D, \u201CDandelion 01\u201D and \u201CFern 02\u201D by Rob Tuytel and
+      Rico Cilliers, \u201CFlower Gazania\u201D by James Ray Cock and Jenelle van
+      Heerden, \u201CPeriwinkle Plant\u201D by Amal Kumar, \u201CWooden Lantern 01\u201D
+      by James Ray Cock and \u201CRock Moss Set 01\u201D by Kless Gyzen (polyhaven.com),
+      CC0, made lighter for the game: the sky island's trees, flowers, ferns, lanterns
+      and rocks.\nStone, grass, roof, wood and trail textures by Rob Tuytel, Charlotte
+      Baglioni and Amal Kumar (polyhaven.com), CC0: the sky island.\nCC BY 4.0: creativecommons.org/licenses/by/4.0\nAll
+      other 3D models, the town, the sky island and the rooms were made for Recreo
+      in Blender."
+  - key: credits.fonts.heading
+    value: Fonts
+  - key: credits.fonts.body
+    value: 'Archivo and Saira Stencil One by Omnibus-Type, SIL Open Font License
+      1.1.
+
+      Permanent Marker by Font Diner, Apache License 2.0 (the game''s
+      logo).'
+  - key: credits.sound.heading
+    value: Sound and music
+  - key: credits.sound.body
+    value: "Sound effects: Kenney (kenney.nl), the Interface Sounds, Digital Audio
+      and Music Jingles packs, CC0.\nMusic: MintoDog (opengameart.org), \u201CCozy
+      Puzzle Title\u201D, \u201CCozy Puzzle In-Game 2\u201D and \u201CSci-fi Puzzle
+      In-Game 1\u201D, CC0."
+  - key: credits.code.heading
+    value: Software and code
+  - key: credits.code.body
+    value: 'Unity 6.3, Universal Render Pipeline, Cinemachine, AI Navigation, Input
+      System, TextMeshPro and Unity Toon Shader (Unity Companion License) by Unity
+      Technologies.
+
+      PrimeTween by Kyrylo Kuzyk.
+
+      UIEffect, ParticleEffectForUGUI
+      and SoftMaskForUGUI by mob-sakai, MIT License.
+
+      URP Toon Shader by Vladislav
+      Kantaev (Delt06), MIT License.
+
+      URP Toon Lit Shader Example by ColinLeung-NiloCat,
+      MIT License.'
+  - key: credits.tools.heading
+    value: Tools
+  - key: credits.tools.body
+    value: Blender (Blender Foundation) and Figma.
+  - key: credits.thanks
+    value: Thank you for playing!
+  - key: bin.contaminatedTag
+    value: 'Contaminated!
+
+      Hold to clean'
+  - key: bin.cleanTitle
+    value: Clean the bin!
+  - key: bin.cleaned
+    value: Bin cleaned. Its contents went to landfill.
+  - key: bin.stillContaminated
+    value: Still contaminated. Hold it again
+  - key: feedback.binContaminated
+    value: Contaminated!
+  - key: feedback.batchLost
+    value: "\u2212{0}"
+  - key: results.reportTitle
+    value: Collection Report
+  - key: results.verdictClean
+    value: 'All bins clean: your recycling reached the recycling centre.'
+  - key: results.verdictOne
+    value: "1 bin contaminated. Items sent to landfill: {0} (\u2212{1} points)."
+  - key: results.verdictMany
+    value: "{0} bins contaminated. Items sent to landfill: {1} (\u2212{2} points)."
+  - key: results.mistakesTitle
+    value: Your mistakes
+  - key: results.mistakeRow
+    value: "{0} \u2192 {1}"
+  - key: results.mistakesMore
+    value: +{0} more
+  - key: results.noMistakes
+    value: No mistakes. Well done!
+  - key: tutorial.dirtyBin.title
+    value: A dirty bin
+  - key: tutorial.dirtyBin.body
+    value: 'Every wrong item makes a bin dirtier. This Paper bin is already dirty:
+      one more wrong item and it''s contaminated. Try dropping the drink can in the
+      Paper bin.'
+  - key: tutorial.dirtyBin.retry
+    value: This time, drop the can in the Paper bin first, on purpose.
+  - key: tutorial.cleanBin.title
+    value: A contaminated bin
+  - key: tutorial.cleanBin.body
+    value: A contaminated bin takes nothing. Press and hold the Paper bin and pass
+      one skill check round to clean it. What was in it goes to landfill, so you
+      lose its points. Then put the can in the Plastic & Metal bin.
+  - key: results.verdictNoLoss
+    value: 'Contaminated bins: {0}. They were empty, so no points were lost.'
+  - key: tutorial.islandWalk.title
+    value: Walk around
+  - key: tutorial.islandWalk.body
+    value: Tap the ground to walk there. Try it twice.
+  - key: tutorial.islandDoor.title
+    value: Into the tower
+  - key: tutorial.islandDoor.body
+    value: The tower's door leads to the practice room. Tap the door (or follow the
+      green path), then press Go inside on its card.
+  - key: tutorial.island.cardTitle
+    value: Practice Tower
+  - key: tutorial.island.cardBody
+    value: 'Inside is the practice room: learn to sort rubbish into the four bins,
+      one step at a time.'
+  - key: tutorial.island.sign
+    value: Practice Tower
+  - key: tutorial.island.cardEnter
+    value: Go inside

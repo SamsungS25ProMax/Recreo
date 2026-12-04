@@ -27,6 +27,9 @@ Shader "Recreo/3D/Toon"
         _DstBlendAlpha ("Dst Blend Alpha", Float) = 0
         _ZWrite ("ZWrite", Float) = 1
         _Cull ("Cull", Float) = 2
+        // Set per renderer by BinView on a bin's label (Crisp Bin Labels): its pixels are marked so the bins' pixel look
+        // (PixelSample) draws them smoothly and the label's text stays readable.
+        [HideInInspector] _RecreoCrisp ("Crisp in the pixel look", Float) = 0
     }
 
     SubShader
@@ -66,6 +69,7 @@ Shader "Recreo/3D/Toon"
                 half _DstBlendAlpha;
                 half _ZWrite;
                 half _Cull;
+                half _RecreoCrisp;
             CBUFFER_END
 
             // Global, set by ModelStage from VisualEffectsConfig.
@@ -163,6 +167,9 @@ Shader "Recreo/3D/Toon"
                     colour += reflected * _RecreoReflection * smooth * smooth * lerp(0.3, 1.0, pow(edge, 3.0));
                 }
 
+                // A bin label marks its pixels with alpha 250/255 (an opaque surface only), so the bins' pixel look
+                // (PixelSample) draws them smoothly: its text stays readable (fix of 3 Dec 2026, D88).
+                if (_RecreoCrisp > 0.5 && !transparent) alpha = 250.0 / 255.0;
                 return half4(colour, alpha);
             }
             ENDHLSL

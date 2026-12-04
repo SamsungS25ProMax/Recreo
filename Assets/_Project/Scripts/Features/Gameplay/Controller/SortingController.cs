@@ -45,6 +45,7 @@ namespace Recreo.Gameplay
             presenter.Dropped += OnDropped;
             presenter.Missed += OnMissed;
             skill.Completed += OnSkillCompleted;
+            binFill.Cleaned += OnBinCleaned;
         }
 
         public void Begin(LevelModel newLevel)
@@ -58,7 +59,7 @@ namespace Recreo.Gameplay
             field.Spawned += OnItemSpawned;
             freeze.Reset(field);
             skill.Reset();
-            binFill.Begin(level.Data.BinCapacity);
+            binFill.Begin(level.Data.BinCapacity, level.Data.ContaminateAfter);
             tokens = SkillTokenSchedule.ForLevel(level.ItemCount, level.Data.SkillTokens, level.Data.SkillTokenFrom,
                 level.Data.SkillTokenTo, () => (float)random.NextDouble());
             skill.ShowMultiplier(level.Multiplier);
@@ -93,6 +94,7 @@ namespace Recreo.Gameplay
         public LevelModel EndEarly()
         {
             var ended = level;
+            ForfeitContaminated();
             Abort();
             ended?.EndEarly();
             return ended;
@@ -131,6 +133,13 @@ namespace Recreo.Gameplay
                 return;
             }
 
+            // D89: a contaminated bin takes nothing until it is cleaned; the drop isn't judged (no attempt, no penalty).
+            if (binFill.IsContaminated(bin.Category))
+            {
+                presenter.Refuse(item, bin, text.Get(TextKeys.FeedbackBinContaminated));
+                return;
+            }
+
             // D64: a full bin takes nothing until it is emptied; the drop isn't judged (no attempt, no penalty).
             if (binFill.IsFull(bin.Category))
             {
@@ -145,7 +154,7 @@ namespace Recreo.Gameplay
             if (result.Correct)
             {
                 field.Remove(item);
-                binFill.Add(bin.Category);
+                binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
                 presenter.Accept(item, bin, Points(result), result.MysteryBonus || result.Multiplier > 1f
                     ? BinFeedback.Bonus : BinFeedback.Correct);
                 ShowStreak(streak.Hit(result.Attempt == 1));
@@ -160,6 +169,24 @@ namespace Recreo.Gameplay
             freeze.Record(false);
             presenter.Reject(item, bin, text.Get(TextKeys.FeedbackIncorrect),
                 result.ShowGuide ? GuideMessage.Build(item.Data, text) : null);
+            // D89: the bin it was dropped on gets a step dirtier (contaminated at the level's Contaminate After).
+            binFill.AddWrong(bin.Category);
+        }
+
+        // D89: the player cleaned a contaminated bin: its batch went to landfill, so its points come off the score (the
+        // bin already shows "−N"); the results count it.
+        void OnBinCleaned(WasteCategory category, BatchLoss loss)
+        {
+            if (level == null || level.IsComplete) return;
+            level.ForfeitBatch(loss);
+        }
+
+        // D89: bins still contaminated when the level ends lose their batches too (before the bins are reset and the
+        // result is made), so the verdict never says "All bins clean" over a dirty bin.
+        void ForfeitContaminated()
+        {
+            if (level == null) return;
+            foreach (var loss in binFill.TakeContaminatedBatches()) level.ForfeitBatch(loss);
         }
 
         // "+10", "+15 Mystery!", "+18 ×1.8" or "+27 Mystery! ×1.8".
@@ -240,6 +267,7 @@ namespace Recreo.Gameplay
             field.Stop();
             // No token or Freeze is left on screen over the results.
             skill.Reset();
+            ForfeitContaminated();
             binFill.Reset();
             freeze.Reset(null);
             AllItemsDone?.Invoke();
@@ -259,6 +287,7 @@ namespace Recreo.Gameplay
             presenter.Dropped -= OnDropped;
             presenter.Missed -= OnMissed;
             skill.Completed -= OnSkillCompleted;
+            binFill.Cleaned -= OnBinCleaned;
             if (field != null) field.Spawned -= OnItemSpawned;
         }
     }

@@ -380,6 +380,78 @@ namespace Recreo.EditorTools
             return string.Join("; ", report);
         }
 
+        [MenuItem("Recreo/Tools/UI kit/Version label (MainMenu, open scene)")]
+        static void VersionLabelMenu() => Debug.Log("Version label: " + VersionLabel());
+
+        /// D87 (2 Dec 2026, the developer: "Add a version number on bottom left of main menu interface. Use a proper font
+        /// to make it look nice.", then "Remove the box interface for the version number, just text would be fine"): the
+        /// main menu's version label is plain text in the kit's title font (Saira Stencil One, a little letter spacing) at
+        /// the bottom left: cream with an ink outline, like the kit's button labels, so it reads over the pavement and the
+        /// dark leaf litter in that corner alike. The outline is a saved material preset (VersionOutlineMaterial). A kraft
+        /// chip behind it was tried first and removed the same day; running this again takes the label off an old
+        /// "VersionChip" and deletes the chip. Run with MainMenu open; safe to run again.
+        public static string VersionLabel()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.path != "Assets/_Project/Scenes/MainMenu.unity") return "open the MainMenu scene first";
+            var view = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MainMenu.MainMenuView>(true)).FirstOrDefault();
+            var label = view != null ? new SerializedObject(view).FindProperty("versionLabel").objectReferenceValue as TextMeshProUGUI : null;
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(UiKitTool.TitleFont);
+            if (label == null || font == null) return "missing MainMenuView.versionLabel or " + UiKitTool.TitleFont;
+
+            var rt = label.rectTransform;
+            var removed = "";
+            if (rt.parent != null && rt.parent.name == "VersionChip")
+            {
+                var chip = rt.parent;
+                var index = chip.GetSiblingIndex();
+                Undo.SetTransformParent(rt, chip.parent, "Version label");
+                rt.SetSiblingIndex(index);
+                Undo.DestroyObjectImmediate(chip.gameObject);
+                removed = ", VersionChip removed";
+            }
+            Undo.RecordObject(rt, "Version label");
+            // bottom left, clear of the screen edge (the Quit button mirrors it at the bottom right)
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+            rt.anchoredPosition = new Vector2(28f, 24f);
+            rt.sizeDelta = new Vector2(300f, 48f);
+
+            Undo.RecordObject(label, "Version label");
+            label.font = font; label.fontSharedMaterial = OutlinePreset(font);
+            label.fontSize = 34f; label.enableAutoSizing = false; label.fontStyle = FontStyles.Normal;
+            label.characterSpacing = 4f; label.color = Cream; label.alignment = TextAlignmentOptions.BottomLeft;
+            label.textWrappingMode = TextWrappingModes.NoWrap; label.margin = Vector4.zero; label.raycastTarget = false;
+
+            EditorUtility.SetDirty(rt); EditorUtility.SetDirty(label);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            var missing = label.text.Where(c => !font.HasCharacter(c, false, true)).ToArray();
+            return $"'{label.text}' in {font.name} {label.fontSize}{removed}"
+                + (missing.Length > 0 ? $"; WARNING: the font lacks '{new string(missing)}'" : "");
+        }
+
+        const string VersionOutlineMaterial = "Assets/_Project/Art/Materials/Fonts/SairaStencilOne SDF Version Outline.mat";
+
+        // A TMP material preset: the font's own material with an ink outline. Saved as an asset (not made at run time),
+        // so Edit Mode shows it; made once and updated in place when run again.
+        static Material OutlinePreset(TMP_FontAsset font)
+        {
+            var preset = AssetDatabase.LoadAssetAtPath<Material>(VersionOutlineMaterial);
+            if (preset == null)
+            {
+                preset = new Material(font.material) { name = Path.GetFileNameWithoutExtension(VersionOutlineMaterial) };
+                AssetDatabase.CreateAsset(preset, VersionOutlineMaterial);
+            }
+            else preset.CopyPropertiesFromMaterial(font.material);
+            preset.SetColor("_OutlineColor", Ink);
+            preset.SetFloat("_OutlineWidth", 0.24f);
+            preset.SetFloat("_FaceDilate", 0.12f); // keeps the cream face as thick as before the outline ate into it
+            preset.EnableKeyword("OUTLINE_ON");
+            EditorUtility.SetDirty(preset);
+            AssetDatabase.SaveAssets();
+            return preset;
+        }
+
         [MenuItem("Recreo/Tools/UI kit/Cardboard Freeze buttons (Gameplay, Challenge)")]
         static void CardboardFreezeMenu() => Debug.Log("Freeze buttons: " + CardboardFreezeButtons());
 

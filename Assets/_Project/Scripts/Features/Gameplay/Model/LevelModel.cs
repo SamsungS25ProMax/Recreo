@@ -5,8 +5,8 @@ using Recreo.Data;
 namespace Recreo.Gameplay
 {
     /// Runtime state and rules for one level: the shuffled order the items appear in, points per attempt, when
-    /// to guide, missed items, first-try accuracy and the contamination rate. Which items are on screen, and
-    /// for how long, is the ItemField's job (D27).
+    /// to guide, missed items, first-try accuracy, and since D89 the batches lost to contaminated bins and the list of
+    /// mistakes for the results. Which items are on screen, and for how long, is the ItemField's job (D27).
     public class LevelModel
     {
         readonly List<WasteItemData> queue;
@@ -15,6 +15,7 @@ namespace Recreo.Gameplay
         int nextIndex;
         FieldItem mysteryOnScreen;
         readonly SkillMultiplier multiplier = new();
+        readonly List<WasteItemData> mistakes = new();
 
         public LevelModel(LevelData data, ScoringConfig scoring, ScoreModel score, Random random)
         {
@@ -46,6 +47,13 @@ namespace Recreo.Gameplay
         public bool IsComplete => SortedCount + MissedCount >= ItemCount;
         /// The player ended the level from the pause menu (D49); it doesn't count as finishing it.
         public bool EndedEarly { get; private set; }
+        /// D89: bins cleaned after they were contaminated, and what their batches cost.
+        public int ContaminatedBins { get; private set; }
+        public int ItemsLost { get; private set; }
+        public int PointsLost { get; private set; }
+        /// D89: the items the player dropped in a wrong bin or let run out, each once, in the order it happened (the
+        /// results' mistakes list). Items counted as missed by End Game (D49) are not in it.
+        public IReadOnlyList<WasteItemData> Mistakes => mistakes;
 
         /// Items sorted correctly on the first try ÷ items in the level. Drives the star rating. A missed item
         /// was never right first time, so it lowers this like a mistake does.
@@ -81,6 +89,7 @@ namespace Recreo.Gameplay
             }
 
             item.WrongAttempts++;
+            AddMistake(item.Data);
             var showGuide = ShouldGuide(item.WrongAttempts);
             GuideShown |= showGuide;
             return SortResult.ForWrong(item.Data, attempt, showGuide);
@@ -104,7 +113,26 @@ namespace Recreo.Gameplay
             if (IsComplete) throw new InvalidOperationException("The level is already complete.");
 
             MissedCount++;
+            AddMistake(item.Data);
             if (mysteryOnScreen == item) mysteryOnScreen = null;
+        }
+
+        /// D89: a contaminated bin was cleaned and its batch went to landfill: its points come off the score (never below
+        /// 0) and the loss is kept for the results. A batch with nothing in it still counts as a contaminated bin.
+        /// Returns the points actually taken off.
+        public int ForfeitBatch(BatchLoss loss)
+        {
+            var points = Math.Min(Math.Max(0, loss.Points), Math.Max(0, score.Value));
+            if (points > 0) score.Add(-points);
+            ContaminatedBins++;
+            ItemsLost += Math.Max(0, loss.Items);
+            PointsLost += points;
+            return points;
+        }
+
+        void AddMistake(WasteItemData data)
+        {
+            if (data != null && !mistakes.Contains(data)) mistakes.Add(data);
         }
 
         /// The skill check's reward (D56): hits picks the multiplier from ScoringConfig, for its number of sorts. A new

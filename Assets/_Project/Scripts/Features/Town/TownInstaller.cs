@@ -1,6 +1,7 @@
 using Recreo.Challenge;
 using Recreo.Common;
 using Recreo.Core;
+using Recreo.Cursors;
 using Recreo.Data;
 using Recreo.Progress;
 using Unity.Cinemachine;
@@ -33,6 +34,10 @@ namespace Recreo.Town
         [SerializeField] TownPathView path;
         [Tooltip("The fog that closes the town's border (on the Town rig); shown while this screen is open. Optional.")]
         [SerializeField] TownBorderFog borderFog;
+        [Tooltip("D84: the click ripples on the ground where a tap sends the player (Town/TapRipples). Optional: empty = no ripple.")]
+        [SerializeField] TapRipplePool ripples;
+        [Tooltip("D86: the shared diorama settings, for the camera's handheld wobble (Sandbox → Visual Effects → Handheld camera). Optional: empty = steady.")]
+        [SerializeField] DioramaConfig dioramas;
 
         TownController controller;
 
@@ -44,11 +49,12 @@ namespace Recreo.Town
             Services.TryGet<JourneyRoute>(out var route);
             Services.TryGet<IPersonalBestStore>(out var bests);
             Services.TryGet<IChallengeBestStore>(out var challenge);
+            Services.TryGet<ICursorService>(out var cursor); // D85: the arrow over spots (Windows, Editor)
 
             ApplyCamera();
             if (borderFog != null) borderFog.SetVisible(true);
             controller = new TownController(hud, player, spots, townCamera, tapMask, screens, scenes, route, bests, challenge,
-                text, config, path);
+                text, config, path, ripples, cursor);
             controller.Open(startPoint != null ? startPoint.position : player.transform.position);
         }
 
@@ -71,6 +77,7 @@ namespace Recreo.Town
                 tracker.PositionDamping = new Vector3(d, d, d);
                 follow.TrackerSettings = tracker;
             }
+            HandheldCamera.Apply(shot, dioramas); // D86: a little handheld wobble (none with Reduce animations)
         }
 
         void Update()
@@ -85,6 +92,7 @@ namespace Recreo.Town
             controller = null;
             // the town rig stays visible behind the other menu screens: its finding aids and fog belong to this screen
             if (path != null) path.Hide();
+            if (ripples != null) ripples.HideAll();
             if (borderFog != null) borderFog.SetVisible(false);
             if (spots == null) return;
             foreach (var spot in spots)

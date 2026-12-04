@@ -5,6 +5,7 @@ using Recreo.Core;
 using Recreo.Data;
 using Recreo.Gameplay;
 using Recreo.RecyclingGuide;
+using Recreo.Town;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,6 +22,7 @@ namespace Recreo.Audio
         {
             EventBus<UiClicked>.Subscribe(OnUiClicked);
             EventBus<UiHovered>.Subscribe(OnUiHovered);
+            EventBus<TownWalkStarted>.Subscribe(OnTownWalkStarted);
             EventBus<ItemAppeared>.Subscribe(OnItemAppeared);
             EventBus<ItemPickedUp>.Subscribe(OnItemPickedUp);
             EventBus<ItemSorted>.Subscribe(OnItemSorted);
@@ -38,6 +40,8 @@ namespace Recreo.Audio
             EventBus<ItemRescued>.Subscribe(OnItemRescued);
             EventBus<BinFilled>.Subscribe(OnBinFilled);
             EventBus<BinEmptied>.Subscribe(OnBinEmptied);
+            EventBus<BinContaminated>.Subscribe(OnBinContaminated);
+            EventBus<BinCleaned>.Subscribe(OnBinCleaned);
             EventBus<CountdownTicked>.Subscribe(OnCountdownTicked);
             EventBus<ClockLow>.Subscribe(OnClockLow);
             EventBus<TimeUp>.Subscribe(OnTimeUp);
@@ -55,6 +59,7 @@ namespace Recreo.Audio
         {
             EventBus<UiClicked>.Unsubscribe(OnUiClicked);
             EventBus<UiHovered>.Unsubscribe(OnUiHovered);
+            EventBus<TownWalkStarted>.Unsubscribe(OnTownWalkStarted);
             EventBus<ItemAppeared>.Unsubscribe(OnItemAppeared);
             EventBus<ItemPickedUp>.Unsubscribe(OnItemPickedUp);
             EventBus<ItemSorted>.Unsubscribe(OnItemSorted);
@@ -72,6 +77,8 @@ namespace Recreo.Audio
             EventBus<ItemRescued>.Unsubscribe(OnItemRescued);
             EventBus<BinFilled>.Unsubscribe(OnBinFilled);
             EventBus<BinEmptied>.Unsubscribe(OnBinEmptied);
+            EventBus<BinContaminated>.Unsubscribe(OnBinContaminated);
+            EventBus<BinCleaned>.Unsubscribe(OnBinCleaned);
             EventBus<CountdownTicked>.Unsubscribe(OnCountdownTicked);
             EventBus<ClockLow>.Unsubscribe(OnClockLow);
             EventBus<TimeUp>.Unsubscribe(OnTimeUp);
@@ -87,6 +94,7 @@ namespace Recreo.Audio
 
         void OnUiClicked(UiClicked evt) => audioService.PlaySfx(config.Click);
         void OnUiHovered(UiHovered evt) => audioService.PlaySfx(config.Hover);
+        void OnTownWalkStarted(TownWalkStarted evt) => audioService.PlaySfx(config.TownTap, config.TownTapVolume);
         void OnItemAppeared(ItemAppeared evt) => audioService.PlaySfx(config.ItemAppear);
         void OnItemPickedUp(ItemPickedUp evt) => audioService.PlaySfx(config.PickUp);
 
@@ -117,6 +125,8 @@ namespace Recreo.Audio
         void OnItemRescued(ItemRescued evt) => audioService.PlaySfx(config.ItemRescued);
         void OnBinFilled(BinFilled evt) => audioService.PlaySfx(config.BinFull);
         void OnBinEmptied(BinEmptied evt) => audioService.PlaySfx(config.BinEmptied);
+        void OnBinContaminated(BinContaminated evt) => audioService.PlaySfx(config.BinContaminated); // D89
+        void OnBinCleaned(BinCleaned evt) => audioService.PlaySfx(config.BinCleaned);
         void OnCountdownTicked(CountdownTicked evt) => audioService.PlaySfx(evt.IsGo ? config.CountdownGo : config.Countdown);
         void OnClockLow(ClockLow evt) => audioService.PlaySfx(config.ClockLow);
         void OnTimeUp(TimeUp evt) => audioService.PlaySfx(config.TimeUp);

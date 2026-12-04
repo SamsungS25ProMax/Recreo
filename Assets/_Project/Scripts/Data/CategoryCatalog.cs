@@ -22,11 +22,14 @@ namespace Recreo.Data
             [SerializeField] GameObject binModelDirty;
             [Tooltip("D64: the bin's full version (FBX), shown while it is full. Empty = the dirty or clean bin, tinted.")]
             [SerializeField] GameObject binModelFull;
-            [Tooltip("D67: the bin's picture logo (Art/Models/Bins/BinLogo_<NAME>.png, the same image the 3D model's label uses), shown in play as a big sticker on the bin's front. Its size: PlayFieldConfig → Bin logo and name.")]
-            [SerializeField] Sprite binLogo;
+            [Tooltip("D88: the Marker Sticker label picture (Art/Models/Bins/BinLabel_<NAME>.png, the one the 3D model's label is made with), printed on the label of the bin's front while PlayFieldConfig → Bin Label Style is Marker Sticker.")]
+            [SerializeField] Texture2D binLabelMarker;
+            [Tooltip("D88: the Stencil Spray label picture (Art/Models/Bins/BinLabel_<NAME>_Stencil.png), printed on the same label while Bin Label Style is Stencil Spray.")]
+            [SerializeField] Texture2D binLabelStencil;
 
             public WasteCategory Category => category;
-            public Sprite BinLogo => binLogo;
+            /// The label picture for a style (D88); null if it is not set.
+            public Texture2D BinLabel(BinLabelStyle style) => style == BinLabelStyle.StencilSpray ? binLabelStencil : binLabelMarker;
             public GameObject BinModelDirty => binModelDirty;
             public GameObject BinModelFull => binModelFull;
             public Color BinColor => binColor;

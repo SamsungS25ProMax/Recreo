@@ -52,6 +52,13 @@ namespace Recreo.Tutorial
             return Multiplier.Value;
         }
 
+        /// D89: a cleaned contaminated bin's batch is lost: its points come off (never below 0), as in a level.
+        public void Forfeit(int points)
+        {
+            var taken = Math.Min(Math.Max(0, points), Math.Max(0, score.Value));
+            if (taken > 0) score.Add(-taken);
+        }
+
         /// Back to 0 points and no multiplier (a restart).
         public void Reset()
         {

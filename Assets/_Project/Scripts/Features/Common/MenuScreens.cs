@@ -11,8 +11,9 @@ using UnityEngine;
 namespace Recreo.Common
 {
     /// The screens of the menu scene (D70, v1.8): the main menu and the four screens over the same 3D town, and since
-    /// 28 Nov 2026 the walkable town itself (Journey's way into the levels).
-    public enum MenuScreen { MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings, Town }
+    /// 28 Nov 2026 the walkable town itself (Journey's way into the levels), and since 3 Dec 2026 the tutorial's sky
+    /// island (D86, its own 3D place far from the town). New values go at the end: the screen list stores the number.
+    public enum MenuScreen { MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings, Town, SkyIsland }
 
     /// Shows one menu screen at a time (MenuScreens is the real one; controllers only see this).
     public interface IMenuScreens
@@ -73,9 +74,10 @@ namespace Recreo.Common
         /// The screen shown now.
         public MenuScreen Current => current;
 
-        /// The four screens over the town have their picture blurred and washed light; the main menu's and the walkable
-        /// town's are sharp.
-        public static bool IsCalm(MenuScreen screen) => screen != MenuScreen.MainMenu && screen != MenuScreen.Town;
+        /// The four screens over the town have their picture blurred and washed light; the main menu's, the walkable
+        /// town's and the sky island's are sharp.
+        public static bool IsCalm(MenuScreen screen) =>
+            screen != MenuScreen.MainMenu && screen != MenuScreen.Town && screen != MenuScreen.SkyIsland;
 
         /// Whether this scene has the screen (the walkable town is optional).
         public bool Has(MenuScreen screen) => Find(screen, out _);

@@ -40,6 +40,23 @@ namespace Recreo.Data
         public const string BinEmptied = "bin.emptied";             // the result when the check is hit
         public const string BinStillFull = "bin.stillFull";         // the result when it is missed
         public const string FeedbackBinFull = "feedback.binFull";   // at the bin when an item is dropped on a full bin
+        // D89: batch contamination.
+        public const string BinContaminatedTag = "bin.contaminatedTag";       // "Contaminated! Hold to clean" above the bin
+        public const string BinCleanTitle = "bin.cleanTitle";                 // the skill check panel's title when cleaning
+        public const string BinCleaned = "bin.cleaned";                       // the result when the check is hit
+        public const string BinStillContaminated = "bin.stillContaminated";   // the result when it is missed
+        public const string FeedbackBinContaminated = "feedback.binContaminated"; // at the bin when an item is dropped on it
+        public const string FeedbackBatchLost = "feedback.batchLost";         // {0} points: "−30" at the bin after cleaning
+        // D89: the results' collection report (a column on the right of the level card).
+        public const string ResultsReportTitle = "results.reportTitle";
+        public const string ResultsVerdictClean = "results.verdictClean";
+        public const string ResultsVerdictOne = "results.verdictOne";         // {0} items, {1} points
+        public const string ResultsVerdictMany = "results.verdictMany";       // {0} bins, {1} items, {2} points
+        public const string ResultsVerdictNoLoss = "results.verdictNoLoss"; // D89: {0} contaminated bins, all empty: nothing lost
+        public const string ResultsMistakesTitle = "results.mistakesTitle";
+        public const string ResultsMistakeRow = "results.mistakeRow";         // {0} item, {1} its bin (coloured)
+        public const string ResultsMistakesMore = "results.mistakesMore";     // {0} more mistakes
+        public const string ResultsNoMistakes = "results.noMistakes";
         public const string SkillHint = "skill.hint";
         /// {0} hits, {1} rounds, {2} multiplier, {3} sorts: "4/5 · ×1.8 for the next 5 sorts".
         public const string SkillResult = "skill.result";
@@ -86,6 +103,11 @@ namespace Recreo.Data
         public const string TutorialSkip = "tutorial.skip";           // the Skip button
         public const string TutorialDoor = "tutorial.door";           // the sign over the open door
         public const string HowToTutorial = "howto.tutorial";         // How to Play's "Play the tutorial" button
+        // The tutorial's sky island (D86): the tower door's card and the sign by the bridge
+        public const string IslandCardTitle = "tutorial.island.cardTitle";  // the tower's name on its card
+        public const string IslandCardBody = "tutorial.island.cardBody";    // what is inside
+        public const string IslandSign = "tutorial.island.sign";            // the wooden sign by the path
+        public const string IslandCardEnter = "tutorial.island.cardEnter";  // the card's button: go into the tower
 
         // Rank titles (D38); the keys themselves are listed in RankConfig.asset
         public const string AchievementsRank = "achievements.rank";   // {0} title, {1} best stars, {2} most stars

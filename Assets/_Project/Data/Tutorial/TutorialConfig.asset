@@ -24,7 +24,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9133dd0110a39a249802b7464aba4736, type: 2}
   - {fileID: 11400000, guid: d8f20e925c71d6647b05f52589c05d21, type: 2}
   - {fileID: 11400000, guid: d970ffb82d1bdb94a84a6e52da1ca707, type: 2}
+  - {fileID: 11400000, guid: 5a9c2fd907109aa4b8bc16207f55e26f, type: 2}
+  - {fileID: 11400000, guid: 293727be5fd9d074c848a85ff0b400bc, type: 2}
   - {fileID: 11400000, guid: be4c6fb88a6d5714f9dd30f9bea56909, type: 2}
+  skyIslandLessons:
+  - {fileID: 11400000, guid: d00302a977438bf4d8f1035ef4c10532, type: 2}
+  - {fileID: 11400000, guid: a42e6ef0d0209904e930920c178b0440, type: 2}
   hudLabelKey: tutorial.hud
   settingKey: tutorial.setting
   spawnDelaySeconds: 0.4
@@ -33,5 +38,15 @@ MonoBehaviour:
   slowMotionScale: 0.35
   tokenSeconds: 30
   fullBinCapacity: 4
+  contaminateAfter: 3
   doorOpenSeconds: 1.1
   doorOpenDegrees: 95
+  islandCameraOffset: {x: -0.7754012, y: 7.5, z: 9.304799}
+  islandAimOffset: {x: 0.17956662, y: 0.6, z: -2.154796}
+  islandFieldOfView: 40
+  islandFollowDamping: 0.6
+  islandWalkSpeed: 3.2
+  islandArriveDistance: 0.9
+  islandDoorSeconds: 0.9
+  windVolume: 0.55
+  windFadeSeconds: 1.5

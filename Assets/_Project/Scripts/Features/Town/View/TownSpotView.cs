@@ -19,8 +19,10 @@ namespace Recreo.Town
         [SerializeField] string nameKey;
         [Tooltip("Where the player stands to use the spot (on the walking area, in front of the sign).")]
         [SerializeField] Transform standPoint;
-        [Tooltip("Tapping this collider walks the player to the spot (a trigger on the Diorama3D layer).")]
+        [Tooltip("The litter pile's tap area: tapping it walks the player to the spot (a trigger on the Diorama3D layer, fitted round the pile by Recreo → Tools → Town → Fit spot tap areas). Switched off once the spot is clean, so a tap there walks on the street.")]
         [SerializeField] Collider tapArea;
+        [Tooltip("The other tap areas that walk the player to the spot: the sign's board and pole, and the \"!\" marker (triggers on the Diorama3D layer, fitted by the same tool). Since 2 Dec 2026, Iteration 65: one tall box round everything also caught taps on the paving behind the pile.")]
+        [SerializeField] Collider[] moreTapAreas = new Collider[0];
         [Tooltip("The litter pile: shown while the spot is dirty.")]
         [SerializeField] GameObject mess;
         [Tooltip("Optional things that appear once the spot is clean.")]
@@ -56,6 +58,17 @@ namespace Recreo.Town
         public bool IsChallenge => levelNumber <= 0;
         public string NameKey => nameKey;
         public Collider TapArea => tapArea;
+
+        /// True when `hit` is one of this spot's tap areas (the pile, the sign's board or pole, the "!").
+        public bool Owns(Collider hit)
+        {
+            if (hit == null) return false;
+            if (hit == tapArea) return true;
+            if (moreTapAreas == null) return false;
+            foreach (var area in moreTapAreas)
+                if (area == hit) return true;
+            return false;
+        }
         public Vector3 StandPoint => standPoint != null ? standPoint.position : transform.position;
         public Vector3 Position => transform.position;
 
@@ -64,6 +77,7 @@ namespace Recreo.Town
             SetHomes();
             if (signLabel != null) signLabel.text = displayName;
             if (mess != null) mess.SetActive(!state.Cleaned);
+            if (tapArea != null) tapArea.enabled = !state.Cleaned; // no pile, no pile to tap: the sign still opens the spot
             if (cleanExtras != null) cleanExtras.SetActive(state.Cleaned);
             if (lockedMark != null) lockedMark.SetActive(!state.Unlocked);
             if (marker != null) marker.SetActive(state.Unlocked && !state.Cleaned);

@@ -13,6 +13,11 @@ namespace Recreo.Gameplay
     /// paused like the token's check. A hit empties the bin; a miss leaves it full, and the player can hold it again.
     /// The bins show their dirt, the "Full!" tag and the hold progress (BinView); sounds go through BinFilled and
     /// BinEmptied on the EventBus. Numbers: the level's or Challenge's capacity, and PlayFieldConfig → Full bins.
+    /// Since D89 (3 Dec 2026) it also runs batch contamination (BinContaminationState, one per bin): each wrong sort
+    /// dropped on a bin makes it a step dirtier (a grime tint); at the level's Contaminate After it is contaminated: it
+    /// refuses drops and glows murky until the player holds it and hits one skill check round to clean it. Cleaning also
+    /// empties it and sends its batch to landfill: Cleaned reports the loss, so the mode takes the points off. A
+    /// contaminated bin's hold cleans it even if it is also full (contaminated wins). Sounds: BinContaminated, BinCleaned.
     public class BinFillController : IDisposable
     {
         const float MaxStepSeconds = 0.05f;
@@ -25,9 +30,11 @@ namespace Recreo.Gameplay
         readonly ILocalizationService text;
         readonly Random random;
         readonly Dictionary<WasteCategory, BinFill> fills = new();
+        readonly Dictionary<WasteCategory, BinContaminationState> dirt = new();
 
         SkillCheckSeries series;
         BinView emptying;
+        bool cleaning;
         bool open;
         float resultLeft = -1f;
 
@@ -46,22 +53,66 @@ namespace Recreo.Gameplay
             panel.Pressed += OnPressed;
         }
 
+        /// D89: a contaminated bin was cleaned (a hit): its category and what its batch cost. The mode takes the points
+        /// off its score (LevelModel.ForfeitBatch) and the bin shows "−N".
+        public event Action<WasteCategory, BatchLoss> Cleaned;
+
         /// The emptying check is open (the game is paused by it).
         public bool IsOpen => open;
 
-        /// A new level or run: every bin empty; capacity items fill one (0 = bins never fill).
-        public void Begin(int capacity)
+        /// A new level or run: every bin clean and empty; capacity items fill one (0 = bins never fill), contaminateAfter
+        /// wrong sorts contaminate one (D89; 0 = off: Level 1, Challenge).
+        public void Begin(int capacity, int contaminateAfter = 0)
         {
             Reset();
             foreach (var bin in bins)
             {
                 if (!fills.TryGetValue(bin.Category, out var fill)) fills[bin.Category] = fill = new BinFill(capacity);
                 else fill.Reset(capacity);
-                Show(bin, fill);
+                State(bin.Category).Reset(contaminateAfter);
+                Show(bin);
             }
         }
 
         public bool IsFull(WasteCategory category) => fills.TryGetValue(category, out var fill) && fill.IsFull;
+
+        /// D89: the bin refuses drops until it is cleaned.
+        public bool IsContaminated(WasteCategory category) =>
+            dirt.TryGetValue(category, out var state) && state.IsContaminated;
+
+        /// D89: a wrong sort was dropped on this bin: one step dirtier; at the limit it becomes contaminated
+        /// (BinContaminated on the EventBus). Returns true when this drop contaminated it.
+        public bool AddWrong(WasteCategory category)
+        {
+            if (!dirt.TryGetValue(category, out var state)) return false;
+            var nowContaminated = state.AddWrong();
+            var bin = Find(category);
+            if (bin != null) Show(bin);
+            if (nowContaminated) EventBus<BinContaminated>.Publish(new BinContaminated(category));
+            return nowContaminated;
+        }
+
+        /// D89, the tutorial's dirty-bin lesson: this bin gets steps of dirt out of limit (limit − 1 = one wrong sort
+        /// from contaminated), the others keep theirs.
+        public void Soil(WasteCategory category, int steps, int limit)
+        {
+            var state = State(category);
+            state.Soil(steps, limit);
+            var bin = Find(category);
+            if (bin != null) Show(bin);
+            if (state.IsContaminated) EventBus<BinContaminated>.Publish(new BinContaminated(category));
+        }
+
+        /// D89: the level is ending with bins still contaminated. Their batches go to landfill as if they had been cleaned,
+        /// so leaving a bin dirty never keeps its points and the results' verdict counts it (Play check, 3 Dec 2026).
+        /// Returns one loss per such bin (an empty batch too); call it before Reset.
+        public List<BatchLoss> TakeContaminatedBatches()
+        {
+            var losses = new List<BatchLoss>();
+            foreach (var state in dirt.Values)
+                if (state.IsContaminated) losses.Add(state.Clean());
+            return losses;
+        }
 
         /// A missed item flew into its bin: it fills the bin only with PlayFieldConfig → Misses Fill Bins on (off by
         /// default since 4 Nov 2026, so only the player's sorts fill bins).
@@ -70,13 +121,15 @@ namespace Recreo.Gameplay
             if (look.MissesFillBins) Add(category);
         }
 
-        /// An item went into this bin (a correct sort).
-        public void Add(WasteCategory category)
+        /// An item went into this bin (a correct sort), earning points (D89: they join the bin's batch, lost if the bin is
+        /// contaminated and cleaned before it is emptied).
+        public void Add(WasteCategory category, int points = 0)
         {
             if (!fills.TryGetValue(category, out var fill)) return;
             var nowFull = fill.Add();
+            State(category).AddToBatch(points);
             var bin = Find(category);
-            if (bin != null) Show(bin, fill);
+            if (bin != null) Show(bin);
             if (nowFull) EventBus<BinFilled>.Publish(new BinFilled(category));
         }
 
@@ -88,7 +141,7 @@ namespace Recreo.Gameplay
             else fill.Reset(capacity);
             for (var i = 0; i < capacity; i++) fill.Add();
             var bin = Find(category);
-            if (bin != null) Show(bin, fill);
+            if (bin != null) Show(bin);
             if (fill.IsFull) EventBus<BinFilled>.Publish(new BinFilled(category));
         }
 
@@ -107,8 +160,8 @@ namespace Recreo.Gameplay
             if (resultLeft <= 0f) Close();
         }
 
-        /// The level or run ended or restarted: no check open, the game running, and every bin empty again, so the
-        /// next level's 3-2-1 (or the results) never shows the last level's dirt and "Full!" tags (fixed 4 Nov 2026).
+        /// The level or run ended or restarted: no check open, the game running, and every bin empty and clean again, so
+        /// the next level's 3-2-1 (or the results) never shows the last level's dirt and "Full!" tags (fixed 4 Nov 2026).
         public void Reset()
         {
             if (series != null && series.Running) series.Cancel();
@@ -116,18 +169,21 @@ namespace Recreo.Gameplay
             emptying = null;
             foreach (var bin in bins)
             {
-                if (!fills.TryGetValue(bin.Category, out var fill)) continue;
-                fill.Empty();
-                Show(bin, fill);
+                if (fills.TryGetValue(bin.Category, out var fill)) fill.Empty();
+                if (dirt.TryGetValue(bin.Category, out var state)) state.Reset(state.Limit);
+                Show(bin);
             }
         }
 
         void OnHoldCompleted(BinView bin)
         {
             if (open || skill.IsOpen || Time.timeScale <= 0f) return;
-            if (!fills.TryGetValue(bin.Category, out var fill) || !fill.IsFull) return;
+            // D89: a contaminated bin is cleaned (even if it is also full); otherwise a full bin is emptied.
+            var contaminated = IsContaminated(bin.Category);
+            if (!contaminated && !IsFull(bin.Category)) return;
 
             emptying = bin;
+            cleaning = contaminated;
             open = true;
             Time.timeScale = 0f;
             hud.SetPauseEnabled(false);
@@ -140,7 +196,7 @@ namespace Recreo.Gameplay
             series.RoundStarted += OnRoundStarted;
             series.RoundEnded += OnRoundEnded;
             series.Completed += OnCompleted;
-            panel.Open(series.Rounds, text.Get(TextKeys.BinEmptyTitle));
+            panel.Open(series.Rounds, text.Get(cleaning ? TextKeys.BinCleanTitle : TextKeys.BinEmptyTitle));
             series.Begin();
         }
 
@@ -159,16 +215,35 @@ namespace Recreo.Gameplay
 
         void OnCompleted(int hits)
         {
-            var emptied = hits > 0 && emptying != null && fills.TryGetValue(emptying.Category, out var fill);
-            if (emptied)
+            var done = hits > 0 && emptying != null && fills.ContainsKey(emptying.Category);
+            if (done)
             {
-                var binFill = fills[emptying.Category];
-                binFill.Empty();
-                Show(emptying, binFill);
-                emptying.PlayEmptied();
-                EventBus<BinEmptied>.Publish(new BinEmptied(emptying.Category));
+                var category = emptying.Category;
+                fills[category].Empty();
+                var state = State(category);
+                if (cleaning)
+                {
+                    // D89: cleaned and emptied; the batch goes to landfill.
+                    var loss = state.Clean();
+                    Show(emptying);
+                    emptying.PlayEmptied();
+                    if (loss.Points > 0)
+                        emptying.ShowFeedback(text.Format(TextKeys.FeedbackBatchLost, loss.Points), BinFeedback.Lost);
+                    EventBus<BinCleaned>.Publish(new BinCleaned(category, loss.Items, loss.Points));
+                    Cleaned?.Invoke(category, loss);
+                }
+                else
+                {
+                    // D64: emptied; the batch went to recycling, so its points are safe (the dirt stays, D89).
+                    state.BankBatch();
+                    Show(emptying);
+                    emptying.PlayEmptied();
+                    EventBus<BinEmptied>.Publish(new BinEmptied(category));
+                }
             }
-            panel.ShowResult(text.Get(emptied ? TextKeys.BinEmptied : TextKeys.BinStillFull));
+            panel.ShowResult(text.Get(cleaning
+                ? done ? TextKeys.BinCleaned : TextKeys.BinStillContaminated
+                : done ? TextKeys.BinEmptied : TextKeys.BinStillFull));
             resultLeft = look.SkillResultSeconds;
         }
 
@@ -177,13 +252,26 @@ namespace Recreo.Gameplay
             resultLeft = -1f;
             open = false;
             emptying = null;
+            cleaning = false;
             panel.Close();
             Time.timeScale = 1f;
             hud.SetPauseEnabled(true);
         }
 
-        void Show(BinView bin, BinFill fill) =>
-            bin.ShowFill(fill.Fullness, fill.IsFull, text.Get(TextKeys.BinFullTag), look);
+        // The bin's fill (D64) and its dirt (D89): the tag, the models, the tints and the glow.
+        void Show(BinView bin)
+        {
+            var state = State(bin.Category);
+            bin.ShowContamination(state.Dirt, state.IsContaminated, text.Get(TextKeys.BinContaminatedTag), look);
+            if (fills.TryGetValue(bin.Category, out var fill))
+                bin.ShowFill(fill.Fullness, fill.IsFull, text.Get(TextKeys.BinFullTag), look);
+        }
+
+        BinContaminationState State(WasteCategory category)
+        {
+            if (!dirt.TryGetValue(category, out var state)) dirt[category] = state = new BinContaminationState(0);
+            return state;
+        }
 
         BinView Find(WasteCategory category)
         {

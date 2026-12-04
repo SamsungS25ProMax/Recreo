@@ -40,11 +40,23 @@ namespace Recreo.Gameplay
         public string Golden;
         /// Challenge only: the leaderboard place, or how to join it (D41). Empty hides the line.
         public string Leaderboard;
+        /// D89: the collection report, a column on the right of the card (levels only; hidden in Challenge).
+        public bool ShowReport;
+        /// The verdict ("All bins clean ..." or "1 bin contaminated: ..."). Empty hides it (Level 1: contamination off).
+        public string Verdict;
+        /// The mistakes, one line each ("Sardine tin → Plastic & Metal"), already in the current language; the card shows
+        /// as many as it has rows. Empty: the "no mistakes" line.
+        public string[] Mistakes;
+        /// "+2 more" when there are more mistakes than rows (empty hides it).
+        public string MoreMistakes;
+        /// The line shown when there are no mistakes.
+        public string NoMistakes;
     }
 
-    /// Level Complete screen (storyboard Scene 6): score breakdown, the level's best, contamination rate, stars and a
-    /// recycling fact (D11, D14, D38, M1), with Menu, Retry (D34) and Next. Challenge mode reuses it for the end of
-    /// a run. The card pops in (D37), then reveals itself in order (real time): the total counts up, the stars pop in
+    /// Level Complete screen (storyboard Scene 6): score breakdown, the level's best, stars and a recycling fact (D11, D14,
+    /// D38, M1), with Menu, Retry (D34) and Next; since D89 (3 Dec 2026) a collection report beside the card (the verdict
+    /// on contaminated bins and the list of mistakes), for which the card moves left. Challenge mode reuses it for the end
+    /// of a run (no report). The card pops in (D37), then reveals itself in order (real time): the total counts up, the stars pop in
     /// one by one, then the "New best!" and "Rank up!" badges, then the buttons fade in. A tap anywhere on the panel
     /// skips to the end; with Reduce animations everything shows at once.
     public class ResultsView : MonoBehaviour, IPointerClickHandler
@@ -59,6 +71,17 @@ namespace Recreo.Gameplay
         [SerializeField] TMP_Text goldenLabel;
         [Tooltip("Challenge only: the leaderboard line, under the golden line (D41).")]
         [SerializeField] TMP_Text leaderboardLabel;
+        [Header("Collection report (D89)")]
+        [Tooltip("The results card (Card); moved left by Card Shift while the report shows beside it.")]
+        [SerializeField] RectTransform card;
+        [Tooltip("How far the card moves left while the report shows, so the two are centred together.")]
+        [SerializeField] float cardShift = -272f;
+        [Tooltip("Card/Report: the column on the card's right (saved switched off).")]
+        [SerializeField] GameObject reportColumn;
+        [SerializeField] TMP_Text verdictLabel;
+        [Tooltip("The saved mistake rows (Card/Report/MistakesPanel/Row_1…); unused rows are hidden.")]
+        [SerializeField] TMP_Text[] mistakeRows;
+        [SerializeField] TMP_Text moreMistakesLabel;
         [SerializeField] GameObject starsGroup;
         [SerializeField] Image[] stars;
         [SerializeField] Color starOnColor = new(1f, 0.76f, 0.15f);
@@ -132,6 +155,7 @@ namespace Recreo.Gameplay
             rankUpLabel.text = display.RankUp;
             newBestBadge.gameObject.SetActive(display.IsNewBest);
             rankUpBadge.gameObject.SetActive(!string.IsNullOrEmpty(display.RankUp));
+            ShowReport(display);
 
             PopupPanel.SetOpen(gameObject, true);
             StopReveal();
@@ -148,6 +172,39 @@ namespace Recreo.Gameplay
             StopReveal();
             PopupPanel.SetOpen(gameObject, false);
         }
+
+        // D89: the collection report beside the card: the verdict, then the mistakes in the saved rows. The card moves left
+        // so the two stay centred; without the report (Challenge) it stays in the middle.
+        void ShowReport(ResultsDisplay display)
+        {
+            if (reportColumn == null) return;
+            reportColumn.SetActive(display.ShowReport);
+            if (card != null) card.anchoredPosition = new Vector2(display.ShowReport ? cardShift : 0f, card.anchoredPosition.y);
+            if (!display.ShowReport) return;
+
+            if (verdictLabel != null)
+            {
+                verdictLabel.text = display.Verdict;
+                verdictLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Verdict));
+            }
+            var mistakes = display.Mistakes ?? Array.Empty<string>();
+            for (var i = 0; i < mistakeRows.Length; i++)
+            {
+                var row = mistakeRows[i];
+                if (row == null) continue;
+                var text = i < mistakes.Length ? mistakes[i] : i == 0 ? display.NoMistakes : null;
+                row.text = text;
+                row.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            }
+            if (moreMistakesLabel != null)
+            {
+                moreMistakesLabel.text = display.MoreMistakes;
+                moreMistakesLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.MoreMistakes));
+            }
+        }
+
+        /// How many mistakes the report has rows for (the rest become "+N more").
+        public int MistakeRowCount => mistakeRows != null ? mistakeRows.Length : 0;
 
         /// A tap on the panel (not on a button) during the reveal jumps to the end.
         public void OnPointerClick(PointerEventData eventData)

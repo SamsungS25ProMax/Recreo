@@ -4,6 +4,7 @@ using System.Linq;
 using Recreo.Challenge;
 using Recreo.Common;
 using Recreo.Core;
+using Recreo.Cursors;
 using Recreo.Data;
 using Recreo.Progress;
 using UnityEngine;
@@ -32,6 +33,8 @@ namespace Recreo.Town
         readonly TownConfig config;
         readonly int lastLevelNumber;
         readonly TownPathView path;
+        readonly TapRipplePool ripples;
+        readonly ICursorService cursor;
         readonly List<TownSpotView> playOrder;
         readonly List<SpotState> playStates = new();
         readonly List<RaycastResult> uiHits = new();
@@ -41,9 +44,12 @@ namespace Recreo.Town
 
         public TownController(TownHudView hud, TownPlayerView player, IReadOnlyList<TownSpotView> spots, Camera townCamera,
             LayerMask tapMask, IMenuScreens screens, ISceneLoader scenes, JourneyRoute route, IPersonalBestStore bests,
-            IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config, TownPathView path = null)
+            IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config, TownPathView path = null,
+            TapRipplePool ripples = null, ICursorService cursor = null)
         {
             this.path = path;
+            this.ripples = ripples;
+            this.cursor = cursor;
             this.hud = hud;
             this.player = player;
             this.spots = spots;
@@ -62,6 +68,7 @@ namespace Recreo.Town
 
             player.Configure(config.WalkSpeed);
             player.Arrived += OnArrived;
+            player.WalkStarted += OnWalkStarted;
             hud.BackClicked += OnBack;
             hud.EnterClicked += OnEnter;
             hud.CloseClicked += OnClose;
@@ -130,8 +137,10 @@ namespace Recreo.Town
         /// Every frame while the town is shown and its buttons work.
         public void Tick()
         {
+            if (townCamera == null) return;
+            UpdateHover();
             var pointer = Pointer.current;
-            if (pointer == null || townCamera == null || !pointer.press.wasPressedThisFrame) return;
+            if (pointer == null || !pointer.press.wasPressedThisFrame) return;
             var screen = pointer.position.ReadValue();
             if (OverInterface(screen)) return;
 
@@ -142,7 +151,7 @@ namespace Recreo.Town
             hud.HideCard();
             cardSpot = null;
             if (wasOpen) UpdateGuide();
-            target = spots.FirstOrDefault(s => s != null && s.TapArea == hit.collider);
+            target = SpotOf(hit.collider);
             if (target != null)
             {
                 if (Vector3.Distance(Flat(player.Position), Flat(target.StandPoint)) <= config.ArriveDistance) OnArrived();
@@ -153,6 +162,28 @@ namespace Recreo.Town
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
+        // The spot a tap area belongs to (its pile, sign board, pole or "!"), or null for the street.
+        TownSpotView SpotOf(Collider area)
+        {
+            foreach (var spot in spots)
+                if (spot != null && spot.Owns(area)) return spot;
+            return null;
+        }
+
+        // D85: with a mouse, the green arrow over a spot (what a click there would walk to), the ink arrow over the
+        // street. The interface under the pointer wins in CursorService, so this only casts into the town. A touch has
+        // no hover, and on Android the service is not active, so nothing is cast there.
+        void UpdateHover()
+        {
+            if (cursor == null || !cursor.Active) return;
+            var mouse = Mouse.current;
+            var overSpot = mouse != null &&
+                Physics.Raycast(townCamera.ScreenPointToRay(mouse.position.ReadValue()), out var hit, 500f, tapMask,
+                    QueryTriggerInteraction.Collide) &&
+                SpotOf(hit.collider) != null;
+            cursor.SetWorldHover(overSpot ? CursorKind.Hover : (CursorKind?)null);
+        }
+
         // A tap on a button or card goes to the interface, not the street.
         bool OverInterface(Vector2 screen)
         {
@@ -161,6 +192,14 @@ namespace Recreo.Town
             uiHits.Clear();
             events.RaycastAll(new PointerEventData(events) { position = screen }, uiHits);
             return uiHits.Count > 0;
+        }
+
+        // D84: a tap has sent the player walking (to a street point or a spot's stand point): the click ripple where
+        // they are going (none with Reduce animations, TapRipplePool) and the tap sound (the Audio feature).
+        void OnWalkStarted(Vector3 destination)
+        {
+            if (ripples != null) ripples.Play(destination);
+            EventBus<TownWalkStarted>.Publish(new TownWalkStarted(destination));
         }
 
         void OnArrived()
@@ -226,10 +265,12 @@ namespace Recreo.Town
         public void Dispose()
         {
             player.Arrived -= OnArrived;
+            player.WalkStarted -= OnWalkStarted;
             hud.BackClicked -= OnBack;
             hud.EnterClicked -= OnEnter;
             hud.CloseClicked -= OnClose;
             text.LanguageChanged -= Refresh;
+            cursor?.SetWorldHover(null);
         }
     }
 }

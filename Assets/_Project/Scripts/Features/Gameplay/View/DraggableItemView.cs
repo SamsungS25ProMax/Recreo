@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using Recreo.Common;
 using Recreo.Core;
+using Recreo.Cursors;
+using Recreo.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,9 +19,11 @@ namespace Recreo.Gameplay
     /// shows the item's picture instead. Pointing at it (or tapping it) makes it grow a little and fades in its name
     /// (D31). In Challenge mode an item can be golden (D40): a soft glow that pulses and a short sparkle. Its size and
     /// outline style come from PlayFieldConfig through the presenter (SetSize, SetOutlineStyle, SetTimeLeft).
+    /// With a mouse (D85, CursorService) it shows the open hand while it can be picked up, the closed hand while it is
+    /// held or carried, and the green arrow while it is a missed item that a click can still rescue (D54).
     [RequireComponent(typeof(CanvasGroup))]
     public class DraggableItemView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
-        IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+        IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, ICursorHint
     {
         [Header("Parts")]
         [Tooltip("The item's picture area. Grows on hover.")]
@@ -230,6 +234,12 @@ namespace Recreo.Gameplay
             outline.SetFloat(FillId, f);
             outline.SetColor(OutlineColorId, colour);
         }
+
+        // D85: the cursor over this item and while the mouse button pressed on it is held (CursorService).
+        public CursorKind? HoverCursor =>
+            interactable ? CursorKind.Grab : rescueAction != null ? CursorKind.Hover : (CursorKind?)null;
+        public CursorKind? HeldCursor =>
+            isActiveAndEnabled && (dragging || interactable) ? CursorKind.Drag : (CursorKind?)null;
 
         public void SetInteractable(bool value)
         {

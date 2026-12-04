@@ -10,6 +10,8 @@ namespace Recreo.Data
     {
         [Tooltip("The lessons, played in this order in one run.")]
         [SerializeField] List<TutorialLesson> lessons = new();
+        [Tooltip("D86: the lessons on the sky island, played before the practice room's (walking, then the tower door's card).")]
+        [SerializeField] List<TutorialLesson> skyIslandLessons = new();
 
         [Header("Text (string table keys)")]
         [Tooltip("The HUD's level label during the tutorial.")]
@@ -30,12 +32,35 @@ namespace Recreo.Data
         [SerializeField, Range(3f, 120f)] float tokenSeconds = 30f;
         [Tooltip("How many items fill a bin made full by a lesson (its capacity after it is emptied).")]
         [SerializeField, Range(1, 12)] int fullBinCapacity = 4;
+        [Tooltip("D89: wrong sorts that contaminate a bin in the dirty-bin lessons (a lesson's Soil Steps count out of it). Only the soiled bin can get dirty here.")]
+        [SerializeField, Range(1, 10)] int contaminateAfter = 3;
         [Tooltip("Seconds the practice room's door takes to swing open.")]
         [SerializeField, Range(0.2f, 3f)] float doorOpenSeconds = 1.1f;
         [Tooltip("How far the door swings open, in degrees.")]
         [SerializeField, Range(30f, 120f)] float doorOpenDegrees = 95f;
 
+        [Header("Sky island (D86)")]
+        [Tooltip("Where the camera sits from the player, in metres (it follows at this offset and never turns).")]
+        [SerializeField] Vector3 islandCameraOffset = new(0f, 7.5f, -9.5f);
+        [Tooltip("The point the camera looks at, from the player (a little ahead, so more of the way is seen).")]
+        [SerializeField] Vector3 islandAimOffset = new(0f, 0.6f, 2.2f);
+        [Tooltip("The camera's vertical field of view, in degrees.")]
+        [SerializeField, Range(20f, 80f)] float islandFieldOfView = 40f;
+        [Tooltip("How softly the camera catches up with the player (0 = locked on).")]
+        [SerializeField, Range(0f, 3f)] float islandFollowDamping = 0.6f;
+        [Tooltip("Walking speed on the island, in metres a second.")]
+        [SerializeField, Range(1f, 8f)] float islandWalkSpeed = 3.2f;
+        [Tooltip("How close to the tower door's stand point counts as there (the card opens).")]
+        [SerializeField, Range(0.2f, 3f)] float islandArriveDistance = 0.9f;
+        [Tooltip("Seconds the tower door takes to open after Enter, before the practice room loads.")]
+        [SerializeField, Range(0f, 3f)] float islandDoorSeconds = 0.9f;
+        [Tooltip("The wind's loudness on the island (× the sound effects volume).")]
+        [SerializeField, Range(0f, 1f)] float windVolume = 0.55f;
+        [Tooltip("Seconds the wind takes to fade in when the island opens, and out when it closes.")]
+        [SerializeField, Range(0f, 5f)] float windFadeSeconds = 1.5f;
+
         public IReadOnlyList<TutorialLesson> Lessons => lessons;
+        public IReadOnlyList<TutorialLesson> SkyIslandLessons => skyIslandLessons;
         public string HudLabelKey => hudLabelKey;
         public string SettingKey => settingKey;
         public float SpawnDelaySeconds => spawnDelaySeconds;
@@ -44,12 +69,25 @@ namespace Recreo.Data
         public float SlowMotionScale => slowMotionScale;
         public float TokenSeconds => tokenSeconds;
         public int FullBinCapacity => fullBinCapacity;
+        public int ContaminateAfter => contaminateAfter;
         public float DoorOpenSeconds => doorOpenSeconds;
         public float DoorOpenDegrees => doorOpenDegrees;
+        public Vector3 IslandCameraOffset => islandCameraOffset;
+        public Vector3 IslandAimOffset => islandAimOffset;
+        public float IslandFieldOfView => islandFieldOfView;
+        public float IslandFollowDamping => islandFollowDamping;
+        public float IslandWalkSpeed => islandWalkSpeed;
+        public float IslandArriveDistance => islandArriveDistance;
+        public float IslandDoorSeconds => islandDoorSeconds;
+        public float WindVolume => windVolume;
+        public float WindFadeSeconds => windFadeSeconds;
 
 #if UNITY_EDITOR
         /// Editor only (Recreo → Tools → Tutorial): sets the lesson list.
         public void EditorSetLessons(List<TutorialLesson> list) => lessons = list;
+
+        /// Editor only (Recreo → Tools → Tutorial): sets the sky island's lesson list (D86).
+        public void EditorSetSkyIslandLessons(List<TutorialLesson> list) => skyIslandLessons = list;
 #endif
     }
 }
