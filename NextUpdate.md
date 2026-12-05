@@ -1,19 +1,311 @@
 # NextUpdate.md: hand-over for the next session
 
-First written on 10 Nov 2026 at the end of Iteration 29; **brought up to date on 21 Nov 2026 and again on 28 Nov 2026
-(late evening, after Iteration 55), on 30 Nov 2026 (after Iteration 56, then after Iteration 57 in the evening), on 1 Dec 2026 (after Iteration 59, the tutorial) and on 2 Dec 2026 (the commit `1690fb3` and the plan of one feature per session, then after each of Iterations 61–65) and on 3 Dec 2026 (after Iteration 66, the bin labels, then after Iteration 67, batch contamination, and after Iteration 68, the readable bin labels) and on 4 Dec 2026 (after Iteration 69, the tutorial's sky island, its polish and the player figure v3, then Iteration 70, the v0.8 beta builds)** for the next chat (the developer moves to a new chat after each long session, and since 2 Dec after each feature).
-The developer runs the sessions on **Opus 5.5**, so this file spells out each step. **Start with section 0.00000 (2 Dec: the order of the next features, one per session), then 0.0000 (Iteration 59, the tutorial level, 1 Dec), then 0.000 (Iterations 57–58), then 0.00 (Iteration 56), then 0.0a (Iterations 53–55), then 0.0 (where things stood before them), then 0.3 (the beta week plan), then section 8 (the
-renderer phases, for B3).** Iterations 53–60 are committed (`1690fb3`, 2 Dec). When a task here is finished, tick it in section 4 and move its
-record into the usual documents (section 6); when the whole file is done, say so and ask the developer whether to
-archive it (`Archive/`), never delete it.
+The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
+last updated **5 Dec 2026** (after the beta). The developer starts a fresh chat after each feature, so this file has to
+be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## 0. Status on 28 Nov 2026 (Saturday, end of the day): start here
+## Start here (5 Dec 2026)
 
-### 0.0 Where things stand at the end of 28 Nov (read this first)
+### What this project is
+
+**Recreo** is the developer's UiTM final-year project (CSP650, BSc Multimedia Computing): a waste-sorting game that
+teaches adults (18+) Malaysia's four recycling bins: Kertas (Paper, blue), Plastik & Logam (Plastic & Metal, orange),
+Kaca (Glass, brown) and Sisa Am (General Waste, grey). It is made in **Unity 6000.3.25f1 (Unity 6.3) with URP**, C#, for
+**Windows and Android**. Malay is the default language, English the other. Players drag 3D items onto 3D bins over a
+2D interface. They walk a 3D town (tap to move) to reach Levels 1–3 and Challenge, and a tutorial (a sky island, then a
+practice room) teaches each mechanic. The design framework is **Keller's ARCS model**. The evaluation is a beta test
+that measures motivation with the RIMMS questionnaire. The final report is due around **January 2027**.
+
+### Where things stand
+
+- **Version 0.8**, the beta build. **Branch `renderer-universal`** (the main branch is `main`). The last game commit is **`8296440`**
+  (v0.8, pushed 4 Dec 2026). The docs of 4–6 Dec were committed and pushed on top of it on 6 Dec; run `git log -3` for
+  the latest. Fallback tag `v1.8-beta-fallback` (`4c67958`). Builds are in `Builds/` (not in Git):
+  `Builds/Android_v0.8/Recreo_v0.8.apk` and `Builds/Windows_v0.8/Recreo.exe`.
+- **The beta test took place on 4 Dec 2026.** The developer came back with the testers' comments, from memory, as
+  **F1–F7** (section 0.000000 below; also `DEVELOPMENT_LOG.md` §B4).
+- **Uncommitted:** only the files that are always left out of commits (see the rules below).
+- **Edit Mode tests:** 413/413 (last run 4 Dec).
+- **Decisions:** D1–D89 are used; the next free number is **D90**.
+- **At the beta:** the APK ran on the testers' phones (it lagged on mid-range ones, F1), and no problem with walking was
+  reported.
+
+### The next task
+
+**Brainstorm a fix for every beta feedback item, F1–F7, with the developer, before building anything** (the developer, 4
+Dec: "We should brainstorm and propose a fix for every feedback but not now. I want to rest.").
+
+1. Read section 0.000000. Each item there has the testers' point in the developer's words, what the project does now,
+   a first-draft proposal, an effort and the questions to settle.
+2. For each item, read the code and the `GAME_SYSTEMS.md` section that it names, and check the draft against them.
+3. Offer the developer two or three options per item, each with its effort and trade-offs, and ask the questions.
+4. Write the developer's choices under each item ("Agreed on <date>: …"), with the order they want.
+5. Stop there. Building starts in later sessions, **one item per session**.
+
+After F1–F7, the rest of the list in 0.000000:
+- the gameplay audio update (`DEVELOPMENT_LOG.md` §C3, 4 Dec);
+- B3 live levels (section 8.5);
+- the beta's numbers for the report (`REPORT_CHANGES.md` U151): only what the developer and the form data give.
+
+### Rules that hold in every session
+
+These are the developer's rules. The full list is in `CLAUDE.md`. That file is **not in Git**, so this short version is
+here for agents that can't see it.
+
+- **Asking first**
+  - **Ask before building anything the developer didn't ask for.** Offer ideas as a list with effort, and build only
+    what they approve. Ask when a request is unclear.
+  - **Ask before installing anything** (a package, a registry, a Blender add-on, a tool). Name it, its source and its
+    licence, and wait for a yes.
+- **Commits**
+  - **Never commit or push until the developer says so.**
+  - No AI attribution in commit messages (no `Co-Authored-By` line).
+  - Leave out of every commit, on purpose:
+    - `Assets/Settings/UniversalRP.asset` and `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`;
+    - the dynamic font atlases (`Assets/_Project/Art/Fonts/Archivo Bold SDF.asset`, `Archivo ExtraBold SDF.asset`,
+      `Archivo Medium SDF.asset`, `SairaStencilOne SDF.asset`, and
+      `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset`);
+    - `Archive/PlayerPrefsBackups/`.
+- **How the work is paced**
+  - **One feature per session.** When a feature is built, update the markdown files (the checklist below) and stop.
+    The developer clears the chat between features.
+  - **The developer tests the game themselves** and reports only problems: no report means it works. Don't drive long
+    play-throughs. For a build, checking that it starts is enough.
+- **Assets and scenes**
+  - **Never delete an asset.** Archive it to `Archive/` at the project root, and move it with Unity or `git mv`, never
+    by hand while the Editor is open. Scene objects that a decision removes may be deleted.
+  - **Never edit `.unity`, `.prefab` or `.asset` files as text.** Use the Unity Editor, through Funplay MCP or
+    Editor code.
+  - **Editor-first.** Permanent content (scenes, UI, cameras, materials, text) is saved in scenes, prefabs or assets,
+    and is visible in Edit Mode. Scripts reference objects through `[SerializeField]`. Only dynamic things are created
+    at run time.
+  - Every asset goes in its folder (`UNITY_ARCHITECTURE.md` §5). Downloads go in `Assets/ThirdParty/<Name>/` with
+    their licence and a `SOURCE.md`. Blender source files go in `BlenderSource/`.
+- **Text**
+  - **All visible text goes through the string tables** in `Assets/_Project/Data/Localization/`, Malay and English.
+    Code keys live in `TextKeys`.
+  - Malay written by an AI is a draft for the developer to review.
+- **Mechanics.** **Every new mechanic gets a tutorial lesson and a How to Play mention** (`GAME_SYSTEMS.md` §5.30).
+  `ContentTests` fails while a mechanic has no lesson.
+- **Evidence**
+  - Never mark anything ✅, and never write test results or beta data, that weren't actually observed. Use ⚠️ for
+    untested.
+  - Beta data comes from the developer and the form only. Never estimate it.
+- **Testing**
+  - Back up PlayerPrefs before any Play test that may touch saved data, and restore it afterwards (`DEVELOPMENT_LOG.md`
+    §A3, "Good to know").
+  - Save the open scene before running the Edit Mode tests; an unsaved scene opens a blocking dialog.
+- **Blender.** A live Blender session belongs to the developer. Run Blender in background mode from scripts.
+
+### The documentation checklist after every change, fixes included
+
+The developer, 3 Dec: update every markdown file "with the report in mind".
+
+- **`DEVELOPMENT_LOG.md`:**
+  - Project at a glance, with its Open threads;
+  - §A3: Current status, the iteration list and the iteration entry (end the entry with a **Report.** line);
+  - §A4: the script rows and details;
+  - §A6: the decision row;
+  - §A7: the storyboard trace;
+  - §A8: assets;
+  - §A9: ARCS;
+  - §A10: defects and test counts;
+  - §C2 and §C3;
+  - the figure checklist.
+- **`REPORT_CHANGES.md`:** a row for anything that changes what the report says or shows.
+- **`GAME_SYSTEMS.md`:** the sections touched, §2 for new concepts, §15 for tests and §17 for the change log.
+- **`ASSET_TRACKER.md`.**
+- **This file**, and `CLAUDE.md` where it summarises the state.
+- **Screenshots** seen in Play that are useful as report figures: save them in `Screenshot/`.
+
+### The files, and how to read them
+
+The two big logs are about 6,250 lines each. Read them by section: search the headings rather than reading them whole.
+
+| File | What it is | What to read |
+|---|---|---|
+| `NextUpdate.md` (this file) | The hand-over | This block, then section 0.000000. The other 0.x sections are records of 28 Nov – 4 Dec. Sections 1–7 are the 10–14 Nov hand-over, kept for the record. Section 8 is the renderer plan (B3–B7, the live levels) |
+| `DEVELOPMENT_LOG.md` | Everything built, tested and decided; it feeds report Chapters 4–6 | Project at a glance at the top, then §A3 **Current status** (search `#### Current status`) and the latest iteration entry (Iteration 70). §A6 has the decisions (D1–D89), §B4 the beta observations, §C2 the limitations and §C3 the ideas awaiting approval |
+| `GAME_SYSTEMS.md` | How each mechanic works: scripts, events, Inspector references, ✅/⚠️ status. It is the developer's beginner-friendly guide | The section of the feature you touch (search `^### 5\.`). §3.3 is the EventBus table, §10.6 how to build, §17 the change log |
+| `REPORT_CHANGES.md` | Every place where the report must change (numbered rows up to U152) | Open rows are ⬜. The newest are §10.1–10.13 (U95–U152: v0.7–v0.8, the tutorial, the town and the beta) |
+| `ASSET_TRACKER.md` | Placeholders (`PH_` names) and the assets to replace | For art and sound work |
+| `UNITY_ARCHITECTURE.md` | The code rules: Data (ScriptableObjects) / Model / View / Controller, an Installer per scene, `EventBus<T>`, `Services`, the folders | Before writing code |
+| `CLAUDE.md` (not in Git) | The full rules and a summary of every decision | Claude Code reads it on its own; other agents can open it on this computer |
+| `AGENTS.md` (in Git, added 5 Dec) | A short pointer for other AI tools (Codex, Cursor, Gemini…), which read it on their own: read this block first, plus the six rules most often broken | Keep it in step with this block when a rule or the reading order changes |
+| `Gameplan/` | The 26 Nov brainstorm with the supervisor's critique, behind the beta scope (D77) | Background only |
+| `GAME_UPDATE_*.md` | The supervisor's change requests | All applied; `2026-10-11` is a historical note, not a source |
+
+The report itself is not in this project. It lives in the developer's CSP650 report folder on their Desktop ("CSP650
+Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
+beta test" is the developer's to-do list for the report.
+
+### Tools and traps
+
+- **Tools:**
+  - **Unity** is driven through **Funplay MCP** (server `funplay-recreo`). The Editor must be open. If the server
+    refuses the connection, Unity is closed or still loading: ask the developer.
+  - **Blender: use Blender 5.2.5 LTS** (the developer, 6 Dec 2026: "There's new Blender 5.2, keep in mind we're going
+    to use this now instead of 4.4").
+    - **Where it is:** `D:\BLENDER 5.2.5\blender.exe`. The path has a space, so quote it in commands:
+      `"D:/BLENDER 5.2.5/blender.exe" -b --factory-startup --python-exit-code 1 -P script.py -- …`.
+    - **Strictly 5.2** (the developer, 6 Dec: "We are strictly going to use blender 5.2 now"). Never use the old
+      4.4.3, which is still installed at `D:\BLENDER\`, not even to open an old file.
+    - **The 4.4 files open in 5.2:** every `.blend` in the project (29: 15 in `BlenderSource/`, 14 in `Archive/`, all saved by 4.4) was opened in
+      5.2.5 on 6 Dec 2026, headless and without saving: all 29 open without errors, with their objects, materials
+      and pictures. The two archived copies of the menu diorama in `Archive/Dioramas_v3/` and `Archive/Dioramas_v4/`
+      can't find their bin-logo pictures (paths broken when they were archived); the current
+      `BlenderSource/Dioramas/Diorama_Menu.blend` finds all of its own. Not checked: how each file looks in 5.2's
+      viewport and renders (EEVEE changed in 5.x). That doesn't affect the FBX files that Unity uses.
+    - **The first save converts a file.** Opening a file doesn't change it, but the first save in 5.2 turns it into a
+      5.2 file, and 4.4 may not open it again. Git keeps the 4.4 version of the tracked files.
+    - **Live Blender:** the MCP server drives the developer's live Blender; use it only when they agree. The add-on
+      file `blender_mcp.py` is already in 5.2's add-ons folder (`%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons`).
+      The developer enables it and presses *Connect* in 5.2, as before. Ask before installing or updating it.
+    - **Headless runs:** everything else runs headless (`-b`) from scripts. The skills' `run_in_blender.py` only looks
+      in Program Files, so give it the path for each command (`BLENDER_EXE="D:/BLENDER 5.2.5/blender.exe" python …`);
+      don't set it for the whole system.
+    - **Our scripts on 5.2:**
+      - They were written for 4.4. A probe in 5.2.5 on 6 Dec found that the calls they use still work:
+        `material.use_nodes` and `world.use_nodes` (deprecated, with a warning), `blend_method`, and the FBX export
+        and glTF import.
+      - The engine name `BLENDER_EEVEE_NEXT` is gone in 5.x, but `build_player.py` and `run_sky_island.py` already
+        fall back to `BLENDER_EEVEE`.
+      - ⚠️ No full build script has been run in 5.2 yet. Run one and check its QA report before relying on it.
+      - The API changes from 4.x are listed in `.claude/skills/blender-core/references/api-changes-5x.md`.
+      - Some script docstrings still say "Blender 4.4" or `D:/BLENDER/blender.exe`: `run_sky_island.py`,
+        `bicycle_roadster.py`, `build_town_walk.py` and `recreo_kit.py`. The commands in `GAME_SYSTEMS.md` are
+        up to date.
+  - **Figma:** file "Recreo - UI mockup v1.8 (Copy)", key `DbXwJNShXhvWpHKIFiGp2E`.
+  - **The shell:** Windows, Git Bash and PowerShell. Python is installed without Pillow (ask before installing it).
+- **The Editor's build target is StandaloneWindows64.** Switch it to Android only for an Android build
+  (`GAME_SYSTEMS.md` §10.6).
+- **Harmless build messages:**
+  - a shader error from the unused third-party NiloCat Toon Lit style;
+  - NavMesh "Failed to create agent" warnings at start-up (Iteration 70).
+- Git's LF/CRLF warnings are normal.
+- **More traps:** section 0.2 (28 Nov) and section 5 (the older list).
+
+### If you are not Claude Code: setting up another agent
+
+Claude Code has things on this computer that other agents don't get on their own: `CLAUDE.md` (not in Git), its
+memory folder, the skills in `.claude/skills/` and its MCP connections. Everything that matters from the first two is in
+this block. The rest needs setting up once per agent:
+
+- **Unity (needed for almost any game change).**
+  - The project is driven only through **Funplay MCP**, a Unity package (`com.gamebooom.unity.mcp`, MIT) that runs an
+    MCP server inside the open Editor.
+  - **To connect a new agent,** the developer opens Unity → **Funplay → MCP Server**, picks the agent (Cursor, Codex,
+    VS Code / Copilot, Windsurf, Antigravity / Gemini, Kiro and others) and clicks **Configure + Skills**. That writes
+    the agent's MCP entry and installs Funplay's two skills, `unity-mcp-workflow` and `unity-ui-composition`, for that
+    agent. Read both before working in Unity.
+  - Check that the server answers with **this** project (Recreo, `D:\Recreo\Recreo`) before any change.
+  - The connection only exists while the Editor is open.
+- **Without the Unity connection,** an agent can still edit C# scripts and the docs. It can't:
+  - change scenes, prefabs or `.asset` files (never as text);
+  - run the Edit Mode tests;
+  - build.
+
+  Say so to the developer rather than working around it.
+- **Blender.** Headless runs need only a shell (Tools above). Driving the developer's live Blender needs the Blender MCP
+  server (`mcp-for-blender`) set up in the agent: ask the developer.
+- **Figma** needs the agent's own Figma connection. The working file is in Tools above.
+- **Skills.** Claude's skills in `.claude/skills/` (`blender-*`, `unity-*` and others; not in Git) are plain markdown
+  (`SKILL.md` plus scripts) that any agent can read by path. For Blender work, read `blender-core` first, and
+  `blender-asset-qa` before calling a model done.
+- **Funplay's rules for `execute_code`** are in `CLAUDE.md`'s first block and in the `unity-mcp-workflow` skill:
+  - snippets implement `IFunplayCommand` and register their changes for Undo;
+  - follow-up calls carry `instanceId`s;
+  - after edits, wait with `prepare_editor` / `get_task` until the Editor is ready, then check the console.
+
+### Lessons learned (copied from Claude Code's memory on 6 Dec 2026)
+
+These were kept only in Claude's private memory until now. **When a new lesson is learned, add it here too.**
+
+**Driving Unity through Funplay MCP**
+
+- **Play Mode freezes at frame 1 when Unity is in the background.** In each Play session, set
+  `Application.runInBackground = true` through `execute_code`. Don't change the project setting.
+- **Simulated drags don't work:** a whole drag arrives in one frame, and an unfocused Editor ignores pointer events. Test
+  a drop by calling `BinView.OnDrop(new PointerEventData(EventSystem.current){ pointerDrag = card })`.
+- **Watching animations or taking a screenshot of a level:**
+  - Slow `Time.timeScale` to 0.01–0.3, and set it back to 1 afterwards.
+  - Items only last 6–10 s, so a slow round trip can let a level run out. Finishing a level unlocks achievements;
+    restore them afterwards.
+  - The Editor can't extract frames from a Game View recording.
+- **Save the open scene before `open_scene`,** and before any `execute_code` that switches scenes. Unity's "Scene(s)
+  Have Been Modified" dialog blocks every MCP call until someone closes it.
+- **Load assets after `EditorSceneManager.OpenScene`, not before.** Opening a scene unloads unreferenced assets, so an
+  asset loaded earlier becomes "fake null" and assigning it silently stores nothing. Read back every slot after saving.
+- **A new `.cs` file can be left out of compilation.** After adding one, check that it is in the compiled assembly.
+- **Never call `Camera.Render()` from `OnEnable` in Edit Mode.** URP breaks for the rest of the session ("Blitter is
+  already initialized", black Game view). Delay it instead.
+- **`execute_code` limits:**
+  - a string literal that starts with a backslash is blocked (use char literals);
+  - `File.WriteAllText` is blocked;
+  - `delete_asset` is blocked (archive instead).
+- **Prefab edits:** `PrefabUtility.LoadPrefabContents` → edit → `SaveAsPrefabAsset` → `UnloadPrefabContents`, then
+  read back. Children of a prefab instance can't be reparented without unpacking it.
+- **Layout groups only centre children that fit.** Make the group wide enough.
+- **The developer may be using the Editor at the same time.** Before calling a changed value a bug, check whether they
+  changed it, and leave their changes.
+- **PlayerPrefs:**
+  - Back up the Editor's prefs with `reg export "HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo"`.
+  - Restore them with `PlayerPrefs.Set*` / `DeleteKey` and `Save()` in Edit Mode. Don't import the `.reg` while the
+    Editor runs.
+  - The built game keeps its prefs in `HKCU\Software\DefaultCompany\Recreo`.
+  - The developer plays between sessions, so take a fresh backup each session and never restore an older one.
+- Funplay's Tool Exposure is set to **full**, so `run_tests` is available.
+
+**The shell and downloads**
+
+- **Patching files:** shell heredocs break on `\"`, apostrophes and backslashes (Windows paths). Write patch scripts to
+  a file and apply them with exact-match checks that stop on a mismatch.
+- **Downloads** were very slow until IPv4 was forced.
+- **Licences:** accept only PD, CC0, CC BY or CC BY-SA, and record the credit (`DEVELOPMENT_LOG.md` §A8,
+  `Assets/ThirdParty/<Name>/SOURCE.md`). Kenney and Poly Haven assets are CC0.
+
+**3D assets: the developer's standard (8–28 Nov)**
+
+- **Props must look like the real thing at a glance:**
+  - detailed, higher-poly shapes;
+  - every part joined to the next;
+  - nothing floating, clipping or sunk into the ground;
+  - no ruler-straight rows.
+- **Check each prop before placing it.** Build it in a preview row away from the scene, look at it close up, and fix it
+  first. Then place it with `dio.place_on_ground` (`BlenderSource/Dioramas/dio_kit.py`).
+- **Before exporting,** run `dio.checks()` (the float, clash, z-fight, ground, floor and lean reports).
+- **Triangle budgets:**
+  - use `dio.LOD = 'low'` or `'far'` for props seen from afar;
+  - a diorama should stay under about 350k triangles (the menu town under about 450k);
+  - ask before going over.
+
+**How the developer likes to work**
+
+- **"Discuss first"** means no file changes until they agree.
+- **They watch their usage limit.** Skip Play Mode checks and screenshots unless asked. Run the Edit Mode tests and the
+  console check, and mark the rest ⚠️.
+- **Beginner-friendly how-to steps** go into `GAME_SYSTEMS.md`, not only into the chat.
+- **Prefer a ready-made package to our own script** where one fits (as with Cinemachine and PrimeTween). Record its
+  licence, and ask before installing it.
+- **The UI must look mature,** because the players are adults: restrained colours, refined type, nothing toy-like. The
+  chosen look is the cardboard direction V (D72).
+- **The report:** they copy `DEVELOPMENT_LOG.md` and `REPORT_CHANGES.md` into a Claude Desktop project where the report
+  is written. The copies in this folder are the ones to edit.
+- **Git:**
+  - The repository is the private GitHub repository `SamsungS25ProMax/Recreo`, a backup of the project. The developer
+    usually pushes themselves.
+  - `.gitignore` keeps `.claude/`, `.funplay/`, `CLAUDE.md`, `.mcp.json`, `Builds/` and Unity's generated folders out.
+  - Funplay's line in `Packages/manifest.json` is tracked on purpose (removing it disconnects the MCP).
+
+---
+
+## 0. The hand-over sections of 28 Nov – 4 Dec 2026 (0.000000 is the current one; the others are kept for the record)
+
+### 0.0 Where things stood at the end of 28 Nov (record)
 
 - **Branch `renderer-universal`, last commit `7d6b6fd`** "Recreo v1.8: walkable town touch-up and spot landmarks (D78)",
   **committed and pushed** at the developer's request ("Commit this first", then "Push it for me"). Edit Mode tests
@@ -33,7 +325,128 @@ If anything here disagrees with what you find in the project, **the project wins
   Thursday 3 Dec, beta on Friday 4 Dec.
 - **Next free decision number: D80** (D79 = bins v4 and the town's polish, Iterations 53–54).
 
-### 0.00000 2 Dec 2026: the plan for the rest of the beta week, one feature per session. Start here.
+### 0.000000 4 Dec 2026 (evening): after the beta, the list for the next update (current)
+
+- **Committed and pushed (4 Dec, evening):** Iterations 61–70 as **`8296440`** "Recreo v0.8: beta build (credits, menu logo, tap ripple, cursors D82-D85; version renumber D87; bin labels D88; batch contamination and collection report D89; tutorial sky island and player figure v3 D86)" on `renderer-universal`
+  (the developer: "First let's commit and push v0.8 to github"). Left out on purpose, as before: the two URP settings
+  files (`Assets/Settings/UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset`) and the dynamic font
+  atlases (Archivo Bold / ExtraBold / Medium, Saira Stencil One, LiberationSans). The new Permanent Marker atlas and the
+  version label's outline material went in (the logo and the label need them). Not committed either:
+  `Archive/PlayerPrefsBackups/` (the developer's saved progress, kept on this computer only, never tracked).
+- **The developer's order (4 Dec, after the beta):** commit and push v0.8 (done) → `REPORT_CHANGES.md` for the report →
+  the beta feedback and the tweaks it needs. Then: "Put the feedback and tweak needed along with the rest of the list
+  for next update."
+- **The list for the next update.** One feature per session, as since 2 Dec (build it, update the markdown files,
+  stop). The developer picks the order; ask before starting.
+  1. **Beta feedback: fixes and tweaks.** Given by the developer on the evening of 4 Dec, **from memory** (nothing was
+     written down at the beta; they will add anything else they remember). **Nothing below is built or approved yet:**
+     the developer starts on it on 5 Dec, one item per session, in the order they pick. Each item has the testers'
+     point (the developer's words), what the project shows now, a proposal, its effort and what to settle first. Log a
+     design change as a new decision (from D90) and a bug as a defect (§A10). The beta notes themselves are in
+     `DEVELOPMENT_LOG.md` §B4. **The developer's plan (4 Dec, evening): brainstorm and propose a fix for every item
+     together in a fresh session (after `/clear`), before building anything.** The proposals below are first drafts for
+     that talk, written from a quick look at the code; offer alternatives, efforts and questions, and let the developer
+     choose.
+     - **F1. Lag on Android (performance), and a 60 fps setting.** "android user said that their game is lagging
+       despite the game only locked to 30 fps, I tried on my Samsung S25, it ran fine, but user who use midrange phone
+       and flagship killer phone like Poco F6 lagged. We should add 60fps toggle in setting too. We need to find out
+       what's causing this lag, perhaps bad optimisation?"
+       *Now:* no script sets `Application.targetFrameRate`, so Android runs at its default of 30 fps. All quality
+       levels use the one `Assets/Settings/UniversalRP.asset` (Android's default level is 2): render scale **1** (the
+       phone's full resolution, above 1080p on many recent phones), HDR on, MSAA off, main-light shadows 2048 px up to
+       50 m. On top come the live dioramas (D66: the town and the island drawn live with toon shading, bloom and
+       tilt-shift), the Pixel Cel / ink effects and the sky island's 400k triangles (its Android cost never measured,
+       Iteration 69). A guess to check, not a finding: the phone's graphics chip is the bottleneck (too many pixels,
+       each drawn with heavy effects), not the code.
+       *Proposal:* (a) **measure first**: a development build on the S25 with the Unity Profiler over USB, to find the
+       graphics time per frame in the town, the island, a level and the menu (how close the S25 is to its limit says
+       where a weaker phone runs out), plus a small frame-time counter that a tester with a mid-range phone can read
+       out; (b) a **Graphics quality** setting (Low / Medium / High) in Settings: Low = render scale about 0.7, no
+       bloom or tilt-shift, no shadows, the live diorama drawn less often; the first start picks a default from the
+       device; (c) the **60 fps** switch in Settings (D73, planned in the beta scope, D77), off by default on phones,
+       noting that 60 fps needs twice the work per second. *Effort:* (a) half a day, with the developer's phone on USB;
+       (b) about a day; (c) half a day. *Settle:* whether a tester with a mid-range phone can try a test build.
+     - **F2. Too fast-paced; no heads-up before the skill check.** "the game is too fast-paced, skill check doesn't
+       have a heads up sound cue like dead by daylight."
+       *Now:* the token appears with a sound (`SkillToken`) and stays 5 s; tapping it pauses the game and opens the
+       chalkboard overlay. All five rounds are always played, each faster with a smaller green zone (1.6 s and 70°
+       easing to 0.8 s and 30°), with 0.4 s between rounds and no warning sound before a needle starts
+       (`GAME_SYSTEMS.md` §5.20, `SkillCheckController`, `SkillCheckSeries`). A full or contaminated bin's single
+       round (D64, D89) works the same way.
+       *Proposal:* a heads-up before every round: a short warning sound (a new slot in `AudioConfig`, one sound per
+       event), the ring flashes, then a pause of about 0.6 s before the needle moves. The sound is our own or a
+       download (ask first, licence in `ASSET_TRACKER.md`); it fits with the audio update (item 2). For the pace:
+       slow the levels' data (how often items appear, how long they stay, the timer), tuned in the Sandbox.
+       *Effort:* the cue, half a day; the pace, a few hours of tuning with the developer. *Settle:* whether "too
+       fast" meant the levels as a whole or only the skill check.
+     - **F3. A loading screen before the levels and the practice room.** "transition from town to level 1, 2 and 3
+       felt too quick, they recommend a loading screen so people can wait and process that they are moving to the
+       level instead of just clicking a button and then suddenly the game start, this also relevant for the tutorial
+       level (practice room), since there's no loading screen from tutorial walkable environment to the practice
+       level."
+       *Now:* `SceneLoader` (`Core/Services`) fades to black, loads the scene and fades back (D37); `FadeThrough`
+       does the same for a switch inside a scene (the menu to the sky island). Check which one the island's Go inside
+       uses for the practice room.
+       *Proposal:* a **loading card** on the fade overlay: the level's name and number, its goal or one tip or
+       fact, a progress bar, shown for at least about 2 s, then "Tap to start" ("Ketik untuk mula") so the player
+       starts when ready. It is used from the town to Levels 1–3 and Challenge, and from the island to the practice
+       room. Built in the Editor (saved inactive under the overlay; text through the string tables, Malay drafts for
+       the developer). *Effort:* about a day. *Settle:* tap to start or start by itself; which transitions get it
+       (also the practice room's door to the town?).
+     - **F4. Glass and plastic bottles look alike; metal doesn't look metallic.** "people find it hard to
+       differentiate between plastic waste and glass waste since glass bottle and plastic bottle look the same.
+       People also find it hard to identify metallic item since there's no shiny look, for example the soda can."
+       *Now:* glass: `glass_bottle`, `glass_juice_bottle`, `soy_sauce_bottle`, `vinegar_bottle`; plastic bottles:
+       `plastic_water_bottle`, `plastic_milk_bottle`, `detergent_bottle`, `shampoo_bottle`; metal: `drink_can`,
+       `aluminium_tray`, `biscuit_tin` (all Plastic & Metal). The toon styles (D58–D61) shade them all as flat bands
+       with no shine.
+       *Proposal:* look cues that survive the toon and pixel look: **metal** gets a hard highlight band, a bright rim
+       and a cool tint (a surface setting on the item materials, read by the Recreo toon shaders), and a small glint
+       now and then; **glass** gets a see-through tint (brown or green), a thick base, a bright edge highlight and a
+       metal cap; **plastic** stays matte with crinkle ridges, a big printed label and a coloured cap. Model changes in
+       Blender (background mode), checked close up one by one. *Effort:* 1–2 days. *Settle:* check the result in Pixel
+       Cel at Pixel Size 2 (the default) on the S25.
+     - **F5. The bin labels can't be read, on PC and even less on Android.** "they find it hard to read the bin label
+       despite playing on pc, android player can't even read it since it's really small there."
+       *Now:* since D88 the bin's icon and English name are printed on the 3D model's label (Marker Sticker or Stencil
+       Spray); on a phone the name is a few pixels tall. D67's sticker was removed because it covered the bin's logo.
+       *Proposal:* a **name chip under each play-field bin** in the HUD (a kraft chip with the name in the game's
+       language and the bin's colour, sized by the Canvas Scaler so it stays readable on a phone), placed below the
+       bin so it covers nothing; the 3D label stays as decoration. *Effort:* half a day. *Settle:* chip or bigger
+       3D label.
+     - **F6. More detail on the assets; are the cutlery and the foil tray in the right bins? Proper item labels and
+       text.** "asset need a bit more detail tweaking. Also, some questioned if waste like disposable cutlery (spoon
+       and fork) really belong to general waste bin and aluminium tray really belong to metal and plastic bin. We
+       should give waste item a proper label and text."
+       *Now:* `plastic_cutlery` is General waste ("Disposable cutlery is usually not recycled"; its description says
+       they are too small and light for most recycling), `aluminium_tray` is Plastic & Metal ("Metal, as long as it's
+       clean"). The item's name shows only when it is pointed at or tapped (tutorial lesson 2); its reason shows on a
+       wrong sort and in the Recycling Guide.
+       *Proposal:* (a) a **name label on every item on the field** (always shown, or while it is held), large enough
+       for a phone; (b) the **reason** line shown when the item is sorted, so a surprising bin is explained; (c)
+       check every tricky item against a Malaysian source (SWCorp / KPKT separation-at-source guidance) and cite it in
+       the Recycling Guide and the report; change a bin only if the source says so. *Effort:* (a)+(b) about a day;
+       (c) half a day of reading. *Settle:* which assets need more detail (the developer to name them); whether the
+       name is always shown or only while held.
+     - **F7. The island's Skip button is too big and eye-catching.** (Remembered later the same evening.) "In tutorial
+       walkable environment, skip button look to big and flashy, some participant clicked it when first entering
+       tutorial level whitout thinking about it because it look too flashy."
+       *Now:* the island's lesson bubble has a kraft **Skip** button (D86, `GAME_SYSTEMS.md` §5.32); the practice
+       room has its own Skip.
+       *Proposal:* a smaller, quiet Skip (a plain text button in a corner), and a question before it acts: "Skip the
+       tutorial? You can play it later from How to Play" with **Skip** / **Keep playing**; the same for the practice
+       room's Skip. *Effort:* a few hours. *Settle:* also hide Skip for the first few seconds?
+  2. **The gameplay audio update** (the developer, 4 Dec: "I think gameplay audio need a bit of an update since most
+     use plain 8-bit audio"). The proposal is in `DEVELOPMENT_LOG.md` §C3 (4 Dec). Ask before downloading any sound,
+     name its source and licence, and record it in `ASSET_TRACKER.md`.
+  3. **B3 live levels** (0.00000 item 7, section 8.5).
+  4. **The beta's results for the report:** `REPORT_CHANGES.md` U151 (§10.13) still needs the number of participants,
+     the platforms they played on, the valid responses and anything that went wrong, from the developer and the form
+     data only (never estimate them). Chapter 5 is written from the beta data (the report folder's
+     `FYPMemoryLogV2.md`, "Report v14: changes to make AFTER the beta test").
+- Next free decision number: **D90**.
+
+### 0.00000 2 Dec 2026: the plan for the rest of the beta week, one feature per session (all built; v0.8 committed as `8296440`).
 
 - **Committed and pushed (2 Dec):** Iterations 53–60 as **`1690fb3`** "Recreo v1.8: bins v4, town polish and clutter,
   tutorial level (D79-D81)" on `renderer-universal` (the developer: "commit and push to github"). Left out on purpose,
@@ -215,7 +628,8 @@ If anything here disagrees with what you find in the project, **the project wins
      plain 8-bit audio"): the proposal is in `DEVELOPMENT_LOG.md` §C3 (4 Dec). Ask before downloading any sound, name
      its source and licence, and record it in `ASSET_TRACKER.md`;
   2. **B3 live levels** (item 7, section 8.5);
-  3. committing Iterations 61–70 when they say so (nothing is committed since `1690fb3`).
+  3. ~~committing Iterations 61–70~~ done: committed and pushed on 4 Dec as `8296440` (section 0.000000).
+  **Superseded on 4 Dec (evening) by section 0.000000, the list for the next update.**
   Next free decision number: **D90**.
 
 ### 0.0000 Iteration 59: the tutorial level, its practice room and the door (1 Dec 2026; committed 2 Dec as `1690fb3`).
@@ -262,7 +676,7 @@ If anything here disagrees with what you find in the project, **the project wins
 - **Next free decision number: D82.** Then the beta week plan (0.3): B3 live levels, contamination + Results verdict,
   How to Play pages, 30/60 fps, builds on Thursday 3 Dec, beta Friday 4 Dec.
 
-### 0.000 Iterations 57–58: the hedge and the bicycle (30 Nov 2026, evening; NOT committed). Start here, then 0.00.
+### 0.000 Iterations 57–58: the hedge and the bicycle (30 Nov 2026, evening; committed 2 Dec in `1690fb3`; record)
 
 - **Iteration 58 (done, after the bicycle notes below):** the developer updated the Blender add-on, and the bicycle is
   now "Old red bicycle" by patrakeevasveta (Sketchfab, CC BY 4.0), cleaned by `BlenderSource/Dioramas/
@@ -296,7 +710,7 @@ If anything here disagrees with what you find in the project, **the project wins
   campus rack's and the gotong-royong porch's (`dio_kit.bicycle` there too): ask.
 - **Next free decision number: D81** (none taken in Iteration 57: it is polish of D78's hedge).
 
-### 0.00 Iteration 56, done (30 Nov 2026; NOT committed; the developer tests it).
+### 0.00 Iteration 56, done (30 Nov 2026; committed 2 Dec in `1690fb3`; record)
 
 - **Built (D80):** everyday clutter in the menu town; rubbish bits round each spot that vanish with its litter; steam
   on the kopitiam's two cups (a particle system); the Recycling Corner moved to the hedge kerb and the cage turned to face
@@ -322,7 +736,7 @@ If anything here disagrees with what you find in the project, **the project wins
   Malay drafts.
 - **Next free decision number: D81.**
 
-### 0.0a Iterations 53–55, done (28 Nov 2026, late evening; NOT committed; the developer tests them)
+### 0.0a Iterations 53–55, done (28 Nov 2026, late evening; committed 2 Dec in `1690fb3`; record)
 
 **Iteration 55 came last** (DEVELOPMENT_LOG Iteration 55):
 - the bus-stop sign stands clear of the shelter roof, on top of its pole;
@@ -621,7 +1035,7 @@ safety checks on.
 
 ---
 
-## 1. Read these first (in this order), then stop and tell the developer what you understood
+## 1. Read these first (the 10 Nov hand-over, kept for the record; today's reading order is in Start here at the top)
 
 **For N1 and N2 (21 Nov 2026), read these instead of the 10 Nov list below:** `CLAUDE.md` (loaded); this file's
 sections 0, 2, 5 and 8; `DEVELOPMENT_LOG.md` **Project at a glance**, §A3 **Current status** and the entry for
@@ -674,8 +1088,8 @@ for their go-ahead. They welcome questions; ask when unsure.
 - 351 / 351 Edit Mode tests pass (13 Nov); the console had no errors.
 - **Nothing in Iterations 28–29 has been seen in Play.** The developer is testing them; their test list is in
   `DEVELOPMENT_LOG.md` §A3 Current status.
-- Unity 6.3 (6000.3.25f1), URP. Blender 4.4.3 through the Blender MCP. The Editor and Blender must be open for their
-  tools to work; if a tool is missing, ask the developer to open the program.
+- Unity 6.3 (6000.3.25f1), URP. Blender 4.4.3 through the Blender MCP (**since 6 Dec 2026: Blender 5.2.5 LTS**, see
+  Start here → Tools). The Editor and Blender must be open for their tools to work; if a tool is missing, ask the developer to open the program.
 
 ## 4. Tasks, in order
 

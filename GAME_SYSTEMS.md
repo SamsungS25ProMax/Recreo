@@ -669,6 +669,10 @@ saved on the shot in Edit Mode; `HandheldCamera.Apply` only sets the two gains w
 **Background mode (Blender, D86).** `blender.exe -b` runs Blender without a window: it reads a script with `-P`, does
 the work and quits. Nothing the person has open is touched, and a crash only ends that run. `--python-exit-code 1`
 makes a Python error end the run with an error code, so a broken build can't be mistaken for a good one.
+**Since 6 Dec 2026 the project uses only Blender 5.2.5 LTS**, at `D:\BLENDER 5.2.5\blender.exe` (the developer: "We are
+strictly going to use blender 5.2 now"). Its folder name has a space, so put the path in quotes in a command. Every
+`.blend` made with 4.4.3 opens in 5.2.5 (all 29 checked on 6 Dec). The first save in 5.2 converts a file to 5.2. ⚠️ The build scripts were
+written for 4.4; a probe found the calls they use still work in 5.2.5, but no full build has been run in 5.2 yet.
 
 **Added with the sky island (D86, 3–4 Dec 2026, §5.32):** gradient noise and an integer hash, back-face culling and winding, normal maps, lofts and superellipsoids, Cinemachine noise, Blender's background mode.
 
@@ -3780,7 +3784,8 @@ mentions the island. New `TutorialMechanic` values Walk and SpotCard, goal `Walk
   lanterns' candles, the rocks) are run by `run_sky_island.py` in Blender's background mode (§2): build, attribute check,
   save to `Diorama_SkyIsland.blend`, QA report, export to `Art/Models/Dioramas/Diorama_SkyIsland.fbx` (400,659
   triangles in Unity), and with `--shots DIR` review renders. Command:
-  `cd BlenderSource/Dioramas && D:/BLENDER/blender.exe -b --factory-startup --python-exit-code 1 -P run_sky_island.py -- [--no-export] [--shots DIR]`.
+  `cd BlenderSource/Dioramas && "D:/BLENDER 5.2.5/blender.exe" -b --factory-startup --python-exit-code 1 -P run_sky_island.py -- [--no-export] [--shots DIR]`
+  (Blender 5.2.5 only, since 6 Dec 2026. The island was first built with 4.4.3, and its `.blend` opens in 5.2.5).
   Then run Recreo → Tools → Tutorial → Build sky island in Unity.
 - *Materials.* `Art/Materials/Dioramas/SkyIsland/`: `SKY_*` (Stone, Rock, Grass, Roof, Wood, Path, Trail) with the
   Poly Haven pictures and their normal maps (`Assets/ThirdParty/PolyHaven/Textures/`, CC0, `SOURCE.md`), `PH_*` for the
@@ -3797,7 +3802,7 @@ mentions the island. New `TutorialMechanic` values Walk and SpotCard, goal `Walk
   ears, a small nose), one smooth hair shell tucked into the scalp, continuous arms and legs with mitten hands, straps
   into the backpack's lower corners, trainers, a rounded backpack with zips and a pocket. 26,560 triangles, 1.62 m.
   Its part names and pivots are what `TownPlayerView`'s walk swings, so keep them when changing it. Command:
-  `cd BlenderSource/Characters && D:/BLENDER/blender.exe -b --factory-startup --python-exit-code 1 -P build_player.py -- --headless [--shots DIR]`
+  `cd BlenderSource/Characters && "D:/BLENDER 5.2.5/blender.exe" -b --factory-startup --python-exit-code 1 -P build_player.py -- --headless [--shots DIR]`
   (it always exports the FBX), then Build sky island again (it copies the figure) and check the town's player.
 
 **Design decisions.** A screen of the menu scene, not a scene of its own, so it reuses the town's player, card, path,
@@ -6175,6 +6180,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-12-06 | No game change. **Blender 5.2.5 LTS replaces 4.4.3, strictly** (the developer's switch; all 29 `.blend` files made in 4.4 open in 5.2.5): the background-mode note in section 2 and the two build commands in 5.32 now use `"D:/BLENDER 5.2.5/blender.exe"` | `GAME_SYSTEMS.md` | ⚠️ The build scripts were written for 4.4; a probe found their calls still work in 5.2.5, but no full build has been run in 5.2 yet |
 | 2026-12-04 | **Iteration 70: the v0.8 beta builds** (section 10.6). Version 0.8, Android code 11, the saved label "v0.8"; `Builds/Android_v0.8/Recreo_v0.8.apk` (115 MB, IL2CPP ARM64) and `Builds/Windows_v0.8/Recreo.exe` (309 MB); the game frozen for the beta. §10.6: current values, the version table, 4 scenes (not 8), and a new *How to make an Android build* | `ProjectSettings.asset`, `MainMenu.unity` | 413/413; the Windows build started and ran; ⚠️ the APK not on a phone |
 | 2026-12-04 | **Iteration 69 (D86): the tutorial's sky island, its polish and the player figure v3** (new section 5.32; sections 2, 3.3, 5.30, 10.14, 15). The first Journey (and How to Play → Play the Tutorial) opens a walkable sky island in the MainMenu scene before the practice room: lesson 1 walk by tapping (twice; ripple and tap sound), lesson 2 the tower door's card and Go inside; the practice room counts on ("3 / 16"); Skip goes back to How to Play or into the town. Handheld wobble on the island's and the town's shots (DioramaConfig; off with Reduce animations). The island built in Blender's background mode with Poly Haven CC0 models and textures, a new water shader, a wind ambience; polished after the developer's reviews (no waterfall or bushes, rocks round the pond, pots with soil, an empty crate). The player figure v3 (26,560 triangles) | New: `SkyIslandInstaller.cs`, `SkyIslandController.cs`, `SkyIslandView.cs`, `HandheldCamera.cs`, `Editor/SkyIslandTool.cs`, `Art/Shaders/Water.shader`, `Lesson_I1_Walk.asset`, `Lesson_I2_Door.asset`, `NavMesh_SkyIsland.asset`, `Diorama_SkyIsland.fbx`, `Art/Materials/Dioramas/SkyIsland/`, `Assets/ThirdParty/PolyHaven/`, `amb_wind_sky_island.wav`, `BlenderSource/Dioramas/*sky_island*.py`. Changed: `TutorialConfig`, `TutorialLesson`, `DioramaConfig`, `TextKeys`, `JourneyRoute`, `MenuScreens`, `MainMenuController`, `MainMenuInstaller`, `HowToPlayController`, `TutorialController`, `TutorialOverlayView`, `TownInstaller`, `SceneLoader`, `Diorama.shader`, `TutorialTool`, `CreditsTool`, `ContentTests`, `TownTests`, `PH_Character_Player.fbx`, `build_player.py`; MainMenu.unity | ✅ the first island build's lessons and the pond seen in Play; ⚠️ the polish and the figure v3 walking not seen in Play; 413/413 |
 | 2026-12-03 | **Iteration 68 (a fix of D88): the bin labels' text drawn smoothly in the pixel look** (sections 5.9, 5.25, 15). The developer found the label names too pixelated (screenshot). The eight label pictures have mipmaps; the three Recreo toon shaders mark a bin label's pixels (alpha 250/255, `_RecreoCrisp`, set by `BinView.ApplyLabel`) and `PixelSample` reads them smoothly while the rest of the bin keeps its blocks; Sandbox switch PlayFieldConfig → Crisp Bin Labels (on) | `Art/Shaders/Toon.shader`, `ToonCelInk.shader`, `ToonPixelCel.shader`, `PixelSample.shader`; `PlayFieldConfig.cs` and `.asset`; `BinView.cs`; `ContentTests.cs`; the eight `BinLabel_*.png.meta` | ✅ Play, Levels 1 and 3, both looks, the switch off and on; 410/410. ⚠️ Challenge, a phone, the other two Recreo styles |
