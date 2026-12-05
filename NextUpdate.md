@@ -36,15 +36,35 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
 
 ### The next task
 
-**Brainstorm a fix for every beta feedback item, F1–F7, with the developer, before building anything** (the developer, 4
-Dec: "We should brainstorm and propose a fix for every feedback but not now. I want to rest.").
+**Fix the beta feedback, F1–F7, smallest first, one item per session.**
 
-1. Read section 0.000000. Each item there has the testers' point in the developer's words, what the project does now,
-   a first-draft proposal, an effort and the questions to settle.
-2. For each item, read the code and the `GAME_SYSTEMS.md` section that it names, and check the draft against them.
-3. Offer the developer two or three options per item, each with its effort and trade-offs, and ask the questions.
-4. Write the developer's choices under each item ("Agreed on <date>: …"), with the order they want.
-5. Stop there. Building starts in later sessions, **one item per session**.
+- The developer, 4 Dec: "We should brainstorm and propose a fix for every feedback".
+- The developer, 6 Dec: "We'll fix smaller stuff first before the big stuff that require alot of work".
+
+**The order,** by the draft efforts in section 0.000000 (confirm it with the developer at the start):
+
+| # | Item | Draft effort |
+|---|---|---|
+| 1 | **F7**, the sky island's Skip button | a few hours |
+| 2 | **F5**, the bin name chips | half a day |
+| 3 | **F2**, the skill check's warning cue and the pace | half a day, plus tuning; a sound is needed |
+| 4 | **F3**, the loading card | about a day |
+| 5 | **F6**, item names and reasons, and the source check | about 1.5 days, plus the assets the developer names |
+| 6 | **F4**, the glass, plastic and metal looks | 1–2 days in Blender 5.2 |
+| 7 | **F1**, Android performance, the quality setting and 60 fps | about 2 days, with the developer's phone on USB |
+
+**Each session:**
+
+1. Read the item in section 0.000000: the testers' point in the developer's words, what the project does now, a draft
+   proposal, an effort and the questions to settle.
+2. Read the code and the `GAME_SYSTEMS.md` section that the item names, and check the draft against them.
+3. Offer two or three options with effort and trade-offs, and ask the item's questions. Build nothing until the
+   developer chooses.
+4. Write their choice under the item ("Agreed on <date>: …"). Give a design change a decision number (from D90).
+5. Build it the editor-first way. If it is a new mechanic, add its tutorial lesson and How to Play mention.
+6. Run the Edit Mode tests and check the console.
+7. Update every markdown file (the checklist below), mark the item done in 0.000000, and stop. The developer tests it
+   and clears the chat.
 
 After F1–F7, the rest of the list in 0.000000:
 - the gameplay audio update (`DEVELOPMENT_LOG.md` §C3, 4 Dec);
@@ -338,7 +358,9 @@ These were kept only in Claude's private memory until now. **When a new lesson i
   for next update."
 - **The list for the next update.** One feature per session, as since 2 Dec (build it, update the markdown files,
   stop). The developer picks the order; ask before starting.
-  1. **Beta feedback: fixes and tweaks.** Given by the developer on the evening of 4 Dec, **from memory** (nothing was
+  1. **Beta feedback: fixes and tweaks.** **Order (the developer, 6 Dec: "We'll fix smaller stuff first before the big
+     stuff that require alot of work"):** F7 → F5 → F2 → F3 → F6 → F4 → F1, one per session (Start here → The next
+     task). Given by the developer on the evening of 4 Dec, **from memory** (nothing was
      written down at the beta; they will add anything else they remember). **Nothing below is built or approved yet:**
      the developer starts on it on 5 Dec, one item per session, in the order they pick. Each item has the testers'
      point (the developer's words), what the project shows now, a proposal, its effort and what to settle first. Log a
