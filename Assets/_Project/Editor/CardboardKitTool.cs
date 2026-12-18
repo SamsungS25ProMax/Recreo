@@ -662,6 +662,12 @@ namespace Recreo.EditorTools
         /// The kraft card's colour (Px_Card's body, #DFC497) as a tint for the grey crumpled cardboard.
         internal static Color KraftTint(float alpha) => Lift(Kraft, alpha);
 
+        /// Locked card colour (Px_Card's muted board, #C1A47E) as a tint for the grey crumpled cardboard.
+        internal static Color TrackTint(float alpha) => Lift(Track, alpha);
+
+        /// Warm cream paper (#F6EBD6) as a tint for the light-grey crumpled paper (median grey 240/255).
+        internal static Color PaperTint(float alpha) => new(1f, 235f / 240f, 214f / 240f, alpha);
+
         /// Any kit colour as a tint for a grey box (divided by the box body).
         internal static Color TintFor(Color32 c, float alpha) => Lift(c, alpha);
 

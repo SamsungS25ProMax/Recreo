@@ -80,6 +80,10 @@ namespace Recreo.Gameplay
         Coroutine bodyMotion;
         Coroutine lidMotion;
         Vector2 floatStart;
+        Vector2 bodyOrigin;
+        ParticleSystem.MinMaxGradient defaultBurstColor;
+        ParticleSystem.MinMaxCurve defaultBurstCount;
+        bool hasBurstDefaults;
         ModelSlot slot;
         Transform lidHinge;
         Quaternion lidClosed;
@@ -115,6 +119,14 @@ namespace Recreo.Gameplay
 
         void Awake()
         {
+            if (body != null) bodyOrigin = DropPoint.anchoredPosition;
+            if (emptiedBurst != null)
+            {
+                defaultBurstColor = emptiedBurst.main.startColor;
+                var emission = emptiedBurst.emission;
+                defaultBurstCount = emission.burstCount > 0 ? emission.GetBurst(0).count : new ParticleSystem.MinMaxCurve(16f);
+                hasBurstDefaults = true;
+            }
             if (model != null) model.gameObject.SetActive(false);
             if (fullTag != null) fullTag.gameObject.SetActive(false);
             if (holdRing != null) holdRing.gameObject.SetActive(false);
@@ -236,8 +248,13 @@ namespace Recreo.Gameplay
             if (kind == BinFeedback.Lost) return; // D89: the text only; the bin keeps its "emptied" bounce
             if (bodyMotion != null) StopCoroutine(bodyMotion);
             DropPoint.localScale = Vector3.one;
+            DropPoint.anchoredPosition = bodyOrigin;
             if (kind == BinFeedback.Correct || kind == BinFeedback.Bonus || kind == BinFeedback.Golden)
-                bodyMotion = StartCoroutine(UiTween.Scale(DropPoint, 1.15f, 1f, 0.3f));
+            {
+                var strength = kind == BinFeedback.Correct ? 1f : 1.25f;
+                bodyMotion = StartCoroutine(SquashAndStretch(strength));
+                EmitSortBurst(kind);
+            }
             else if (kind == BinFeedback.Wrong) bodyMotion = StartCoroutine(UiTween.Shake(DropPoint, 14f, 0.3f));
         }
 
@@ -429,10 +446,64 @@ namespace Recreo.Gameplay
         public void PlayEmptied()
         {
             if (!isActiveAndEnabled) return;
-            if (emptiedBurst != null && !UiTween.Reduced) emptiedBurst.Play();
+            if (emptiedBurst != null && !UiTween.Reduced)
+            {
+                if (hasBurstDefaults)
+                {
+                    var main = emptiedBurst.main;
+                    main.startColor = defaultBurstColor;
+                    var emission = emptiedBurst.emission;
+                    if (emission.burstCount > 0)
+                    {
+                        var burst = emission.GetBurst(0);
+                        burst.count = defaultBurstCount;
+                        emission.SetBurst(0, burst);
+                    }
+                }
+                emptiedBurst.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                emptiedBurst.Play(true);
+            }
             if (bodyMotion != null) StopCoroutine(bodyMotion);
             DropPoint.localScale = Vector3.one;
-            bodyMotion = StartCoroutine(UiTween.Scale(DropPoint, 1.12f, 1f, 0.35f));
+            DropPoint.anchoredPosition = bodyOrigin;
+            bodyMotion = StartCoroutine(SquashAndStretch(1.1f));
+        }
+
+        // D110: grounded squash-and-stretch gulp on correct sort / empty (bottom stays planted while the body squashes
+        // wide then stretches up and settles). Instant rest when Reduce animations is on.
+        IEnumerator SquashAndStretch(float strength)
+        {
+            var halfH = DropPoint.rect.height * 0.35f;
+            yield return UiTween.Run(0.32f, false, Ease.Linear, k =>
+            {
+                var s = TactileMotion.SquashScale(k, strength);
+                DropPoint.localScale = new Vector3(s.x, s.y, 1f);
+                DropPoint.anchoredPosition = bodyOrigin + new Vector2(0f, (s.y - 1f) * halfH);
+            });
+            DropPoint.localScale = Vector3.one;
+            DropPoint.anchoredPosition = bodyOrigin;
+            bodyMotion = null;
+        }
+
+        // D110: colour-matched sparkle burst above the bin lid when an item is sorted right (uses Play so UIParticle renders).
+        void EmitSortBurst(BinFeedback kind)
+        {
+            if (emptiedBurst == null || UiTween.Reduced) return;
+            var count = kind == BinFeedback.Golden ? 18 : kind == BinFeedback.Bonus ? 14 : 10;
+            var tint = kind == BinFeedback.Golden
+                ? goldenColor
+                : Color.Lerp(Color, Color.white, 0.5f);
+            var main = emptiedBurst.main;
+            main.startColor = new ParticleSystem.MinMaxGradient(tint);
+            var emission = emptiedBurst.emission;
+            if (emission.burstCount > 0)
+            {
+                var burst = emission.GetBurst(0);
+                burst.count = count;
+                emission.SetBurst(0, burst);
+            }
+            emptiedBurst.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            emptiedBurst.Play(true);
         }
 
         void ApplyLid(float amount)

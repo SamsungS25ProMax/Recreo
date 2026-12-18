@@ -1,14 +1,47 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **16 Dec 2026** (D108 part 1, the crumpled cardboard buttons, built and accepted; next, the rest of D108 once the developer has made its other twelve pictures, then item 8 of the 9 Dec plan, F6, D98). The developer starts a fresh chat after each feature, so this file has to
+last updated **18 Dec 2026 (by Antigravity)** (**v0.8.2**, Android code 13; Iterations 83–85 — D108 part 2, D109 Batch 1 UI scrapbook polish, D110 Batch 2 tactile game feel + Freeze button + HUD/HintBanner polish — committed and pushed to GitHub; next: **stylised 3D environment shader**, then item 8 of the 9 Dec plan, F6, D98). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## Start here (16 Dec 2026)
+## Start here (18 Dec 2026 — last session in Antigravity)
+
+### Progress made in Antigravity (hand-off for Claude / other agents)
+
+> **Note for Claude Code / other AI agents:** The work below (18 Dec 2026, **Iterations 83–85**) was completed and documented by **Antigravity** (not by Claude and not hand-edited by the developer). All of Claude's earlier entries (up to Iteration 82, 16 Dec) were left intact.
+
+- **Iteration 85 built and verified (18 Dec, uncommitted): D110 — Batch 2 tactile game feel + Freeze button cardboard integration (outside the 9 Dec plan).**
+  - **Tactile game feel (accepted by the developer: *"Damn the animation look good"*):**
+    - Added **`Scripts/Features/Gameplay/Model/TactileMotion.cs`** (pure math curves for drag velocity tilt, urgent item shiver/pulse, grounded bin squash-and-stretch, and Collection Report rubber-stamp slam) + 4 unit tests in **`Tests/EditMode/TactileMotionTests.cs`**.
+    - Updated `DraggableItemView` + `ItemFieldPresenter`: dragging an item leans `Body` up to `±16°` with horizontal pointer velocity and springs upright when held still (name `Bubble` stays horizontal); during an item's final `WarningSeconds` (2 s, unless held or frozen), it shivers `±5.5°` at 5.5 Hz with a 3.5% scale pulse.
+    - Updated `BinView`: correct sorts squash the bin wide-and-low with its bottom planted, stretch tall on rebound, settle cleanly to `bodyOrigin` (extra punch on Bonus/Golden), and fire a colour-matched sparkle burst (`10` / `14` / `18` particles) via `UIParticle` (`PlayEmptied` restores the default full-bin sparkle).
+    - Updated `ResultsView`: after the score, stars, and badges reveal, the Collection Report slams onto the desk from `1.24×` and `−4.5°` with a quick 6 px sympathetic thud on the main card before settling cleanly (`TryGetComponent` + `AddComponent<CanvasGroup>()`). Every motion effect cleanly respects *Reduce animations* (`UiTween.Reduced`).
+  - **Freeze button cardboard integration (requested by the developer with screenshot):**
+    - Upgraded **`Art/Shaders/LiquidFill.shader`** so the icy liquid hugs `Cb_Button_Square`'s wavy hand-cut silhouette and multiplies its crumpled cardboard creases, dark ink border, and shaded bottom lip into a vertical icy depth gradient, with a smooth anti-aliased frosted wave crest while charging and a subtle diagonal ice sheen when full (disabled when *Reduce animations* sets `_WaveHeight = 0`).
+    - Extended `Editor/ScrapbookPolishTool.cs` (and excluded `FreezeButton` children + `FreezeGlow` in `CrumpledCardboardTool.cs`) across `Gameplay.unity`, `Challenge.unity`, and `PlayFieldConfig.asset`: full-bleed `Cb_Button_Square` liquid (`0` inset), muted dark kraft charging snowflake → crisp frost-white (`#F0F8FF`) snowflake with deep icy ink `Outline` when ready, deep icy ink countdown text, and a tight `1.13×` `Cb_Button_Square` frost rim replacing the blurry `Px_FreezeGlow` halo (both tools idempotent: `nothing to change` on dry run).
+  - **Gameplay/Challenge HUD & HintBanner polish (requested by the developer):**
+    - Centred `ScoreLabel` and `LevelLabel` inside `ScoreLabelChip` / `LevelLabelChip` with auto-size (`28–48 pt`, lifted 3 px above the cardboard bottom lip); removed/deactivated the floating italic `HUD/SettingLabel` (Option B: loading card already names the setting); enabled auto-size (`20–31 pt`) + clean margins + `TapeTop` masking tape on `UI_HintBanner.prefab` and anchored `HintBanner` top-right at `(-456, -286)` clear of both `LevelLabelChip` and `FreezeButton`.
+  - **Edit Mode tests:** **438 / 438** passing; **0 console errors**. Seen in Play by Antigravity (5 screenshots: `Screenshot/D110_Batch2_Gameplay_Play.png`, `D110_Batch2_ResultsStamp_Play.png`, `D110_Freeze_Ready_Play.png`, `D110_Freeze_Charging_Play.png`, `D110_HudHintPolish_Play.png`).
+- **Iteration 84 built and accepted (18 Dec, uncommitted): D109 — Batch 1 UI scrapbook & visual polish (outside the 9 Dec plan).**
+  - **Un-stretched Recycling Guide category tabs:** Extended `Editor/CrumpledCardboardTool.cs` so `Tabs/Tab_*` (`Tab_paper`, `Tab_plasticmetal`, `Tab_glass`, `Tab_general`) use `CrumpledWidthPicker` with half-scale `Cb_Plate_*` sizes (`224×64`, `320×64`, `448×64`, 0% aspect distortion), and updated `RecyclingGuideView.ShowTab()` so tabs with a picker keep their fitted sprite instead of falling back to `Cb_Button_Square`.
+  - **Dark sepia ink silhouettes on locked Recycling Guide items:** Updated `GuideCardView`, `RecyclingGuideController`, and `RecyclingGuideView` so locked cards and the locked Detail Popup display each item's real sprite tinted dark ink-brown (`(0.23, 0.17, 0.11, 0.82)`) instead of a blank `?` circle (falls back to `lockedIcon` only if an item has no sprite).
+  - **Varied cardboard faces (no clone-stamped creases):** Added **`Scripts/Features/Common/CardboardFaceVariant.cs`** (`BaseMeshEffect` flipping only the background mesh horizontally `flipX`, nudging vertex shade ±3%, and applying a tiny ±0.5° tilt on grid cards without affecting text or layout) across Recycling Guide cards, Recycling Guide tabs, Achievement rows, and Leaderboard rows (`UiLookTests` +1 test). Caught and fixed **defect 69** during the developer's look check: initial `flipY` patterns flipped the top-lit bottom cardboard bevel upside down onto the top edge — removed `flipY` so every piece stays right-side up.
+  - **Scrapbook masking tape & outlined tilted stars on Results:** Added **`Editor/ScrapbookPolishTool.cs`** (Recreo → Tools → UI kit → **Scrapbook UI polish (D109)**; idempotent) pinning `FactPanel` (`TapeLeft`, `TapeRight`) and `MistakesPanel` (`TapeTop`) with `#F3E3B5` alpha-224 cream masking tape matching the Main Menu logo, and giving `Star1..3` dark ink `Outline`s and hand-stuck tilts (`+6°`, `-2°`, `-7°`).
+  - **Edit Mode tests:** **434 / 434** passing; **0 console errors**. Seen in Play by Antigravity (4 screenshots `Screenshot/D109_Batch1_*_Play.png`); **accepted by the developer on 18 Dec ("Yes it look good").**
+- **Git checkpoint pushed (18 Dec, before D108 part 2):** At the developer's request, Antigravity committed and pushed all previously uncommitted post-beta work (Iterations 71–72 and 75–82, plus Funplay MCP 0.8.1 and Unity Pipeline) to `origin/renderer-universal` as **`5c31f78`** (leaving out the 8 excluded paths: the two URP settings assets, the five dynamic font atlases, and `Archive/PlayerPrefsBackups/`).
+- **Iteration 83 built and accepted (18 Dec, uncommitted): D108 part 2 — the rest of the crumpled cardboard UI.**
+  - Generated the remaining **12 Nano Banana images** (sheets B–E and cards 1–8) from `ArtSource/UI/D108_Cardboard_Prompts.md` using the existing `Layout_*.png` guides and `D108_A_Buttons_take1.jpg` as look reference, saved in `ArtSource/UI/D108/`, and cut into **32 grey PNG sprites** (`Art/UI/Cardboard/Cb_Chip_*`, `Cb_Plate_*`, `Cb_Paper_*`, `Cb_Card_*`) with `ArtSource/UI/cut_d108_sheet.ps1` (all `0.0%–4.0%` off, 0 skipped).
+  - Added **`Assets/_Project/Scripts/Features/Common/CrumpledWidthPicker.cs`** (picks the smallest fixed-width sprite for dynamic-width `TitlePlate`s, `StarPlate`, main menu hover `Tooltip`s, and town `HintChip`, locking rect width/height so nothing stretches across languages) + 1 unit test in `UiLookTests.cs`.
+  - Extended **`Assets/_Project/Editor/CrumpledCardboardTool.cs`** (and added `TrackTint` / `PaperTint` in `CardboardKitTool.cs`) to wire all remaining in-scope cards, chips, badges, rows, plates, hover tooltips, hint bar, paper panels, and runtime tints on `GuideCardView` and `LeaderboardRowView` (56 changes across 10 prefabs and 4 scenes; second dry run reports `nothing to change`).
+  - Caught and fixed **defect 68** during the look check: `MainMenuCanvas/TitlePlate` initially enlarged 1.5× because its `ContentSizeFitter` took `Max(HorizontalLayoutGroup, Image.preferredSize)` from the 1.5× `Cb_Plate_863x253` sprite (`1294 × 380`); fixed in `CrumpledCardboardTool` by setting `ContentSizeFitter` to `Unconstrained` and locking `863 × 253`.
+  - **Edit Mode tests:** **433 / 433** passing; **0 console errors**. Seen in Play by Antigravity (6 screenshots `Screenshot/D108_Part2_*_Play.png`); accepted by the developer on 18 Dec.
+  - **One minor visual note:** `D108_Card_Report.jpg` (`Cb_Card_540x940.png`) has a faint inner border line that the other 7 cards lack (image-gen hit HTTP 429 quota on its cleanup retry); acceptable for now, can be swapped anytime.
+- **Markdown files updated by Antigravity on 18 Dec:** `NextUpdate.md` (this file), `CLAUDE.md` (state summary lines only, Option A approved by developer), `DEVELOPMENT_LOG.md`, `GAME_SYSTEMS.md`, `REPORT_CHANGES.md` (§10.28–10.30, U225–U234), `ASSET_TRACKER.md` (2D-46 + D109–D110 notes), and `ArtSource/UI/D108_Cardboard_Prompts.md`. All kept CRLF line endings.
+- **Next task for whichever agent continues:** **Stylised 3D Environment Shader upgrade** (`Diorama.shader` warm/cool cel, drifting cloud shadows, ground-contact AO, sun-side rim + faint paper grain, selective outlines with live Configuration sliders), then **item 8 of the 9 Dec plan — D98 / F6 (item names, reasons, and source check)**. Note: `elevenlabs` MCP is now configured in Antigravity's `mcp_config.json` for upcoming item 9 (`D99`).
 
 ### What this project is
 
@@ -22,10 +55,7 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
 
 ### Where things stand
 
-- **Version 0.8.1** (6 Dec, Iteration 72, not committed): builds for the supervisor in `Builds/Windows_v0.8.1/` and
-  `Builds/Android_v0.8.1/`; the credits' names filled in from the report. Before it, **version 0.8**, the beta build. **Branch `renderer-universal`** (the main branch is `main`). The last game commit is **`8296440`**
-  (v0.8, pushed 4 Dec 2026). The docs of 4–6 Dec were committed and pushed on top of it on 6 Dec; run `git log -3` for
-  the latest. Fallback tag `v1.8-beta-fallback` (`4c67958`). Builds are in `Builds/` (not in Git):
+- **Version 0.8.2** (18 Dec 2026, committed and pushed on `renderer-universal` in Antigravity): Player Settings → Version `0.8.2`, Android Bundle Version Code `13`, main menu `VersionLabel` = `"v0.8.2"`, containing Iterations 83–85 (D108 part 2, D109 Batch 1, D110 Batch 2 + Freeze button + HUD/HintBanner polish). Before it: **Version 0.8.1** (6 Dec, Iteration 72, committed in `5c31f78`, builds in `Builds/Windows_v0.8.1/` and `Builds/Android_v0.8.1/`) and **Version 0.8**, the beta build (`8296440`). Fallback tag `v1.8-beta-fallback` (`4c67958`). Builds are in `Builds/` (not in Git):
   `Builds/Android_v0.8/Recreo_v0.8.apk` and `Builds/Windows_v0.8/Recreo.exe`.
 - **The beta test took place on 4 Dec 2026.** The developer came back with the testers' comments, from memory, as
   **F1–F7** (section 0.000000 below; also `DEVELOPMENT_LOG.md` §B4).
@@ -41,9 +71,27 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
   page numbers in the contents and lists after a Word export, and the sentence in §4.6 that still names the automated
   tests (`REPORT_CHANGES.md` §10.18). The report's own log is `FYPMemoryLogV2.md` (up to v16.1); every v15 → v16
   paragraph is in the report folder's `Memory/v16 changes from v15.md`. Chapters 5–6 still wait for the survey. Next
-  game work: **the rest of the crumpled cardboard UI (D108; its buttons were built on 16 Dec)**, once the developer
-  has made the other twelve pictures, then **item 8 of the 9 Dec plan, F6 (D98)**; see The next task.
-- **Uncommitted: Iteration 82 (16 Dec), D108 part 1 (outside the plan), the crumpled cardboard buttons.** Every
+  game work: **item 8 of the 9 Dec plan, F6 (D98)**; see The next task.
+- **[Antigravity] Uncommitted: Iteration 85 (18 Dec), D110 (outside the plan), Batch 2 tactile game feel + Freeze button cardboard integration.**
+  Pure curves in `Gameplay/Model/TactileMotion.cs` (+4 `TactileMotionTests`): horizontal drag tilt (±16°, name bubble upright) and last-2-seconds urgent shiver/pulse on `DraggableItemView` (driven by `ItemFieldPresenter`), grounded squash-and-stretch + colour-matched `UIParticle` sparkle bursts on `BinView`, and Collection Report rubber-stamp slam + subtle card thud on `ResultsView` (all respecting *Reduce animations*; tactile feel accepted by the developer). Upgraded `Art/Shaders/LiquidFill.shader` and `Editor/ScrapbookPolishTool.cs` so the Freeze button's icy liquid hugs `Cb_Button_Square` with cardboard creases/outline intact, vertical frost gradient, anti-aliased wave, ready frost sheen, frosty white outlined snowflake, and tight `Cb_Button_Square` frost rim across `Gameplay.unity`, `Challenge.unity`, and `PlayFieldConfig.asset` (both tools idempotent). 438/438 Edit Mode tests; 0 console errors; seen in Play by Antigravity (`Screenshot/D110_*_Play.png`, 4 shots). Docs: `DEVELOPMENT_LOG.md` Iteration 85, `GAME_SYSTEMS.md` §10.25, `REPORT_CHANGES.md` §10.30 (U232–U234), `ASSET_TRACKER.md`.
+- **[Antigravity] Uncommitted: Iteration 84 (18 Dec), D109 (outside the plan), Batch 1 UI scrapbook & visual polish.**
+  Un-stretched Recycling Guide category tabs (`Tab_paper`, `Tab_plasticmetal`, `Tab_glass`, `Tab_general`) via `CrumpledWidthPicker` on half-scale `Cb_Plate_*` sprites (`224×64`, `320×64`, `448×64`); dark sepia ink silhouettes on locked Recycling Guide cards and the locked Detail Popup (`GuideCardView`, `RecyclingGuideController`, `RecyclingGuideView`); horizontal-only `Common/CardboardFaceVariant.cs` (`BaseMeshEffect` varying `flipX`, subtle shade, and ±0.5° grid-card tilt without affecting text or flipping the bottom bevel — defect 69 fixed after the developer caught upside-down `flipY` cards) across guide cards, guide tabs, Achievement rows, and Leaderboard rows; cream masking tape (`#F3E3B5`, 88% alpha) pinning `FactPanel` and `MistakesPanel` plus dark ink outlines and hand-stuck tilts (`+6°`, `-2°`, `-7°`) on `UI_ResultsPanel` stars (`Editor/ScrapbookPolishTool.cs`, idempotent). 434/434 Edit Mode tests (+1 in `UiLookTests`); 0 console errors; seen in Play by Antigravity (`Screenshot/D109_Batch1_*_Play.png`, 4 shots); **accepted by the developer on 18 Dec ("Yes it look good").** Docs: `DEVELOPMENT_LOG.md` Iteration 84, `GAME_SYSTEMS.md` §10.24, `REPORT_CHANGES.md` §10.29 (U229–U231), `ASSET_TRACKER.md`.
+- **[Antigravity] Uncommitted: Iteration 83 (18 Dec), D108 part 2 (outside the plan), the rest of the crumpled cardboard UI.**
+  All remaining in-scope cardboard and paper UI pieces (cards, panels, HUD chips, badges, achievement/leaderboard rows,
+  title plates, main menu logo plate, hover tooltips, town hint bar, and crumpled paper panels) now use one-picture-per-size
+  Nano Banana sprites (`Art/UI/Cardboard/Cb_Chip_*`, `Cb_Plate_*`, `Cb_Paper_*`, `Cb_Card_*`, 32 new PNGs cut from 12
+  generated images in `ArtSource/UI/D108/`, all 0.0–4.0 % off), drawn **Simple** and tinted (`KraftTint`, `PaperTint`,
+  or existing box tint). New runtime component `Common/CrumpledWidthPicker.cs` selects the smallest fitting fixed-width
+  sprite for dynamic `TitlePlate` / `StarPlate` (4 widths), main menu hover `Tooltip` (3 widths), and town `HintChip`
+  (2 widths) without stretching; `GuideCardView` and `LeaderboardRowView` runtime colours updated. Built by Recreo →
+  Tools → UI kit → **Crumpled cardboard UI (D108)** (`Editor/CrumpledCardboardTool.cs`; 56 changes across 10 prefabs
+  and 4 scenes; idempotent). Defect 68 fixed during look check (`MainMenuCanvas/TitlePlate` 1.5× blow-up from active
+  `ContentSizeFitter`). 433/433 Edit Mode tests (+1 in `UiLookTests`); 0 console errors; seen in Play by Antigravity
+  (`Screenshot/D108_Part2_*_Play.png`, 6 shots); **accepted by the developer on 18 Dec.** Note: `D108_Card_Report.jpg`
+  (`Cb_Card_540x940`) keeps a faint inner line from its first take (429 quota on retry). **Remind the developer** to
+  update the report's Nano Banana asset count to 16 images (U225–U228). Docs: `DEVELOPMENT_LOG.md` Iteration 83,
+  `GAME_SYSTEMS.md` §10.23, `REPORT_CHANGES.md` §10.28 (U225–U228), `ASSET_TRACKER.md` 2D-46.
+- **Committed (`5c31f78`, 18 Dec): Iteration 82 (16 Dec), D108 part 1 (outside the plan), the crumpled cardboard buttons.** Every
   button and tick box whose face was the kit's `Px_Box` or `Px_Card` (76 buttons and 2 tick boxes, on every screen)
   now shows crumpled cardboard, one picture per button size: `Art/UI/Cardboard/Cb_Button_<W>x<H>.png` (12 sizes) and
   `Cb_Button_Square.png` (every square, 64–112), cut by `ArtSource/UI/cut_d108_sheet.ps1` from the developer's Nano
@@ -135,7 +183,7 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
   developer on 6 Dec: good** ("I tested it, it's good"). Not committed: commit only when the developer says so. Its files: `DEVELOPMENT_LOG.md` Iteration 71 → *Files*. The files
   that are always left out of commits stay out (see the rules below); `PermanentMarker SDF.asset` also shows as
   changed, by its atlas filling in, so check its diff before committing it.
-- **Edit Mode tests:** 432/432 (last run 16 Dec, Iteration 82).
+- **Edit Mode tests:** 433/433 (last run 18 Dec, Iteration 83 by Antigravity; +1 in `UiLookTests`).
 - **Funplay MCP 0.8.1** (the developer updated it before 16 Dec, from 0.7.10): `Packages/manifest.json` `#v0.8.1`
   (and `packages-lock.json`); its line goes in the next commit. The Funplay sync rewrote `CLAUDE.md`'s managed block
   (skills `unity-mcp-workflow` and `unity-ui-composition` 1.1.0).
@@ -144,10 +192,10 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
   purpose, so it goes in the next commit. The update rewrote `CLAUDE.md`'s managed Funplay block (skills
   `unity-mcp-workflow` 1.0.11, `unity-ui-composition` 1.0.12). The four font atlases filled in again on 7 Dec (left out
   of commits as usual). No game file changed after Iteration 72.
-- **Decisions:** D1–D97 and D106–D108 are used (D108, outside the plan: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, its buttons built 16 Dec; D97: icon buttons and a hand-drawn icon set, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107, outside the plan: the main menu's hover labels in Patrick Hand, 12 Dec; D91: the town name chips, 9 Dec; D92: the bin names on paper, 10 Dec; D93:
+- **Decisions:** D1–D97 and D106–D110 are used (D110, outside the plan: Batch 2 tactile game feel — drag tilt, urgent wiggle, grounded bin squash + sparkle burst, Collection Report stamp slam — plus Freeze button cardboard integration, 18 Dec in Antigravity; D109, outside the plan: Batch 1 UI scrapbook & visual polish — un-stretched guide tabs, locked item silhouettes, horizontal-only `CardboardFaceVariant`, Results masking tape and outlined tilted stars, 18 Dec in Antigravity; D108, outside the plan: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity; D97: icon buttons and a hand-drawn icon set, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107, outside the plan: the main menu's hover labels in Patrick Hand, 12 Dec; D91: the town name chips, 9 Dec; D92: the bin names on paper, 10 Dec; D93:
   Play straight to the town, 10 Dec; D94: the skill check's heads-up and a gentler pace, 12 Dec; D106, outside the plan: the Configuration window and the calmer wobble, 10 Dec).
   **D98–D105 stay reserved** (9 Dec)
-  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D109**.
+  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D111**.
 - **9 Dec: the plan for the next 15 items was agreed** with the developer (four rounds of questions; nothing built).
   It mixes the beta fixes F1–F6 with their new requests: name chips instead of the town's signposts, Play straight
   to the town, Patrick Hand as the text font, icon buttons with a hand-drawn icon set, the tutorial with less
@@ -172,7 +220,10 @@ on purpose: the tutorial comes after F6 (F6 may change lesson 2), and F1 comes l
 | 5 | D95 | **F3**, the loading card (🧪 built 12 Dec, Iteration 79; accepted, "Looks good"; the developer's pencil scribble to come) | about a day |
 | 6 | D96 | **Patrick Hand** in place of Archivo Medium and Bold everywhere (🧪 built 13 Dec, Iteration 80; accepted, "Looks good") | about a day |
 | 7 | D97 | **Icon buttons** and a hand-drawn icon set (🧪 built 13 Dec, Iteration 81; accepted, "Looks good") | 1.5 days |
-| — | D108 | **The crumpled cardboard UI made with Nano Banana 3** (outside the plan, the developer's call on 13 Dec; one picture per size; 🧪 part 1, the buttons, built 16 Dec, Iteration 82, accepted "Looks good"; the other twelve pictures to come from the developer) | about a day |
+| — | D108 | **The crumpled cardboard UI made with Nano Banana 3** (outside the plan, the developer's call on 13 Dec; one picture per size; ✅ part 1 buttons built 16 Dec, Iteration 82; ✅ part 2 cards/chips/plates/paper built 18 Dec in Antigravity, Iteration 83, accepted) | about a day |
+| — | D109 | **Batch 1 UI scrapbook & visual polish** (outside the plan, 18 Dec in Antigravity, Iteration 84, ✅ accepted: un-stretched guide tabs, locked sepia silhouettes, horizontal-only `CardboardFaceVariant`, Results masking tape & outlined tilted stars) | half a day |
+| — | D110 | **Batch 2 tactile game feel + Freeze button cardboard integration** (outside the plan, 18 Dec in Antigravity, Iteration 85, 🧪 verified: drag tilt, urgent wiggle, bin squash + sparkles, Report stamp slam, `LiquidFill` cardboard integration + tight frost rim) | half a day |
+| — | — | **Stylised 3D environment shader** (outside the plan, requested by the developer before item 8) | half a day |
 | 8 | D98 | **F6**, item names, reasons and the source check | 1.5 days |
 | 9 | D99 | **The gameplay audio update**, made with ElevenLabs | 1–2 days |
 | 10 | D100 | **F4**, the glass, plastic and metal looks | 1–2 days |
@@ -189,7 +240,7 @@ developer and the form data give.
 will do for now"). Item 2, F5 (D92), the bin names on paper, was built on 10 Dec (Iteration 76), its look accepted
 ("Looks good"). Item 3, Play straight to the town (D93), was built the same day (Iteration 77), its look accepted
 ("Looks good"). Item 4, F2 (D94), the skill check's heads-up and a gentler pace, was built on 12 Dec (Iteration 78)
-and accepted ("Feels right"). Item 5, F3 (D95), the loading card, was built the same day (Iteration 79) and accepted ("Looks good"), with D107, the main menu's hover labels in Patrick Hand. Item 6, Patrick Hand as the text font (D96), was built on 13 Dec (Iteration 80) and accepted ("Looks good"). Item 7, icon buttons and a hand-drawn icon set (D97), was built the same day (Iteration 81) and accepted ("Looks good") after one round of changes (Permanent Marker for the button words; the town chips' stars without the ink pill). D108's first part, the crumpled cardboard buttons, was built on 16 Dec (Iteration 82) and accepted ("Looks good"). The next session continues D108 once the developer has put the other twelve pictures in `ArtSource/UI/D108/` (sheets B–E, cards 1–8, from `ArtSource/UI/D108_Cardboard_Prompts.md`); if they would rather go on before making them, item 8, F6 (D98), is next: ask which.** F7 is done (6 Dec, Iteration 71, D90; tested by
+and accepted ("Feels right"). Item 5, F3 (D95), the loading card, was built the same day (Iteration 79) and accepted ("Looks good"), with D107, the main menu's hover labels in Patrick Hand. Item 6, Patrick Hand as the text font (D96), was built on 13 Dec (Iteration 80) and accepted ("Looks good"). Item 7, icon buttons and a hand-drawn icon set (D97), was built the same day (Iteration 81) and accepted ("Looks good") after one round of changes (Permanent Marker for the button words; the town chips' stars without the ink pill). D108's first part, the crumpled cardboard buttons, was built on 16 Dec (Iteration 82) and accepted ("Looks good"); D108's second part (the remaining 12 images — sheets B–E and cards 1–8 — and `CrumpledWidthPicker`) was built on 18 Dec in Antigravity (Iteration 83) and accepted, after pushing checkpoint `5c31f78`. **The next session starts item 8 of the 9 Dec plan: F6 (D98), item names, reasons and the source check.** F7 is done (6 Dec, Iteration 71, D90; tested by
 the developer: good). The developer may carry on with another AI agent or another Claude account (6 Dec): this block
 is written for that.
 
@@ -510,6 +561,11 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 - **`Debug.Log` from an editor tool run through `execute_code` does not come back** (16 Dec): neither the console
   read nor a `logMessageReceived` hook caught it. Have the tool return its report as a string (as
   `CrumpledCardboardTool.ApplyAll(true)` does) and log that through `ctx.Log`.
+- **`ContentSizeFitter` enlarges UI to `1.5×` when given a `1.5×` Simple sprite** (18 Dec, Antigravity, defect 68): Unity
+  computes `ContentSizeFitter`'s `PreferredSize` as `Max(LayoutGroup.preferredSize, Image.preferredSize)`. Swapping a
+  small 64×69 tiled sprite (`Px_Cardboard`) for a 1.5× `Cb_Plate_863x253` (1294×380 px) blew up `MainMenuCanvas/TitlePlate`
+  by 1.5× until `ContentSizeFitter` was set to `Unconstrained` and `sizeDelta` locked to `863 × 253`. Any `Cb_*` sprite
+  must have `ContentSizeFitter` unconstrained (or owned by `CrumpledWidthPicker`).
 
 **The shell and downloads**
 
@@ -835,8 +891,12 @@ session starts. ⬜ = not built; 🧪 = built, waiting for the developer's test;
    size, in a later session ("not now, I wanna save my weekly usage"). Agreed on 16 Dec 2026: neutral grey pictures
    tinted in Unity, small pieces on five sheets and each big card alone (13 images), no dashed cut line, every
    cardboard and paper piece in scope; prompts in `ArtSource/UI/D108_Cardboard_Prompts.md`; sheet A first.
-   🧪 **Part 1 built on 16 Dec 2026 (Iteration 82): the buttons**, from sheet A take 2 ("Retake sheet A", "Use take
-   2", "Wire buttons first"); accepted ("Looks good"). Still to come: sheets B–E and cards 1–8 from the developer.
+   ✅ **Part 1 built on 16 Dec 2026 (Iteration 82): the buttons**, from sheet A take 2 ("Retake sheet A", "Use take
+   2", "Wire buttons first"); accepted ("Looks good").
+   ✅ **Part 2 built on 18 Dec 2026 in Antigravity (Iteration 83): sheets B–E and cards 1–8** (12 Nano Banana images,
+   32 cut sprites, `CrumpledWidthPicker` for title plates, hover tooltips and town hint bar, `GuideCardView` /
+   `LeaderboardRowView` tints; defect 68 logo plate size fixed); 433/433 tests; accepted on 18 Dec. Note:
+   `D108_Card_Report.jpg` (`Cb_Card_540x940`) keeps a faint inner line from take 1 (quota 429 on retry).
 8. ⬜ **D98, F6: item names, reasons and the source check** (0.000000, F6).
 9. ⬜ **D99, the gameplay audio update** (request 1; `DEVELOPMENT_LOG.md` §C3, 4 Dec). Sounds and music made with
    ElevenLabs on the free plan (subscribe only if the credits run out, or for commercial rights later); ElevenLabs

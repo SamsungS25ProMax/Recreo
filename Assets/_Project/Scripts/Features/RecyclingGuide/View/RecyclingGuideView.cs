@@ -70,8 +70,11 @@ namespace Recreo.RecyclingGuide
         [SerializeField] Sprite lockedIcon;
         [SerializeField] Color placeholderIconColor = new(0.7f, 0.74f, 0.78f);
         [SerializeField] Color lockedIconColor = new(0.45f, 0.48f, 0.52f);
+        [Tooltip("D109: dark ink-brown tint for locked item silhouettes in the detail pop-up.")]
+        [SerializeField] Color lockedSilhouetteColor = new(0.23f, 0.17f, 0.11f, 0.82f);
 
         Sprite placeholderIcon;
+        int spawnedCards;
 
         public event Action BackClicked;
         /// The player opened a tab: its index (the bin, in WasteCategory order).
@@ -92,12 +95,20 @@ namespace Recreo.RecyclingGuide
             if (backdropButton != null) backdropButton.onClick.AddListener(CloseDetail);
         }
 
-        public GuideCardView AddCard() => Instantiate(cardPrefab, cardContainer);
+        public GuideCardView AddCard()
+        {
+            var card = Instantiate(cardPrefab, cardContainer);
+            var variant = card.GetComponentInChildren<CardboardFaceVariant>(true);
+            if (variant != null) variant.ApplyIndex(spawnedCards);
+            spawnedCards++;
+            return card;
+        }
 
         /// Removes the cards shown before (another tab, or an earlier visit: D70 builds the screen each time it is
         /// shown). They are switched off at once, so the grid and the cards' entrance ignore them before they go.
         public void ClearCards()
         {
+            spawnedCards = 0;
             for (var i = cardContainer.childCount - 1; i >= 0; i--)
             {
                 var card = cardContainer.GetChild(i).gameObject;
@@ -122,7 +133,9 @@ namespace Recreo.RecyclingGuide
                 var image = tabs[i].image;
                 if (image != null)
                 {
-                    if (openTabSprite != null && closedTabSprite != null) image.sprite = open ? openTabSprite : closedTabSprite;
+                    // D109: tabs with a CrumpledWidthPicker own their non-stretched wide cardboard sprite; only tint here.
+                    if (openTabSprite != null && closedTabSprite != null && tabs[i].GetComponent<CrumpledWidthPicker>() == null)
+                        image.sprite = open ? openTabSprite : closedTabSprite;
                     image.color = open
                         ? new Color(Mathf.Min(1f, binColor.r / boxBody), Mathf.Min(1f, binColor.g / boxBody), Mathf.Min(1f, binColor.b / boxBody), 1f)
                         : closedTabColor;
@@ -147,6 +160,11 @@ namespace Recreo.RecyclingGuide
                 binLabel.text = detail.BinName;
                 binPillBackground.color = new Color(Mathf.Min(1f, detail.BinColor.r / boxBody),
                     Mathf.Min(1f, detail.BinColor.g / boxBody), Mathf.Min(1f, detail.BinColor.b / boxBody), 1f);
+            }
+            else if (detail.Icon != null)
+            {
+                detailIcon.sprite = detail.Icon;
+                detailIcon.color = lockedSilhouetteColor;
             }
             else
             {

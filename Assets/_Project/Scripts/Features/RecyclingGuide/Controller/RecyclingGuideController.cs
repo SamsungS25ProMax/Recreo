@@ -80,8 +80,9 @@ namespace Recreo.RecyclingGuide
             }
             else
             {
-                // A locked card keeps its secret: no name, bin or description, only how to unlock it.
+                // A locked card keeps its secret: no name, bin or description, only its dark silhouette and how to unlock it.
                 detail.Name = text.Get(TextKeys.GuideLockedName);
+                detail.Icon = item.Icon;
                 detail.Explanation = text.Get(TextKeys.GuideLocked);
             }
             view.ShowDetail(detail);

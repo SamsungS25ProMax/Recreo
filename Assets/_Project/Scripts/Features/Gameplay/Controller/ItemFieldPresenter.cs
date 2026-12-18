@@ -85,6 +85,7 @@ namespace Recreo.Gameplay
                 var left = item.LifetimeSeconds > 0f ? item.TimeLeft / item.LifetimeSeconds : 0f;
                 pair.Value.SetTimeLeft(left, frozen ? look.FreezeColor : LifetimeColour.For(left, look));
                 var warn = !item.Held && item.IsAboutToVanish(look.WarningSeconds);
+                pair.Value.SetUrgent(warn && !frozen);
                 if (warn && warned.Add(item)) EventBus<ItemWarned>.Publish(new ItemWarned());
             }
         }

@@ -52,6 +52,14 @@ picture 2, the look to copy, for the other 12 pictures.
 Recreo → Tools → UI kit → Crumpled cardboard buttons (D108) put them on every button and tick box. The developer
 accepted the look ("Looks good").
 
+**Sheets B–E and Cards 1–8 are in the game (18 Dec, Iteration 83 — Antigravity).** All twelve remaining images were
+generated with Nano Banana over the guides above (with take 1 of sheet A as picture 2, except paper sheet D), saved in
+`ArtSource/UI/D108/`, and cut with `cut_d108_sheet.ps1` into 32 PNGs in `Assets/_Project/Art/UI/Cardboard/` (all pieces
+0.0–4.0 % off, zero skipped). `CrumpledCardboardTool` (now *Crumpled cardboard UI (D108)*) and `CrumpledWidthPicker`
+wired them across all 10 prefabs and 4 scenes, and the developer accepted the look on 18 Dec. Note:
+`D108_Card_Report.jpg` (`Cb_Card_540x940`) keeps a faint inner border line from its first take (image-gen hit 429 quota
+on retry); re-generating that one card and re-running the cutter will replace it cleanly whenever needed.
+
 **When another picture arrives:** save it in `D108/` under its name in the table below, then cut it with the same
 script, giving the sizes in row order (top to bottom, left to right, as in its layout guide), for example:
 

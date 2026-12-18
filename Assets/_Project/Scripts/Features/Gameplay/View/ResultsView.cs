@@ -117,11 +117,16 @@ namespace Recreo.Gameplay
         [SerializeField, Min(0f)] float countSeconds = 0.6f;
         [SerializeField, Min(0f)] float stepSeconds = 0.15f;
         [SerializeField, Min(0f)] float popSeconds = 0.3f;
+        [Tooltip("D110: rubber-stamp slam duration for the Collection Report column.")]
+        [SerializeField, Min(0f)] float reportStampSeconds = 0.24f;
         [SerializeField, Min(0f)] float buttonsFadeSeconds = 0.2f;
 
         ResultsDisplay shown;
         Coroutine reveal;
         bool revealing;
+        CanvasGroup reportGroup;
+        float cardRestY;
+        bool hasCardRestY;
 
         public event Action NextClicked;
         public event Action MenuClicked;
@@ -202,8 +207,14 @@ namespace Recreo.Gameplay
         {
             if (reportColumn == null) return;
             reportColumn.SetActive(display.ShowReport);
-            if (card != null) card.anchoredPosition = new Vector2(display.ShowReport ? cardShift : 0f, card.anchoredPosition.y);
+            if (card != null)
+            {
+                if (!hasCardRestY) { cardRestY = card.anchoredPosition.y; hasCardRestY = true; }
+                card.anchoredPosition = new Vector2(display.ShowReport ? cardShift : 0f, cardRestY);
+            }
             if (!display.ShowReport) return;
+
+            EnsureReportGroup();
 
             if (verdictLabel != null)
             {
@@ -247,6 +258,7 @@ namespace Recreo.Gameplay
             foreach (var star in stars) star.transform.localScale = Vector3.zero;
             newBestBadge.localScale = Vector3.zero;
             rankUpBadge.localScale = Vector3.zero;
+            if (shown.ShowReport && reportColumn != null) ApplyReportStamp(0f);
             SetButtonsVisible(false);
 
             yield return new WaitForSecondsRealtime(startDelaySeconds);
@@ -273,6 +285,8 @@ namespace Recreo.Gameplay
                 RankUpShown?.Invoke();
                 yield return new WaitForSecondsRealtime(stepSeconds);
             }
+            if (shown.ShowReport && reportColumn != null)
+                yield return StampReport();
 
             buttonsGroup.blocksRaycasts = true;
             buttonsGroup.interactable = true;
@@ -284,6 +298,52 @@ namespace Recreo.Gameplay
         // Real time, like the card itself: grows past full size, then settles.
         IEnumerator Pop(Transform target) =>
             UiTween.Run(popSeconds, true, Ease.OutBack, k => target.localScale = Vector3.one * k);
+
+        // D110: Collection Report slams onto the desk like a heavy rubber stamp, giving the main card a tiny thud on impact.
+        IEnumerator StampReport()
+        {
+            var thudPlayed = false;
+            yield return UiTween.Run(reportStampSeconds, true, Ease.Linear, k =>
+            {
+                ApplyReportStamp(k);
+                if (!thudPlayed && k >= 0.65f)
+                {
+                    thudPlayed = true;
+                    if (card != null) StartCoroutine(CardThud());
+                }
+            });
+            ApplyReportStamp(1f);
+        }
+
+        IEnumerator CardThud()
+        {
+            if (card == null) yield break;
+            var rest = new Vector2(shown.ShowReport ? cardShift : 0f, hasCardRestY ? cardRestY : card.anchoredPosition.y);
+            yield return UiTween.Run(0.14f, true, Ease.Linear, k =>
+            {
+                var bump = Mathf.Sin(k * Mathf.PI) * (1f - k * 0.5f) * 6f;
+                card.anchoredPosition = rest + new Vector2(-bump * 0.6f, -bump);
+            });
+            card.anchoredPosition = rest;
+        }
+
+        void ApplyReportStamp(float progress)
+        {
+            if (reportColumn == null) return;
+            TactileMotion.StampSlam(progress, out var s, out var tilt, out var a);
+            var rt = reportColumn.transform;
+            rt.localScale = Vector3.one * s;
+            rt.localEulerAngles = new Vector3(0f, 0f, tilt);
+            EnsureReportGroup();
+            if (reportGroup != null) reportGroup.alpha = a;
+        }
+
+        void EnsureReportGroup()
+        {
+            if (reportGroup != null || reportColumn == null) return;
+            if (!reportColumn.TryGetComponent(out reportGroup))
+                reportGroup = reportColumn.AddComponent<CanvasGroup>();
+        }
 
         void StopReveal()
         {
@@ -299,6 +359,9 @@ namespace Recreo.Gameplay
             foreach (var star in stars) star.transform.localScale = Vector3.one;
             newBestBadge.localScale = Vector3.one;
             rankUpBadge.localScale = Vector3.one;
+            if (shown.ShowReport && reportColumn != null) ApplyReportStamp(1f);
+            if (card != null && hasCardRestY)
+                card.anchoredPosition = new Vector2(shown.ShowReport ? cardShift : 0f, cardRestY);
             SetButtonsVisible(true);
         }
 
