@@ -29,6 +29,37 @@ namespace Recreo.Town
         public override string ToString() => $"Unlocked {Unlocked}, Finished {Finished}, Cleaned {Cleaned}, Stars {Stars}";
     }
 
+    /// What a spot's name chip shows after its badge and name (D91, 9 Dec 2026).
+    public enum SpotChipStatus
+    {
+        /// Open and not yet finished: the badge and the name only.
+        Open,
+        /// Not open yet: a lock.
+        Locked,
+        /// A level finished at least once: its best stars, 0–3.
+        Stars,
+        /// The recycling corner once a Challenge score is saved: a trophy and the best score.
+        Best,
+    }
+
+    public readonly struct SpotChip : IEquatable<SpotChip>
+    {
+        public readonly SpotChipStatus Status;
+        /// The best stars (Stars) or the best Challenge score (Best); 0 otherwise.
+        public readonly int Value;
+
+        public SpotChip(SpotChipStatus status, int value)
+        {
+            Status = status;
+            Value = value;
+        }
+
+        public bool Equals(SpotChip other) => Status == other.Status && Value == other.Value;
+        public override bool Equals(object obj) => obj is SpotChip other && Equals(other);
+        public override int GetHashCode() => ((int)Status * 397) ^ Value;
+        public override string ToString() => $"{Status} {Value}";
+    }
+
     /// The town's rules (28 Nov 2026): a plain function of the saved personal bests, so the town needs no save data of
     /// its own and resetting progress resets the town too.
     /// - The first level's spot is always open; each later level's spot opens once the level before it has been finished
@@ -56,6 +87,23 @@ namespace Recreo.Town
             var unlocked = finished(lastLevelNumber);
             var played = challengeBest > 0;
             return new SpotState(unlocked, played, played, 0);
+        }
+
+        /// D93 (10 Dec 2026): the main menu shows Journey and Challenge in place of the one Play once the recycling corner
+        /// is open, the same rule, so the menu and the town always agree. False without a last level (lastLevelNumber 0).
+        public static bool JourneyAndChallengeOnMenu(int lastLevelNumber, Func<int, bool> finished) =>
+            lastLevelNumber >= 1 && finished != null && ForChallenge(lastLevelNumber, finished, 0).Unlocked;
+
+        /// What a spot's name chip shows (D91, 9 Dec 2026): a lock while the spot is locked; once a level is finished, its
+        /// best stars; once a Challenge score is saved, that best score (the developer's choice: a trophy and the score);
+        /// otherwise nothing after the name.
+        public static SpotChip ChipFor(SpotState state, bool isChallenge, int challengeBest)
+        {
+            if (!state.Unlocked) return new SpotChip(SpotChipStatus.Locked, 0);
+            if (!state.Finished) return new SpotChip(SpotChipStatus.Open, 0);
+            return isChallenge
+                ? new SpotChip(SpotChipStatus.Best, Math.Max(0, challengeBest))
+                : new SpotChip(SpotChipStatus.Stars, Math.Max(0, Math.Min(3, state.Stars)));
         }
 
         /// The spot the town's path points to (28 Nov 2026, Iteration 51): the first one, in play order (Level 1, 2, 3, then the

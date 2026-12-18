@@ -85,11 +85,11 @@ MonoBehaviour:
   - key: results.didYouKnow
     value: Tahukah anda?
   - key: results.next
-    value: Tahap Seterusnya
+    value: Lanjut
   - key: results.finish
     value: Selesai
   - key: results.retry
-    value: Ulang Tahap
+    value: Ulang
   - key: achievements.title
     value: Pencapaian
   - key: achievements.count
@@ -101,7 +101,7 @@ MonoBehaviour:
   - key: settings.language
     value: Bahasa
   - key: settings.reset
-    value: Set semula kemajuan
+    value: Kemajuan
   - key: settings.resetConfirm
     value: Padam semua pencapaian, kad Panduan Kitar Semula, rekod peribadi, skor
       terbaik Cabaran dan nama samaran anda? Papan pendahulu dikekalkan. Tindakan
@@ -285,7 +285,7 @@ MonoBehaviour:
   - key: challenge.score
     value: 'Skor: {0}'
   - key: challenge.playAgain
-    value: Main Lagi
+    value: Lagi
   - key: recyclingGuide.title
     value: Panduan Kitar Semula
   - key: recyclingGuide.count
@@ -304,14 +304,8 @@ MonoBehaviour:
     value: Juara Cabaran
   - key: achievement.challenge_champion.desc
     value: Dapatkan 200 mata dalam satu cabaran.
-  - key: menu.chooseMode
-    value: Pilih Mod
   - key: menu.journey
     value: Kembara
-  - key: menu.journeyDesc
-    value: 'Tiga tahap: kampus, dapur rumah dan gotong-royong.'
-  - key: menu.challengeDesc
-    value: Isih seberapa banyak yang boleh sebelum masa atau nyawa habis.
   - key: feedback.missed
     value: Terlepas!
   - key: guide.missedNote
@@ -341,7 +335,7 @@ MonoBehaviour:
   - key: rank.warrior
     value: Wira Sisa
   - key: pause.restart
-    value: Mula Semula
+    value: Ulang
   - key: settings.audio
     value: Bunyi
   - key: settings.music
@@ -383,7 +377,7 @@ MonoBehaviour:
   - key: nickname.skip
     value: Langkau
   - key: settings.clearLeaderboard
-    value: Kosongkan papan pendahulu
+    value: Skor
   - key: settings.clearLeaderboardConfirm
     value: Padam semua skor dalam papan pendahulu Cabaran pada peranti ini? Tindakan
       ini tidak boleh dibatalkan.
@@ -416,7 +410,7 @@ MonoBehaviour:
   - key: item.plastic_cutlery.hint
     value: Sudu dan garpu pakai buang biasanya tidak dikitar semula.
   - key: pause.end
-    value: Tamatkan Permainan
+    value: Tamat
   - key: results.levelEnded
     value: Tahap Ditamatkan
   - key: nickname.joinTitle
@@ -636,7 +630,7 @@ MonoBehaviour:
   - key: item.used_tissue.note
     value: Semoga lekas sembuh.
   - key: town.hint
-    value: Ketik jalan untuk berjalan. Ketik timbunan sampah untuk membersihkannya.
+    value: Ketik jalan untuk berjalan. Ketik nama tempat untuk ke sana.
   - key: town.stars
     value: Bintang {0}/{1}
   - key: town.enter
@@ -662,7 +656,7 @@ MonoBehaviour:
   - key: town.back
     value: Kembali
   - key: results.backToTown
-    value: Ke Bandar
+    value: Bandar
   - key: tutorial.step
     value: '{0} / {1}'
   - key: tutorial.hud
@@ -672,11 +666,11 @@ MonoBehaviour:
   - key: tutorial.next
     value: Seterusnya
   - key: tutorial.skip
-    value: Langkau
+    value: Tahan untuk langkau
   - key: tutorial.door
     value: Ke Bandar
   - key: howto.tutorial
-    value: Main Tutorial
+    value: Tutorial
   - key: achievement.tutorial_done.name
     value: Sedia Mengasing
   - key: achievement.tutorial_done.desc
@@ -761,12 +755,14 @@ MonoBehaviour:
   - key: credits.team.heading
     value: Dibangunkan oleh
   - key: credits.team.body
-    value: 'Pembangun: [nama pembangun]
+    value: 'Pembangun: Amirul Hamizan bin Asmat
 
-      Penyelia: [nama penyelia]
+      Penyelia: Encik Syamsul Ariffin
+      bin Yahaya
 
-      Projek
-      Tahun Akhir, [program dan fakulti], Universiti Teknologi MARA (UiTM)'
+      Projek Tahun Akhir, Ijazah Sarjana Muda Sains Komputer (Kepujian)
+      Pengkomputeran Multimedia, Fakulti Sains Komputer dan Matematik, Universiti
+      Teknologi MARA (UiTM)'
   - key: credits.models.heading
     value: Model 3D
   - key: credits.models.body
@@ -791,14 +787,18 @@ MonoBehaviour:
     value: 'Archivo dan Saira Stencil One oleh Omnibus-Type, SIL Open Font License
       1.1.
 
-      Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).'
+      Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).
+
+      Patrick
+      Hand oleh Patrick Wagesreiter, SIL Open Font License 1.1.'
   - key: credits.sound.heading
     value: Bunyi dan muzik
   - key: credits.sound.body
     value: "Kesan bunyi: Kenney (kenney.nl), pek Interface Sounds, Digital Audio
-      dan Music Jingles, CC0.\nMuzik: MintoDog (opengameart.org), \u201CCozy Puzzle
-      Title\u201D, \u201CCozy Puzzle In-Game 2\u201D dan \u201CSci-fi Puzzle In-Game
-      1\u201D, CC0."
+      dan Music Jingles, CC0.\nBunyi amaran ujian kemahiran: dijana oleh AI dengan
+      ElevenLabs (elevenlabs.io).\nMuzik: MintoDog (opengameart.org), \u201CCozy
+      Puzzle Title\u201D, \u201CCozy Puzzle In-Game 2\u201D dan \u201CSci-fi Puzzle
+      In-Game 1\u201D, CC0."
   - key: credits.code.heading
     value: Perisian dan kod
   - key: credits.code.body
@@ -847,7 +847,7 @@ MonoBehaviour:
   - key: results.mistakesTitle
     value: Kesilapan anda
   - key: results.mistakeRow
-    value: "{0} \u2192 {1}"
+    value: '{0}: {1}'
   - key: results.mistakesMore
     value: +{0} lagi
   - key: results.noMistakes
@@ -886,3 +886,11 @@ MonoBehaviour:
     value: Menara Latihan
   - key: tutorial.island.cardEnter
     value: Masuk
+  - key: settings.binNames
+    value: Nama tong
+  - key: loading.tap
+    value: Ketik untuk mula
+  - key: loading.town
+    value: Bandar
+  - key: loading.tutorial
+    value: Tutorial

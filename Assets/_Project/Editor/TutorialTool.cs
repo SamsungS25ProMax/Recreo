@@ -20,8 +20,8 @@ namespace Recreo.EditorTools
     /// - the "tutorial_done" achievement in AchievementCatalog;
     /// - the practice room's rig (Recreo → Tools → Rebuild diorama rigs, with Diorama_Practice.fbx) and its
     ///   PracticeRoomView (the door);
-    /// - GameplayCanvas/Tutorial: the bubble, Skip and Next, the cursor and its tap ring, and the door button (saved
-    ///   switched off);
+    /// - GameplayCanvas/Tutorial: the bubble and Next, the hold-to-skip button under the score (D90), the cursor and its
+    ///   tap ring, and the door button (saved switched off);
     /// - BinRowMotion on PlayArea/Bins, the HUD's timer chip, and the GameplayInstaller's tutorial slots.
     /// Then it saves the scene.
     public static class TutorialTool
@@ -91,6 +91,159 @@ namespace Recreo.EditorTools
 
         /// How to Play gets a green "Main Tutorial / Play the Tutorial" button at the top right (D81): it plays the
         /// tutorial again. Made from the scene's Back button (same kit, sounds and shadow). Saves the scene.
+        /// D90 (6 Dec 2026, the beta's F7): the hold-to-skip button at the top left in the open scene's tutorial overlay
+        /// (Gameplay: under the score; MainMenu: the sky island's, in the corner), replacing the bubble's kraft Skip
+        /// button, and the bubble anchored to the top left. Also sets the button's text. Saves the scene.
+        [MenuItem("Recreo/Tools/Tutorial/Rebuild Skip (open scene)")]
+        static void SkipMenu() => Debug.Log("Tutorial Skip: " + RebuildSkip());
+
+        public static string RebuildSkip()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            var views = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TutorialOverlayView>(true)).ToList();
+            if (views.Count == 0) return "no TutorialOverlayView in the open scene (Gameplay or MainMenu)";
+            var report = new List<string> { UiKitTool.SetStrings(Strings()) ?? "strings set" };
+            foreach (var view in views)
+                report.Add(BuildSkip(view, scene.name == "Gameplay" ? SkipUnderScore : SkipInCorner));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return string.Join("; ", report);
+        }
+
+        // D90: where the hold-to-skip button's top-left corner sits, from the screen's top left (canvas units)
+        public static readonly Vector2 SkipUnderScore = new(18f, -140f); // the practice room: under the score chip
+        public static readonly Vector2 SkipInCorner = new(32f, -32f);    // the sky island: nothing else up there
+        // the bubble's top-left corner (it was centred at (-610, 165) on a 1920 x 1080 canvas: the same spot, 10 px lower)
+        static readonly Vector2 BubbleTopLeft = new(40f, -210f);
+        const string SkipName = "SkipHold";
+        static readonly Color SkipInk = new(0.165f, 0.114f, 0.067f, 0.62f);
+        static readonly Color SkipCream = new(0.965f, 0.922f, 0.839f, 1f);
+        const string RingPath = "Assets/_Project/Art/UI/Px_Ring.png";
+        const string SkipIconPath = "Assets/_Project/Art/UI/Px_IconSkip.png";
+
+        /// Builds (or rebuilds) the overlay's hold-to-skip button at topLeft, removes the bubble's old Skip button,
+        /// anchors the bubble to the top left and wires TutorialOverlayView.skipHold. The button is saved switched off:
+        /// the controllers show it (TutorialSkipRule).
+        public static string BuildSkip(TutorialOverlayView view, Vector2 topLeft)
+        {
+            var root = (RectTransform)view.transform;
+            var bubble = root.Find("Bubble") as RectTransform;
+            if (bubble == null) return root.name + ": no Bubble";
+            var oldButton = bubble.Find("SkipButton");
+            if (oldButton != null) Undo.DestroyObjectImmediate(oldButton.gameObject);
+            AnchorTopLeft(bubble, BubbleTopLeft, bubble.sizeDelta);
+            var old = root.Find(SkipName);
+            if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+
+            var boxSource = bubble.Find("NextButton")?.GetComponent<Image>();
+            var fontSource = bubble.Find("Body")?.GetComponent<TMP_Text>();
+            if (boxSource == null || fontSource == null) return root.name + ": the bubble's NextButton or Body is missing";
+
+            // the chip: a dark, see-through box (quieter than the game's kraft and coloured buttons)
+            var go = new GameObject(SkipName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup),
+                typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter), typeof(Recreo.Common.HoldButtonView));
+            Undo.RegisterCreatedObjectUndo(go, SkipName);
+            go.layer = root.gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(root, false);
+            // above the bubble and the pointer, under the door button
+            var door = view.DoorButtonRect;
+            if (door != null) rect.SetSiblingIndex(door.GetSiblingIndex());
+            AnchorTopLeft(rect, topLeft, new Vector2(260f, 52f));
+            var box = go.GetComponent<Image>();
+            box.sprite = boxSource.sprite;
+            box.type = boxSource.type;
+            box.pixelsPerUnitMultiplier = Mathf.Max(2.5f, boxSource.pixelsPerUnitMultiplier);
+            box.color = SkipInk;
+            box.raycastTarget = true; // the box catches the press
+            var row = go.GetComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(10, 18, 7, 7);
+            row.spacing = 10f;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fitter = go.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // the ring: a faint track, the fill that grows while held (like a full bin's hold ring, D64), the skip icon
+            var ring = new GameObject("Ring", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+            ring.layer = go.layer;
+            ring.transform.SetParent(rect, false);
+            var ringSize = ring.GetComponent<LayoutElement>();
+            ringSize.minWidth = ringSize.preferredWidth = 38f;
+            ringSize.minHeight = ringSize.preferredHeight = 38f;
+            var track = ring.GetComponent<Image>();
+            track.sprite = SpriteAt(RingPath);
+            track.color = new Color(SkipCream.r, SkipCream.g, SkipCream.b, 0.3f);
+            track.raycastTarget = false;
+            var fillRect = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).transform as RectTransform;
+            fillRect.gameObject.layer = go.layer;
+            fillRect.SetParent(ring.transform, false);
+            Stretch(fillRect);
+            var fill = fillRect.GetComponent<Image>();
+            fill.sprite = track.sprite;
+            fill.color = SkipCream;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = true;
+            fill.fillAmount = 0f;
+            fill.raycastTarget = false;
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).transform as RectTransform;
+            icon.gameObject.layer = go.layer;
+            icon.SetParent(ring.transform, false);
+            Place(icon, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20f, 20f));
+            var iconImage = icon.GetComponent<Image>();
+            iconImage.sprite = SpriteAt(SkipIconPath);
+            iconImage.preserveAspect = true;
+            iconImage.color = SkipCream;
+            iconImage.raycastTarget = false;
+
+            // the words: "Hold to skip", quiet (regular weight, sentence case)
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            labelGo.layer = go.layer;
+            labelGo.transform.SetParent(rect, false);
+            var label = labelGo.GetComponent<TextMeshProUGUI>();
+            label.font = fontSource.font;
+            label.fontSharedMaterial = fontSource.fontSharedMaterial;
+            label.fontSize = 24f;
+            label.fontStyle = FontStyles.Normal;
+            label.color = SkipCream;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            label.text = "Tahan untuk langkau";
+            SetLocalized(labelGo, TextKeys.TutorialSkip);
+
+            var hold = go.GetComponent<Recreo.Common.HoldButtonView>();
+            var hso = new SerializedObject(hold);
+            hso.FindProperty("fill").objectReferenceValue = fill;
+            hso.FindProperty("group").objectReferenceValue = go.GetComponent<CanvasGroup>();
+            hso.ApplyModifiedPropertiesWithoutUndo();
+
+            var so = new SerializedObject(view);
+            so.FindProperty("skipHold").objectReferenceValue = hold;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // its saved size in Edit Mode, worked out like the layout group does (the overlay may be saved switched off,
+            // so no layout runs here); at run time the fitter sizes it to the language shown
+            var words = label.GetPreferredValues(label.text);
+            rect.sizeDelta = new Vector2(Mathf.Ceil(row.padding.left + 38f + row.spacing + words.x + row.padding.right),
+                row.padding.top + 38f + row.padding.bottom);
+            go.SetActive(false); // the controllers show it (D90: after the first lesson on the first Journey)
+            return $"{root.name}: Skip at {topLeft} ({rect.sizeDelta.x:0} x {rect.sizeDelta.y:0}), bubble at the top left";
+        }
+
+        static void AnchorTopLeft(RectTransform rect, Vector2 topLeft, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = topLeft;
+            rect.sizeDelta = size;
+            rect.localScale = Vector3.one;
+        }
+
         [MenuItem("Recreo/Tools/Tutorial/Add tutorial button (HowToPlay, open scene)")]
         static void HowToPlayMenu() => Debug.Log("Tutorial button: " + AddHowToPlayButton());
 
@@ -126,9 +279,9 @@ namespace Recreo.EditorTools
                 label.fontSizeMin = 22;
                 label.fontSizeMax = 36;
                 label.alignment = TextAlignmentOptions.Center;
-                label.color = new Color32(251, 248, 240, 255);
+                label.color = CardboardKitTool.GreenTint;   // D97: the tint on green
                 SetLocalized(label.gameObject, TextKeys.HowToTutorial);
-                label.text = "Main Tutorial";
+                label.text = "Tutorial";
             }
             var button = copy.GetComponent<Button>();
             button.onClick.RemoveAllListeners();
@@ -295,9 +448,9 @@ namespace Recreo.EditorTools
             { TextKeys.TutorialHud, ("Latihan", "Practice") },
             { TextKeys.TutorialSetting, ("Bilik Latihan", "Practice Room") },
             { TextKeys.TutorialNext, ("Seterusnya", "Next") },
-            { TextKeys.TutorialSkip, ("Langkau", "Skip") },
+            { TextKeys.TutorialSkip, ("Tahan untuk langkau", "Hold to skip") }, // D90: hold to skip
             { TextKeys.TutorialDoor, ("Ke Bandar", "To Town") },
-            { TextKeys.HowToTutorial, ("Main Tutorial", "Play the Tutorial") },
+            { TextKeys.HowToTutorial, ("Tutorial", "Tutorial") },   // D97: one short word beside the play icon
 
             // D86: the sky island (Malay drafts for the developer to review)
             { "tutorial.islandWalk.title", ("Berjalan", "Walk around") },
@@ -444,12 +597,11 @@ namespace Recreo.EditorTools
         {
             var hint = canvas.Find("PlayArea/HintBanner");
             var resume = canvas.Find("PausePanel/Card/ResumeButton");
-            var settings = canvas.Find("PausePanel/Card/SettingsButton");
             var chip = canvas.Find("HUD/LevelLabelChip");
             var chipLabel = canvas.Find("HUD/LevelLabel");
-            if (hint == null || resume == null || settings == null || chip == null || chipLabel == null)
+            if (hint == null || resume == null || chip == null || chipLabel == null)
             {
-                report.Add("overlay: a source object is missing (HintBanner, Resume/Settings buttons, level chip)");
+                report.Add("overlay: a source object is missing (HintBanner, Resume button, level chip)");
                 return null;
             }
 
@@ -493,7 +645,6 @@ namespace Recreo.EditorTools
             step.alignment = TextAlignmentOptions.Right;
             step.color = new Color32(110, 92, 70, 255);
             step.text = "1 / 12";
-            var skip = Button(settings, bubble, "SkipButton", TextKeys.TutorialSkip, new Vector2(0f, 0f), new Vector2(140f, 52f), new Vector2(220f, 74f));
             var next = Button(resume, bubble, "NextButton", TextKeys.TutorialNext, new Vector2(1f, 0f), new Vector2(-140f, 52f), new Vector2(240f, 74f));
             next.gameObject.SetActive(false);
 
@@ -533,7 +684,6 @@ namespace Recreo.EditorTools
             so.FindProperty("bodyLabel").objectReferenceValue = body;
             so.FindProperty("stepLabel").objectReferenceValue = step;
             so.FindProperty("nextButton").objectReferenceValue = next;
-            so.FindProperty("skipButton").objectReferenceValue = skip;
             so.FindProperty("pointer").objectReferenceValue = cursor;
             so.FindProperty("tapRing").objectReferenceValue = ring;
             // Px_Cursor's tip is at (56, 28) of 256 px; shown at 96 px that is (-27, +37.5) from the centre
@@ -541,6 +691,7 @@ namespace Recreo.EditorTools
             so.FindProperty("doorButton").objectReferenceValue = doorObject.GetComponent<Button>();
             so.FindProperty("doorLabel").objectReferenceValue = signChip;
             so.ApplyModifiedPropertiesWithoutUndo();
+            report.Add(BuildSkip(view, SkipUnderScore)); // D90: hold to skip, under the score; the bubble to the top left
             // Saved switched off: GameplayInstaller shows it only for the tutorial (the levels never see it).
             root.SetActive(false);
             report.Add($"overlay built (door button at {doorRect.center}, {doorRect.size})");

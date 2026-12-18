@@ -1,13 +1,14 @@
-using TMPro;
 using UnityEngine;
 
 namespace Recreo.Town
 {
-    /// One spot in the walkable town (28 Nov 2026): a litter pile with a signpost that leads into a Journey level (or
-    /// Challenge at the recycling corner). While its level's goal is not reached the pile shows; once it is, the pile
+    /// One spot in the walkable town (28 Nov 2026): a litter pile that leads into a Journey level (or Challenge at the
+    /// recycling corner); its name is on a chip on the town screen (D91, 9 Dec 2026: TownSpotChipView, over its
+    /// ChipAnchor; the 3D signpost with its name was removed). While its level's goal is not reached the pile shows; once it is, the pile
     /// goes and the spot is clean (messy to clean, the developer's choice on 28 Nov 2026: recreō, "restore"). Since
     /// Iteration 51 (28 Nov 2026) a spot is easier to find from the higher walking camera: a ring on the ground pulses
-    /// while it is open and dirty (grey while locked), its "!" marker bobs, and a locked spot is taped off. Saved in the
+    /// while it is open and dirty (grey while locked), its "!" marker bobs, and a locked spot is taped off (the ring and
+    /// tape were removed on 28 Nov; since D91 the "!" shows over the next spot to clean only). Saved in the
     /// MainMenu scene under Dioramas/Diorama_Menu/Town/Spots (Recreo → Tools → Town).
     public class TownSpotView : MonoBehaviour
     {
@@ -15,23 +16,23 @@ namespace Recreo.Town
 
         [Tooltip("The Journey level this spot opens (1-3). 0 = Challenge (the recycling corner).")]
         [SerializeField] int levelNumber = 1;
-        [Tooltip("String table key of the spot's name on its sign and card, e.g. town.spot.campus.")]
+        [Tooltip("String table key of the spot's name on its chip and card, e.g. town.spot.campus.")]
         [SerializeField] string nameKey;
         [Tooltip("Where the player stands to use the spot (on the walking area, in front of the sign).")]
         [SerializeField] Transform standPoint;
         [Tooltip("The litter pile's tap area: tapping it walks the player to the spot (a trigger on the Diorama3D layer, fitted round the pile by Recreo → Tools → Town → Fit spot tap areas). Switched off once the spot is clean, so a tap there walks on the street.")]
         [SerializeField] Collider tapArea;
-        [Tooltip("The other tap areas that walk the player to the spot: the sign's board and pole, and the \"!\" marker (triggers on the Diorama3D layer, fitted by the same tool). Since 2 Dec 2026, Iteration 65: one tall box round everything also caught taps on the paving behind the pile.")]
+        [Tooltip("The other tap areas that walk the player to the spot: the \"!\" marker's (a trigger on the Diorama3D layer, fitted by the same tool). Since 2 Dec 2026, Iteration 65: one tall box round everything also caught taps on the paving behind the pile. The sign's board and pole were here until D91 removed the sign.")]
         [SerializeField] Collider[] moreTapAreas = new Collider[0];
         [Tooltip("The litter pile: shown while the spot is dirty.")]
         [SerializeField] GameObject mess;
         [Tooltip("Optional things that appear once the spot is clean.")]
         [SerializeField] GameObject cleanExtras;
-        [Tooltip("The name on the sign's board (a world-space TextMeshPro). Saved with the Malay name so it reads right in Edit Mode; the game writes it in the player's language.")]
-        [SerializeField] TMP_Text signLabel;
+        [Tooltip("D91: the spot's name chip on the town screen (TownCanvas/SpotChips). Tapping it walks the player here; TownController fills it.")]
+        [SerializeField] TownSpotChipView chip;
         [Tooltip("Shown while the spot is locked (the barrier tape round it).")]
         [SerializeField] GameObject lockedMark;
-        [Tooltip("Shown above the spot while it is open and still dirty (the bobbing \"!\").")]
+        [Tooltip("Shown above the spot while it is the next one to clean (the bobbing \"!\"; D91: before, over every open, dirty spot).")]
         [SerializeField] GameObject marker;
         [Tooltip("Plays once when the spot turns clean.")]
         [SerializeField] ParticleSystem cleanBurst;
@@ -58,6 +59,8 @@ namespace Recreo.Town
         public bool IsChallenge => levelNumber <= 0;
         public string NameKey => nameKey;
         public Collider TapArea => tapArea;
+        /// The spot's name chip on the town screen (D91), or null.
+        public TownSpotChipView Chip => chip;
 
         /// True when `hit` is one of this spot's tap areas (the pile, the sign's board or pole, the "!").
         public bool Owns(Collider hit)
@@ -72,15 +75,16 @@ namespace Recreo.Town
         public Vector3 StandPoint => standPoint != null ? standPoint.position : transform.position;
         public Vector3 Position => transform.position;
 
-        public void Show(string displayName, SpotState state)
+        /// Shows the spot's state in the town. isNext: it is the next spot to clean (the path's target), so its "!"
+        /// shows (D91: only there).
+        public void Show(SpotState state, bool isNext)
         {
             SetHomes();
-            if (signLabel != null) signLabel.text = displayName;
             if (mess != null) mess.SetActive(!state.Cleaned);
-            if (tapArea != null) tapArea.enabled = !state.Cleaned; // no pile, no pile to tap: the sign still opens the spot
+            if (tapArea != null) tapArea.enabled = !state.Cleaned; // no pile, no pile to tap: the chip still leads to the spot
             if (cleanExtras != null) cleanExtras.SetActive(state.Cleaned);
             if (lockedMark != null) lockedMark.SetActive(!state.Unlocked);
-            if (marker != null) marker.SetActive(state.Unlocked && !state.Cleaned);
+            if (marker != null) marker.SetActive(isNext && state.Unlocked && !state.Cleaned);
             pulsing = state.Unlocked && !state.Cleaned;
             if (ring != null)
             {

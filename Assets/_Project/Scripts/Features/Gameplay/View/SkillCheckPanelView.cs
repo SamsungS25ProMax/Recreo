@@ -83,6 +83,9 @@ namespace Recreo.Gameplay
 
         public void SetNeedle(float degrees) => ring.SetNeedle(degrees);
 
+        /// D94: the round's heads-up, the ring's zone flashing for seconds (real time) before the needle moves.
+        public void FlashRing(float seconds) => ring.Flash(seconds);
+
         public void SetPip(int index, bool hit)
         {
             if (index >= 0 && index < pips.Length) pips[index].color = hit ? pipHit : pipMiss;

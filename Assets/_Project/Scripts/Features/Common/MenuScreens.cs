@@ -59,7 +59,7 @@ namespace Recreo.Common
 
         const int LivePriority = 10;
 
-        [Tooltip("The shared diorama settings: moves, times, entrance, blur and wash (Sandbox → Visual Effects).")]
+        [Tooltip("The shared diorama settings: moves, times, entrance, blur and wash (Configuration → Visual Effects).")]
         [SerializeField] DioramaConfig config;
         [Tooltip("The town's rig (it draws the town every frame while the camera flies).")]
         [SerializeField] DioramaRig rig;

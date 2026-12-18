@@ -151,7 +151,7 @@ namespace Recreo.Gameplay
             if (series != null && series.Running)
             {
                 series.Tick(Mathf.Min(deltaSeconds, MaxStepSeconds));
-                if (series.Running && !series.InGap) panel.SetNeedle(series.Check.NeedleDegrees);
+                if (series.Running && !series.InGap && !series.InWarning) panel.SetNeedle(series.Check.NeedleDegrees);
                 return;
             }
             if (resultLeft < 0f) return;
@@ -192,8 +192,9 @@ namespace Recreo.Gameplay
             var sweep = look.EmptySweepSeconds;
             var zone = look.EmptyZoneDegrees;
             series = new SkillCheckSeries(new SkillCheckSettings(1, sweep, sweep, zone, zone, look.SkillZoneEarliest,
-                look.SkillZoneLatest, 0f), () => (float)random.NextDouble());
+                look.SkillZoneLatest, 0f, look.SkillWarnSeconds), () => (float)random.NextDouble());
             series.RoundStarted += OnRoundStarted;
+            series.RoundWarned += OnRoundWarned;
             series.RoundEnded += OnRoundEnded;
             series.Completed += OnCompleted;
             panel.Open(series.Rounds, text.Get(cleaning ? TextKeys.BinCleanTitle : TextKeys.BinEmptyTitle));
@@ -206,6 +207,13 @@ namespace Recreo.Gameplay
         }
 
         void OnRoundStarted(int round) => panel.ShowRound(series.Check.ZoneStartDegrees, series.Check.ZoneDegrees);
+
+        // D94: the same heads-up as the skill check's rounds: the ring flashes and the warning sound plays.
+        void OnRoundWarned(int round)
+        {
+            panel.FlashRing(look.SkillWarnSeconds);
+            EventBus<SkillCheckRoundWarned>.Publish(new SkillCheckRoundWarned());
+        }
 
         void OnRoundEnded(int round, bool hit)
         {
@@ -284,6 +292,7 @@ namespace Recreo.Gameplay
         {
             if (series == null) return;
             series.RoundStarted -= OnRoundStarted;
+            series.RoundWarned -= OnRoundWarned;
             series.RoundEnded -= OnRoundEnded;
             series.Completed -= OnCompleted;
         }

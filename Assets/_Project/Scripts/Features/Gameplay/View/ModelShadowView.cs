@@ -8,7 +8,7 @@ namespace Recreo.Gameplay
     /// before the model's RawImage (so it is drawn behind it), shows the same render texture through the
     /// Recreo/UI/SoftShadow shader (a blurred dark copy of the shape), and follows the model's size and place, offset
     /// away from the key light. It reads the switch, offset, blur and strength from the stage's VisualEffectsConfig
-    /// every frame, so the Sandbox changes it live. A small cosmetic helper (UNITY_ARCHITECTURE.md §14): it holds no
+    /// every frame, so the Configuration window changes it live. A small cosmetic helper (UNITY_ARCHITECTURE.md §14): it holds no
     /// game rules, and its owner (DraggableItemView or BinView) only hands it the scene's stage.
     [RequireComponent(typeof(RawImage))]
     public class ModelShadowView : MonoBehaviour

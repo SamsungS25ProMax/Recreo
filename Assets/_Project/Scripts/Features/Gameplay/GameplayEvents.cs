@@ -69,6 +69,10 @@ namespace Recreo.Gameplay
     /// Published when a skill check token appears on the field (D56), for its sound.
     public readonly struct SkillTokenAppeared { }
 
+    /// Published when a skill check round's heads-up begins (D94, the beta's F2), before its needle moves: the warning
+    /// sound. Raised by SkillCheckController and by BinFillController (a full or contaminated bin's check).
+    public readonly struct SkillCheckRoundWarned { }
+
     /// Published when a skill check round ends (D56), for its sound.
     public readonly struct SkillCheckRoundEnded
     {

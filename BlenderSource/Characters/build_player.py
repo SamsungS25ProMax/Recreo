@@ -24,19 +24,38 @@ Archive/2026-12-03_player_v1/.
   darker base, a carry loop); the jeans' seat shaped by two rounded halves instead of a notch ("Back doesn't look too
   detailed and his butt look off").
 
+6 Dec 2026 (v3.1), after the developer's look at the island: the jeans' seat is flat ("remove those circle butt please.
+Let it stay flat"): the two rounded halves are removed, and the hips' underside curves down between the thighs
+(PELVIS) instead of the flat disc that showed as a shelf without them; the separate crotch fill is no longer needed.
+v3 with the halves is in Archive/2026-12-06_player_v3_round_seat/.
+
+6 Dec 2026 (v3.2), from the developer's reference pictures and briefs (made with Gemini): Hair_Spiky_V2 instead of
+the smooth shell, chunky, solid, faceted low-poly clumps, flat-shaded, dark brown #2A1D17. A closed base cap whose faces
+all stand 1.03 head radii out (so the scalp never shows through), its faces grouped into 36 clumps poked out into 4- to
+6-sided pyramids that follow the hair's flow: up and back at the crown with three taller hero peaks, out and down at the
+sides (sleeker) and the back (layered), uneven bangs to mid-forehead, small sideburn points in front of the ears, the
+ears clear, a zig-zag at the nape. A separate object parented to Player_Body (the head is part of it), its origin at the
+head's centre. Earlier tries the same day were turned down: separate tufts over a cap ("that still look ugly"), a shell
+poked straight out like a sea urchin and then as thin scales ("It still look wrong"). Its settings are at the top
+(HAIRLINE, HAIR_COLOR, CAP_SCALE, CROWN_HEIGHT, HERO_PEAKS, HERO_SCALE, TOP_HEIGHT, SIDE_HEIGHT, BACK_HEIGHT, BANG_DROP,
+BANG_JAG, BANG_SWEEP, HAIR_SEED, HEIGHT_VARIETY). v3.1 with the smooth hair is in
+Archive/2026-12-06_player_v3_1_smooth_hair/.
+Built with Blender 5.2.5 (the project's Blender since 6 Dec 2026).
+
 Parts are separate objects so Unity can swing them while walking (CharacterWalkMotion); names and pivots unchanged:
     Player_Body  origin at the feet (0, 0, 0)
+    Hair_Spiky_V2  a child of Player_Body, origin at the head's centre (0, 0, 1.42)
     Player_ArmL / Player_ArmR  origin at the shoulder
     Player_LegL / Player_LegR  origin at the hip joint
-The figure faces -Y in Blender (eyes at -Y, backpack at +Y). Height about 1.62 m to the top of the hair.
+The figure faces -Y in Blender (eyes at -Y, backpack at +Y). Height about 1.65 m to the top of the hair.
 
 Run in Blender through the MCP:
     exec(open(r"D:/Recreo/Recreo/BlenderSource/Characters/build_player.py", encoding="utf-8").read())
 or headless (build, save Character_Player.blend, export, optional review renders):
-    blender -b --factory-startup --python-exit-code 1 -P build_player.py -- --headless [--pieces] [--shots DIR]
+    blender -b --factory-startup --python-exit-code 1 -P build_player.py -- --headless [--pieces] [--no-export] [--shots DIR]
 export_player() writes Assets/_Project/Art/Models/Characters/PH_Character_Player.fbx (a placeholder: ASSET_TRACKER.md).
 """
-import importlib.util, sys, os, math
+import importlib.util, sys, os, math, random
 import bpy, bmesh
 from mathutils import Vector
 
@@ -47,8 +66,6 @@ HERE = r"D:/Recreo/Recreo/BlenderSource/Characters"
 SHIRT = '#3f9a5c'    # Recreo green T-shirt
 JEANS = '#3b5a86'
 SKIN = '#c68a5e'
-HAIR = '#2b2320'
-HAIR_TOP = '#3a2e28'
 SHOE = '#ecebe6'
 SHOE_CAP = '#d6d3cb'
 MIDSOLE = '#f4f2ec'
@@ -70,13 +87,48 @@ TORSO = [(0.0, 0.745), (0.17, 0.745), (0.174, 0.755), (0.172, 0.78), (0.162, 0.8
          (0.176, 1.07), (0.18, 1.11), (0.177, 1.15), (0.168, 1.178), (0.148, 1.198), (0.118, 1.212), (0.085, 1.222),
          (0.06, 1.226), (0.0, 1.23)]
 TORSO_DEPTH = 0.62
-PELVIS = [(0.0, 0.67), (0.13, 0.67), (0.155, 0.7), (0.163, 0.74), (0.162, 0.79), (0.0, 0.79)]
+# The hips' underside (6 Dec 2026) curves down between the thighs to 0.615 m instead of a flat disc at 0.67 m, whose
+# edge showed as a dark shelf between the legs once the seat's rounded halves were removed.
+PELVIS = [(0.0, 0.615), (0.05, 0.62), (0.09, 0.634), (0.12, 0.654), (0.145, 0.68), (0.158, 0.71), (0.163, 0.74),
+          (0.162, 0.79), (0.0, 0.79)]
 
 # the hair's edge round the head: (azimuth, elevation) in degrees; azimuth 0 = the face, 90 = the figure's left (+X),
-# elevation 0 = the eyes' level. Low over the figure's right brow, higher on its left (a side-swept fringe), above the
-# ears, down to the nape.
-HAIRLINE = [(-180, -38), (-150, -30), (-120, -4), (-100, 10), (-84, 14), (-68, 19), (-50, 22), (-32, 19), (-14, 21),
-            (4, 24), (22, 27), (40, 29), (58, 26), (76, 19), (90, 14), (104, 10), (122, -4), (152, -30)]
+# elevation 0 = the eyes' level (the eyes' tops are at about 10, the ears' tops at about 9 and their middles at -3).
+# v3.2: the base cap's edge, the same on both sides: high at the front (the bangs lie below it to mid-forehead), down
+# the temples to just above the ears (6 Dec 2026, after the developer: "The side hair doesn't look covered as much"),
+# then down behind them to the nape.
+HAIRLINE = [(-180, -42), (-150, -32), (-135, -16), (-105, 10), (-86, 12), (-75, 12), (-45, 27), (-30, 33), (0, 36),
+            (30, 33), (45, 27), (75, 12), (86, 12), (105, 10), (135, -16), (150, -32)]
+
+# ---- the hair (v3.2, 6 Dec 2026): Hair_Spiky_V2, chunky, solid, faceted low-poly clumps, flat-shaded, after the
+# developer's reference pictures and brief (made with Gemini). A closed base cap a little larger than the head, its
+# faces grouped into 40 clumps, each poked out into a 4- to 6-sided pyramid that points the way its part of the head
+# flows. Change these and rebuild; nothing else needs touching.
+HAIR_COLOR = '#2A1D17'   # dark brown
+HAIR_DARK = '#160F0C'    # the cap's rim and inside
+CAP_SEGMENTS = 12        # the cap's faces round the head (each clump sits on one or two of them)
+CAP_SCALE = 1.03         # the cap's faces stand at least this many head radii from the head's centre (1.02 - 1.04),
+                         # so the scalp never shows through between the clumps
+RIM_SCALE = 1.012        # the hairline's edge at the front and the sides lies this close to the skin, so the bangs,
+                         # temple pieces and sideburns lie on the skin (and no dark rim shows under them)
+RIM_STEP = 16.0          # degrees: the hairline's edge gets extra points so no straight piece of it sinks into the head
+HAIR_SPLITS = (-86, -30, 30, 86)   # azimuths where a face along the hairline is cut in two: +-30 makes five bangs,
+                                   # +-86 a sideburn in front of each ear and a short point over it
+CROWN_HEIGHT = 0.05      # metres the six crown clumps stand up (they lean a little back)
+HERO_PEAKS = (0, 2, 4)   # which crown clumps are the taller "hero" peaks (0 = front-left, then round to the left)
+HERO_SCALE = 1.35        # how much taller the hero peaks are
+TOP_HEIGHT = 0.042       # the six clumps of the layer below the crown (out, a little back and down)
+SIDE_HEIGHT = 0.026      # the sides' clumps: sleeker
+BACK_HEIGHT = 0.038      # the back's clumps (out and down, layered)
+BANG_DROP = 16.0         # degrees the longest bang hangs below the hairline (mid-forehead; the eyes' tops are at 10)
+BANG_JAG = (0.6, 1.0, 0.85, 0.75, 0.5)   # the five bangs' lengths, from the figure's right to its left: uneven,
+                                         # longest on the side they sweep to
+BANG_SWEEP = -6.0        # degrees the bangs' points lean towards the figure's right
+BANG_LIFT = 0.005        # metres the points of the bangs, temple pieces and sideburns stand off the skin
+TEMPLE_DROP = 14.0       # degrees each temple piece hangs below the hairline, beside the eye
+SIDEBURN_EL = -2.0       # how low the sideburns' points reach: about the ears' middle
+HAIR_SEED = 7            # another number gives other small differences between the clumps' heights
+HEIGHT_VARIETY = 0.1     # how different the clumps' heights are (0 = all the same)
 
 
 def lin(h):
@@ -323,71 +375,321 @@ def loft(name, pts, radii, colour, sides=16, steps=4, across=None, caps=(0.6, 0.
 
 # ------------------------------------------------------------------------------------------------ hair
 def hairline(az):
-    """The hair's edge (degrees above the eyes' level) at azimuth az: a smooth closed curve through HAIRLINE, with a
-    few soft waves along the fringe so it reads as hair, not a helmet."""
+    """The hair's edge (degrees above the eyes' level) at azimuth az: a smooth closed curve through HAIRLINE."""
     az = (az + 180.0) % 360.0 - 180.0
     pts, n = HAIRLINE, len(HAIRLINE)
-    el = pts[0][1]
     for i in range(n):
         a0 = pts[i][0]
         a1 = pts[i + 1][0] if i + 1 < n else pts[0][0] + 360.0
         if a0 <= az < a1:
             t = (az - a0) / (a1 - a0)
             p0, p1, p2, p3 = (pts[(i + k) % n][1] for k in (-1, 0, 1, 2))
-            el = 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
-                        + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
-            break
-    if abs(az) < 55:
-        el -= 2.2 * (0.5 + 0.5 * math.cos(math.tau * (az + 3) / 15.0)) * math.cos(math.radians(az * 90 / 55)) ** 2
-    return el
+            return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                          + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+    return pts[0][1]
 
 
-def hair_edge(az):
-    return 0.008 + 0.004 * max(0.0, math.cos(math.radians(az)))   # the fringe's edge a little thicker
+def head_scale(p):
+    """How many head radii p is from the head's centre (1 = on the scalp)."""
+    q = p - HEAD_C
+    return math.sqrt((q.x / HEAD_R.x) ** 2 + (q.y / HEAD_R.y) ** 2 + (q.z / HEAD_R.z) ** 2)
 
 
-def hair_out(az, el, h):
-    """How far the hair stands off the scalp: fuller on top and at the back, thinning to its edge near the hairline."""
-    a, e = math.radians(az), math.radians(el)
-    front, back = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
-    full = 0.016 + 0.012 * max(0.0, math.sin(e)) + (0.012 * back + 0.006 * front) * math.cos(e)
-    edge = hair_edge(az)
-    return edge + (full - edge) * smooth01((el - h) / 16.0)
+def clear_of_head(p, out):
+    """p, pushed away from the head's centre until it is at least about `out` off the scalp (so no point sinks into
+    the forehead or the back of the head)."""
+    s = head_scale(p)
+    need = 1.0 + out / 0.16
+    return p if s >= need or s == 0.0 else HEAD_C + (p - HEAD_C) * (need / s)
 
 
-def hair_shell(na=64, rows=18):
-    """One smooth shell over the skull (the first version's dome and fringe, refined): rows from the crown down to
-    the hairline, then a rounded edge that tucks into the scalp, so the cut never shows as steps or a gap."""
-    verts = [head_point(Vector((0, 0, 1)), hair_out(0, 90, 0))[0]]
-    cols = [lin(HAIR_TOP)]
-    roll = ((1.3, 0.78), (0.5, 0.45), (0.0, 0.18), (-0.6, -0.45))   # (degrees above the hairline, share of the edge)
-    nring = rows + len(roll)
-    for r in range(1, nring + 1):
-        for j in range(na):
-            az = j * 360.0 / na
-            h = hairline(az)
-            if r <= rows:
-                el = 90.0 - (90.0 - (h + 2.5)) * (r / rows) ** 0.9
-                out = hair_out(az, el, h)
-            else:
-                dh, share = roll[r - rows - 1]
-                el, out = h + dh, hair_edge(az) * share
-            verts.append(head_point(direction(az, el), out)[0])
-            cols.append(mix(lin(HAIR), lin(HAIR_TOP), 0.8 * max(0.0, math.sin(math.radians(el))) ** 2))
-    idx = lambda r, j: 1 + (r - 1) * na + (j % na)
-    faces = [(0, idx(1, j), idx(1, j + 1)) for j in range(na)]
-    for r in range(1, nring):
-        for j in range(na):
-            faces.append((idx(r, j + 1), idx(r, j), idx(r + 1, j), idx(r + 1, j + 1)))
-    o = coloured_mesh('hair', verts, faces, cols)
+def scaled_head_point(az, el, k):
+    """The point in direction (az, el) on the head's ellipsoid grown k times."""
+    d = direction(az, el)
+    return HEAD_C + Vector((d.x * HEAD_R.x, d.y * HEAD_R.y, d.z * HEAD_R.z)) * k
+
+
+def hair_shell():
+    """Hair_Spiky_V2 (v3.2): one closed, flat-shaded low-poly mesh.
+    1. A base cap over the skull, like a low UV sphere: a crown point and four rings of CAP_SEGMENTS corners down to
+       HAIRLINE. The upper rings' corners are pushed out so that every face stands CAP_SCALE head radii out (a flat
+       face sags inwards between its corners, so corners at 1.03 would let the scalp show through). The hairline's
+       ring lies on the skin at the front and the sides (RIM_SCALE, with extra points so its straight pieces don't
+       sink into the head), so the bangs, temple pieces and sideburns lie on the skin; behind the ears it stands out
+       like the rest of the cap. A rim at the hairline and a lining just under the scalp close it: no loose edges.
+    2. Its outer faces grouped into clumps: six pairs round the crown, six pairs below them, twelve single faces below
+       those and sixteen pieces along the hairline (HAIR_SPLITS cuts two of its faces into the five bangs and two
+       into a sideburn and an over-the-ear point), each poked out into a pyramid that points the way that part of the
+       head flows: up and a little back at the crown (three taller hero peaks), out at the top, out and down at the
+       sides (sleeker) and the back (layered), five uneven bangs lying on the forehead to mid-forehead, a temple piece
+       curling down beside each eye, a sideburn point in front of each ear, a short point over each ear that turns
+       back, and a zig-zag at the nape.
+    Returns the object, its origin at the head's centre."""
+    from mathutils import geometry
+    rnd = random.Random(HAIR_SEED)
+
+    def vary():
+        return 1.0 + (rnd.random() * 2.0 - 1.0) * HEIGHT_VARIETY
+
+    def signed(a):
+        return (a + 180.0) % 360.0 - 180.0
+
+    n = max(8, CAP_SEGMENTS - CAP_SEGMENTS % 2)
+    step = 360.0 / n
+    ts = (0.36, 0.58, 0.8, 1.0)                # the rings, from the crown (0) to the hairline (1)
+    R2, R3 = len(ts) - 2, len(ts) - 1          # the ring above the hairline, and the hairline's
+
+    def elev(a, r):
+        return 90.0 - (90.0 - hairline(a)) * ts[r]
+
+    def k_out(a):
+        """The corners' scale at azimuth a, so the middles of the faces round them still stand CAP_SCALE out: a flat
+        face sags by the cosine of half its width and of half its height (taller at the back, where the hairline is
+        low)."""
+        tall = (90.0 - hairline(a)) * max(t1 - t0 for t0, t1 in zip((0.0,) + ts, ts))
+        return CAP_SCALE / (math.cos(math.radians(step / 2.0)) * math.cos(math.radians(tall / 2.0)))
+    verts = []
+
+    def add(p):
+        verts.append(Vector(p))
+        return len(verts) - 1
+
+    azs = [(j + 0.5) * step for j in range(n)]  # the corners: the faces' middles at 0, +-step, ...
+    cuts = {j: [] for j in range(n)}            # where the lower part of face j (corner j to j + 1) is cut in two
+    for s in HAIR_SPLITS:
+        j = int(((s - azs[0]) % 360.0) // step)
+        cuts[j].append(azs[j] + (s - azs[j]) % 360.0)
+    bounds = {j: [azs[j]] + sorted(cuts[j]) + [azs[j] + step] for j in range(n)}
+
+    # the hairline ring: the corners, the cuts, and points between them so no straight piece spans more than RIM_STEP
+    # degrees; each point pushed out just enough that the middles of its two pieces stay RIM_SCALE out (on the skin)
+    seg, rim_az = {}, []
+    for j in range(n):
+        b = bounds[j]
+        for k in range(len(b) - 1):
+            m = max(1, math.ceil((b[k + 1] - b[k]) / RIM_STEP - 1e-6))
+            seg[(j, k)] = [b[k] + (b[k + 1] - b[k]) * i / m for i in range(m + 1)]
+            rim_az += seg[(j, k)][:-1]
+    dirs = [direction(a, elev(a, R3)) for a in rim_az]
+    o3, i3 = {}, {}
+    for i, a in enumerate(rim_az):
+        span = max(dirs[i].angle(dirs[i - 1]), dirs[i].angle(dirs[(i + 1) % len(dirs)]))
+        k_skin = RIM_SCALE / math.cos(span / 2.0)
+        back = min(1.0, max(0.0, (abs(signed(a)) - 105.0) / 30.0))   # behind the ears: out like the cap
+        key = round(a % 360.0, 4)
+        o3[key] = add(scaled_head_point(a, elev(a, R3), k_skin + (max(k_skin, k_out(a)) - k_skin) * back))
+        i3[key] = add(scaled_head_point(a, elev(a, R3), 0.98))
+
+    def at3(a, ring):
+        return ring[round(a % 360.0, 4)]
+
+    outer = [[add(scaled_head_point(a, elev(a, r), k_out(a))) for a in azs] for r in range(R3)]
+    inner = [[add(scaled_head_point(a, elev(a, r), 0.98)) for a in azs] for r in range(R3)]
+    xo = {j: [add(scaled_head_point(c, elev(c, R2), k_out(c))) for c in bounds[j][1:-1]] for j in range(n)}
+    xi = {j: [add(scaled_head_point(c, elev(c, R2), 0.98)) for c in bounds[j][1:-1]] for j in range(n)}
+    top_o = add(scaled_head_point(0.0, 90.0, sum(k_out(a) for a in azs) / n))
+    top_i = add(scaled_head_point(0.0, 90.0, 0.98))
+    base, dark = lin(HAIR_COLOR), lin(HAIR_DARK)
+
+    def tone(k):
+        return (base[0] * k, base[1] * k, base[2] * k, base[3])
+
+    # the outer faces, band by band: 0 the crown (triangles), 1 the ring below (quads), R2 the next (a pentagon where
+    # the hairline below it is cut), R3 the hairline's (one piece per cut, its lower edge following the rim's points);
+    # (band, j) is the face whose middle is at azimuth j * step (0 = the face), its corners j - 1 and j
+    face, where = {}, {}
+    for j in range(n):
+        j1 = (j + 1) % n
+        face[(0, j1)] = (top_o, outer[0][j], outer[0][j1])
+        for b in range(1, R2):
+            face[(b, j1)] = (outer[b - 1][j], outer[b - 1][j1], outer[b][j1], outer[b][j])
+        face[(R2, j1)] = (outer[R2 - 1][j], outer[R2 - 1][j1], outer[R2][j1]) + tuple(reversed(xo[j])) + (outer[R2][j],)
+        c2 = [outer[R2][j]] + xo[j] + [outer[R2][j1]]
+        for k in range(len(bounds[j]) - 1):
+            low = [at3(a, o3) for a in seg[(j, k)]]
+            face[(R3, j1, k)] = (c2[k], c2[k + 1]) + tuple(reversed(low))
+            where[(R3, j1, k)] = signed((bounds[j][k] + bounds[j][k + 1]) / 2.0)
+
+    FWD, BACK, UP = Vector((0, -1, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+    faces, fcols = [], []
+    stats = {'clumps': 0, 'inverted': 0}
+
+    def clump(keys, kind, a, boost=1.0, jag=1.0):
+        """Poke the faces `keys` (one or two, side by side) out into one pyramid of the given kind; boost: taller;
+        jag: a bang's length."""
+        loops = [face[k] for k in keys]
+        edges = {}
+        for f in loops:
+            for i in range(len(f)):
+                e = (f[i], f[(i + 1) % len(f)])
+                if (e[1], e[0]) in edges:
+                    del edges[(e[1], e[0])]
+                else:
+                    edges[e] = True
+        ring = list(edges.keys())
+        ps = [verts[i] for i in set(v for e in ring for v in e)]
+        c = sum(ps, Vector()) / len(ps)
+        q = c - HEAD_C
+        nrm = Vector((q.x / HEAD_R.x ** 2, q.y / HEAD_R.y ** 2, q.z / HEAD_R.z ** 2)).normalized()
+        dn = Vector((0, 0, -1)) - nrm * (-nrm.z)
+        dn = dn.normalized() if dn.length > 0.05 else Vector((q.x, q.y, 0)).normalized()
+        aa = abs(a)
+        side = 1.0 if a >= 0 else -1.0         # +1: the figure's left
+        h = vary() * boost
+        if kind == 'crown':
+            apex = c + (nrm + BACK * 0.35).normalized() * (CROWN_HEIGHT * h)
+        elif kind == 'top':
+            apex = c + (nrm + dn * 0.3 + BACK * 0.25).normalized() * (TOP_HEIGHT * h)
+        elif kind == 'mid':
+            if aa <= 40:                       # over the bangs: forward and down
+                d, l = nrm * 0.6 + dn + FWD * 0.15, SIDE_HEIGHT * 1.25
+            elif aa < 140:                     # the sides: out and down, sleeker
+                d, l = nrm + dn * 0.6 + (FWD if aa < 90 else BACK) * 0.2, SIDE_HEIGHT
+            else:                              # the back: out and down, layered
+                d, l = nrm + dn * 0.8, BACK_HEIGHT
+            apex = clear_of_head(c + d.normalized() * (l * h), 0.01)
+        else:                                  # 'edge': along the hairline
+            hm = hairline(a)
+            if aa <= 45:                       # the five bangs: lying on the forehead to mid-forehead, uneven
+                apex = head_point(direction(a + BANG_SWEEP, hm - BANG_DROP * jag), BANG_LIFT)[0]
+            elif aa <= 70:                     # a temple piece: curls down beside the eye, a little forward
+                apex = head_point(direction(a - side * 3.0, hm - TEMPLE_DROP), BANG_LIFT)[0]
+            elif aa <= 84:                     # a sideburn point in front of the ear, down to about its middle
+                apex = head_point(direction(a - side * 1.0, SIDEBURN_EL), BANG_LIFT)[0]
+            elif aa <= 110:                    # over the ear: short, turned back, so the ear stays clear
+                apex = c + (nrm * 0.7 + BACK * 0.7 + dn * 0.15).normalized() * (SIDE_HEIGHT * 0.7 * h)
+            elif aa <= 140:                    # behind the ear: down and a little back
+                apex = clear_of_head(c + (nrm * 0.45 + dn + BACK * 0.2).normalized() * (BACK_HEIGHT * h), 0.008)
+            else:                              # the nape: down, close to the head, a zig-zag edge
+                apex = clear_of_head(c + (nrm * 0.35 + dn).normalized() * (BACK_HEIGHT * h), 0.006)
+        # a pyramid whose point is on the inner side of its base would fold through itself
+        nb = sum((geometry.normal([verts[i] for i in f]) for f in loops), Vector())
+        if nb.dot(q) < 0.0:
+            nb = -nb
+        stats['clumps'] += 1
+        stats['inverted'] += (apex - c).dot(nb) <= 0.0
+        ai = add(apex)
+        k = 1.0 + (rnd.random() * 2.0 - 1.0) * 0.06
+        for (u, v) in ring:
+            faces.append((u, v, ai))
+            fcols.append(tone(k))
+        for kk in keys:
+            del face[kk]
+
+    # the crown: six pairs, three of them the taller hero peaks
+    for g in range(n // 2):
+        keys = [(0, (2 * g) % n), (0, (2 * g + 1) % n)]
+        clump(keys, 'crown', signed(g * 2 * step + step / 2.0), HERO_SCALE if g in HERO_PEAKS else 1.0)
+    # the layer below: six pairs, between the crown's
+    for g in range(n // 2):
+        js = [(2 * g + 1) % n, (2 * g + 2) % n]
+        clump([(1, js[0]), (1, js[1])], 'top', signed(g * 2 * step + 1.5 * step))
+    # the middle layer: single faces
+    for j in range(n):
+        clump([(R2, j)], 'mid', signed(j * step))
+    # the hairline: one clump per piece, the bangs' lengths from BANG_JAG (from the figure's right to its left)
+    edge_keys = sorted((k for k in face if k[0] == R3), key=lambda k: where[k])
+    bangs = [k for k in edge_keys if abs(where[k]) <= 45.0]
+    for key in edge_keys:
+        jag = BANG_JAG[bangs.index(key) % len(BANG_JAG)] if key in bangs else 1.0
+        clump([key], 'edge', where[key], jag=jag)
+    assert not face, 'every outer face is in a clump'
+
+    # the rim at the hairline and the lining under the scalp
+    for j in range(n):
+        j1 = (j + 1) % n
+        faces.append((top_i, inner[0][j1], inner[0][j]))
+        fcols.append(dark)
+        for b in range(R2 - 1):
+            faces.append((inner[b][j1], inner[b][j], inner[b + 1][j], inner[b + 1][j1]))
+            fcols.append(dark)
+        faces.append((inner[R2 - 1][j1], inner[R2 - 1][j], inner[R2][j]) + tuple(xi[j]) + (inner[R2][j1],))
+        fcols.append(dark)
+        ci2 = [inner[R2][j]] + xi[j] + [inner[R2][j1]]
+        for k in range(len(bounds[j]) - 1):
+            pts = seg[(j, k)]
+            faces.append((ci2[k + 1], ci2[k]) + tuple(at3(a, i3) for a in pts))
+            fcols.append(dark)
+            for a0, a1 in zip(pts, pts[1:]):
+                faces.append((at3(a1, o3), at3(a0, o3), at3(a0, i3), at3(a1, i3)))
+                fcols.append(dark)
+
+    me = bpy.data.meshes.new('Hair_Spiky_V2')
+    me.from_pydata([tuple(v - HEAD_C) for v in verts], [], faces)
+    ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    for poly, col in zip(me.polygons, fcols):
+        poly.use_smooth = False
+        for li in poly.loop_indices:
+            ca.data[li].color = col
+    me.color_attributes.active_color = ca
+    me.validate()
+    me.update()
+    o = bpy.data.objects.new('Hair_Spiky_V2', me)
+    o.location = HEAD_C
+    dio.collection().objects.link(o)
+    o.data.materials.append(dio.material('DIO_Solid'))
+    closed_normals(o)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    loose = [e for e in bm.edges if len(e.link_faces) != 2]
+    bm.free()
+    assert not loose, 'the hair is closed: %d open edges' % len(loose)
+    assert not stats['inverted'], '%d clumps fold through themselves' % stats['inverted']
+    # how close the outside (the clumps' faces, not the rim or the lining) comes to the head and to the ears, sampled
+    # on every face: below 1 would be inside
+    ears = [Vector((sx * (HEAD_R.x - 0.006), 0.012, HEAD_C.z - 0.012)) for sx in (1, -1)]
+    ear_r = Vector((0.04 * 0.38, 0.04 * 0.62, 0.04))
+    lowest = ear_gap = 9.0
+    for poly in me.polygons:
+        ps = [me.vertices[i].co + HEAD_C for i in poly.vertices]
+        if min(head_scale(p) for p in ps) < 1.0:
+            continue                           # the rim and the lining reach under the scalp on purpose
+        for w in ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1), (1, 1, 0), (0, 1, 1), (1, 0, 1), (2, 1, 1), (1, 2, 1),
+                  (1, 1, 2)):
+            p = sum((ps[i] * w[i] for i in range(3)), Vector()) / sum(w)
+            lowest = min(lowest, head_scale(p))
+            for e in ears:
+                d = p - e
+                ear_gap = min(ear_gap, math.sqrt((d.x / ear_r.x) ** 2 + (d.y / ear_r.y) ** 2 + (d.z / ear_r.z) ** 2))
+    print('@@HAIR@@ tris %d, %d clumps, the outside never closer than %.3f head radii, the ears %.2f ear radii away' %
+          (sum(len(p.vertices) - 2 for p in me.polygons), stats['clumps'], lowest, ear_gap))
+    return o
+
+
+def hair_uvs(o):
+    """Smart UV projection, so the hair exports with clean UVs (box projection if the operator can't run here)."""
+    try:
+        dio.select_only(o)
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    except Exception:
+        if bpy.context.object and bpy.context.object.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        box_uvs(o)
+    return o
+
+
+def box_uvs(o, scale=6.0):
+    """A simple box projection (each face mapped from the axis it faces most)."""
     me = o.data
-    if sum((p.center - HEAD_C).dot(p.normal) for p in me.polygons) < 0:   # an open shell: faces out from the head
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bmesh.ops.reverse_faces(bm, faces=bm.faces)
-        bm.to_mesh(me)
-        bm.free()
-        me.update()
+    uv = me.uv_layers.get('UVMap') or me.uv_layers.new(name='UVMap')
+    for poly in me.polygons:
+        nx, ny, nz = (abs(c) for c in poly.normal)
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            u, v = (co.y, co.z) if nx >= ny and nx >= nz else ((co.x, co.z) if ny >= nz else (co.x, co.y))
+            uv.data[li].uv = (u * scale, v * scale)
+    return o
+
+
+def hair(body):
+    """Hair_Spiky_V2 (v3.2), parented to Player_Body (the head is part of it), its origin at the head's centre, no
+    rotation or scale: exported as its own object, a child of Player_Body, so it moves with the head (no rig)."""
+    o = hair_uvs(hair_shell())
+    o.parent = body
+    o.matrix_parent_inverse = body.matrix_world.inverted()
     return o
 
 
@@ -537,12 +839,10 @@ def build():
     collar = squash(dio.torus('collar', 0.062, 0.013, (0, 0, 1.222), SHIRT, rot=(0, 0, 0), segs=(28, 8)), 0.85)
     neck = dio.cyl('neck', 0.052, 0.11, (0, 0, 1.245), SKIN, verts=20, bevel=0.0)
     head = dio.ball('head', 1.0, tuple(HEAD_C), SKIN, scale=tuple(HEAD_R), segs=32)
-    body = [torso, pelvis, collar, neck, head, hair_shell()] + face_parts() + backpack()
-    # the jeans' seat: two rounded halves behind, and a fill between the thighs in front (instead of a notch)
-    for sx in (-1, 1):
-        body.append(dio.ball('seat%d' % (sx > 0), 1.0, (0.06 * sx, 0.036, 0.71), JEANS, scale=(0.072, 0.064, 0.082),
-                             segs=24))
-    body.append(dio.ball('crotch', 1.0, (0.0, -0.005, 0.678), JEANS, scale=(0.045, 0.07, 0.04), segs=18))
+    body = [torso, pelvis, collar, neck, head] + face_parts() + backpack()
+    # the jeans' seat stays flat (6 Dec 2026, the developer: "remove those circle butt please. Let it stay flat"): the
+    # two rounded halves of 4 Dec and the fill between the thighs are gone; the hips' rounded underside (PELVIS) fills
+    # the crotch, front and back
     for sx in (-1, 1):
         body += strap(sx)
     if '--pieces' in sys.argv:
@@ -552,6 +852,7 @@ def build():
         print("@@PIECES@@", [e for e in qa.get('errors', []) if 'floating/detached' not in e][:30])
         print("@@ZF@@", dio.zfight_report()[:20])
     parts['Player_Body'] = dio.assemble(body, 'Player_Body', pivot=(0, 0, 0))
+    parts['Hair_Spiky_V2'] = hair(parts['Player_Body'])
 
     # ---- arms: the shoulder, a short sleeve, then one smooth shape from inside the sleeve to the fingertips (a
     # simple mitten hand, flatter than the arm, its fingers a little curled towards the thigh) and a thumb.
@@ -598,7 +899,7 @@ def build():
     return parts
 
 
-def triangles(names=('Player_Body', 'Player_ArmL', 'Player_ArmR', 'Player_LegL', 'Player_LegR')):
+def triangles(names=('Player_Body', 'Hair_Spiky_V2', 'Player_ArmL', 'Player_ArmR', 'Player_LegL', 'Player_LegR')):
     n = 0
     for nm in names:
         me = bpy.data.objects[nm].data
@@ -610,7 +911,7 @@ def export_player(out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Characte
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "PH_Character_Player.fbx")
     bpy.ops.object.select_all(action='DESELECT')
-    names = ['Player_Body', 'Player_ArmL', 'Player_ArmR', 'Player_LegL', 'Player_LegR']
+    names = ['Player_Body', 'Hair_Spiky_V2', 'Player_ArmL', 'Player_ArmR', 'Player_LegL', 'Player_LegR']
     for n in names:
         bpy.data.objects[n].select_set(True)
     bpy.context.view_layer.objects.active = bpy.data.objects['Player_Body']
@@ -649,7 +950,13 @@ def review_shots(folder):
     views = (('front', 0, 8, 3.2, body), ('threequarter', 35, 8, 3.2, body), ('side', 90, 8, 3.2, body),
              ('back', 180, 8, 3.2, body), ('face', 15, 4, 0.9, HEAD_C - Vector((0, 0, 0.04))),
              ('headback', 140, 10, 0.9, HEAD_C), ('backclose', 150, 10, 1.5, Vector((0, 0.08, 0.92))),
-             ('feet', 30, 20, 0.9, Vector((0, -0.04, 0.07))), ('hand', 70, 4, 0.75, Vector((0.21, 0, 0.72))))
+             ('feet', 30, 20, 0.9, Vector((0, -0.04, 0.07))), ('hand', 70, 4, 0.75, Vector((0.21, 0, 0.72))),
+             # the jeans' seat close up (6 Dec 2026): straight behind, from below behind and from the side
+             ('seat', 180, 4, 1.1, Vector((0, 0.05, 0.72))), ('seatlow', 160, -8, 1.1, Vector((0, 0.05, 0.72))),
+             ('seatside', 115, 6, 1.1, Vector((0, 0.03, 0.72))),
+             # the hair close up (v3.2): front, three-quarter, side, back and from above like the town's camera
+             ('hairfront', 0, 3, 1.0, HEAD_C), ('hair3q', 35, 12, 1.0, HEAD_C), ('hairside', 90, 4, 1.0, HEAD_C),
+             ('hairback', 180, 8, 1.0, HEAD_C), ('hairtop', 20, 40, 1.1, HEAD_C))
     out = []
     for nm, az, el, far, tgt in views:
         cd = bpy.data.cameras.new(nm)
@@ -673,8 +980,8 @@ def headless():
     dio.LOD = 'low'
     parts = build()
     report = {'tris': triangles(),
-              'height': max((bpy.data.objects['Player_Body'].matrix_world @ v.co).z
-                            for v in bpy.data.objects['Player_Body'].data.vertices),
+              'height': max((bpy.data.objects[nm].matrix_world @ v.co).z for nm in ('Player_Body', 'Hair_Spiky_V2')
+                            for v in bpy.data.objects[nm].data.vertices),
               'fingertips': min((bpy.data.objects['Player_ArmL'].matrix_world @ v.co).z
                                 for v in bpy.data.objects['Player_ArmL'].data.vertices)}
     sys.path.insert(0, r"D:/Recreo/Recreo/.claude/skills/blender-asset-qa/scripts")
@@ -689,7 +996,8 @@ def headless():
     blend = os.path.join(HERE, "Character_Player.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend)
     report['blend'] = (blend, os.path.getsize(blend))
-    report['fbx'] = export_player()
+    if '--no-export' not in argv:   # --no-export: try a change without touching Unity's FBX
+        report['fbx'] = export_player()
     if shots:
         report['shots'] = review_shots(shots)
     print("@@JSON@@" + json.dumps(report, default=str))

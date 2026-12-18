@@ -9,6 +9,9 @@ using UnityEngine.UI;
 
 namespace Recreo.Gameplay
 {
+    /// D97 (13 Dec 2026): the picture beside the Next button's word, which changes with where the button leads.
+    public enum ResultsNextIcon { Next, Finish, Town, Again }
+
     /// Text for the results screen, already in the current language.
     public struct ResultsDisplay
     {
@@ -33,6 +36,8 @@ namespace Recreo.Gameplay
         public bool HideStars;
         public string Fact;
         public string NextLabel;
+        /// The Next button's icon (D97): the arrow, the tick (Finish), the house (To Town) or the round arrow (Play Again).
+        public ResultsNextIcon NextIcon;
         public bool ShowMenuButton;
         /// Levels only: play the same level again (D34).
         public bool ShowRetryButton;
@@ -92,6 +97,14 @@ namespace Recreo.Gameplay
         [SerializeField] Button menuButton;
         [SerializeField] Button retryButton;
 
+        [Header("The Next button's icon (D97)")]
+        [Tooltip("NextButton/Icon: its picture follows the button's word (Results Display → Next Icon).")]
+        [SerializeField] Image nextButtonIcon;
+        [SerializeField] Sprite nextIcon;
+        [SerializeField] Sprite finishIcon;
+        [SerializeField] Sprite townIcon;
+        [SerializeField] Sprite againIcon;
+
         [Header("Badges beside the stars (D38)")]
         [SerializeField] RectTransform newBestBadge;
         [SerializeField] RectTransform rankUpBadge;
@@ -132,6 +145,14 @@ namespace Recreo.Gameplay
             leaderboardLabel.gameObject.SetActive(!string.IsNullOrEmpty(line));
         }
 
+        Sprite IconFor(ResultsNextIcon kind) => kind switch
+        {
+            ResultsNextIcon.Finish => finishIcon,
+            ResultsNextIcon.Town => townIcon,
+            ResultsNextIcon.Again => againIcon,
+            _ => nextIcon
+        };
+
         public void Show(ResultsDisplay display)
         {
             shown = display;
@@ -149,6 +170,8 @@ namespace Recreo.Gameplay
             factLabel.text = display.Fact;
 
             nextButtonLabel.text = display.NextLabel;
+            var icon = IconFor(display.NextIcon);
+            if (nextButtonIcon != null && icon != null) nextButtonIcon.sprite = icon;
             menuButton.gameObject.SetActive(display.ShowMenuButton);
             retryButton.gameObject.SetActive(display.ShowRetryButton);
 
@@ -219,14 +242,15 @@ namespace Recreo.Gameplay
         {
             revealing = true;
             var counts = !string.IsNullOrEmpty(shown.TotalFormat);
-            totalLabel.text = counts ? string.Format(shown.TotalFormat, 0) : shown.Total;
+            var totalFormat = EvenDigits.InFormat(shown.TotalFormat);   // D96: even-width digits while it counts up
+            totalLabel.text = counts ? string.Format(totalFormat, 0) : EvenDigits.InText(shown.Total);
             foreach (var star in stars) star.transform.localScale = Vector3.zero;
             newBestBadge.localScale = Vector3.zero;
             rankUpBadge.localScale = Vector3.zero;
             SetButtonsVisible(false);
 
             yield return new WaitForSecondsRealtime(startDelaySeconds);
-            if (counts) yield return UiTween.CountUp(totalLabel, shown.TotalFormat, 0, shown.TotalValue, countSeconds, true);
+            if (counts) yield return UiTween.CountUp(totalLabel, totalFormat, 0, shown.TotalValue, countSeconds, true);
 
             if (!shown.HideStars)
             {
@@ -271,7 +295,7 @@ namespace Recreo.Gameplay
 
         void ShowEndState()
         {
-            totalLabel.text = shown.Total;
+            totalLabel.text = EvenDigits.InText(shown.Total);   // the same even digits as the count-up (D96)
             foreach (var star in stars) star.transform.localScale = Vector3.one;
             newBestBadge.localScale = Vector3.one;
             rankUpBadge.localScale = Vector3.one;

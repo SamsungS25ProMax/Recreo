@@ -38,7 +38,7 @@
       "hash": "6981f7dc931b53a0bd797725f4dac30b824041d7"
     },
     "com.gamebooom.unity.mcp": {
-      "version": "https://github.com/FunplayAI/funplay-unity-mcp.git#v0.7.8",
+      "version": "https://github.com/FunplayAI/funplay-unity-mcp.git#v0.8.1",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -46,7 +46,7 @@
         "com.unity.inputsystem": "1.7.0",
         "com.unity.ugui": "1.0.0"
       },
-      "hash": "0ff54ae9687a4206958c4222833e0ad4ce73ab7f"
+      "hash": "1e841af318d000ff8500e8d7965cd06815c3ea10"
     },
     "com.kyrylokuzyk.primetween": {
       "version": "1.5.3",
@@ -273,7 +273,7 @@
     },
     "com.unity.nuget.mono-cecil": {
       "version": "1.11.6",
-      "depth": 2,
+      "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
@@ -283,6 +283,20 @@
       "depth": 1,
       "source": "registry",
       "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.pipeline": {
+      "version": "1.1.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.test-framework": "1.1.33",
+        "com.unity.nuget.mono-cecil": "1.11.6",
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.screencapture": "1.0.0",
+        "com.unity.nuget.newtonsoft-json": "3.0.2"
+      },
       "url": "https://packages.unity.com"
     },
     "com.unity.recorder": {

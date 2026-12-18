@@ -158,8 +158,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Hint message
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -183,8 +183,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 34.5
+  m_fontSizeBase: 34.5
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -196,7 +196,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -296,8 +296,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Petunjuk
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -321,8 +321,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 48.5
+  m_fontSizeBase: 48.5
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -334,7 +334,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0

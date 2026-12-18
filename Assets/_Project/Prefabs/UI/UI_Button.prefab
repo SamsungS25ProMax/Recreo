@@ -67,15 +67,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: Button
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1a4993d68f14b2940bb3c89508bcfb84, type: 2}
-  m_sharedMaterial: {fileID: 6514750190859005901, guid: 1a4993d68f14b2940bb3c89508bcfb84, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: e0b65db755675354b830520b973715d2, type: 2}
+  m_sharedMaterial: {fileID: 3487143923987033033, guid: e0b65db755675354b830520b973715d2, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9647059, g: 0.92156863, b: 0.8392157, a: 1}
+  m_fontColor: {r: 0.76862746, g: 0.79607844, b: 0.6901961, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -92,17 +92,17 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 52
+  m_fontSize: 60
   m_fontSizeBase: 52
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 28
-  m_fontSizeMax: 52
-  m_fontStyle: 17
+  m_fontSizeMin: 32
+  m_fontSizeMax: 60
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0

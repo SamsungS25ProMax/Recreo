@@ -91,6 +91,7 @@ namespace Recreo.Gameplay
         [SerializeField, Min(1f)] float heartPopScale = 1.35f;
 
         int shownScore = -1;
+        string shownTime;   // the time as given, before EvenDigits wraps it
         int heartsShown = -1;
         int heartJustLost = -1;
         Coroutine scoreCount;
@@ -217,9 +218,10 @@ namespace Recreo.Gameplay
         public void SetPauseEnabled(bool enabled) => pauseButton.interactable = enabled;
 
         /// format has one {0} for the number (e.g. "Skor: {0}"). A higher score counts up; a lower one (a new level or
-        /// run) is shown at once.
+        /// run) is shown at once. The digits are even-width (D96), so the label does not shift as it counts.
         public void ShowScore(int score, string format)
         {
+            format = EvenDigits.InFormat(format);
             if (scoreCount != null) StopCoroutine(scoreCount);
             scoreCount = null;
             var from = shownScore;
@@ -304,10 +306,12 @@ namespace Recreo.Gameplay
             if (timerChip != null) timerChip.SetActive(visible);
         }
 
+        /// The clock's digits are even-width (D96), so the centred time does not shift every second.
         public void ShowTime(string text, bool warning)
         {
-            var changed = text != timerLabel.text;
-            timerLabel.text = text;
+            var changed = text != shownTime;
+            shownTime = text;
+            timerLabel.text = EvenDigits.InText(text);
             timerLabel.color = warning ? timerWarningColor : timerColor;
             // In the last seconds the clock pulses once a second.
             if (warning && changed && isActiveAndEnabled)

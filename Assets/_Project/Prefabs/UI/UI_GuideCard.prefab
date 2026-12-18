@@ -234,8 +234,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Name
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f61500f855861af468485713ade2303d, type: 2}
-  m_sharedMaterial: {fileID: 2498035485381589642, guid: f61500f855861af468485713ade2303d, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -259,12 +259,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 27.5
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 14
-  m_fontSizeMax: 24
+  m_fontSizeMin: 16
+  m_fontSizeMax: 27.5
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -272,7 +272,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -428,6 +428,7 @@ MonoBehaviour:
   lockedStrip: {r: 0.68235296, g: 0.56078434, b: 0.38431373, a: 1}
   unlockedIconColor: {r: 0.7019608, g: 0.59607846, b: 0.45490196, a: 1}
   lockedIconColor: {r: 0.7019608, g: 0.59607846, b: 0.45490196, a: 0.5882353}
+  pictureBaseline: 4
 --- !u!114 &8128251867409901618
 MonoBehaviour:
   m_ObjectHideFlags: 0

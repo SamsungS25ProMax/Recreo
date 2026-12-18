@@ -94,7 +94,7 @@ namespace Recreo.Gameplay
                 // A slow frame (a hitch, or the frame the tap landed in) mustn't jump the needle past a whole zone, so
                 // one frame moves it at most MaxStepSeconds; below 20 frames a second the needle just slows down.
                 series.Tick(Mathf.Min(deltaSeconds, MaxStepSeconds));
-                if (series.Running && !series.InGap) panel.SetNeedle(series.Check.NeedleDegrees);
+                if (series.Running && !series.InGap && !series.InWarning) panel.SetNeedle(series.Check.NeedleDegrees);
                 return;
             }
             if (resultLeft < 0f) return;
@@ -143,8 +143,10 @@ namespace Recreo.Gameplay
             Unhook();
             series = new SkillCheckSeries(new SkillCheckSettings(look.SkillRounds, look.SkillFirstSweepSeconds,
                 look.SkillLastSweepSeconds, look.SkillFirstZoneDegrees, look.SkillLastZoneDegrees,
-                look.SkillZoneEarliest, look.SkillZoneLatest, look.SkillGapSeconds), () => (float)random.NextDouble());
+                look.SkillZoneEarliest, look.SkillZoneLatest, look.SkillGapSeconds, look.SkillWarnSeconds),
+                () => (float)random.NextDouble());
             series.RoundStarted += OnRoundStarted;
+            series.RoundWarned += OnRoundWarned;
             series.RoundEnded += OnRoundEnded;
             series.Completed += OnCompleted;
             panel.Open(series.Rounds);
@@ -162,6 +164,13 @@ namespace Recreo.Gameplay
         void OnPressed() => series?.Press();
 
         void OnRoundStarted(int round) => panel.ShowRound(series.Check.ZoneStartDegrees, series.Check.ZoneDegrees);
+
+        // D94: the heads-up before the needle moves: the ring flashes and the warning sound plays (GameAudio).
+        void OnRoundWarned(int round)
+        {
+            panel.FlashRing(look.SkillWarnSeconds);
+            EventBus<SkillCheckRoundWarned>.Publish(new SkillCheckRoundWarned());
+        }
 
         void OnRoundEnded(int round, bool hit)
         {
@@ -192,6 +201,7 @@ namespace Recreo.Gameplay
             if (series == null) return;
 
             series.RoundStarted -= OnRoundStarted;
+            series.RoundWarned -= OnRoundWarned;
             series.RoundEnded -= OnRoundEnded;
             series.Completed -= OnCompleted;
         }

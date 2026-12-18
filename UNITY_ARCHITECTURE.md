@@ -95,7 +95,7 @@ Assets/
       Config/                   ← rules and tuning (e.g. ScoringConfig, PlayFieldConfig: see section 9)
       Levels/
       Items/
-    Editor/                     ← Editor-only tools, e.g. the Sandbox window   (Game.Editor.asmdef)
+    Editor/                     ← Editor-only tools, e.g. the Configuration window   (Game.Editor.asmdef)
     Prefabs/
       UI/
     Resources/
@@ -586,11 +586,11 @@ constructor, so Views and Models never see the registry.
 
 ---
 
-## 9. Tuning values: everything adjustable by hand (the sandbox)
+## 9. Tuning values: everything adjustable by hand (the Configuration window)
 
 Any number that changes how the game **looks, feels or plays** must be adjustable in the Inspector, without
 touching code, so the developer can fix anything that "doesn't look right". In Recreo they are all reachable from
-one Editor window, **Recreo → Sandbox (tuning)**.
+one Editor window, **Recreo → Configuration (tuning)**.
 
 **Where a value lives**
 
@@ -611,7 +611,7 @@ code: maths (2π), file and key names, and limits that define a rule and are cov
    happens at the extremes) and, for numbers, a **`[Range]`** that keeps it in a working range. Group fields with
    `[Header]`.
 2. Give it a **default in the field initializer equal to the shipped value** (`float itemSize = 190f;`). Then
-   *Reset to defaults* (in the Sandbox, or the Inspector's ⋮ menu) brings back exactly what shipped.
+   *Reset to defaults* (in the Configuration window, or the Inspector's ⋮ menu) brings back exactly what shipped.
 3. **Read it where it is used, not once in `Awake`.** A Controller reads `config.ItemSize` each time it creates an
    item; a per-frame effect reads `config.SpinDegreesPerSecond` in `Update`. A change made during Play Mode then
    shows at once or on the next item.
@@ -622,8 +622,8 @@ code: maths (2π), file and key names, and limits that define a rule and are cov
 5. **Add a check** for values that would break the game (sizes ≤ 0, stops out of order, a missing layer) to the
    content tests, and let rule tests use a Config made with `ScriptableObject.CreateInstance<T>()`, so they test the
    shipped defaults.
-6. **Show it in the Sandbox window.** A new Config asset gets a tab (or joins an existing one) in
-   `Editor/SandboxWindow.cs`: find the asset, then draw its normal Inspector with `Editor.CreateEditor(asset)`. The
+6. **Show it in the Configuration window.** A new Config asset gets a tab (or joins an existing one) in
+   `Editor/ConfigurationWindow.cs`: find the asset, then draw its normal Inspector with `Editor.CreateEditor(asset)`. The
    window adds no rules of its own.
 
 **Why a ScriptableObject and not a field on a scene object:** changes made to a scene object during Play Mode are
@@ -655,7 +655,7 @@ view.SetSize(look.ItemSize, look.ModelOverhang);
 - Use `[SerializeField]` private fields, exposed through read-only properties when other code needs them.
 - Assign references in the Inspector, and wire objects together in the Installer.
 - Put any number someone might tweak (points, thresholds, speeds, sizes, colours, timings, item lists) in a Data
-  asset, with a tooltip, a range and the shipped value as its default, and show it in the Sandbox window (section 9).
+  asset, with a tooltip, a range and the shipped value as its default, and show it in the Configuration window (section 9).
 - Give each class one responsibility. If its name needs "And" or "Manager", consider splitting it.
 - Unsubscribe from every event you subscribe to.
 - Write game rules as plain C# so they can be unit tested.
@@ -748,7 +748,7 @@ What a change touches:
 |---|---|---|
 | New correct-sort sound | `AudioConfig` asset | All code |
 | Different points or star thresholds | `ScoringConfig` asset | All code |
-| Bigger items, slower spin, other outline colours | `PlayFieldConfig` asset (Recreo → Sandbox) | All code |
+| Bigger items, slower spin, other outline colours | `PlayFieldConfig` asset (Recreo → Configuration) | All code |
 | Items last longer in Level 2 | `Level_2` asset (Item Lifetime Seconds) | All code |
 | Redesign how bins look | `BinView` prefab | Rules, controllers |
 | Change the sorting rules | `LevelModel` | Views, audio |
@@ -774,7 +774,7 @@ What a change touches:
 - **A renderer-like View may hold its tuning Config itself** (section 9, step 4): `ModelStage` reads sizes,
   angles and the spin speed from `PlayFieldConfig` every frame, so it has its own slot for it instead of being
   handed dozens of values.
-- **Editor tools** (the Sandbox window) live in their own Editor-only assembly and only draw existing Inspectors;
+- **Editor tools** (the Configuration window) live in their own Editor-only assembly and only draw existing Inspectors;
   they never hold game rules.
 - **Per-frame work** (such as a countdown) stays in a plain-C# Controller with a `Tick(float)` method; the
   scene's Installer forwards `Update` to it. The rule itself lives in a testable Model.

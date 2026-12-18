@@ -30,6 +30,7 @@ MonoBehaviour:
   comboStart: {fileID: 8300000, guid: 400fae8f46f02f44cadb4362d37ba35d, type: 3}
   goldenAppear: {fileID: 8300000, guid: 3683bf83892e2c44082218fa95faf466, type: 3}
   skillToken: {fileID: 8300000, guid: 842e1ca538bf3d140babeccfdc8dc1db, type: 3}
+  skillWarning: {fileID: 8300000, guid: 68777f7579485af4b9a05f6f6324887a, type: 3}
   skillHit: {fileID: 8300000, guid: b7a9782b95b7971439a7740f45add470, type: 3}
   skillMiss: {fileID: 8300000, guid: fb1266989783f294dbbdad75152e3596, type: 3}
   skillDone: {fileID: 8300000, guid: 8c75530f152e6a2408213430ac1c743d, type: 3}

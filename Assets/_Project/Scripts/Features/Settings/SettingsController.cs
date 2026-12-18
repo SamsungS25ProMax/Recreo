@@ -35,11 +35,13 @@ namespace Recreo.Settings
 
             view.ShowLanguage(text.Language);
             ShowReduceMotion();
+            view.ShowBinNames(BinNamesSetting.On);
             view.HideConfirm();
             view.ShowStatus(null);
 
             view.LanguageChosen += OnLanguageChosen;
             view.ReduceMotionChanged += OnReduceMotionChanged;
+            view.BinNamesChanged += OnBinNamesChanged;
             view.ResetClicked += OnResetClicked;
             view.ClearLeaderboardClicked += OnClearLeaderboardClicked;
             view.ConfirmClicked += OnConfirmClicked;
@@ -58,6 +60,9 @@ namespace Recreo.Settings
         void OnReduceMotionChanged(bool on) => motion.SetReduceMotion(on);
 
         void ShowReduceMotion() => view.ShowReduceMotion(motion.ReduceMotion);
+
+        // D92: the bins' paper name strips; Reset progress keeps the choice.
+        void OnBinNamesChanged(bool on) => BinNamesSetting.On = on;
 
         void OnResetClicked() => OpenConfirm(false);
         void OnClearLeaderboardClicked() => OpenConfirm(true);
@@ -91,6 +96,7 @@ namespace Recreo.Settings
         {
             view.LanguageChosen -= OnLanguageChosen;
             view.ReduceMotionChanged -= OnReduceMotionChanged;
+            view.BinNamesChanged -= OnBinNamesChanged;
             view.ResetClicked -= OnResetClicked;
             view.ClearLeaderboardClicked -= OnClearLeaderboardClicked;
             view.ConfirmClicked -= OnConfirmClicked;

@@ -51,6 +51,7 @@ namespace Recreo.Tutorial
         bool pendingMystery;
         bool running;
         bool leaving;
+        bool skipShown; // D90: once Skip has appeared it stays (also after pause → Restart)
         bool slowMotion;
         float nextLessonIn = -1f;
         readonly int stepsBefore; // D86: the sky island's lessons, already played ("3 / 16" goes on from them)
@@ -93,7 +94,8 @@ namespace Recreo.Tutorial
             presenter.Missed += OnMissed;
             skill.Completed += OnSkillCompleted;
             view.NextClicked += OnNextClicked;
-            view.SkipClicked += OnSkipClicked;
+            view.SkipHeld += OnSkipHeld;
+            view.SetSkipHoldSeconds(config.SkipHoldSeconds);
             view.DoorClicked += OnDoorClicked;
             EventBus<FreezeUsed>.Subscribe(OnFreezeUsed);
             EventBus<BinEmptied>.Subscribe(OnBinEmptied);
@@ -183,6 +185,14 @@ namespace Recreo.Tutorial
             StartLesson();
         }
 
+        // D90: Skip (hold to skip, top left) appears once the tutorial's first lesson is done, counting the sky island's
+        // lessons, or at once when the tutorial was replayed from How to Play.
+        void ShowSkip()
+        {
+            skipShown |= TutorialSkipRule.Visible(route != null && route.TutorialFromHowToPlay, stepsBefore + sequence.Index);
+            view.SetSkipVisible(skipShown);
+        }
+
         void StopField()
         {
             if (field == null) return;
@@ -209,6 +219,7 @@ namespace Recreo.Tutorial
             view.ShowLesson(text.Get(lesson.TitleKey), text.Get(lesson.BodyKey),
                 text.Format(TextKeys.TutorialStep, stepsBefore + sequence.Index + 1, stepsBefore + sequence.Count),
                 lesson.Goal == TutorialGoal.Continue);
+            ShowSkip();
 
             if (lesson.ChargeFreeze)
             {
@@ -503,7 +514,7 @@ namespace Recreo.Tutorial
             Leave(true);
         }
 
-        void OnSkipClicked() => Leave(false);
+        void OnSkipHeld() => Leave(false);
 
         // Finished: through the door into the walkable town. Skipped: the town too, or back to How to Play when the
         // tutorial was opened from there.
@@ -526,7 +537,9 @@ namespace Recreo.Tutorial
                 return;
             }
             route?.ReturnToTown(0);
-            scenes.Load(SceneNames.MainMenu);
+            // D95: the loading card back to the town (the door, or Skip from the first Journey)
+            if (route != null) scenes.Load(SceneNames.MainMenu, LoadingCards.Town(text));
+            else scenes.Load(SceneNames.MainMenu);
         }
 
         void SetSlowMotion(bool on)
@@ -565,7 +578,7 @@ namespace Recreo.Tutorial
             presenter.Missed -= OnMissed;
             skill.Completed -= OnSkillCompleted;
             view.NextClicked -= OnNextClicked;
-            view.SkipClicked -= OnSkipClicked;
+            view.SkipHeld -= OnSkipHeld;
             view.DoorClicked -= OnDoorClicked;
             EventBus<FreezeUsed>.Unsubscribe(OnFreezeUsed);
             EventBus<BinEmptied>.Unsubscribe(OnBinEmptied);

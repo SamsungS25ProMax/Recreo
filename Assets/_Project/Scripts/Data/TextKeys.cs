@@ -93,6 +93,11 @@ namespace Recreo.Data
         public const string TownSpotGotongRoyong = "town.spot.gotongRoyong";
         public const string TownSpotChallenge = "town.spot.challenge";
         public const string TownBack = "town.back";
+        // D95 (12 Dec 2026): the loading card. Its name reuses town.spot.* and tutorial.setting, or these two;
+        // "Tap to start" is a LocalizedText on the card.
+        public const string LoadingTap = "loading.tap";
+        public const string LoadingTown = "loading.town";             // the card into the walkable town
+        public const string LoadingTutorial = "loading.tutorial";     // the card into the tutorial's sky island
 
         // The tutorial (D81). Each lesson's title, text and retry text are keys in its TutorialLesson asset
         // ("tutorial.<lesson>.title" / ".body" / ".retry"); ContentTests checks they exist in both tables.
@@ -100,7 +105,7 @@ namespace Recreo.Data
         public const string TutorialHud = "tutorial.hud";             // the HUD's level label
         public const string TutorialSetting = "tutorial.setting";     // the HUD's setting label (the room)
         public const string TutorialNext = "tutorial.next";           // the bubble's Next button
-        public const string TutorialSkip = "tutorial.skip";           // the Skip button
+        public const string TutorialSkip = "tutorial.skip";           // hold to skip (D90; the Skip button until then)
         public const string TutorialDoor = "tutorial.door";           // the sign over the open door
         public const string HowToTutorial = "howto.tutorial";         // How to Play's "Play the tutorial" button
         // The tutorial's sky island (D86): the tower door's card and the sign by the bridge

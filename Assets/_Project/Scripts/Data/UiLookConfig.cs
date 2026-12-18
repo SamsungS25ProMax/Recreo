@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace Recreo.Data
 {
     /// How the menu screens look (D59, 3 Nov 2026): four effects that make the flat placeholder UI look finished, each
-    /// with its own switch in Recreo → Sandbox → Menu Look:
+    /// with its own switch in Recreo → Configuration → Menu Look:
     /// - Soft UI shadows: a soft shadow under buttons, cards, rows and titles (UiSoftShadow, UiTextShadow).
     /// - Backdrop: a vignette and a gentle light gradient over each menu's background, under the buttons (BackdropView).
     /// - Menu 3D bins: the main menu's four bins drawn live in 3D, like in play (MenuBinView).
@@ -76,7 +76,7 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 2f)] float lidPopSeconds = 0.5f;
 
         [Header("Post-processing")]
-        [Tooltip("On: the menu screens use URP post-processing from the profile below. Each effect has its own checkbox in the profile (shown under this asset in the Sandbox).")]
+        [Tooltip("On: the menu screens use URP post-processing from the profile below. Each effect has its own checkbox in the profile (shown under this asset in the Configuration window).")]
         [SerializeField] bool postProcessing = true;
         [Tooltip("The menus' Volume profile (Art/PostProcessing/MenuPostProfile).")]
         [SerializeField] VolumeProfile postProfile;

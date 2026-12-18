@@ -25,8 +25,9 @@ namespace Recreo.EditorTools
     {
         const string IconPath = UiKitTool.UiFolder + "Px_IconInfo.png";
         const string IconTemplatePath = UiKitTool.UiFolder + "Px_IconGear.png";
-        const string HeadingFont = "Assets/_Project/Art/Fonts/Archivo Bold SDF.asset";
-        const string BodyFont = "Assets/_Project/Art/Fonts/Archivo Medium SDF.asset";
+        // D96 (13 Dec 2026): the headings in marker pen, the rest in Patrick Hand (was Archivo Bold and Medium).
+        const string HeadingFont = MenuLogoTool.LogoFont;
+        const string BodyFont = UiKitTool.BodyFont;
 
         // V's palette (CardboardKitTool, GAME_SYSTEMS §10.11)
         static readonly Color32 Ink = new(0x2A, 0x1D, 0x11, 255), Muted = new(0x6A, 0x56, 0x42, 255),
@@ -66,9 +67,11 @@ namespace Recreo.EditorTools
             var canvas = view.transform;
             var icons = canvas.Find("IconButtons") as RectTransform;
             var settings = canvas.Find("IconButtons/SettingsButton");
-            var modePanel = canvas.Find("ModePanel");
+            // The pop-up was first copied from the mode card (ModePanel); D93 (10 Dec 2026) removed that card, so a rebuild
+            // copies the credits' own panel instead.
+            var modePanel = canvas.Find("ModePanel") ?? canvas.Find("CreditsPanel");
             if (icons == null || settings == null || modePanel == null)
-                return string.Join("; ", report) + "; IconButtons, IconButtons/SettingsButton or ModePanel not found";
+                return string.Join("; ", report) + "; IconButtons, IconButtons/SettingsButton or CreditsPanel not found";
 
             var icon = ImportIcon(report);
             var infoButton = BuildInfoButton(icons, settings, icon, report);
@@ -143,8 +146,8 @@ namespace Recreo.EditorTools
             Dictionary<string, (string ms, string en)> strings, List<string> report)
         {
             var old = canvas.Find("CreditsPanel");
+            var panel = Object.Instantiate(modePanel.gameObject, canvas);   // copied before the old panel goes (it may be the template)
             if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
-            var panel = Object.Instantiate(modePanel.gameObject, canvas);
             Undo.RegisterCreatedObjectUndo(panel, "Credits panel");
             panel.name = "CreditsPanel";
             panel.transform.SetAsLastSibling();
@@ -155,7 +158,7 @@ namespace Recreo.EditorTools
             // top of the screen), also on a 19.5:9 phone where the canvas is only about 980 high.
             card.sizeDelta = new Vector2(1240f, 740f);
             card.anchoredPosition = new Vector2(0f, -40f);
-            foreach (var name in new[] { "JourneyButton", "ChallengeButton" })
+            foreach (var name in new[] { "JourneyButton", "ChallengeButton", "Scroll" })   // Scroll: when copied from the credits
             {
                 var child = card.Find(name);
                 if (child != null) Object.DestroyImmediate(child.gameObject);
@@ -216,9 +219,12 @@ namespace Recreo.EditorTools
             {
                 if (heading != null)
                     Text(heading, content, heading, strings[heading].ms, headingFont, 34f, Ink, TextAlignmentOptions.Left, 22f);
+                // the intro and the thanks, centred, were Archivo Bold: Patrick Hand in its drawn bold now (D96)
                 var centred = heading == null;
-                Text(body, content, body, strings[body].ms, centred ? headingFont : bodyFont, centred ? 30f : 26f,
+                var bodyText = Text(body, content, body, strings[body].ms, bodyFont, UiKitTool.BodySize(centred ? 30f : 26f),
                     Ink, centred ? TextAlignmentOptions.Center : TextAlignmentOptions.Left, centred ? 14f : 0f);
+                bodyText.lineSpacing = UiKitTool.BodyLineSpacing;
+                if (centred) bodyText.fontStyle |= FontStyles.Bold;
             }
 
             // the scrollbar: a kraft track the height of the list, a muted brown handle (ink was too heavy beside the text)
@@ -258,7 +264,7 @@ namespace Recreo.EditorTools
             return scroll;
         }
 
-        static void Text(string name, RectTransform parent, string key, string value, TMP_FontAsset font, float size,
+        static TextMeshProUGUI Text(string name, RectTransform parent, string key, string value, TMP_FontAsset font, float size,
             Color colour, TextAlignmentOptions alignment, float spaceAbove)
         {
             var rect = Rect(name, parent);
@@ -273,6 +279,7 @@ namespace Recreo.EditorTools
             text.raycastTarget = false;
             text.text = value;   // the Malay text, so the scene reads right in Edit Mode; LocalizedText sets the language
             SetLocalized(rect.gameObject, key);
+            return text;
         }
 
         // ---------------------------------------------------------------- the text (both string tables)
@@ -288,10 +295,10 @@ namespace Recreo.EditorTools
                 "Recreo: a waste-sorting game for adults in Malaysia.") },
 
             { "credits.team.heading", ("Dibangunkan oleh", "Made by") },
-            // ⚠ Placeholders (the developer, 2 Dec 2026: "Placeholders for now"): replace the bracketed parts in both tables.
+            // The names as they appear on the report's title and approval pages (the developer, 6 Dec 2026: "Use the one inside the report").
             { "credits.team.body", (
-                "Pembangun: [nama pembangun]\nPenyelia: [nama penyelia]\nProjek Tahun Akhir, [program dan fakulti], Universiti Teknologi MARA (UiTM)",
-                "Developer: [developer's name]\nSupervisor: [supervisor's name]\nFinal Year Project, [programme and faculty], Universiti Teknologi MARA (UiTM)") },
+                "Pembangun: Amirul Hamizan bin Asmat\nPenyelia: Encik Syamsul Ariffin bin Yahaya\nProjek Tahun Akhir, Ijazah Sarjana Muda Sains Komputer (Kepujian) Pengkomputeran Multimedia, Fakulti Sains Komputer dan Matematik, Universiti Teknologi MARA (UiTM)",
+                "Developer: Amirul Hamizan bin Asmat\nSupervisor: Mr. Syamsul Ariffin bin Yahaya\nFinal Year Project, Bachelor of Computer Science (Hons.) Multimedia Computing, Faculty of Computer and Mathematical Sciences, Universiti Teknologi MARA (UiTM)") },
 
             { "credits.models.heading", ("Model 3D", "3D models") },
             // The two CC BY 4.0 models must be credited (title, creator, source, licence, changes): don't drop them.
@@ -314,15 +321,19 @@ namespace Recreo.EditorTools
             { "credits.fonts.heading", ("Fon", "Fonts") },
             { "credits.fonts.body", (
                 "Archivo dan Saira Stencil One oleh Omnibus-Type, SIL Open Font License 1.1.\n" +
-                "Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).",
+                "Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).\n" +
+                "Patrick Hand oleh Patrick Wagesreiter, SIL Open Font License 1.1.",
                 "Archivo and Saira Stencil One by Omnibus-Type, SIL Open Font License 1.1.\n" +
-                "Permanent Marker by Font Diner, Apache License 2.0 (the game's logo).") },
+                "Permanent Marker by Font Diner, Apache License 2.0 (the game's logo).\n" +
+                "Patrick Hand by Patrick Wagesreiter, SIL Open Font License 1.1.") },
 
             { "credits.sound.heading", ("Bunyi dan muzik", "Sound and music") },
             { "credits.sound.body", (
                 "Kesan bunyi: Kenney (kenney.nl), pek Interface Sounds, Digital Audio dan Music Jingles, CC0.\n" +
+                "Bunyi amaran ujian kemahiran: dijana oleh AI dengan ElevenLabs (elevenlabs.io).\n" +
                 "Muzik: MintoDog (opengameart.org), “Cozy Puzzle Title”, “Cozy Puzzle In-Game 2” dan “Sci-fi Puzzle In-Game 1”, CC0.",
                 "Sound effects: Kenney (kenney.nl), the Interface Sounds, Digital Audio and Music Jingles packs, CC0.\n" +
+                "Skill check warning sound: AI-generated with ElevenLabs (elevenlabs.io).\n" +
                 "Music: MintoDog (opengameart.org), “Cozy Puzzle Title”, “Cozy Puzzle In-Game 2” and “Sci-fi Puzzle In-Game 1”, CC0.") },
 
             { "credits.code.heading", ("Perisian dan kod", "Software and code") },

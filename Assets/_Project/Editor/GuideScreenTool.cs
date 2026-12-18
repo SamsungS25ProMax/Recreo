@@ -90,8 +90,9 @@ namespace Recreo.EditorTools
                 CopyFeedback(back, tab);
                 var label = Child(tab, "Label", typeof(TextMeshProUGUI), typeof(Common.LocalizedText));
                 tabLabels[i] = label.GetComponent<TMP_Text>();
-                Style(tabLabels[i], button, 26f, Ink, TextAlignmentOptions.Center, false);
-                tabLabels[i].fontStyle = FontStyles.UpperCase; tabLabels[i].characterSpacing = 2f;
+                // D97: the button font is Permanent Marker, as written, 1.15 x the Archivo size (26)
+                Style(tabLabels[i], button, 30f, Ink, TextAlignmentOptions.Center, false);
+                tabLabels[i].fontStyle = FontStyles.Normal; tabLabels[i].characterSpacing = 0f;
                 tabLabels[i].text = Malay("category." + Stems[i]);
                 SetKey(label.gameObject, "category." + Stems[i]);
             }
@@ -165,12 +166,12 @@ namespace Recreo.EditorTools
             for (var i = 0; i < order.Length; i++) { order[i].SetParent(column, false); order[i].SetSiblingIndex(i); }
 
             var nameText = name.GetComponent<TMP_Text>();
-            Style(nameText, bold, 52f, Ink, TextAlignmentOptions.TopLeft, true);
+            Style(nameText, bold, 52f, Ink, TextAlignmentOptions.TopLeft, true, true);
             nameText.text = "Nama item";
             Style(description.GetComponent<TMP_Text>(), body, 32f, Ink, TextAlignmentOptions.TopLeft, true);
             description.GetComponent<TMP_Text>().text = "Penerangan item.";
             Style(explanation.GetComponent<TMP_Text>(), body, 28f, Muted, TextAlignmentOptions.TopLeft, true);
-            Style(hint.GetComponent<TMP_Text>(), bold, 28f, Green, TextAlignmentOptions.TopLeft, true);
+            Style(hint.GetComponent<TMP_Text>(), bold, 28f, Green, TextAlignmentOptions.TopLeft, true, true);
             var noteText = note.GetComponent<TMP_Text>();
             Style(noteText, body, 24f, Muted, TextAlignmentOptions.TopLeft, true);
             noteText.fontStyle = FontStyles.Italic;
@@ -188,8 +189,8 @@ namespace Recreo.EditorTools
             var binLabel = pill.GetComponentInChildren<TMP_Text>(true);
             if (binLabel != null)
             {
-                Style(binLabel, button, 24f, Cream, TextAlignmentOptions.Center, false);
-                binLabel.fontStyle = FontStyles.UpperCase; binLabel.characterSpacing = 2f;
+                Style(binLabel, button, 27.5f, Cream, TextAlignmentOptions.Center, false);   // D97: marker, as written
+                binLabel.fontStyle = FontStyles.Normal; binLabel.characterSpacing = 0f;
             }
 
             var close = Child(popupCard, "CloseButton", typeof(Image), typeof(Button));
@@ -270,8 +271,8 @@ namespace Recreo.EditorTools
                     name.anchorMin = Vector2.zero; name.anchorMax = new Vector2(1f, 0f); name.pivot = new Vector2(0.5f, 0f);
                     name.offsetMin = new Vector2(16f, 24f); name.offsetMax = new Vector2(-16f, 90f); // two lines fit under the picture
                     var text = name.GetComponent<TMP_Text>();
-                    Style(text, bold, 24f, Ink, TextAlignmentOptions.Center, true);
-                    text.enableAutoSizing = true; text.fontSizeMin = 14f; text.fontSizeMax = 24f;
+                    Style(text, bold, 24f, Ink, TextAlignmentOptions.Center, true, true);
+                    text.enableAutoSizing = true; text.fontSizeMin = UiKitTool.BodySize(14f); text.fontSizeMax = UiKitTool.BodySize(24f);
                 }
                 var view = new SerializedObject(root.GetComponent<RecyclingGuide.GuideCardView>());
                 view.FindProperty("lockedIcon").objectReferenceValue = circle;
@@ -356,11 +357,17 @@ namespace Recreo.EditorTools
             rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
-        static void Style(TMP_Text text, TMP_FontAsset font, float size, Color color, TextAlignmentOptions align, bool wrap)
+        /// size is the Archivo-era size: a text in the body font (Patrick Hand, D96) gets UiKitTool.BodySize of it and the
+        /// tighter line spacing; boldStyle stands in for the old Archivo Bold (Patrick Hand has one weight).
+        static void Style(TMP_Text text, TMP_FontAsset font, float size, Color color, TextAlignmentOptions align, bool wrap,
+            bool boldStyle = false)
         {
             if (text == null) return;
+            var isBody = AssetDatabase.GetAssetPath(font) == UiKitTool.BodyFont;
             text.font = font; text.fontSharedMaterial = font.material;
-            text.enableAutoSizing = false; text.fontSize = size; text.color = color; text.alignment = align;
+            text.enableAutoSizing = false; text.fontSize = isBody ? UiKitTool.BodySize(size) : size; text.color = color; text.alignment = align;
+            if (isBody) text.lineSpacing = UiKitTool.BodyLineSpacing;
+            if (boldStyle) text.fontStyle |= FontStyles.Bold;
             text.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             text.margin = Vector4.zero; text.raycastTarget = false;
             Mark(text);

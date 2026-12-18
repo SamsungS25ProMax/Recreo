@@ -32,6 +32,7 @@ namespace Recreo.Audio
             EventBus<ComboStarted>.Subscribe(OnComboStarted);
             EventBus<GoldenItemAppeared>.Subscribe(OnGoldenItemAppeared);
             EventBus<SkillTokenAppeared>.Subscribe(OnSkillTokenAppeared);
+            EventBus<SkillCheckRoundWarned>.Subscribe(OnSkillCheckRoundWarned);
             EventBus<SkillCheckRoundEnded>.Subscribe(OnSkillCheckRoundEnded);
             EventBus<SkillCheckFinished>.Subscribe(OnSkillCheckFinished);
             EventBus<MysteryItemAppeared>.Subscribe(OnMysteryItemAppeared);
@@ -69,6 +70,7 @@ namespace Recreo.Audio
             EventBus<ComboStarted>.Unsubscribe(OnComboStarted);
             EventBus<GoldenItemAppeared>.Unsubscribe(OnGoldenItemAppeared);
             EventBus<SkillTokenAppeared>.Unsubscribe(OnSkillTokenAppeared);
+            EventBus<SkillCheckRoundWarned>.Unsubscribe(OnSkillCheckRoundWarned);
             EventBus<SkillCheckRoundEnded>.Unsubscribe(OnSkillCheckRoundEnded);
             EventBus<SkillCheckFinished>.Unsubscribe(OnSkillCheckFinished);
             EventBus<MysteryItemAppeared>.Unsubscribe(OnMysteryItemAppeared);
@@ -110,6 +112,7 @@ namespace Recreo.Audio
         void OnComboStarted(ComboStarted evt) => audioService.PlaySfx(config.ComboStart);
         void OnGoldenItemAppeared(GoldenItemAppeared evt) => audioService.PlaySfx(config.GoldenAppear);
         void OnSkillTokenAppeared(SkillTokenAppeared evt) => audioService.PlaySfx(config.SkillToken);
+        void OnSkillCheckRoundWarned(SkillCheckRoundWarned evt) => audioService.PlaySfx(config.SkillWarning);
         void OnSkillCheckRoundEnded(SkillCheckRoundEnded evt) =>
             audioService.PlaySfx(evt.Hit ? config.SkillHit : config.SkillMiss);
 

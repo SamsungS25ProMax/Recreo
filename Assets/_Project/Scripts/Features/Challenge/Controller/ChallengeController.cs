@@ -341,6 +341,7 @@ namespace Recreo.Challenge
                 HideStars = true,
                 Fact = facts.Count > 0 ? text.Get(facts[random.Next(facts.Count)]) : string.Empty,
                 NextLabel = text.Get(TextKeys.ChallengePlayAgain),
+                NextIcon = ResultsNextIcon.Again,
                 ShowMenuButton = true,
                 Golden = text.Format(TextKeys.ChallengeGolden, model.GoldenSortedFirstTry, model.GoldenAppeared),
                 Leaderboard = LeaderboardLine(entry)
@@ -377,8 +378,13 @@ namespace Recreo.Challenge
         // From the town's recycling corner (28 Nov 2026), Menu goes back to the town.
         void OnMenuClicked()
         {
-            if (route != null && route.ChallengeFromTown) route.ReturnToTown(0);
-            else route?.Clear();
+            if (route != null && route.ChallengeFromTown)
+            {
+                route.ReturnToTown(0);
+                scenes.Load(SceneNames.MainMenu, Recreo.Town.LoadingCards.Town(text)); // D95
+                return;
+            }
+            route?.Clear();
             scenes.Load(SceneNames.MainMenu);
         }
 

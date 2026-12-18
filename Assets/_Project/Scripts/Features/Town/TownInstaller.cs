@@ -36,7 +36,7 @@ namespace Recreo.Town
         [SerializeField] TownBorderFog borderFog;
         [Tooltip("D84: the click ripples on the ground where a tap sends the player (Town/TapRipples). Optional: empty = no ripple.")]
         [SerializeField] TapRipplePool ripples;
-        [Tooltip("D86: the shared diorama settings, for the camera's handheld wobble (Sandbox → Visual Effects → Handheld camera). Optional: empty = steady.")]
+        [Tooltip("D86: the shared diorama settings, for the camera's handheld wobble (Configuration → Visual Effects → Handheld camera). Optional: empty = steady.")]
         [SerializeField] DioramaConfig dioramas;
 
         TownController controller;

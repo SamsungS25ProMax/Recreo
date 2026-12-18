@@ -3,8 +3,9 @@ using System;
 namespace Recreo.Gameplay
 {
     /// How hard the skill check's rounds are (D56): the first round's sweep and zone, eased in a straight line to the
-    /// last round's, the angles the zone may start between, and the pause between rounds. PlayFieldConfig holds the
-    /// numbers; the controller copies them in here, so the rules don't depend on a Unity asset.
+    /// last round's, the angles the zone may start between, the pause between rounds, and (D94) the heads-up before
+    /// each round's needle moves. PlayFieldConfig holds the numbers; the controller copies them in here, so the rules
+    /// don't depend on a Unity asset.
     public readonly struct SkillCheckSettings
     {
         public readonly int Rounds;
@@ -15,9 +16,13 @@ namespace Recreo.Gameplay
         public readonly float ZoneEarliestStart;
         public readonly float ZoneLatestStart;
         public readonly float GapSeconds;
+        /// D94 (the beta's F2): how long each round shows its zone, with the warning sound and a flash of the ring,
+        /// before the needle starts to move. 0 = no heads-up (the needle starts at once, as before D94).
+        public readonly float WarnSeconds;
 
         public SkillCheckSettings(int rounds, float firstSweepSeconds, float lastSweepSeconds, float firstZoneDegrees,
-            float lastZoneDegrees, float zoneEarliestStart, float zoneLatestStart, float gapSeconds)
+            float lastZoneDegrees, float zoneEarliestStart, float zoneLatestStart, float gapSeconds,
+            float warnSeconds = 0f)
         {
             Rounds = Math.Max(1, rounds);
             FirstSweepSeconds = firstSweepSeconds;
@@ -27,20 +32,24 @@ namespace Recreo.Gameplay
             ZoneEarliestStart = zoneEarliestStart;
             ZoneLatestStart = zoneLatestStart;
             GapSeconds = Math.Max(0f, gapSeconds);
+            WarnSeconds = Math.Max(0f, warnSeconds);
         }
     }
 
     /// The skill check quick-time event (D56): a run of rounds, each one turn of the needle from 12 o'clock with a
     /// green zone somewhere on the ring. A press while the needle is in the zone is a hit; a press outside it, or no
     /// press before the needle has passed it, is a miss. Every round is played, each a little faster with a smaller
-    /// zone, and the hits are counted. Plain C#, so the rules are tested; SkillCheckController runs it on real time
-    /// (the game is paused meanwhile) and SkillCheckPanelView draws it.
+    /// zone, and the hits are counted. Since D94 each round can open with a heads-up: the zone shows, RoundWarned is
+    /// raised (the warning sound, the ring's flash) and the needle waits WarnSeconds before it moves; presses are
+    /// ignored meanwhile. Plain C#, so the rules are tested; SkillCheckController runs it on real time (the game is
+    /// paused meanwhile) and SkillCheckPanelView draws it.
     public class SkillCheckSeries
     {
         readonly SkillCheckSettings settings;
         readonly SkillCheck check;
         float travelled;
         float gapLeft;
+        float warnLeft;
 
         /// roll: a random number from 0 to 1, used to place each round's zone (the tests pass a fixed one).
         public SkillCheckSeries(SkillCheckSettings settings, Func<float> roll)
@@ -58,11 +67,15 @@ namespace Recreo.Gameplay
         public bool Running { get; private set; }
         /// Between two rounds (or after the last one): presses are ignored.
         public bool InGap { get; private set; }
+        /// D94: a round's heads-up, before its needle moves: presses are ignored and the needle stays at 12 o'clock.
+        public bool InWarning { get; private set; }
         public bool Finished { get; private set; }
         public float SweepSeconds { get; private set; }
 
         /// A round started: its index; read Check for the zone.
         public event Action<int> RoundStarted;
+        /// D94: a round's heads-up began (raised right after RoundStarted, only when WarnSeconds is above 0): its index.
+        public event Action<int> RoundWarned;
         /// A round ended: its index and whether it was a hit.
         public event Action<int, bool> RoundEnded;
         /// Every round has been played: the number of hits.
@@ -92,6 +105,15 @@ namespace Recreo.Gameplay
                 return;
             }
 
+            if (InWarning)
+            {
+                // The needle waits at 12 o'clock; the time left over when the heads-up ends isn't carried into the
+                // sweep, so every round's needle starts from the same place.
+                warnLeft -= seconds;
+                if (warnLeft <= 0f) InWarning = false;
+                return;
+            }
+
             travelled += 360f * seconds / SweepSeconds;
             check.Tick(seconds);
             // The zone always ends before 12 o'clock, so a needle past its end has missed it.
@@ -101,7 +123,7 @@ namespace Recreo.Gameplay
         /// Space, a click or a tap. Returns false when it was ignored (between rounds, or not running).
         public bool Press()
         {
-            if (!Running || InGap) return false;
+            if (!Running || InGap || InWarning) return false;
 
             EndRound(check.IsInZone);
             return true;
@@ -112,6 +134,7 @@ namespace Recreo.Gameplay
         {
             Running = false;
             InGap = false;
+            InWarning = false;
             check.Stop();
         }
 
@@ -138,6 +161,11 @@ namespace Recreo.Gameplay
             var earliest = Math.Min(Math.Max(0f, settings.ZoneEarliestStart), latest);
             check.Start(sweep, zone, earliest, latest);
             RoundStarted?.Invoke(index);
+            if (settings.WarnSeconds <= 0f) return;
+
+            InWarning = true;
+            warnLeft = settings.WarnSeconds;
+            RoundWarned?.Invoke(index);
         }
 
         void EndRound(bool hit)
@@ -155,6 +183,7 @@ namespace Recreo.Gameplay
         {
             Running = false;
             InGap = false;
+            InWarning = false;
             Finished = true;
             Completed?.Invoke(Hits);
         }

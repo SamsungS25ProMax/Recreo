@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "3\u201312 huruf, nombor atau ruang. Gunakan nama samaran, bukan nama sebenar."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -93,8 +93,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 32
+  m_fontSizeBase: 32
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -106,7 +106,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -219,8 +219,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Pilih nama samaran untuk papan pendahulu Cabaran pada peranti ini.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -244,8 +244,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 41.5
+  m_fontSizeBase: 41.5
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -257,7 +257,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -607,7 +607,7 @@ MonoBehaviour:
   m_CaretWidth: 1
   m_ReadOnly: 0
   m_RichText: 1
-  m_GlobalFontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_GlobalFontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
   m_KeepTextSelectionVisible: 0
@@ -960,8 +960,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Nama samaran anda
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -985,8 +985,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46
-  m_fontSizeBase: 46
+  m_fontSize: 53
+  m_fontSizeBase: 53
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -998,7 +998,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1266,8 +1266,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u200B"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1291,8 +1291,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46
-  m_fontSizeBase: 46
+  m_fontSize: 53
+  m_fontSizeBase: 53
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1304,7 +1304,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1344,6 +1344,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 9025338807348328068}
     m_Modifications:
+    - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 64f6cb73ed921ed4791c5e72678987d1, type: 3}
     - target: {fileID: 3564437634782142322, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Name
       value: SaveButton
@@ -1483,20 +1491,24 @@ PrefabInstance:
     m_TransformParent: {fileID: 9025338807348328068}
     m_Modifications:
     - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ee7ea3488017b8548b02b69b84f6f60e, type: 3}
+      objectReference: {fileID: 21300000, guid: 64f6cb73ed921ed4791c5e72678987d1, type: 3}
     - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Color.b
-      value: 1
+      value: 0.6425532
       objectReference: {fileID: 0}
     - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Color.g
-      value: 1
+      value: 0.83404255
       objectReference: {fileID: 0}
     - target: {fileID: 1974618914050550031, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Color.r
-      value: 1
+      value: 0.94893616
       objectReference: {fileID: 0}
     - target: {fileID: 3564437634782142322, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Name
@@ -1508,15 +1520,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3592107571860145743, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.06666667
+      value: 0.1764706
       objectReference: {fileID: 0}
     - target: {fileID: 3592107571860145743, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.11372549
+      value: 0.23137255
       objectReference: {fileID: 0}
     - target: {fileID: 3592107571860145743, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.16470589
+      value: 0.2627451
       objectReference: {fileID: 0}
     - target: {fileID: 5726285644819959278, guid: 6732124e9ce530e428a5cbebacc3425e, type: 3}
       propertyPath: m_Pivot.x

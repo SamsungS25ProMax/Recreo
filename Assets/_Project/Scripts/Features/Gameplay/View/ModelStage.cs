@@ -61,9 +61,9 @@ namespace Recreo.Gameplay
         const float SlotSpacing = 10f;
         const int MaxTextureSize = 2048;
 
-        [Tooltip("The play field's look and feel: the 3D sizes, angles, spin and rendering settings (Recreo → Sandbox).")]
+        [Tooltip("The play field's look and feel: the 3D sizes, angles, spin and rendering settings (Recreo → Configuration).")]
         [SerializeField] PlayFieldConfig config;
-        [Tooltip("How the 3D models look: toon shading, studio lighting, sharper pictures, soft shadows (Recreo → Sandbox → Visual Effects).")]
+        [Tooltip("How the 3D models look: toon shading, studio lighting, sharper pictures, soft shadows (Recreo → Configuration → Visual Effects).")]
         [SerializeField] VisualEffectsConfig effects;
         [SerializeField] Light keyLight;
         [SerializeField] Light fillLight;
@@ -82,12 +82,12 @@ namespace Recreo.Gameplay
         static readonly int BinTexelId = Shader.PropertyToID("_RecreoBinTexel");
         static readonly int PictureScaleId = Shader.PropertyToID(PictureScaleProperty);
 
-        // Raised by RefreshStyles (the Sandbox, after a style's template material changed): every stage then makes its
+        // Raised by RefreshStyles (the Configuration window, after a style's template material changed): every stage then makes its
         // toon copies again, so a template's new values show at once.
         static int styleVersion;
         int styleVersionApplied;
 
-        /// A toon style's template material was changed (Recreo → Sandbox → Visual Effects → Selected style settings):
+        /// A toon style's template material was changed (Recreo → Configuration → Visual Effects → Selected style settings):
         /// every model gets fresh copies of its template, so the change shows at once in Play Mode.
         public static void RefreshStyles() => styleVersion++;
 
@@ -158,7 +158,7 @@ namespace Recreo.Gameplay
             ApplyLook(false);
         }
 
-        // The visual effects (D58), read every frame so the Sandbox changes them live.
+        // The visual effects (D58), read every frame so the Configuration window changes them live.
         void ApplyLook(bool force)
         {
             // Toon shading: the shader's values are global, so one call reaches every model.
@@ -178,7 +178,7 @@ namespace Recreo.Gameplay
             var binSize = config.BinTextureSize;
             Shader.SetGlobalVector(BinTexelId, new Vector4(1f / Mathf.Max(1, binSize.x), 1f / Mathf.Max(1, binSize.y), 0f, 0f));
 
-            // A style's template changed in the Sandbox: the old copies go, and new ones are made below.
+            // A style's template changed in the Configuration window: the old copies go, and new ones are made below.
             var restyle = styleVersionApplied != styleVersion;
             if (restyle)
             {
@@ -343,7 +343,7 @@ namespace Recreo.Gameplay
 
         // CopyPropertiesFromMaterial also resets every value the model's own material doesn't have (the style's tones,
         // palette, rim, ink) to the shader's defaults, so those are put back from the template: the template's values
-        // are the style's look (Sandbox → Visual Effects → Selected style settings). Fixed 4 Nov 2026.
+        // are the style's look (Configuration → Visual Effects → Selected style settings). Fixed 4 Nov 2026.
         static void KeepStyleValues(Material template, Material copy, Material own)
         {
             var shader = template.shader;
@@ -403,7 +403,7 @@ namespace Recreo.Gameplay
         public ModelSlot RentItem(GameObject prefab)
         {
             var size = Scaled(config.ItemTextureSize);
-            // A pooled slot keeps its texture; one made before the size was changed in the sandbox is replaced.
+            // A pooled slot keeps its texture; one made before the size was changed in the Configuration window is replaced.
             var slot = freeItemSlots.Count > 0 ? freeItemSlots.Pop() : null;
             if (slot != null && slot.Texture.width != size)
             {

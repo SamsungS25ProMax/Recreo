@@ -42,7 +42,7 @@ namespace Recreo.Gameplay
         static readonly int HazeEndId = Shader.PropertyToID("_HazeEnd");
         static readonly int HazeStrengthId = Shader.PropertyToID("_HazeStrength");
 
-        [Tooltip("The shared diorama settings (Recreo → Sandbox → Visual Effects).")]
+        [Tooltip("The shared diorama settings (Recreo → Configuration → Visual Effects).")]
         [SerializeField] DioramaConfig config;
         [Tooltip("Draws the diorama into the texture (Diorama3D layer only, the diorama renderer, post-processing on). Kept switched off: this rig draws it.")]
         [SerializeField] Camera dioramaCamera;
@@ -76,7 +76,7 @@ namespace Recreo.Gameplay
         Material viewMaterial;
         bool shownApplied;
         bool shown;
-        int presetApplied = -1; // bloom, shadows and grass as bits, so a Sandbox change applies at once
+        int presetApplied = -1; // bloom, shadows and grass as bits, so a Configuration change applies at once
         int lookApplied;        // the look's Key when last applied (0 = not yet)
         Renderer[] renderers;
         MaterialPropertyBlock lookBlock;
@@ -139,11 +139,11 @@ namespace Recreo.Gameplay
 #if UNITY_EDITOR
         // Saving assets releases a saved render texture, which empties its picture; in Edit Mode the rig then draws it
         // again (a cheap check each Editor tick), so the scene never shows a black background while you work.
-        // It also redraws when the look is changed in the Sandbox, so Edit Mode shows the new fog or sun at once.
+        // It also redraws when the look is changed in the Configuration window, so Edit Mode shows the new fog or sun at once.
         void RedrawIfReleased()
         {
             if (this == null || Application.isPlaying) return;
-            // Draws To Screen: the camera draws itself in the Game view; only a Sandbox change of the look is applied.
+            // Draws To Screen: the camera draws itself in the Game view; only a Configuration change of the look is applied.
             if (drawsToScreen) { if (LookChanged()) ApplyLook(); return; }
             if (texture == null) return;
             if (texture.IsCreated() && !LookChanged()) return;

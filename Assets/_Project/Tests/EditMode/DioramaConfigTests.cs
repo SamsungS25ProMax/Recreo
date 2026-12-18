@@ -125,7 +125,7 @@ namespace Recreo.Tests
             }
         }
 
-        // The saved asset (Sandbox → Visual Effects) has fog for every diorama, so a scene never loses its haze.
+        // The saved asset (Configuration → Visual Effects) has fog for every diorama, so a scene never loses its haze.
         [Test]
         public void TheSavedConfig_HasFogForEveryDiorama()
         {

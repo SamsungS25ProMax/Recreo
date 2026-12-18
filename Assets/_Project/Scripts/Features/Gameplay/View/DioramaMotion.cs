@@ -8,7 +8,7 @@ namespace Recreo.Gameplay
     /// back and forth around their own origin, the Drift_* clouds drift slowly to each side, the Spin_* fans turn
     /// round the vertical axis (10 Nov 2026), and the camera sways a tiny amount. The lists are filled by Recreo → Tools → Rebuild diorama rigs (no searching while the game runs).
     /// Game time, so it stops while the game is paused; still with Reduce animations. Amounts and speeds are in
-    /// DioramaConfig (Sandbox → Visual Effects). The leaves' quicker flutter is in the shader (Recreo/3D/Diorama, Wind).
+    /// DioramaConfig (Configuration → Visual Effects). The leaves' quicker flutter is in the shader (Recreo/3D/Diorama, Wind).
     /// The diorama is only drawn a few times a second (DioramaRig), so the motion is updated to match what is drawn.
     public class DioramaMotion : MonoBehaviour
     {

@@ -50,7 +50,7 @@ namespace Recreo.Data
         public bool Grass => grass;
     }
 
-    /// One diorama's look, tuned in the Sandbox (Visual Effects): its fog (colours fade towards the fog colour with
+    /// One diorama's look, tuned in the Configuration window (Visual Effects): its fog (colours fade towards the fog colour with
     /// distance, so the far scene melts into the sky: the "render distance"), its sun, its glow and colour, and its
     /// ink and shadows. Applied by its DioramaRig; the saved materials, light and Volume profile keep their values.
     [Serializable]
@@ -97,7 +97,7 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 4f)] float inkWidth = 1.2f;
 
         [Header("Picture in the frame")]
-        [Tooltip("An image for the diorama's picture frame (the kitchen has one). Drag an image here, or drop a file on the box in the Sandbox. Empty = the painted landscape.")]
+        [Tooltip("An image for the diorama's picture frame (the kitchen has one). Drag an image here, or drop a file on the box in the Configuration window. Empty = the painted landscape.")]
         [SerializeField] Texture2D picture;
         [Tooltip("1 = the image fills the frame, cropped to its shape. Higher zooms in.")]
         [SerializeField, Range(1f, 4f)] float pictureZoom = 1f;
@@ -160,7 +160,7 @@ namespace Recreo.Data
     /// The 3D diorama backgrounds (D66, 8 Nov 2026): small miniature scenes from Blender behind the main menu and the
     /// levels, each drawn by its own camera into a saved render texture (DioramaRig) and shown on a RawImage with a
     /// tilt-shift blur and softer colours (Recreo/UI/DioramaView). Everything here is read while the game runs
-    /// (Recreo → Sandbox → Visual Effects). The scenes' own colours, haze and lighting are on their saved materials,
+    /// (Recreo → Configuration → Visual Effects). The scenes' own colours, haze and lighting are on their saved materials,
     /// Volume profiles and sun lights; this asset holds what is shared and what changes by platform.
     [CreateAssetMenu(menuName = "Recreo/Config/Dioramas")]
     public class DioramaConfig : ScriptableObject
@@ -195,9 +195,9 @@ namespace Recreo.Data
         [Tooltip("On: the walking cameras wobble a little, as if held by hand (Cinemachine noise, the Handheld Normal Mild profile). Off, or with Reduce animations on: steady.")]
         [SerializeField] bool handheldCamera = true;
         [Tooltip("How much the walking cameras wobble (1 = the profile as made).")]
-        [SerializeField, Range(0f, 3f)] float handheldAmplitude = 0.8f;
+        [SerializeField, Range(0f, 3f)] float handheldAmplitude = 0.3f;   // 0.8 until 10 Dec 2026 (D106: it made the developer feel sick)
         [Tooltip("How fast they wobble (1 = the profile as made).")]
-        [SerializeField, Range(0f, 3f)] float handheldFrequency = 0.6f;
+        [SerializeField, Range(0f, 3f)] float handheldFrequency = 0.5f;   // 0.6 until 10 Dec 2026 (D106)
 
         [Header("Menu camera moves (D69)")]
         [Tooltip("On: going from the main menu to Recycling Guide, Achievements, Leaderboard or Settings (and back) flies the camera through the town instead of fading to black. Off, or with Reduce animations on: the usual fade.")]
@@ -207,7 +207,7 @@ namespace Recreo.Data
         [Tooltip("How long the screen's buttons and text take to fade out before the camera flies, in seconds.")]
         [FormerlySerializedAs("uiFadeSeconds")]
         [SerializeField, Range(0f, 1f)] float uiFadeOutSeconds = 0.25f;
-        [Tooltip("Not used since D71 B2 (21 Nov 2026): the main menu draws its town directly, and the blur and wash behind Recycling Guide, Achievements, Leaderboard and Settings are the Volume profile DioramaCalm_Menu (shown below in the Sandbox). Before: how much the town behind their text was blurred (mip levels).")]
+        [Tooltip("Not used since D71 B2 (21 Nov 2026): the main menu draws its town directly, and the blur and wash behind Recycling Guide, Achievements, Leaderboard and Settings are the Volume profile DioramaCalm_Menu (shown below in the Configuration window). Before: how much the town behind their text was blurred (mip levels).")]
         [SerializeField, Range(0f, 5f)] float screenBlur = 2f;
         [Tooltip("Not used since D71 B2 (21 Nov 2026): see DioramaCalm_Menu (Color Adjustments). Before: how far the town behind those screens was washed towards Screen Wash Colour.")]
         [SerializeField, Range(0f, 0.8f)] float screenWash = 0.35f;

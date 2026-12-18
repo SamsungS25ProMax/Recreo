@@ -15,7 +15,7 @@ namespace Recreo.Data
     /// how far apart they appear, the timer outline and its colours, the 3D items and bins, the lids, and a few
     /// timings. Everything here is read while the game runs, so a change made in the Inspector during Play Mode shows at
     /// once or on the next item, and it is kept when Play stops (this is an asset, not a scene object). How long items
-    /// last is a game rule and stays in each LevelData and in ChallengeConfig. Recreo → Sandbox shows them all together.
+    /// last is a game rule and stays in each LevelData and in ChallengeConfig. Recreo → Configuration shows them all together.
     [CreateAssetMenu(menuName = "Recreo/Config/Play Field")]
     public class PlayFieldConfig : ScriptableObject
     {
@@ -92,9 +92,9 @@ namespace Recreo.Data
         [Tooltip("How many rounds in one skill check. Every round is played; the hits are counted.")]
         [SerializeField, Range(1, 10)] int skillRounds = 5;
         [Tooltip("How long the needle takes for one turn in the first round, in seconds (real time: the game is paused).")]
-        [SerializeField, Range(0.3f, 4f)] float skillFirstSweepSeconds = 1.6f;
+        [SerializeField, Range(0.3f, 4f)] float skillFirstSweepSeconds = 2f;
         [Tooltip("The same for the last round. The rounds in between ease from the first to the last.")]
-        [SerializeField, Range(0.3f, 4f)] float skillLastSweepSeconds = 0.8f;
+        [SerializeField, Range(0.3f, 4f)] float skillLastSweepSeconds = 1.1f;
         [Tooltip("How wide the green zone is in the first round, in degrees. Wider = easier.")]
         [SerializeField, Range(5f, 180f)] float skillFirstZoneDegrees = 70f;
         [Tooltip("The same for the last round.")]
@@ -103,7 +103,9 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 359f)] float skillZoneEarliest = 90f;
         [SerializeField, Range(0f, 359f)] float skillZoneLatest = 270f;
         [Tooltip("The pause between two rounds, in seconds.")]
-        [SerializeField, Range(0f, 2f)] float skillGapSeconds = 0.4f;
+        [SerializeField, Range(0f, 2f)] float skillGapSeconds = 0.2f;
+        [Tooltip("D94 (the beta's F2): the heads-up before each round's needle moves, in seconds: the zone shows, the warning sound plays and the ring flashes. Also before a full or contaminated bin's check. 0 = no heads-up.")]
+        [SerializeField, Range(0f, 2f)] float skillWarnSeconds = 0.3f;
         [Tooltip("How long the result stays up before the game carries on, in seconds.")]
         [SerializeField, Range(0.3f, 5f)] float skillResultSeconds = 1.4f;
 
@@ -249,6 +251,7 @@ namespace Recreo.Data
         public float SkillZoneEarliest => skillZoneEarliest;
         public float SkillZoneLatest => skillZoneLatest;
         public float SkillGapSeconds => skillGapSeconds;
+        public float SkillWarnSeconds => skillWarnSeconds;
         public float SkillResultSeconds => skillResultSeconds;
         public float SkillTokenSize => skillTokenSize;
         public float SkillTokenPulse => skillTokenPulse;

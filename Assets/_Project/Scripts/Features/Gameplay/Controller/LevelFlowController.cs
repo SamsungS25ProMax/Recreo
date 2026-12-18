@@ -225,6 +225,7 @@ namespace Recreo.Gameplay
                 Fact = text.Get(level.Data.FactKey),
                 NextLabel = text.Get(FromTown ? TextKeys.ResultsBackToTown
                     : IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
+                NextIcon = FromTown ? ResultsNextIcon.Town : IsFinalLevel ? ResultsNextIcon.Finish : ResultsNextIcon.Next,
                 // From the town the way out is "To Town" (the town has its own Back to the main menu), so a tester
                 // can't land on the main menu by mistake (the developer's test, 28 Nov 2026)
                 ShowMenuButton = !IsFinalLevel && !FromTown,
@@ -244,7 +245,7 @@ namespace Recreo.Gameplay
                 void Back()
                 {
                     route.ReturnToTown(number);
-                    scenes.Load(SceneNames.MainMenu);
+                    scenes.Load(SceneNames.MainMenu, LoadingCards.Town(text)); // D95
                 }
                 if (IsFinalLevel && !lastEndedEarly) nickname.Open(TextKeys.NicknameTitle, _ => Back());
                 else Back();

@@ -192,7 +192,7 @@ namespace Recreo.EditorTools
                     rows[i] = Line(lineSource, panelRt, $"Row_{i + 1}", FirstRowY - i * RowStep, 64f, 28f, 18f, 24f);
                     rows[i].alignment = TextAlignmentOptions.Left;
                     rows[i].textWrappingMode = TextWrappingModes.NoWrap; // one line each, shrunk to fit
-                    rows[i].text = i == 0 ? "Tin sardin → Plastik & Logam" : "";
+                    rows[i].text = i == 0 ? "Tin sardin: Plastik & Logam" : "";   // a colon since D96 (Patrick Hand has no arrow)
                     rows[i].gameObject.SetActive(i == 0);
                 }
                 // "+N more" sits where the last row is (that row is then left empty).

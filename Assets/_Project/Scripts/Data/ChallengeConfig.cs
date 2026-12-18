@@ -18,13 +18,15 @@ namespace Recreo.Data
         [Header("Items on screen (D29)")]
         [SerializeField, Min(1)] int startMaxOnScreen = 2;
         [SerializeField, Min(1)] int maxOnScreenCap = 5;
-        [SerializeField, Min(1f)] float startLifetimeSeconds = 9f;
+        [Tooltip("The first items' lifetime. 11 s since D94 (12 Dec 2026, a slower start after the beta; was 9 s).")]
+        [SerializeField, Min(1f)] float startLifetimeSeconds = 11f;
         [SerializeField, Min(1f)] float minLifetimeSeconds = 4f;
         [Tooltip("Lifetime lost at each step.")]
         [SerializeField, Min(0f)] float lifetimeStepSeconds = 0.5f;
         [Tooltip("Sorted items per step: every step adds one item on screen and shortens the lifetime.")]
         [SerializeField, Min(1)] int itemsPerStep = 5;
-        [SerializeField, Min(0f)] float spawnDelaySeconds = 0.7f;
+        [Tooltip("Seconds between new items. 1.2 s since D94 (12 Dec 2026; was 0.7 s).")]
+        [SerializeField, Min(0f)] float spawnDelaySeconds = 1.2f;
 
         [Header("Combo (D40)")]
         [Tooltip("First-try sorts in a row before the combo starts. The next first-try sorts score Combo Points.")]

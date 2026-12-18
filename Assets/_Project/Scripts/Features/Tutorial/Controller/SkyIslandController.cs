@@ -17,8 +17,9 @@ namespace Recreo.Tutorial
     /// click ripple and tap sound); the pointer taps a spot on the grass; two walks finish it. Lesson 2 (SpotCard):
     /// tap the tower's door (or follow the green path to it); the player walks there and the door's card opens, like a
     /// town spot's card; its Go inside button swings the door open and loads the practice room, whose step count goes on from these
-    /// two lessons ("3 / 16"). Skip leaves: back to How to Play when the island was opened from there, otherwise into
-    /// the walkable town (the tutorial then counts as seen, as a Skip in the practice room does).
+    /// two lessons ("3 / 16"). Skip (held, D90; hidden on the first Journey until lesson 1 is done) leaves: back to How
+    /// to Play when the island was opened from there, otherwise into the walkable town (the tutorial then counts as
+    /// seen, as a Skip in the practice room does).
     ///
     /// Plain C#: SkyIslandInstaller builds it when the island screen opens and disposes it when it closes. The lesson
     /// rules are TutorialLessonSequence's, the same as the practice room's.
@@ -47,6 +48,7 @@ namespace Recreo.Tutorial
 
         bool toDoor;
         bool leaving;
+        bool skipShown; // D90: once Skip has appeared it stays
         float nextLessonIn = -1f;
         float enterIn = -1f;
         Transform pointed;
@@ -86,7 +88,8 @@ namespace Recreo.Tutorial
             card.EnterClicked += OnEnter;
             card.CloseClicked += OnClose;
             overlay.NextClicked += OnNext;
-            overlay.SkipClicked += OnSkip;
+            overlay.SkipHeld += OnSkip;
+            overlay.SetSkipHoldSeconds(config.SkipHoldSeconds);
             text.LanguageChanged += ShowLesson;
         }
 
@@ -116,6 +119,9 @@ namespace Recreo.Tutorial
             if (lesson == null) return;
             overlay.ShowLesson(text.Get(lesson.TitleKey), text.Get(lesson.BodyKey),
                 text.Format(TextKeys.TutorialStep, sequence.Index + 1, totalSteps), lesson.Goal == TutorialGoal.Continue);
+            // D90: hold-to-skip (top left) appears once the first lesson is done, or at once from How to Play.
+            skipShown |= TutorialSkipRule.Visible(FromHowToPlay, sequence.Index);
+            overlay.SetSkipVisible(skipShown);
             if (card.CardOpen) ShowCard();
             Guide();
             Point();
@@ -241,7 +247,7 @@ namespace Recreo.Tutorial
         {
             enterIn = -1f;
             if (route != null) route.EnterTutorial(FromHowToPlay, config.SkyIslandLessons.Count);
-            scenes.Load(SceneNames.Gameplay);
+            scenes.Load(SceneNames.Gameplay, LoadingCards.Practice(text)); // D95: the loading card before the room
         }
 
         void OnSkip()
@@ -260,7 +266,9 @@ namespace Recreo.Tutorial
             // From the first Journey: the tutorial counts as seen (as Skip in the practice room) and the town opens.
             store?.Mark(false);
             route?.Clear();
-            scenes.FadeThrough(() => screens.ShowNow(hasTown ? MenuScreen.Town : MenuScreen.MainMenu));
+            // D95: into the town behind the loading card, as from the practice room's Skip
+            if (hasTown) scenes.FadeThrough(() => screens.ShowNow(MenuScreen.Town), LoadingCards.Town(text));
+            else scenes.FadeThrough(() => screens.ShowNow(MenuScreen.MainMenu));
         }
 
         void Report(TutorialGoal what)
@@ -331,7 +339,7 @@ namespace Recreo.Tutorial
             card.EnterClicked -= OnEnter;
             card.CloseClicked -= OnClose;
             overlay.NextClicked -= OnNext;
-            overlay.SkipClicked -= OnSkip;
+            overlay.SkipHeld -= OnSkip;
             text.LanguageChanged -= ShowLesson;
             cursor?.SetWorldHover(null);
         }

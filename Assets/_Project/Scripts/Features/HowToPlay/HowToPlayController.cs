@@ -11,11 +11,13 @@ namespace Recreo.HowToPlay
         readonly HowToPlayView view;
         readonly ISceneLoader scenes;
         readonly JourneyRoute route;
+        readonly ILocalizationService text; // D95: the tutorial's loading card
 
         public HowToPlayController(HowToPlayView view, IReadOnlyList<CategoryCardView> cards,
             CategoryCatalog catalog, ILocalizationService text, ISceneLoader scenes, JourneyRoute route = null)
         {
             this.view = view;
+            this.text = text;
             this.scenes = scenes;
             this.route = route;
 
@@ -39,7 +41,7 @@ namespace Recreo.HowToPlay
         {
             if (route == null) return;
             route.EnterSkyIsland(true, true);
-            scenes.Load(SceneNames.MainMenu);
+            scenes.Load(SceneNames.MainMenu, LoadingCards.Tutorial(text)); // D95: the loading card into the island
         }
 
         public void Dispose()

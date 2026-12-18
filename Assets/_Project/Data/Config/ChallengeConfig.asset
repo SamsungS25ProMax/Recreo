@@ -18,11 +18,11 @@ MonoBehaviour:
   lives: 3
   startMaxOnScreen: 2
   maxOnScreenCap: 5
-  startLifetimeSeconds: 9
+  startLifetimeSeconds: 11
   minLifetimeSeconds: 4
   lifetimeStepSeconds: 0.5
   itemsPerStep: 5
-  spawnDelaySeconds: 0.7
+  spawnDelaySeconds: 1.2
   comboAfterFirstTries: 5
   comboPoints: 15
   goldenAfterSorts: 5

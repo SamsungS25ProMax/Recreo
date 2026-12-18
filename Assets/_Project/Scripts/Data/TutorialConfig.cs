@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Recreo.Data
 {
     /// The tutorial (D81): its lessons in order and how it feels. Edited in the Inspector (Data/Tutorial/
-    /// TutorialConfig.asset) or Recreo → Sandbox. A new mechanic is a new TutorialLesson asset added to Lessons.
+    /// TutorialConfig.asset) or Recreo → Configuration. A new mechanic is a new TutorialLesson asset added to Lessons.
     [CreateAssetMenu(menuName = "Recreo/Config/Tutorial Config", fileName = "TutorialConfig")]
     public class TutorialConfig : ScriptableObject
     {
@@ -39,6 +39,10 @@ namespace Recreo.Data
         [Tooltip("How far the door swings open, in degrees.")]
         [SerializeField, Range(30f, 120f)] float doorOpenDegrees = 95f;
 
+        [Header("Skip (D90)")]
+        [Tooltip("Seconds the player must hold Skip before the tutorial is skipped (on the sky island and in the practice room).")]
+        [SerializeField, Range(0.3f, 3f)] float skipHoldSeconds = 1f;
+
         [Header("Sky island (D86)")]
         [Tooltip("Where the camera sits from the player, in metres (it follows at this offset and never turns).")]
         [SerializeField] Vector3 islandCameraOffset = new(0f, 7.5f, -9.5f);
@@ -72,6 +76,7 @@ namespace Recreo.Data
         public int ContaminateAfter => contaminateAfter;
         public float DoorOpenSeconds => doorOpenSeconds;
         public float DoorOpenDegrees => doorOpenDegrees;
+        public float SkipHoldSeconds => skipHoldSeconds;
         public Vector3 IslandCameraOffset => islandCameraOffset;
         public Vector3 IslandAimOffset => islandAimOffset;
         public float IslandFieldOfView => islandFieldOfView;

@@ -465,7 +465,7 @@ namespace Recreo.EditorTools
 
                 var texture = RigTexture("RT_PlayBin", view.Category, size, playField.AntiAliasing, effects.PictureScale > 1.01f);
                 // D88: the model's own label stays on (it carries the bin's name and picture; Edit Mode shows the
-                // Marker Sticker picture, the FBX's own; BinView swaps it in Play when the Sandbox picks Stencil Spray).
+                // Marker Sticker picture, the FBX's own; BinView swaps it in Play when the Configuration window picks Stencil Spray).
                 var rig = BuildBinRig(rigsRoot, view.Category, i, entry.BinModel, texture, layer, playField, size);
 
                 // The bin (a UI_Bin prefab instance) keeps these as scene overrides: its rig, the texture on Model and
@@ -1224,7 +1224,7 @@ namespace Recreo.EditorTools
         }
 
         // D71 B2: the main menu's tilt-shift is URP's Depth of Field on the town's own profile (DioramaPost_Menu). Added
-        // once with starting values; a rebuild keeps whatever was tuned since (Recreo → Sandbox → Visual Effects).
+        // once with starting values; a rebuild keeps whatever was tuned since (Recreo → Configuration → Visual Effects).
         // Gaussian (the lighter mode for phones) blurs only what is far: the town's camera sees the street at about
         // 20–35 m and the skyline and hills beyond 100 m (measured 21 Nov 2026).
         static void EnsureMenuDepthOfField(VolumeProfile profile)

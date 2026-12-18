@@ -6,7 +6,7 @@
 // - Blur everywhere (_BlurMin, 14 Nov 2026, D69): the menu screens over the town (Recycling Guide, Achievements,
 //   Leaderboard, Settings) blur the whole picture a little and wash it towards a light cream (_Wash, _WashColor),
 //   so their dark text reads well; 0 elsewhere.
-// The values come from DioramaConfig (Recreo → Sandbox → Visual Effects); DioramaRig copies them onto its RawImage's
+// The values come from DioramaConfig (Recreo → Configuration → Visual Effects); DioramaRig copies them onto its RawImage's
 // material copy. The saved M_DioramaView has the same defaults, so Edit Mode shows the real look. Keeps the standard UI
 // parts (stencil, RectMask2D clipping, CanvasGroup alpha).
 Shader "Recreo/UI/DioramaView"

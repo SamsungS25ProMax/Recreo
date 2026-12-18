@@ -6,7 +6,7 @@ namespace Recreo.Gameplay
     /// The soft "photo studio" that shiny 3D models reflect with Studio lighting on (D58). It is made in code as a small
     /// cubemap (a picture of everything around a point, one square per direction), so no image file is needed: a light
     /// ceiling, grey walls, a dark floor, and two soft box lights (one above, one on the left). ModelStage makes it, and
-    /// makes it again when its colours change in the Sandbox.
+    /// makes it again when its colours change in the Configuration window.
     public static class StudioReflection
     {
         /// The studio's colour seen in this direction (world space, any length). Pure maths, so it is unit tested.

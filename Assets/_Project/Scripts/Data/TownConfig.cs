@@ -34,7 +34,7 @@ namespace Recreo.Data
         [Range(0f, 2f)] [SerializeField] float followDamping = 0.35f;
 
         // 28 Nov 2026 (the developer: "The fog isn't close enough too, make it so I can adjust the fog in sandbox
-        // mode"): the border fog's numbers moved here from TownBorderFog, so Recreo → Sandbox → Town edits them (live in
+        // mode"): the border fog's numbers moved here from TownBorderFog, so Recreo → Configuration → Town edits them (live in
         // Play Mode and, with TownBorderFog → Preview In Edit Mode, in the Scene view), and the fog starts closer.
         [Header("Border fog")]
         [Tooltip("Half the clear length along the street, in metres from the town's middle: past it each end of the street fades into the fog. The walking area ends at 20 m; the shophouse row at 39 m.")]
@@ -51,7 +51,7 @@ namespace Recreo.Data
         // 28 Nov 2026 (the developer: "Add an option in sandbox tuning for adding an image to this poster placeholder at
         // bus stop"): the picture on the bus shelter's poster (Town_Walk → Poster_BusStop, shown by TownPosterView).
         [Header("Bus stop poster")]
-        [Tooltip("The picture on the bus shelter's poster at Campus Bus Stop. Empty = the placeholder (PH_BusStopPoster). Any image works: it is cropped to fill the poster (1.14 x 1.44 m, portrait) without stretching. Drop one on the box in Recreo → Sandbox → Town.")]
+        [Tooltip("The picture on the bus shelter's poster at Campus Bus Stop. Empty = the placeholder (PH_BusStopPoster). Any image works: it is cropped to fill the poster (1.14 x 1.44 m, portrait) without stretching. Drop one on the box in Recreo → Configuration → Town.")]
         [SerializeField] Texture2D busStopPoster;
         [Tooltip("Zooms into the picture (1 = the whole picture fills the poster, cropped only to fit its shape).")]
         [Range(1f, 4f)] [SerializeField] float posterZoom = 1f;

@@ -13,7 +13,7 @@ namespace Recreo.Gameplay
     /// results: into the bin, back where it came from, or flying to its correct bin when missed. It holds no
     /// rules: SortingController and ChallengeController decide, then call Accept, Reject or ShowMissed.
     /// The item size, spacing, warning time and timer-outline look come from PlayFieldConfig, read as they are used,
-    /// so a change in the sandbox reaches the next item (the outline colour at once). FreeSpot finds a free place for
+    /// so a change in the Configuration window reaches the next item (the outline colour at once). FreeSpot finds a free place for
     /// the skill check token (D56).
     public class ItemFieldPresenter : IDisposable
     {

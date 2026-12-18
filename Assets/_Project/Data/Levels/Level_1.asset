@@ -21,10 +21,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 339840986f42525428de44c5f4705d76, type: 2}
   - {fileID: 11400000, guid: 4c62e919d1e54454fa650c186da74c5f, type: 2}
   - {fileID: 11400000, guid: cf4bd1b8da48f0f4b917efc6a7522aa1, type: 2}
-  timeLimitSeconds: 45
+  timeLimitSeconds: 60
   maxOnScreen: 2
-  itemLifetimeSeconds: 10
-  spawnDelaySeconds: 0.8
+  itemLifetimeSeconds: 13
+  spawnDelaySeconds: 1.5
   skillTokens: 1
   skillTokenFrom: 0.3
   skillTokenTo: 0.7

@@ -7,7 +7,7 @@
 // - Rim: a band of light along the model's edges, as seen by the camera (_RecreoRim, _RecreoRimWidth, _RecreoRimColor).
 // - Reflection: the studio reflection (studio lighting) on shiny materials, _RecreoReflection strong (0 = off).
 // The _Recreo… values are global (Shader.SetGlobal… by ModelStage from VisualEffectsConfig, every frame), so the
-// Sandbox changes them live for every model at once.
+// Configuration changes them live for every model at once.
 // See-through materials (glass, clear plastic) keep their blend settings. With URP's "preserve specular" blend
 // (_SrcBlend = One) the colour is multiplied by its alpha here, and the highlight, rim and reflection are added on top,
 // as URP Lit does. Opaque models write alpha 1, so the render texture's background stays transparent around them.

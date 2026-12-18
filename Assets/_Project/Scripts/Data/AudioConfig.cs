@@ -51,6 +51,8 @@ namespace Recreo.Data
         [SerializeField] AudioClip goldenAppear;
         [Tooltip("A skill check token appears on the field (D56).")]
         [SerializeField] AudioClip skillToken;
+        [Tooltip("D94: the heads-up before each skill check round's needle moves (also a bin's emptying or cleaning check). Leave empty for silence.")]
+        [SerializeField] AudioClip skillWarning;
         [Tooltip("A skill check round is hit (D56). (Was the Perfect drop's slot.)")]
         [FormerlySerializedAs("perfectDrop")]
         [SerializeField] AudioClip skillHit;
@@ -126,6 +128,7 @@ namespace Recreo.Data
         public AudioClip ComboStart => comboStart;
         public AudioClip GoldenAppear => goldenAppear;
         public AudioClip SkillToken => skillToken;
+        public AudioClip SkillWarning => skillWarning;
         public AudioClip SkillHit => skillHit;
         public AudioClip SkillMiss => skillMiss;
         public AudioClip SkillDone => skillDone;

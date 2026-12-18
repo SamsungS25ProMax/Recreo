@@ -16,7 +16,7 @@ namespace Recreo.Challenge
         [SerializeField] WasteItemCatalog items;
         [SerializeField] ChallengeConfig config;
         [SerializeField] CategoryCatalog categories;
-        [Tooltip("The play field's look and feel: item size, spacing, timer outline, clock and results timing (Recreo → Sandbox).")]
+        [Tooltip("The play field's look and feel: item size, spacing, timer outline, clock and results timing (Recreo → Configuration).")]
         [SerializeField] PlayFieldConfig playField;
 
         [Header("Views")]
@@ -86,7 +86,8 @@ namespace Recreo.Challenge
             disposables.Add(pauseController);
             disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
 
-            challenge.Begin();
+            // D95: the run's 3-2-1 starts after the loading card's tap, as the screen clears (at once without a card)
+            scenes.WhenRevealed(challenge.Begin);
         }
 
         // The only per-frame work in the scene: the run's clock and the items on screen.

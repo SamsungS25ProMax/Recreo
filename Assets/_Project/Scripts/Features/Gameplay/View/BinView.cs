@@ -20,8 +20,11 @@ namespace Recreo.Gameplay
     /// with a shake, or "Terlepas" for a missed item flying in. Since v1.5 (D48) it shows the developer's 3D bin
     /// from the scene's ModelStage, and its lid opens while an item is dragged over it and closes when the item is
     /// dragged away or has gone in. Without a stage it shows the flat coloured sprite. Since D88 (2 Dec 2026) the
-    /// bin's name and picture are on the label printed on the 3D bin's front (no UI sticker or name tag): this view
-    /// only picks which of the two label pictures that face shows (PlayFieldConfig → Bin Label Style).
+    /// bin's name and picture are on the label printed on the 3D bin's front: this view picks which of the two label
+    /// pictures that face shows (PlayFieldConfig → Bin Label Style). Since D92 (10 Dec 2026, beta feedback F5: the
+    /// printed name was too small to read, above all on phones) the bin's name in the game's language is also written
+    /// on a paper strip stuck just under the lid (Body/Model/NameChip), which this view fills in and hides when the
+    /// player turns Bin names off in Settings.
     public class BinView : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
         IPointerUpHandler
     {
@@ -52,6 +55,10 @@ namespace Recreo.Gameplay
         [SerializeField] ModelShadowView shadow;
         [Tooltip("The coloured glow behind the 3D bin (Body/Glow, D63): red after a wrong drop, green for the guide's hint. Optional; without it (or without 3D) the old highlight shows.")]
         [SerializeField] ModelGlowView glow;
+
+        [Header("Name chip (D92)")]
+        [Tooltip("The bin's name on the paper strip under the lid (Body/Model/NameChip/Name, F5), set to the game's language by Setup; the strip hides when Settings → Bin names is off. Made by Recreo → Tools → Build bin name chips. Optional.")]
+        [SerializeField] TMP_Text nameChip;
 
         [Header("Full bins (D64)")]
         [Tooltip("\"Full! Hold to empty\" above the bin while it is full. Optional.")]
@@ -120,12 +127,17 @@ namespace Recreo.Gameplay
         /// model the body shows the picture, or without one the flat sprite in the bin's colour. With a rig (8 Nov 2026)
         /// the stage adopts the scene's saved rig, whose model is already this bin's; otherwise it makes a slot.
         /// markerLabel and stencilLabel (D88): the two pictures for the label on the 3D bin's front; the model's own
-        /// (Marker) shows when one is missing. displayName: the bin's name in the current language. Since D88 the name
-        /// is printed on the label (in English, as on real Malaysian bins), so it is only kept in DisplayName.
+        /// (Marker) shows when one is missing. displayName: the bin's name in the current language. The label prints it
+        /// in English, as on real Malaysian bins (D88); the name chip under the lid shows this one (D92).
         public void Setup(string displayName, Color color, GameObject binModel = null, Sprite picture = null,
             Texture2D markerLabel = null, Texture2D stencilLabel = null)
         {
             DisplayName = displayName;
+            if (nameChip != null)
+            {
+                nameChip.text = displayName;
+                nameChip.transform.parent.gameObject.SetActive(BinNamesSetting.On); // the paper strip, with its name
+            }
             Color = color;
             this.markerLabel = markerLabel;
             this.stencilLabel = stencilLabel;
@@ -279,7 +291,7 @@ namespace Recreo.Gameplay
         }
 
         // D88: the label on the 3D bin's front (<NAME>_Logo in the FBX, a child of <NAME>_Label) shows the picture of
-        // PlayFieldConfig → Bin Label Style. Called every frame, so a change in the Sandbox shows at once; it only writes
+        // PlayFieldConfig → Bin Label Style. Called every frame, so a change in the Configuration window shows at once; it only writes
         // when the label style or the toon style differs (or after a model swap, force). The picture goes in through a MaterialPropertyBlock on
         // the label's renderer, so it survives the stage swapping the bin's materials for toon copies (D60) and no
         // material is copied. Marker Sticker is the model's own picture, so its block carries no picture. With Crisp Bin

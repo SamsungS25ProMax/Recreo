@@ -21,7 +21,7 @@ namespace Recreo.Gameplay
         [SerializeField] ScoringConfig scoring;
         [SerializeField] CategoryCatalog categories;
         [SerializeField] RankConfig ranks;
-        [Tooltip("The play field's look and feel: item size, spacing, timer outline, clock and results timing (Recreo → Sandbox).")]
+        [Tooltip("The play field's look and feel: item size, spacing, timer outline, clock and results timing (Recreo → Configuration).")]
         [SerializeField] PlayFieldConfig playField;
 
         [Header("Views")]
@@ -109,7 +109,8 @@ namespace Recreo.Gameplay
                 pauseController.RestartRequested += tutorialRun.Restart;
                 pauseController.EndRequested += tutorialRun.End;
                 disposables.Add(tutorialRun);
-                tutorialRun.Begin();
+                // D95: after the loading card's tap (at once when the scene was loaded without one)
+                scenes.WhenRevealed(tutorialRun.Begin);
                 return;
             }
 
@@ -125,7 +126,8 @@ namespace Recreo.Gameplay
             disposables.Add(nickname);
             disposables.Add(flow);
 
-            flow.Begin();
+            // D95: the level's 3-2-1 starts after the loading card's tap, as the screen clears (at once without a card)
+            scenes.WhenRevealed(flow.Begin);
         }
 
         // The only per-frame work in the scene: the clock and the items on screen (game time), and the skill check,

@@ -13,7 +13,8 @@ the files below.
    - the documentation checklist;
    - a map of every file;
    - the tools and traps.
-2. **`NextUpdate.md` section 0.000000:** the current work list.
+2. **`NextUpdate.md` section 0.0000000:** the current work list (the plan agreed on 9 Dec 2026). Section
+   0.000000 holds the beta feedback F1–F7 that it refers to.
 3. **If you are not Claude Code:** the Start here block's "If you are not Claude Code" section. You reach Unity only
    through Funplay MCP, which the developer connects for your tool. Read its "Lessons learned" too.
 4. **`DEVELOPMENT_LOG.md` and `GAME_SYSTEMS.md`:** only the sections the Start here block names. Both are about 6,250
@@ -32,8 +33,12 @@ The full list is in the Start here block.
   - before installing anything.
 - **Never edit `.unity`, `.prefab` or `.asset` files as text.** Use the Unity Editor.
 - **Never delete an asset.** Archive it in `Archive/`.
+- **Sounds and generated assets are made with ElevenLabs** (since 12 Dec 2026), and each one is added to the report
+  (`REPORT_CHANGES.md`), `ASSET_TRACKER.md` and the game's credits; remind the developer to add it to the report.
 - **Never write test results, beta data or ✅ for anything that wasn't actually observed.**
 - **One feature per session.** Then update the markdown files (the checklist in the Start here block) and stop.
+- **The report's grammar slips are deliberate** (FYP Report v16.1 onward, about 270, the developer's request). Never
+  correct them when you edit the report.
 
 ## Tools
 

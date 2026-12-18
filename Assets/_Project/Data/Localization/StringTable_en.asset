@@ -84,11 +84,11 @@ MonoBehaviour:
   - key: results.didYouKnow
     value: Did you know?
   - key: results.next
-    value: Next Level
+    value: Next
   - key: results.finish
     value: Finish
   - key: results.retry
-    value: Retry Level
+    value: Retry
   - key: achievements.title
     value: Achievements
   - key: achievements.count
@@ -100,7 +100,7 @@ MonoBehaviour:
   - key: settings.language
     value: Language
   - key: settings.reset
-    value: Reset progress
+    value: Progress
   - key: settings.resetConfirm
     value: Delete all achievements, Recycling Guide cards, personal bests, your best
       Challenge score and your nickname? The leaderboard is kept. This can't be undone.
@@ -280,7 +280,7 @@ MonoBehaviour:
   - key: challenge.score
     value: 'Score: {0}'
   - key: challenge.playAgain
-    value: Play Again
+    value: Again
   - key: recyclingGuide.title
     value: Recycling Guide
   - key: recyclingGuide.count
@@ -299,14 +299,8 @@ MonoBehaviour:
     value: Challenge Champion
   - key: achievement.challenge_champion.desc
     value: Score 200 points in one Challenge run.
-  - key: menu.chooseMode
-    value: Choose a Mode
   - key: menu.journey
     value: Journey
-  - key: menu.journeyDesc
-    value: 'Three levels: campus, home kitchen and gotong-royong.'
-  - key: menu.challengeDesc
-    value: Sort as many as you can before time or lives run out.
   - key: feedback.missed
     value: Missed!
   - key: guide.missedNote
@@ -377,7 +371,7 @@ MonoBehaviour:
   - key: nickname.skip
     value: Skip
   - key: settings.clearLeaderboard
-    value: Clear leaderboard
+    value: Scores
   - key: settings.clearLeaderboardConfirm
     value: Delete every score on this device's Challenge leaderboard? This can't
       be undone.
@@ -410,7 +404,7 @@ MonoBehaviour:
   - key: item.plastic_cutlery.hint
     value: Disposable cutlery is usually not recycled.
   - key: pause.end
-    value: End Game
+    value: End
   - key: results.levelEnded
     value: Level Ended
   - key: nickname.joinTitle
@@ -629,7 +623,7 @@ MonoBehaviour:
   - key: item.used_tissue.note
     value: Bless you.
   - key: town.hint
-    value: Tap the street to walk. Tap a rubbish pile to clean it up.
+    value: Tap the street to walk. Tap a place's name to go there.
   - key: town.stars
     value: Stars {0}/{1}
   - key: town.enter
@@ -655,7 +649,7 @@ MonoBehaviour:
   - key: town.back
     value: Back
   - key: results.backToTown
-    value: To Town
+    value: Town
   - key: tutorial.step
     value: '{0} / {1}'
   - key: tutorial.hud
@@ -665,11 +659,11 @@ MonoBehaviour:
   - key: tutorial.next
     value: Next
   - key: tutorial.skip
-    value: Skip
+    value: Hold to skip
   - key: tutorial.door
     value: To Town
   - key: howto.tutorial
-    value: Play the Tutorial
+    value: Tutorial
   - key: achievement.tutorial_done.name
     value: Ready to Sort
   - key: achievement.tutorial_done.desc
@@ -752,12 +746,14 @@ MonoBehaviour:
   - key: credits.team.heading
     value: Made by
   - key: credits.team.body
-    value: 'Developer: [developer''s name]
+    value: 'Developer: Amirul Hamizan bin Asmat
 
-      Supervisor: [supervisor''s name]
+      Supervisor: Mr. Syamsul Ariffin
+      bin Yahaya
 
-      Final
-      Year Project, [programme and faculty], Universiti Teknologi MARA (UiTM)'
+      Final Year Project, Bachelor of Computer Science (Hons.)
+      Multimedia Computing, Faculty of Computer and Mathematical Sciences, Universiti
+      Teknologi MARA (UiTM)'
   - key: credits.models.heading
     value: 3D models
   - key: credits.models.body
@@ -783,12 +779,15 @@ MonoBehaviour:
       1.1.
 
       Permanent Marker by Font Diner, Apache License 2.0 (the game''s
-      logo).'
+      logo).
+
+      Patrick Hand by Patrick Wagesreiter, SIL Open Font License 1.1.'
   - key: credits.sound.heading
     value: Sound and music
   - key: credits.sound.body
     value: "Sound effects: Kenney (kenney.nl), the Interface Sounds, Digital Audio
-      and Music Jingles packs, CC0.\nMusic: MintoDog (opengameart.org), \u201CCozy
+      and Music Jingles packs, CC0.\nSkill check warning sound: AI-generated with
+      ElevenLabs (elevenlabs.io).\nMusic: MintoDog (opengameart.org), \u201CCozy
       Puzzle Title\u201D, \u201CCozy Puzzle In-Game 2\u201D and \u201CSci-fi Puzzle
       In-Game 1\u201D, CC0."
   - key: credits.code.heading
@@ -839,7 +838,7 @@ MonoBehaviour:
   - key: results.mistakesTitle
     value: Your mistakes
   - key: results.mistakeRow
-    value: "{0} \u2192 {1}"
+    value: '{0}: {1}'
   - key: results.mistakesMore
     value: +{0} more
   - key: results.noMistakes
@@ -878,3 +877,11 @@ MonoBehaviour:
     value: Practice Tower
   - key: tutorial.island.cardEnter
     value: Go inside
+  - key: settings.binNames
+    value: Bin names
+  - key: loading.tap
+    value: Tap to start
+  - key: loading.town
+    value: Town
+  - key: loading.tutorial
+    value: Tutorial

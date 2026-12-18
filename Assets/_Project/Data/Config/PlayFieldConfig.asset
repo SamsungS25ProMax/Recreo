@@ -46,13 +46,14 @@ MonoBehaviour:
   antiAliasing: 4
   ambient: {r: 0.55, g: 0.56, b: 0.6, a: 1}
   skillRounds: 5
-  skillFirstSweepSeconds: 1.6
-  skillLastSweepSeconds: 0.8
+  skillFirstSweepSeconds: 2
+  skillLastSweepSeconds: 1.1
   skillFirstZoneDegrees: 70
   skillLastZoneDegrees: 30
   skillZoneEarliest: 90
   skillZoneLatest: 270
-  skillGapSeconds: 0.4
+  skillGapSeconds: 0.2
+  skillWarnSeconds: 0.3
   skillResultSeconds: 1.4
   skillTokenSize: 110
   skillTokenPulse: 1.12

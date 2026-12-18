@@ -24,10 +24,33 @@ namespace Recreo.EditorTools
         internal const string FontFolder = "Assets/_Project/Art/Fonts/";
         const string PlaceholderFolder = "Assets/_Project/Art/Placeholder/";
         // D72: Archivo (text, three weights) and Saira Stencil One (titles), both SIL OFL, in Assets/ThirdParty.
-        public const string BodyFont = FontFolder + "Archivo Medium SDF.asset";
-        public const string BodyBoldFont = FontFolder + "Archivo Bold SDF.asset";
-        public const string ButtonFont = FontFolder + "Archivo ExtraBold SDF.asset";
+        // Since D96 (13 Dec 2026) only Archivo ExtraBold was still on screen (the button labels), and since D97 (13 Dec
+        // 2026, the developer at the look check: "replace it with a hand-drawn font") none of Archivo is: the three stay
+        // as assets (Medium's bold weight is Bold) but no text uses them.
+        public const string ArchivoMediumFont = FontFolder + "Archivo Medium SDF.asset";
+        public const string ArchivoBoldFont = FontFolder + "Archivo Bold SDF.asset";
+        public const string ArchivoExtraBoldFont = FontFolder + "Archivo ExtraBold SDF.asset";
+        // D97: the button words are hand-written in Permanent Marker, as written (no capitals, no drawn bold), the font of
+        // the town's name chips, the bin names and the loading card (MenuLogoTool.LogoFont, the same asset).
+        public const string ButtonFont = FontFolder + "PermanentMarker SDF.asset";
+        /// Permanent Marker's small letters stand lower than Archivo's capitals at one size: a word moved from Archivo
+        /// ExtraBold is 1.15 × its old size (about the same height, a little narrower).
+        public const float ButtonMarkerScale = 1.15f;
         public const string TitleFont = FontFolder + "SairaStencilOne SDF.asset";
+        // Patrick Hand (12 Dec 2026): first the main menu's hover labels (MenuTooltipTool); the text font since D96.
+        public const string HandFont = FontFolder + "PatrickHand SDF.asset";
+        public const string HandFontTtf = "Assets/ThirdParty/PatrickHand/PatrickHand-Regular.ttf";
+        // D96: the text font is Patrick Hand. It has one weight, so bold text is the same font with FontStyles.Bold
+        // (TextMeshPro draws it thicker); a tool that made a text in BodyBoldFont also sets that style. Patrick Hand reads
+        // smaller than Archivo at the same size and its lines are taller, so the sizes are Archivo's × BodyScale and the
+        // line spacing BodyLineSpacing (BodyFontTool, the developer's choice on 13 Dec 2026).
+        public const string BodyFont = HandFont;
+        public const string BodyBoldFont = HandFont;
+        public const float BodyScale = 1.15f;
+        public const float BodyLineSpacing = -30f;
+
+        /// An Archivo-era size for Patrick Hand: × BodyScale, to the nearest half point.
+        public static float BodySize(float archivoSize) => Mathf.Round(archivoSize * BodyScale * 2f) / 2f;
 
         /// The grey of Px_Box's body (235 / 255): a tint is divided by it, so a tinted box keeps its old colour.
         const float BoxBody = 235f / 255f;
@@ -45,9 +68,9 @@ namespace Recreo.EditorTools
         public static string CreateFontAssets()
         {
             Directory.CreateDirectory(FontFolder);
-            var regular = MakeFont("Assets/ThirdParty/Archivo/Archivo-Medium.ttf", BodyFont);
-            var bold = MakeFont("Assets/ThirdParty/Archivo/Archivo-Bold.ttf", BodyBoldFont);
-            var button = MakeFont("Assets/ThirdParty/Archivo/Archivo-ExtraBold.ttf", ButtonFont);
+            var regular = MakeFont("Assets/ThirdParty/Archivo/Archivo-Medium.ttf", ArchivoMediumFont);
+            var bold = MakeFont("Assets/ThirdParty/Archivo/Archivo-Bold.ttf", ArchivoBoldFont);
+            var button = MakeFont("Assets/ThirdParty/Archivo/Archivo-ExtraBold.ttf", ArchivoExtraBoldFont);
             var title = MakeFont("Assets/ThirdParty/SairaStencilOne/SairaStencilOne-Regular.ttf", TitleFont);
             if (regular == null || bold == null || button == null || title == null) return "a font file is missing in Assets/ThirdParty";
             // Weight 700 (bold) of the regular asset is the real Bold face, not a thickened Medium.
@@ -687,7 +710,9 @@ namespace Recreo.EditorTools
 
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/_Project/Art/UI/Px_")) return;
+            // D108 (16 Dec 2026): the crumpled cardboard pictures (Art/UI/Cardboard/Cb_*.png, one per size, drawn Simple,
+            // so no borders) take the same settings
+            if (!assetPath.StartsWith("Assets/_Project/Art/UI/Px_") && !assetPath.StartsWith("Assets/_Project/Art/UI/Cardboard/Cb_")) return;
             var importer = (TextureImporter)assetImporter;
             var name = Path.GetFileNameWithoutExtension(assetPath);
             importer.textureType = TextureImporterType.Sprite;

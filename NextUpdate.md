@@ -1,14 +1,14 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **5 Dec 2026** (after the beta). The developer starts a fresh chat after each feature, so this file has to
+last updated **16 Dec 2026** (D108 part 1, the crumpled cardboard buttons, built and accepted; next, the rest of D108 once the developer has made its other twelve pictures, then item 8 of the 9 Dec plan, F6, D98). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## Start here (5 Dec 2026)
+## Start here (16 Dec 2026)
 
 ### What this project is
 
@@ -22,54 +22,211 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
 
 ### Where things stand
 
-- **Version 0.8**, the beta build. **Branch `renderer-universal`** (the main branch is `main`). The last game commit is **`8296440`**
+- **Version 0.8.1** (6 Dec, Iteration 72, not committed): builds for the supervisor in `Builds/Windows_v0.8.1/` and
+  `Builds/Android_v0.8.1/`; the credits' names filled in from the report. Before it, **version 0.8**, the beta build. **Branch `renderer-universal`** (the main branch is `main`). The last game commit is **`8296440`**
   (v0.8, pushed 4 Dec 2026). The docs of 4–6 Dec were committed and pushed on top of it on 6 Dec; run `git log -3` for
   the latest. Fallback tag `v1.8-beta-fallback` (`4c67958`). Builds are in `Builds/` (not in Git):
   `Builds/Android_v0.8/Recreo_v0.8.apk` and `Builds/Windows_v0.8/Recreo.exe`.
 - **The beta test took place on 4 Dec 2026.** The developer came back with the testers' comments, from memory, as
   **F1–F7** (section 0.000000 below; also `DEVELOPMENT_LOG.md` §B4).
-- **Uncommitted:** only the files that are always left out of commits (see the rules below).
-- **Edit Mode tests:** 413/413 (last run 4 Dec).
-- **Decisions:** D1–D89 are used; the next free number is **D90**.
+- **The report is now v16.2 (6–7 Dec, Iteration 74, done in another session):** `FYP Report v16.2.docx` (6 Dec) and
+  `FYP Report v16.2.pdf` (7 Dec) beside v15 in the CSP650 report folder. **v16** was a voice audit of v15 (the
+  style of the developer's v9 report, no "the developer", fact fixes against v0.8.1); **v16.1** rewrote Chapters 1–4
+  closer to the v9 voice, showed only direction V in Figure 4.5 (now *Cardboard Box, Stencil Interface Design in
+  Figma*), redrew the Scene 6 wireframe without rings or tape (`Screenshot/Report_v16/S06_WalkableTown.png`) and moved
+  the Figure 4.13 paragraph out of the pseudocode box; **v16.2** removed §4.6.2 *Automated Tests*, so *Defects Found
+  and Fixed* is now §4.6.2 and the test counts are no longer in the report. **v16.1 onward has about 270 grammar
+  slips put in on purpose** (the developer asked for them): never correct them in a later pass. Settled by the
+  developer: the June 2026 dates stay, no extra AI disclosure, Audacity stays in the software table. Still open: the
+  page numbers in the contents and lists after a Word export, and the sentence in §4.6 that still names the automated
+  tests (`REPORT_CHANGES.md` §10.18). The report's own log is `FYPMemoryLogV2.md` (up to v16.1); every v15 → v16
+  paragraph is in the report folder's `Memory/v16 changes from v15.md`. Chapters 5–6 still wait for the survey. Next
+  game work: **the rest of the crumpled cardboard UI (D108; its buttons were built on 16 Dec)**, once the developer
+  has made the other twelve pictures, then **item 8 of the 9 Dec plan, F6 (D98)**; see The next task.
+- **Uncommitted: Iteration 82 (16 Dec), D108 part 1 (outside the plan), the crumpled cardboard buttons.** Every
+  button and tick box whose face was the kit's `Px_Box` or `Px_Card` (76 buttons and 2 tick boxes, on every screen)
+  now shows crumpled cardboard, one picture per button size: `Art/UI/Cardboard/Cb_Button_<W>x<H>.png` (12 sizes) and
+  `Cb_Button_Square.png` (every square, 64–112), cut by `ArtSource/UI/cut_d108_sheet.ps1` from the developer's Nano
+  Banana 3 sheet A, take 2 (`ArtSource/UI/D108/D108_A_Buttons_take2.jpg`), at 1.5 × the game size; only each piece's
+  plain middle was widened by the 1–7.5 % it was off. Drawn **Simple** and tinted: boxes keep their green / blue / red
+  tints, kraft cards get the kraft tint #F2D5A4 (#DFC497 ÷ 0.92); the words and icons keep their D97 colours
+  (`CardboardKitTool.LabelColour` knows the pictures). `RecyclingGuideView` got `closedTabColor` (the closed tabs'
+  tint, set to kraft). Built by Recreo → Tools → UI kit → **Crumpled cardboard buttons (D108)**
+  (`Editor/CrumpledCardboardTool.cs`; a dry-run report beside it lists every button and any size without a picture).
+  **Run it after** Apply the cardboard look and Cardboard Freeze buttons, which put the drawn boxes back. Left as they
+  were: a 230 × 272 card-button (its picture comes with sheet E) and the base `UI_Button`'s unused 480 × 120. 432/432
+  tests; seen in Play by Claude (main menu, Settings: `Screenshot/D108_Buttons_*_After.png`); **accepted on 16 Dec
+  ("Looks good").** The look check's one tell: same-size buttons side by side show the same creases (the main menu's
+  five icon squares); the developer did not take up mirroring, so don't offer it again. **Remind the developer** to add
+  the button sheet to the report (the fourth Nano Banana 3 image, U223). Docs: `DEVELOPMENT_LOG.md` Iteration 82,
+  `GAME_SYSTEMS.md` §10.23, `REPORT_CHANGES.md` §10.27 (U222–U224), `ASSET_TRACKER.md` 2D-45 and 2D-46.
+- **Uncommitted: Iteration 81 (13 Dec), item 7 of the plan → D97, icon buttons and a hand-drawn icon set.** The pause
+  card (Resume, Restart "Ulang", Settings, End "Tamat"), its Back, the Results row (Menu, Retry "Ulang", Next
+  "Lanjut" / Finish / Town "Bandar"; Challenge "Lagi"), Settings ("Kemajuan / Progress", "Skor / Scores") and How to
+  Play's "Tutorial" show a hand-drawn icon beside one short word, one width per group; the main menu's How to Play is
+  the "?" alone with a hover label. The 20 icons were cut (`ArtSource/UI/cut_icon_sheet.ps1`) from one sheet the
+  developer made with Nano Banana 3 (`ArtSource/UI/Icon_Sheet_NanoBanana.jpg`; prompt in `ASSET_TRACKER.md` 2D-44).
+  Every button word is a light tint of its button's colour and, after the first look check, **Permanent Marker as
+  written** (no Archivo left in any text); the town chips' stars are dark gold on the paper, no ink pill. Built by
+  Recreo → Tools → UI kit → Apply the cardboard look, then → Icon buttons (D97), then Recreo → Tools → Town → Build
+  spot name chips. 432/432 tests; accepted on 13 Dec ("Looks good"). **Remind the developer** to add the icon sheet to
+  the report (the third Nano Banana 3 image, U217) and to review the Malay words (Ulang, Tamat, Lanjut, Bandar, Lagi,
+  Kemajuan, Skor, Tutorial). Docs: `DEVELOPMENT_LOG.md` Iteration 81, `GAME_SYSTEMS.md` §10.22, `REPORT_CHANGES.md`
+  §10.25 (U215–U220).
+- **The developer's call (13 Dec): the crumpled cardboard UI made with Nano Banana 3 (D108); part 1, the buttons, built on 16 Dec (Iteration 82, the bullet above).** "We will replace the
+  cardboard UI after this using nano banana 3, but not now, I wanna save my weekly usage." Crumpled cardboard, "not too
+  realistic", for the boxes, cards and chips; **one generated picture per button or card size, never one stretched**
+  ("we should generate multiple version of the ui instead of stretching it for all cardboard ui"). Start by listing the
+  sizes in use and writing one prompt per size for the developer; generate nothing until they say. **Agreed on 16 Dec 2026:** the pictures are neutral grey and tinted in Unity. Small pieces go on five sheets and each big card gets its own image (13 images in all). The dashed cut line is dropped. Buttons, cards, chips, badges, title plates and the paper pieces are all in scope. The sizes, where each is used, and the prompts are in `ArtSource/UI/D108_Cardboard_Prompts.md`. The developer generates sheet A first, into `ArtSource/UI/D108/`, for a look check before the rest. Sheet A take 1 (16 Dec, `D108/D108_A_Buttons_take1.jpg`) has the right look, but 11 of its 13 buttons came out 8–14 % too tall. The developer chose a retake. Every prompt now comes with a layout guide (`D108/Layout_*.png`, drawn by `ArtSource/UI/make_d108_layouts.ps1`) and take 1 as the look to copy. Take 2 (`D108_A_Buttons_take2.jpg`) followed the guide: it is 1–5.4 % off (7.5 % on the 240 × 74 button), because Nano Banana draws each edge about 3 px outside the guide. The guides now allow for that. **The developer chose take 2** (16 Dec): only each button's plain middle widens by what is left. **Next:** the developer generates sheets B–E and cards 1–8 in Google Flow (picture 1 the image's guide, picture 2 `D108/D108_A_Buttons_take1.jpg`, except paper sheet D; file names in the prompts file's table) and saves them in `ArtSource/UI/D108/`. Then, per image: measure each piece against its target (the cutter prints it; ask for a retake past 7.5 %), cut it with `cut_d108_sheet.ps1` (`-Kind` and `-Sizes` from the prompts file's table, in row order), and extend `CrumpledCardboardTool` to put that kind on its images (chips, title plates, paper, cards: each has its own `Image` type and parent today, so read §10.11 and §10.23 of `GAME_SYSTEMS.md` first), then the look check. Archive `Px_Box`, `Px_Card`, `Px_Cardboard` and `Px_Paper` only once nothing uses them. Report: `REPORT_CHANGES.md` U221 puts Nano Banana 3 in Table 3.7 Software Requirements, for the pass after the Chapter 4 freeze. Details:
+  `DEVELOPMENT_LOG.md` §C3.
+- **Uncommitted: Iteration 80 (13 Dec), item 6 of the plan → D96, Patrick Hand as the text font.** Every text that
+  was in Archivo Medium or Bold (121 texts and the nickname field, on every screen) is now Patrick Hand, 15 % bigger
+  with Line Spacing −30, bold text drawn bold; the credits' headings are Permanent Marker; the Results' mistake rows
+  read "item: bin"; the clock, score and Results total have even-width digits (`EvenDigits`). Button labels keep
+  Archivo ExtraBold, titles Saira Stencil One. **Patrick Hand has no fallback font:** Archivo Medium as its fallback
+  drew every bold line in Archivo Bold (see Lessons learned). Three labels moved clear of their neighbours. Built by
+  Recreo → Tools → UI kit → Body text in Patrick Hand (D96). 431/431 tests; accepted on 13 Dec ("Looks good").
+  Waiting for the developer's answer: the credits still call Permanent Marker the logo's font only (§C3). Docs:
+  `DEVELOPMENT_LOG.md` Iteration 80, `GAME_SYSTEMS.md` §10.21, `REPORT_CHANGES.md` §10.24 (U209–U214).
+- **Uncommitted: Iteration 79 (12 Dec), item 5 of the plan, the beta's F3 → D95, the loading card; and D107, the
+  main menu's hover labels in Patrick Hand.** Moves into a level and back to the town pass a card on the dark fade:
+  the place's name in Permanent Marker on the D92 torn paper, a cream pencil line that fills (at least 2 s), then
+  "Ketik untuk mula / Tap to start"; the 3-2-1 waits for the tap (`SceneLoader.WhenRevealed`). Also on Play → the
+  town (a cut behind the card instead of the camera flight) and Play / How to Play → the tutorial. The hover labels
+  are Patrick Hand 24 pt on cards fitted to their word; Play has none. The pencil scribble is in: the developer's stroke made with Nano Banana 3 (the second of four), its grain kept; the stand-in archived; the prompt is in `ASSET_TRACKER.md` 2D-42. **Remind the developer** to name the two images made with Nano Banana 3 in the report: this stroke and the D92 paper, the only two so far (U206). Accepted on 12 Dec ("Looks good"). Docs: `DEVELOPMENT_LOG.md` Iteration 79,
+  `GAME_SYSTEMS.md` §3.4 *The loading card* and §10.20, `REPORT_CHANGES.md` §10.23 (U201–U208), `ASSET_TRACKER.md`
+  2D-42 and 2D-43.
+- **Uncommitted: Iteration 78 (12 Dec), item 4 of the plan, the beta's F2 → D94, the skill check's heads-up and a
+  gentler pace.** Every skill check round (the full bin's one round too) starts with a heads-up: a short warning sound,
+  the green zone blinks once, the needle waits 0.3 s. The needle turns a little slower (2.0 → 1.1 s a turn, was
+  1.6 → 0.8 s), 0.2 s between rounds. Levels 1–3: 60 / 75 / 95 s, items stay 13 / 11 / 9 s and come 1.5 s apart;
+  Challenge starts at 11 s, 1.2 s apart. The warning sound, `Audio/SFX/ElevenLabs/SFX_SkillWarning.mp3`, is the
+  project's **first made with ElevenLabs** (credited in the game's credits; `SOURCE.md` beside it). **Remind the
+  developer to add ElevenLabs to the report** (`REPORT_CHANGES.md` U196). The heads-up was shortened from 0.6 s after
+  the developer tried it ("it took too long"); **accepted on 12 Dec ("Feels right").** Seen in Play by Claude
+  (`Screenshot/D94_SkillCheck_HeadsUp_Play.png`). Details: `DEVELOPMENT_LOG.md` Iteration 78.
+- **Uncommitted: Iteration 77 (10 Dec), item 3 of the plan, Play straight to the town (D93).** The mode card is
+  gone: Play opens the walkable town (the very first Play still opens the sky island tutorial). Play is a green button
+  with only the play triangle, its name in a hover label. Once Level 3 is finished (the rule that opens the town's
+  Recycling Corner), two half tiles stand in its place: **Journey** (green, the triangle) and **Challenge** (kraft, the
+  trophy), which loads Challenge and comes back to the menu. So Challenge can't be played before Level 3 is finished.
+  Built by Recreo → Tools → UI kit → Main menu: Play, Journey and Challenge (MainMenu, open scene). Seen in Play by
+  Claude (`Screenshot/D93_*.png`); **the look accepted by the developer on 10 Dec ("Looks good").** Details:
+  `DEVELOPMENT_LOG.md` Iteration 77.
+- **Uncommitted: Iteration 76 (10 Dec), item 2 of the plan, the beta's F5 → D92, the bin names on paper; and D106.**
+  Each play-field bin shows its name in the game's language, in Permanent Marker on a thin torn paper strip under its
+  lid (the developer's own AI-generated paper; a kraft chip was turned down first as "ugly"), tilted a little, the same
+  size on all four bins. **Settings → Bin names** (on by default, kept by Reset progress) hides them. The town's name
+  chips are the same paper now: the name only, no number or lock, and no chip until a level is open. Built by Recreo
+  → Tools → Build bin name chips (UI_Bin prefab, Gameplay and Challenge) and → Town → Build spot name chips. **D106**,
+  outside the plan: the Sandbox window is now **Recreo → Configuration (tuning)** (`Editor/ConfigurationWindow.cs`),
+  and the walking cameras' handheld wobble is calmer (0.3 / 0.5, was 0.8 / 0.6; the developer: "It's making me sick").
+  Seen in Play by Claude (`Screenshot/D92_*.png`); **the look accepted by the developer on 10 Dec ("Looks good").**
+  Details: `DEVELOPMENT_LOG.md` Iteration 76.
+- **Uncommitted: Iteration 75 (9 Dec), item 1 of the plan, the town name chips (D91).** The four signposts are gone;
+  each spot has a kraft chip on the town screen (a badge 1, 2, 3 or C, the place's name, a lock while locked, stars
+  once done, a trophy and the best score for Challenge) that follows its spot, hides off screen, moves clear of the
+  HUD and walks the player there when tapped; the "!" shows only over the next spot. Built by Recreo → Tools → Town
+  → Build spot name chips. Seen in Play by Claude (`Screenshot/D91_TownNameChips_Play.png`); **accepted by the developer on 10 Dec ("That will do for now").**
+  Since D92 (10 Dec) the chips are paper with the name only, and a locked spot has none. Details:
+  `DEVELOPMENT_LOG.md` Iteration 75.
+- **Uncommitted: Iteration 71 (6 Dec), the first beta fix.** F7 → **D90**, the tutorial's hold-to-skip; and the
+  player figure v3.1 (a flat seat) and v3.2 (new hair, `Hair_Spiky_V2`, approved by the developer). **Tested by the
+  developer on 6 Dec: good** ("I tested it, it's good"). Not committed: commit only when the developer says so. Its files: `DEVELOPMENT_LOG.md` Iteration 71 → *Files*. The files
+  that are always left out of commits stay out (see the rules below); `PermanentMarker SDF.asset` also shows as
+  changed, by its atlas filling in, so check its diff before committing it.
+- **Edit Mode tests:** 432/432 (last run 16 Dec, Iteration 82).
+- **Funplay MCP 0.8.1** (the developer updated it before 16 Dec, from 0.7.10): `Packages/manifest.json` `#v0.8.1`
+  (and `packages-lock.json`); its line goes in the next commit. The Funplay sync rewrote `CLAUDE.md`'s managed block
+  (skills `unity-mcp-workflow` and `unity-ui-composition` 1.1.0).
+- **Since 6 Dec, outside the game (recorded 9 Dec):** Funplay MCP was updated from 0.7.8 to **0.7.10** (9 Dec;
+  `Packages/manifest.json` and `packages-lock.json`; Unity also re-sorted the manifest). Its line is tracked on
+  purpose, so it goes in the next commit. The update rewrote `CLAUDE.md`'s managed Funplay block (skills
+  `unity-mcp-workflow` 1.0.11, `unity-ui-composition` 1.0.12). The four font atlases filled in again on 7 Dec (left out
+  of commits as usual). No game file changed after Iteration 72.
+- **Decisions:** D1–D97 and D106–D108 are used (D108, outside the plan: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, its buttons built 16 Dec; D97: icon buttons and a hand-drawn icon set, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107, outside the plan: the main menu's hover labels in Patrick Hand, 12 Dec; D91: the town name chips, 9 Dec; D92: the bin names on paper, 10 Dec; D93:
+  Play straight to the town, 10 Dec; D94: the skill check's heads-up and a gentler pace, 12 Dec; D106, outside the plan: the Configuration window and the calmer wobble, 10 Dec).
+  **D98–D105 stay reserved** (9 Dec)
+  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D109**.
+- **9 Dec: the plan for the next 15 items was agreed** with the developer (four rounds of questions; nothing built).
+  It mixes the beta fixes F1–F6 with their new requests: name chips instead of the town's signposts, Play straight
+  to the town, Patrick Hand as the text font, icon buttons with a hand-drawn icon set, the tutorial with less
+  reading, the audio update made with ElevenLabs, a redesigned town with animals, and a close-up main menu. The list
+  and every agreed choice: section 0.0000000.
 - **At the beta:** the APK ran on the testers' phones (it lagged on mid-range ones, F1), and no problem with walking was
   reported.
 
 ### The next task
 
-**Fix the beta feedback, F1–F7, smallest first, one item per session.**
+**Work through the plan agreed on 9 Dec 2026, one item per session, smallest first.** Section 0.0000000 has each
+item's agreed choices and the facts found while planning. The developer, 9 Dec: "add the five items to the list, and
+adjust the list so we make the smallest change first"; they then agreed the final order. Two items wait for another
+on purpose: the tutorial comes after F6 (F6 may change lesson 2), and F1 comes last, measured on the finished town.
 
-- The developer, 4 Dec: "We should brainstorm and propose a fix for every feedback".
-- The developer, 6 Dec: "We'll fix smaller stuff first before the big stuff that require alot of work".
+| # | D | Item | Draft effort |
+|---|---|---|---|
+| 1 | D91 | **Town name chips** instead of the spots' signposts (✅ accepted 10 Dec, Iteration 75; paper since D92) | half a day |
+| 2 | D92 | **F5**, the bin names on paper (🧪 built 10 Dec, Iteration 76; the look accepted) | half a day |
+| 3 | D93 | **Play goes straight to the town**; the mode card removed; Challenge beside Journey after Level 3 (🧪 built 10 Dec, Iteration 77; the look accepted) | half a day |
+| 4 | D94 | **F2**, the skill check's heads-up (an ElevenLabs warning sound) and a gentler pace (🧪 built 12 Dec, Iteration 78; accepted, "Feels right") | half a day, plus tuning |
+| 5 | D95 | **F3**, the loading card (🧪 built 12 Dec, Iteration 79; accepted, "Looks good"; the developer's pencil scribble to come) | about a day |
+| 6 | D96 | **Patrick Hand** in place of Archivo Medium and Bold everywhere (🧪 built 13 Dec, Iteration 80; accepted, "Looks good") | about a day |
+| 7 | D97 | **Icon buttons** and a hand-drawn icon set (🧪 built 13 Dec, Iteration 81; accepted, "Looks good") | 1.5 days |
+| — | D108 | **The crumpled cardboard UI made with Nano Banana 3** (outside the plan, the developer's call on 13 Dec; one picture per size; 🧪 part 1, the buttons, built 16 Dec, Iteration 82, accepted "Looks good"; the other twelve pictures to come from the developer) | about a day |
+| 8 | D98 | **F6**, item names, reasons and the source check | 1.5 days |
+| 9 | D99 | **The gameplay audio update**, made with ElevenLabs | 1–2 days |
+| 10 | D100 | **F4**, the glass, plastic and metal looks | 1–2 days |
+| 11 | D101 | **The tutorial**: one-line text and picture demos | about 2 days |
+| 12 | D102 | **The town redesign** | 5–7 days |
+| 13 | D103 | **Animals, townsfolk and the campus bus** | 1.5–2 days |
+| 14 | D104 | **The main menu close-up**, its left column, and the player figure's rig and animations | 2–2.5 days |
+| 15 | D105 | **F1**, Android performance, a Graphics quality setting and 60 fps | about 2 days |
 
-**The order,** by the draft efforts in section 0.000000 (confirm it with the developer at the start):
+After it: B3 live levels (section 8.5) and the beta's numbers for the report (`REPORT_CHANGES.md` U151): only what the
+developer and the form data give.
 
-| # | Item | Draft effort |
-|---|---|---|
-| 1 | **F7**, the sky island's Skip button | a few hours |
-| 2 | **F5**, the bin name chips | half a day |
-| 3 | **F2**, the skill check's warning cue and the pace | half a day, plus tuning; a sound is needed |
-| 4 | **F3**, the loading card | about a day |
-| 5 | **F6**, item names and reasons, and the source check | about 1.5 days, plus the assets the developer names |
-| 6 | **F4**, the glass, plastic and metal looks | 1–2 days in Blender 5.2 |
-| 7 | **F1**, Android performance, the quality setting and 60 fps | about 2 days, with the developer's phone on USB |
+**Item 1, the town name chips (D91), was built on 9 Dec (Iteration 75) and accepted by the developer on 10 Dec ("That
+will do for now"). Item 2, F5 (D92), the bin names on paper, was built on 10 Dec (Iteration 76), its look accepted
+("Looks good"). Item 3, Play straight to the town (D93), was built the same day (Iteration 77), its look accepted
+("Looks good"). Item 4, F2 (D94), the skill check's heads-up and a gentler pace, was built on 12 Dec (Iteration 78)
+and accepted ("Feels right"). Item 5, F3 (D95), the loading card, was built the same day (Iteration 79) and accepted ("Looks good"), with D107, the main menu's hover labels in Patrick Hand. Item 6, Patrick Hand as the text font (D96), was built on 13 Dec (Iteration 80) and accepted ("Looks good"). Item 7, icon buttons and a hand-drawn icon set (D97), was built the same day (Iteration 81) and accepted ("Looks good") after one round of changes (Permanent Marker for the button words; the town chips' stars without the ink pill). D108's first part, the crumpled cardboard buttons, was built on 16 Dec (Iteration 82) and accepted ("Looks good"). The next session continues D108 once the developer has put the other twelve pictures in `ArtSource/UI/D108/` (sheets B–E, cards 1–8, from `ArtSource/UI/D108_Cardboard_Prompts.md`); if they would rather go on before making them, item 8, F6 (D98), is next: ask which.** F7 is done (6 Dec, Iteration 71, D90; tested by
+the developer: good). The developer may carry on with another AI agent or another Claude account (6 Dec): this block
+is written for that.
 
 **Each session:**
 
-1. Read the item in section 0.000000: the testers' point in the developer's words, what the project does now, a draft
-   proposal, an effort and the questions to settle.
-2. Read the code and the `GAME_SYSTEMS.md` section that the item names, and check the draft against them.
-3. Offer two or three options with effort and trade-offs, and ask the item's questions. Build nothing until the
-   developer chooses.
-4. Write their choice under the item ("Agreed on <date>: …"). Give a design change a decision number (from D90).
+1. Read the item in section 0.0000000 (and, for an F item, its full note in 0.000000): what was agreed and what is
+   still to settle.
+2. Read the code and the `GAME_SYSTEMS.md` section the item touches, and check the agreed choice against them.
+3. Ask the item's remaining questions. Build nothing until the developer answers.
+4. Write their answers under the item ("Agreed on <date>: …"). The item's decision number is already reserved.
 5. Build it the editor-first way. If it is a new mechanic, add its tutorial lesson and How to Play mention.
 6. Run the Edit Mode tests and check the console.
-7. Update every markdown file (the checklist below), mark the item done in 0.000000, and stop. The developer tests it
+7. **The look check:** take one Play screenshot of what the item changed, judge it against the list in *The look
+   check* below, and show it to the developer before the docs.
+8. Update every markdown file (the checklist below), mark the item done in 0.0000000, and stop. The developer tests it
    and clears the chat.
 
-After F1–F7, the rest of the list in 0.000000:
-- the gameplay audio update (`DEVELOPMENT_LOG.md` §C3, 4 Dec);
-- B3 live levels (section 8.5);
-- the beta's numbers for the report (`REPORT_CHANGES.md` U151): only what the developer and the form data give.
+### The look check after every item (9 Dec 2026)
+
+The developer's goal for the plan, 9 Dec: "Remember the goal right now is to polish and make the game doesnt look like
+it was AI-made." Agreed the same day in six questions (all yes):
+
+- **At the end of every item**, take one Play screenshot of what the item changed, judge it against the list below,
+  and show it to the developer before the docs are written. Save it in `Screenshot/` and list it in the figure
+  checklist (`DEVELOPMENT_LOG.md` Appendix).
+- **The AI tells to look for:**
+  1. Sharp, perfectly even vector icons.
+  2. A plain neutral font for body text (Archivo; replaced by Patrick Hand in item 6, D96, 13 Dec).
+  3. Everything centred, the same size, the same spacing, perfectly symmetrical.
+  4. Stock 3D props that only label things (signposts, floating text).
+  5. Glossy gradients, glows and drop shadows on everything.
+  6. Generic hype wording ("Embark on your journey!") and emoji.
+  7. Ruler-straight rows of props.
+- **What counters them:** the cardboard kit (D72) and stencil titles; hand-made touches such as a slight tilt (the
+  town's name chips are stuck on at about ±1.5°); uneven spacing where a hand would make it; plain words.
+- **The 9 Dec item order stays.** There is no reference board. Undertale is only the developer's example that a
+  playful look suits a game made for adults; it is not a UI reference.
 
 ### Rules that hold in every session
 
@@ -105,6 +262,10 @@ here for agents that can't see it.
     at run time.
   - Every asset goes in its folder (`UNITY_ARCHITECTURE.md` §5). Downloads go in `Assets/ThirdParty/<Name>/` with
     their licence and a `SOURCE.md`. Blender source files go in `BlenderSource/`.
+  - **Sounds and generated assets are made with ElevenLabs** (the developer, 12 Dec 2026: "For making an asset and
+    sound, use elevenlab, remind me to add it to report"). Each time something made with ElevenLabs goes into the game,
+    **remind the developer to add it to the report**, and add its `REPORT_CHANGES.md` row, its `ASSET_TRACKER.md` row
+    and the ElevenLabs credit in the game's credits (free plan: non-commercial, credit required; section 0.0000000).
 - **Text**
   - **All visible text goes through the string tables** in `Assets/_Project/Data/Localization/`, Malay and English.
     Code keys live in `TextKeys`.
@@ -148,10 +309,10 @@ The two big logs are about 6,250 lines each. Read them by section: search the he
 
 | File | What it is | What to read |
 |---|---|---|
-| `NextUpdate.md` (this file) | The hand-over | This block, then section 0.000000. The other 0.x sections are records of 28 Nov – 4 Dec. Sections 1–7 are the 10–14 Nov hand-over, kept for the record. Section 8 is the renderer plan (B3–B7, the live levels) |
-| `DEVELOPMENT_LOG.md` | Everything built, tested and decided; it feeds report Chapters 4–6 | Project at a glance at the top, then §A3 **Current status** (search `#### Current status`) and the latest iteration entry (Iteration 70). §A6 has the decisions (D1–D89), §B4 the beta observations, §C2 the limitations and §C3 the ideas awaiting approval |
+| `NextUpdate.md` (this file) | The hand-over | This block, then section 0.0000000 (the 9 Dec plan) and, for an F item, 0.000000. The other 0.x sections are records of 28 Nov – 4 Dec. Sections 1–7 are the 10–14 Nov hand-over, kept for the record. Section 8 is the renderer plan (B3–B7, the live levels) |
+| `DEVELOPMENT_LOG.md` | Everything built, tested and decided; it feeds report Chapters 4–6 | Project at a glance at the top, then §A3 **Current status** (search `#### Current status`) and the latest iteration entry (Iteration 82). §A6 has the decisions (D1–D97, D106–D108), §B4 the beta observations, §C2 the limitations and §C3 the ideas awaiting approval |
 | `GAME_SYSTEMS.md` | How each mechanic works: scripts, events, Inspector references, ✅/⚠️ status. It is the developer's beginner-friendly guide | The section of the feature you touch (search `^### 5\.`). §3.3 is the EventBus table, §10.6 how to build, §17 the change log |
-| `REPORT_CHANGES.md` | Every place where the report must change (numbered rows up to U152) | Open rows are ⬜. The newest are §10.1–10.13 (U95–U152: v0.7–v0.8, the tutorial, the town and the beta) |
+| `REPORT_CHANGES.md` | Every place where the report must change (numbered rows up to U224; §10.19 the town name chips, §10.20 the bin names on paper and the Configuration window, §10.21 Play straight to the town, §10.22–10.25 items 4–7 of the plan, §10.27 the crumpled cardboard buttons, §10.26 Nano Banana 3 in the software table) | Open rows are ⬜. U95–U163 are written in report v15 (and so in v16.2, the current one) except the rows marked open with a reason; §10.17 (U164–U167) lists v15's own open points, §10.18 (U168–U169) what v16–v16.2 changed and left open |
 | `ASSET_TRACKER.md` | Placeholders (`PH_` names) and the assets to replace | For art and sound work |
 | `UNITY_ARCHITECTURE.md` | The code rules: Data (ScriptableObjects) / Model / View / Controller, an Installer per scene, `EventBus<T>`, `Services`, the folders | Before writing code |
 | `CLAUDE.md` (not in Git) | The full rules and a summary of every decision | Claude Code reads it on its own; other agents can open it on this computer |
@@ -161,13 +322,41 @@ The two big logs are about 6,250 lines each. Read them by section: search the he
 
 The report itself is not in this project. It lives in the developer's CSP650 report folder on their Desktop ("CSP650
 Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
-beta test" is the developer's to-do list for the report.
+beta test" is the developer's to-do list for the report. The current report is **`FYP Report v16.2.docx`** (its PDF
+of 7 Dec beside it). **Its grammar slips are deliberate** (about 270, since v16.1): never correct them when editing it.
 
 ### Tools and traps
 
+- **Writing for readers (16 Dec):** the developer's own skill **`/nobullshitwriting`**
+  (`C:\Users\amiru\.claude\skills\nobullshitwriting\`, user level, not in this project) keeps AI narration ("Claude
+  did…", "Gemini did the wiring…"), filler, hype and internal codes (D97, U221, iteration numbers) out of text meant for
+  readers: the report, emails, captions, slides. It keeps the AI disclosures the developer chose to put in (the
+  software table, the asset list) and works with `report-writing-mine-v2`; the report's deliberate grammar slips stay.
+  Not for these docs, the logs or memory, where tool names and codes belong.
 - **Tools:**
   - **Unity** is driven through **Funplay MCP** (server `funplay-recreo`). The Editor must be open. If the server
     refuses the connection, Unity is closed or still loading: ask the developer.
+  - **The Unity CLI** (`unity` 1.3.0 since 13 Dec, was 1.0.1; Unity's official command-line tool, `C:\Users\amiru\AppData\Local\Unity\bin\unity.exe`,
+    on the PATH) reaches the open Editor since 13 Dec 2026 through **`com.unity.pipeline` 1.1.0** (Unity Terms of
+    Service; installed with the developer's yes; its server on port 7800, Funplay's on 22704). The developer wants it
+    **beside Funplay**, not instead: Funplay stays the main way to edit and inspect Unity; use the CLI from the shell
+    for checks, e.g. `unity status` (is the Editor ready), `unity recompile --project-path "D:\Recreo\Recreo"` (compile
+    errors, handy when Funplay's `prepare_editor` says "Request cancelled"), `unity test`. Add `--no-banner
+    --non-interactive`. **Also a second MCP server since 13 Dec** (the developer: "register it as second", because
+    Funplay "burn alot of token"): `unity-editor-mcp`, local scope (private, this project only, like `funplay-recreo`),
+    command `unity.exe mcp --tool-groups --project-path D:\Recreo\Recreo` (one tool per command group; the Editor
+    offers 37 groups). Remove it with `claude mcp remove unity-editor-mcp -s local`. Its tools appear in a session
+    started after 13 Dec (or after `/mcp`). **Skills:** `unity-cli` (from the CLI) and `unity-pipeline` (from Unity's
+    skills repository), installed with `unity skill install claude-code --local --skill unity-cli,unity-pipeline` into
+    `.claude/skills/` (ignored by Git); the other 34 Unity skills were left out on purpose (each adds to every message's
+    skill list). **Which to use:** the CLI / `unity-editor-mcp` for short checks (status, compile errors, tests, Play
+    Mode on and off), since its answers are short (`unity status` is about 90 characters, Funplay's `get_editor_state`
+    about 4,000); Funplay for scene, prefab and UI edits and the look checks. Never send one operation through both.
+    The CLI was updated to 1.3.0 on 13 Dec with the developer's yes (`unity self-update --target 1.3.0`; undo with
+    `unity self-update --rollback`) and the `unity-cli` skill reinstalled to match; later updates are installs, so ask
+    first. A package change made from outside
+    resolves only when Unity notices it: with the Editor in the background, call
+    `UnityEditor.PackageManager.Client.Resolve()` (13 Dec).
   - **Blender: use Blender 5.2.5 LTS** (the developer, 6 Dec 2026: "There's new Blender 5.2, keep in mind we're going
     to use this now instead of 4.4").
     - **Where it is:** `D:\BLENDER 5.2.5\blender.exe`. The path has a space, so quote it in commands:
@@ -194,7 +383,9 @@ beta test" is the developer's to-do list for the report.
         and glTF import.
       - The engine name `BLENDER_EEVEE_NEXT` is gone in 5.x, but `build_player.py` and `run_sky_island.py` already
         fall back to `BLENDER_EEVEE`.
-      - ⚠️ No full build script has been run in 5.2 yet. Run one and check its QA report before relying on it.
+      - `build_player.py` has run in full in 5.2.5 (6 Dec, Iteration 71): no errors, the QA report clean apart from
+        the warnings v3 already had. ⚠️ The other build scripts (the dioramas, the sky island) have not yet: run one
+        and check its QA report before relying on it.
       - The API changes from 4.x are listed in `.claude/skills/blender-core/references/api-changes-5x.md`.
       - Some script docstrings still say "Blender 4.4" or `D:/BLENDER/blender.exe`: `run_sky_island.py`,
         `bicycle_roadster.py`, `build_town_walk.py` and `recreo_kit.py`. The commands in `GAME_SYSTEMS.md` are
@@ -273,17 +464,62 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 - **The developer may be using the Editor at the same time.** Before calling a changed value a bug, check whether they
   changed it, and leave their changes.
 - **PlayerPrefs:**
-  - Back up the Editor's prefs with `reg export "HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo"`.
+  - Back up the Editor's prefs with `reg export "HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo"`. Run it in
+    PowerShell: in Git Bash the path and `/y` get mangled and it fails with "Invalid syntax" (9 Dec).
   - Restore them with `PlayerPrefs.Set*` / `DeleteKey` and `Save()` in Edit Mode. Don't import the `.reg` while the
     Editor runs.
   - The built game keeps its prefs in `HKCU\Software\DefaultCompany\Recreo`.
   - The developer plays between sessions, so take a fresh backup each session and never restore an older one.
-- Funplay's Tool Exposure is set to **full**, so `run_tests` is available.
+- **Funplay's Tool Exposure is "core" since 13 Dec 2026** (the developer set it, to save tokens; it was "full"): 40 of
+  its 185 tools are exposed. Kept: `execute_code`, `prepare_editor`, `get_task`, the component and prefab setters
+  (`set_component_property(ies)`, `set_prefab_property(ies)`), `capture_game_view`, `capture_scene_view`,
+  `record_game_view`, `audit_ui`, `get_hierarchy`, `find_game_objects`, the input tools (`simulate_*`),
+  `get_compilation_errors`, `get_console_logs`, `get_editor_state`, `execute_menu_item`. **Hidden, so use the Unity
+  CLI instead** (`unity command <group> <name> --project-path "D:\Recreo\Recreo" --no-banner --non-interactive`):
+  - Tests (`run_tests`, `get_test_job`): `test run --mode editor --filter Recreo.Tests.EditMode --filter-type
+    Assembly`. It prints one line per test (about 68,000 characters for 431), so send it to a file
+    (`--format ndjson | Out-File …`) and count the `status` values with a short Python script; never read it whole.
+    431/431 passed this way on 13 Dec. `--save` saves open scenes first.
+  - Play Mode (`enter_play_mode`, `exit_play_mode`): `editor.playmode start` / `stop` (start turns Run In Background
+    on until Play ends).
+  - Scenes (`open_scene`, `save_scene`, `list_dirty_scenes`): `scene open`, `scene save`, `scene list_open` (shows
+    unsaved scenes); `editor status` also reports `sceneDirty`.
+  Don't widen Funplay's exposure yourself; if a hidden tool is really needed, ask the developer.
+- **`prepare_editor` can come back "Request cancelled"** when its own refresh reloads the scripts (twice on 9 Dec),
+  and `get_task` then fails to find it. The work still happens: read `get_editor_state` (ready, not compiling) and
+  `get_compilation_errors` instead of retrying.
+- **A dynamic TextMeshPro font only holds the letters it has drawn** (10 Dec). Permanent Marker SDF held only the
+  logo's letters, so new text in it can show squares in Edit Mode. Add the characters with
+  `font.TryAddCharacters(UiKitTool.Characters, out _)`; `UiKitTool.Characters` is internal to the Editor assembly, so
+  call it from an Editor tool, not from `execute_code`.
+- **After a tool rebuilds a child of a prefab,** call `PrefabUtility.RemoveUnusedOverrides` on the scene copies, or
+  their old overrides dangle (D92's `BinChipTool`).
+- **A refresh that is cancelled mid-way can lose an import setting** set in the same call (10 Dec: the thin paper's
+  Sprite settings). Read the import settings back after a reload.
+- **Before deleting a scene object, search `Assets/_Project/Editor` for its name** (10 Dec, D93). `CreditsTool` and
+  `TownTool` used the mode card (`ModePanel`) as a template to copy; deleting it would have broken them the next time
+  they ran.
+- **A TextMeshPro fallback font takes over bold text** (13 Dec, D96). For a letter in the Bold style, TMP looks for a
+  bold face in the font's weight table, then in its fallbacks, and only then draws the font thicker. With Archivo
+  Medium behind Patrick Hand, every bold line came out in Archivo Bold. Keep Patrick Hand's fallback list empty; after
+  changing a fallback list call `font.ReadFontAssetDefinition()`, or TMP keeps the letters it already looked up.
+- **Funplay drops the connection while Unity reloads after a script change** (16 Dec). `prepare_editor` and
+  `execute_code` may answer "Request cancelled" or ECONNREFUSED: wait with `unity status` until it says ready, then
+  read the result with `get_task` (`kind` + `request_key`). `EXECUTION_NOT_FOUND` means the call never started, so
+  sending it again under a new key is safe; anything else that may have run is read back, never replayed.
+- **`Debug.Log` from an editor tool run through `execute_code` does not come back** (16 Dec): neither the console
+  read nor a `logMessageReceived` hook caught it. Have the tool return its report as a string (as
+  `CrumpledCardboardTool.ApplyAll(true)` does) and log that through `ctx.Log`.
 
 **The shell and downloads**
 
 - **Patching files:** shell heredocs break on `\"`, apostrophes and backslashes (Windows paths). Write patch scripts to
   a file and apply them with exact-match checks that stop on a mismatch.
+- **The markdown files use CRLF line endings.** A Python patch that reads them with `io.open(p, encoding="utf-8")`
+  gets `\n`; write them back with `newline="\r\n"`, or every line turns into LF (6 Dec).
+- **`$PSScriptRoot` can be empty in a Windows PowerShell 5.1 script's `param()` defaults** (16 Dec): a default path
+  built from it fell back to the drive's root (`D:\Assets\…`). Work the script's folder out in the body from
+  `$MyInvocation.MyCommand.Path`, as `cut_d108_sheet.ps1` does, and check where files landed.
 - **Downloads** were very slow until IPv4 was forced.
 - **Licences:** accept only PD, CC0, CC BY or CC BY-SA, and record the credit (`DEVELOPMENT_LOG.md` §A8,
   `Assets/ThirdParty/<Name>/SOURCE.md`). Kenney and Poly Haven assets are CC0.
@@ -303,16 +539,65 @@ These were kept only in Claude's private memory until now. **When a new lesson i
   - a diorama should stay under about 350k triangles (the menu town under about 450k);
   - ask before going over.
 
+**Checking a model in Blender (6 Dec, the player figure)**
+
+- **Look in the live viewport, not only at the headless renders.** The live viewport (with the developer's OK) showed a
+  dark shelf and a hidden ball under the figure's seat that the review renders had missed. Append the parts into a
+  check collection (`PlayerCheck`) and use the MCP's `look` (angles mode, material shading) from many sides.
+- **`look` clips close-ups:** closer than about 0.6 m, its near plane cuts into a head-sized object. Use 0.6 m for
+  close-ups and about 0.95 m for whole-head views.
+- **A flat face sags between its corners.** A shell whose corners sit at a distance d is closer than d in the middle of
+  each face (by the cosine of half the angle the face spans). Push the corners out to make up for it, or what is
+  underneath shows through.
+- **A poked pyramid must point out from its base.** If its point lies on the inner side of the base, it folds through
+  itself; check that in the script (`hair_shell()` stops the build).
+- **An FBX brings a new child object in with its own material (URP Lit) on the Default layer.** When a model gains a
+  new part, give it the scene's material and layer (here `DIO_Solid` and `Diorama3D`) and read them back.
+
 **How the developer likes to work**
 
 - **"Discuss first"** means no file changes until they agree.
+- **When a look is turned down, say what you see wrong and agree the change before rebuilding.** The hair took five
+  tries on 6 Dec; the one that worked came after the developer asked to discuss first and a short list of changes was
+  agreed.
 - **They watch their usage limit.** Skip Play Mode checks and screenshots unless asked. Run the Edit Mode tests and the
   console check, and mark the rest ⚠️.
 - **Beginner-friendly how-to steps** go into `GAME_SYSTEMS.md`, not only into the chat.
 - **Prefer a ready-made package to our own script** where one fits (as with Cinemachine and PrimeTween). Record its
   licence, and ask before installing it.
-- **The UI must look mature,** because the players are adults: restrained colours, refined type, nothing toy-like. The
-  chosen look is the cardboard direction V (D72).
+- **Friendly, hand-made looks are welcome; a generic "AI" look is not** (9 Dec, replacing the 23 Nov rule that the UI
+  must look mature). The developer: "just because adult is grown-up, doesn't mean that they dislike font like this.
+  For example, the game Undertale look childish but it's game made for adult." Patrick Hand replaces the plain text
+  font; icons should look friendly, not like sharp vectors ("don't make it look too AI-ish"); the stock signposts were
+  "the default AI way". Keep the cardboard kit (D72) and stencil titles.
+- **The goal from 9 Dec: polish, and nothing that looks AI-made.** Every item ends with the look check (Start here →
+  The look check): one Play screenshot judged against the list of AI tells and shown to the developer before the
+  docs.
+- **Check text contrast before agreeing a colour** (at least 3:1 for large text). On 9 Dec a darker shade of the
+  button's own colour turned out unreadable on the green, blue and red buttons; a light tint was agreed instead.
+- **Image assets come from the developer** (12 Dec): "If you need anything that need nano banana 3, ask me and I'll
+  generate it in google flow, just give me the prompt. This is now and future asset." Give them a prompt, use a `PH_`
+  stand-in until the picture arrives, and remind them to add it to the report as AI-generated. Nano Banana 3 can make
+  transparent PNGs, so ask for one. So far (13 Dec) three images come from it: the D92 paper, the D95 pencil line and
+  the D97 icon sheet (asked for on a white background, which is easier to cut than a fake "transparent" one); on 16 Dec a fourth, the D108 button sheet (grey on flat magenta #FF00FF, keyed off by `cut_d108_sheet.ps1`; a layout guide as picture 1 holds the proportions, which a text prompt alone missed by about 12 %). The
+  developer watches their weekly usage: write the prompts, but generate nothing and plan no image work until they say
+  (13 Dec: "not now, I wanna save my weekly usage"). For the cardboard UI (D108): one picture per size, never stretched.
+  A `.webp` from Google Flow can be converted with Windows' image codecs (PresentationCore); Pillow is not installed.
+- **Archivo is the "AI-looking" font** (12 Dec: "Strictly don't use this AI-looking font, it's a default way AI use").
+  Use Permanent Marker for short hand-written text and Patrick Hand for body text (item 6). Since D97 (13 Dec) no
+  text uses Archivo at all: the button words are Permanent Marker too.
+- **A button under `Overlay/SceneFade` needs SceneFade's CanvasGroup Interactable**, or it ignores clicks (defect 64,
+  the loading card).
+- **Funplay `execute_code`:** the command's `Execute(ExecutionContext ctx)` must return `void`; `object` fails to
+  compile (CS0738). After an editor script is edited, an `execute_code` call can be cancelled by the domain reload:
+  read its task (`get_task`) or the result before running it again (13 Dec).
+- **A child added to a prefab copy moves last when the base prefab is saved again** (13 Dec, defect 67): the icons
+  added inside `UI_Button` copies jumped after the word when the kit saved `UI_Button`. Keep such an object last on
+  purpose and use the layout's Reverse Arrangement; run *Apply the cardboard look* before *Icon buttons (D97)*.
+- **`sed -i` in Git Bash turns the docs' CRLF into LF** (13 Dec): edit the markdown files with Python (`newline=''`),
+  never `sed -i`; check with `file <name>` ("with CRLF line terminators").
+- **PowerShell's `Select-Object -First` stops the whole script's pipeline** once it has its items (13 Dec, in
+  `cut_icon_sheet.ps1`): collect into a variable first.
 - **The report:** they copy `DEVELOPMENT_LOG.md` and `REPORT_CHANGES.md` into a Claude Desktop project where the report
   is written. The copies in this folder are the ones to edit.
 - **Git:**
@@ -323,7 +608,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 
 ---
 
-## 0. The hand-over sections of 28 Nov – 4 Dec 2026 (0.000000 is the current one; the others are kept for the record)
+## 0. The hand-over sections of 28 Nov – 9 Dec 2026 (0.0000000 is the current one; 0.000000 keeps the F1–F7 details; the others are kept for the record)
 
 ### 0.0 Where things stood at the end of 28 Nov (record)
 
@@ -345,7 +630,263 @@ These were kept only in Claude's private memory until now. **When a new lesson i
   Thursday 3 Dec, beta on Friday 4 Dec.
 - **Next free decision number: D80** (D79 = bins v4 and the town's polish, Iterations 53–54).
 
-### 0.000000 4 Dec 2026 (evening): after the beta, the list for the next update (current)
+### 0.0000000 9 Dec 2026: the plan for the next 15 items (current)
+
+Agreed with the developer on 9 Dec 2026 in four rounds of numbered questions, each with a recommended answer (the
+developer tried the ponytail, caveman and grill-me skills for it). **Item 1 was built on 9 Dec (Iteration 75); the
+rest is not built yet.** Their requests that day,
+in their words:
+
+1. "I added Elevenlab as connected to generate ingame sound and music. I will subscribe if necessary."
+2. "This credit menu font need to be changes to something nicer that match the game theme, the font "CREDITS" is fine
+   though."
+3. "The text inside the button need to be replaced into icon instead of just plain long text. Don't change the box
+   font"
+4. "Tutorial need more action than reading text, since some beta tester doesn't like reading too much."
+5. ""RESET PROGRESS" and "CLEAR LEADERBOARD" feel too long, it need to be replaced with icon and shorten the button."
+6. "The level sign is ugly and is the default AI way make level landmark."
+7. "during journey gameplay, when I press "back" button, it would show the player standing still at town, that need to
+   be fixed too."
+8. "Challenge card need to be removed after clicking "Play" button. It would go straight to town, where challenge mode
+   is accessible."
+9. "after all this, I plan to change the town design, make it more interesting then the current one, level should also
+   be placed appropriately. Still in isometric view though."
+
+**Facts found while planning (9 Dec):**
+- **ElevenLabs** is connected (the "Elevenlabs MCP" connector) on the **free plan**: 10,000 credits a month. Price
+  estimates: a sound effect about 100 credits, a 60 s music track about 900. The free plan is for non-commercial use
+  only, and the output must credit ElevenLabs where it is shared (Eleven Music's terms give the credit line "Eleven
+  Music"; the sound effects terms don't say clearly, so credit them too). The FYP is non-commercial. The two price
+  checks left two empty flows in the ElevenLabs account (nothing charged).
+- **The town's Back** (`TownController.OnBack`) stops the figure and shows the main menu. The town rig and the figure
+  stay visible behind every menu screen (`TownInstaller.OnDisable` hides only the path, ripples, fog and aids), so the
+  figure stands still in the menu's view of the town.
+- **Challenge:** the mode card's Challenge is open from the start; the town's Recycling Corner opens only once Level 3
+  is finished (`TownRules.ForChallenge`). A Challenge started from the town already returns there
+  (`route.ChallengeFromTown`).
+- **Button text contrast** (the D72 colours): cream on green #2F6B3F 5.4:1, on blue #2F5F8A 5.7:1, on red #B23B2A
+  5.0:1. A darker shade of the button's own colour stays under 3:1 even at 80 % darker (green 2.9, blue 2.8, red 3.1).
+  A light tint (cream mixed with 25 % of the colour) passes: green #C4CBB0 3.8:1, blue #C4C8C3 4.0:1, red #E5BFAB
+  3.5:1. On kraft #DFC497, kraft 70 % darker (#433B2D) gives 6.6:1.
+- **Fonts in the scenes and prefabs** (16 files): Archivo Medium about 100 texts, Bold about 18, ExtraBold (the button
+  labels) about 30, Saira Stencil One about 15 (counted from font references, halved, since each text also references
+  its material).
+- **The player figure has no rig:** `CharacterWalkMotion` swings its separate arms and legs (pivots at the shoulders and
+  hips) in code; the head is part of the body.
+- **`DioramaConfig` → Dioramas** (on/off) is a developer switch from D66, when the old pictures were the fallback;
+  players can't reach it. **Web And Android Use PC Look is on**, so Android draws the dioramas at the PC preset (1440
+  px, 10 draws a second, bloom, shadows, 4× anti-aliasing): a lead for F1.
+- **The levels' settings** (D66): Level 1 a university campus, Level 2 a home kitchen, Level 3 a gotong-royong in a
+  taman. The town today is one shophouse street with Campus Bus Stop, The House, Community Yard and the Recycling
+  Corner.
+
+**The items.** The decision numbers are reserved in this order. Each item's remaining questions are asked when its
+session starts. ⬜ = not built; 🧪 = built, waiting for the developer's test; mark each ✅ here once the developer has tested it.
+
+1. ✅ **D91, the town name chips** (request 6; **built 9 Dec 2026, Iteration 75; accepted by the developer on 10 Dec ("That will do for now")**). No 3D sign. Each spot gets a kraft chip on the town screen with a level
+   badge (1, 2, 3, C) and the place's name in the game's language; a lock icon while locked, its stars once done;
+   tapping the chip walks the player there. The signposts go from the scene (the FBX part stays); the "!" stays over
+   the next spot. One chip that follows a point of the 3D scene on screen, reused by item 2. Shown only on the town
+   screen. (Options were a cardboard-styled signpost, names on the landmarks, or chips; the developer: "Let's try C
+   first.")
+   **Agreed on 9 Dec 2026** (the item's four questions, each with the recommended answer): a chip whose spot is off
+   screen hides with it (no arrow at the screen's edge); the Challenge chip shows a trophy and the best score once
+   played (stars for the levels); the "!" shows only over the next spot, the path's target (before: over every open
+   spot not yet clean); the hint names the chips ("Tap the street to walk. Tap a place's name to go there."). Then,
+   from the questions on the anti-AI goal: the chips in the current kit (kraft card, green stencil badge, Archivo
+   Bold, the Px icons; items 6 and 7 restyle them) with a hand-stuck tilt of about ±1.5° each. **Built:**
+   `DEVELOPMENT_LOG.md` Iteration 75, `GAME_SYSTEMS.md` §10.14 *Name chips*. The look check:
+   `Screenshot/D91_TownNameChips_Play.png`. **Changed by D92 (10 Dec):** torn paper with the name only, no badge or
+   lock, and no chip on a locked spot.
+2. 🧪 **D92, F5: the bin names on paper** (built 10 Dec 2026, Iteration 76; the look accepted). First planned as the
+   same chip under each play-field bin (0.000000, F5).
+   **Agreed on 10 Dec 2026** (three questions, each with the recommended answer): the bins run off the bottom of the
+   screen, so there is no room under them; the chip is stuck **just under the lid**, across the plain band between the
+   lid and the printed label (it covers almost nothing, stays clear of a phone's bottom gesture bar and moves with the
+   bin); it shows the **name only** (the bin's name in the game's language in dark ink on the kraft card, no badge: the
+   bin gives the colour); each chip is stuck on at a **slight tilt** (about ±1.5°), like the town's chips. The 3D label
+   stays as it is (English, as on real bins).
+   **The first build was turned down (10 Dec):** the kraft chip "look ugly like this and not intuitive, people won't
+   read that". The developer gave two pictures of crumpled paper made with Nano Banana 3 in Google Flow (an AI image tool): "Let's just stick to this
+   one, but can you replace the UI for the bin label with this? Add an option to toggle it off in setting." and "also
+   replace the UI for showing the level with this too. Remove the numbering in town UI and the lock symbol. UI only
+   appear once level is available." **Agreed on 10 Dec 2026** (five questions, all with the recommended answer): one
+   torn strip, the same size on all four bins, the name shrinking to fit; Permanent Marker in dark ink; no shadow or
+   outline, the slight tilt kept; a Settings switch **Bin names** ("Nama tong", a Malay draft) beside Reduce
+   animations, on by default, saved on the device, kept by Reset progress, on the main menu's Settings only (not the
+   pause card); the pictures are AI-generated, accepted as AI art. The first strip covered the lid and the printed label
+   ("Use the thinner version"), so the bins use a thin cut (`Art/UI/Paper_Strip_Thin.png`; the town uses
+   `Paper_Strip.png`). **Built:** `DEVELOPMENT_LOG.md` Iteration 76, `GAME_SYSTEMS.md` §5.9 *The bin names on paper*,
+   §9 and §10.14 *Name chips*. The look check: `Screenshot/D92_PaperChips_Bins_Play.png`,
+   `D92_PaperChips_Town_Play.png`, `D92_Settings_BinNames_Play.png` (before: `D92_BinNameChips_Play.png`); the one tell
+   left is that the four strips are the same crumple (a possible extra, not asked for). Accepted: "Looks good". Then the
+   developer found the Settings checkboxes misaligned (defect 62); each is now centred over its button
+   (`D92_Settings_Centred_Play_EN.png`, `_MS.png`): "After fixing this, other stuff look ok to me."
+3. 🧪 **D93, Play goes straight to the town** (request 8; built 10 Dec 2026, Iteration 77; the look accepted). Play opens the walkable town; the very first Play opens the
+   sky island tutorial, as the first Journey does now. The mode card is deleted from the scene and its code removed.
+   The Recycling Corner stays locked until Level 3 is finished. Once Level 3 is finished, the main menu shows
+   **Journey** and **Challenge** side by side (Challenge goes straight into Challenge and back to the menu), each with
+   an icon and a short word; before that, one icon-only Play. New work assumes the dioramas are on (the developer, on
+   the dioramas switch: "Why should we switch off the Diorama?"); the switch is left as it is.
+   **Agreed on 10 Dec 2026** (three questions): Journey and Challenge are **two half tiles**, each 270 × 150 with the
+   icon above the short word, together 560 wide like How to Play under them (recommended); **Journey green, Challenge
+   kraft** (the developer's pick over both green; Challenge reads as the second choice, as the old mode card's kraft);
+   the kit's existing icons for now, **the play triangle** for Play and Journey and **the trophy** for Challenge
+   (recommended; item 7 redraws them). Not asked, taken from item 7's choice: the icon-only Play shows its name as a
+   hover tooltip, like the icon row.
+   **Built:** `DEVELOPMENT_LOG.md` Iteration 77, `GAME_SYSTEMS.md` §10.19 *Play, Journey and Challenge*. The look check:
+   `Screenshot/D93_MainMenu_PlayIcon_Play.png` and `D93_MainMenu_JourneyChallenge_Play.png` (the tiles switched on
+   from code); the tells left are the kit's sharp line icons (item 7 redraws them) and the two tiles mirroring each
+   other (a slight tilt is a possible extra, not asked for). The first build's "CHALLENGE" reached the tile's cut line
+   (defect 63), fixed before the check. Accepted: "Looks good". Since D93 Challenge can't be played before Level 3 is
+   finished (the old card offered it from the start). Not seen in Play: the very first Play opening the sky island,
+   the Challenge tile's round trip, Malay, a phone.
+4. 🧪 **D94, F2: the skill check's warning sound and the pace** (0.000000, F2). The warning sound is made with
+   ElevenLabs (one sound, about 100 credits). Still to settle: whether "too fast" meant the levels or only the skill
+   check.
+   **Answered on 12 Dec 2026:** the whole level ("The whole level feel too fast"). So the item is both parts: the
+   heads-up before every skill check round, and slower levels (how often items appear, how long they stay, the timer),
+   tuned with the developer in the Configuration window. The rest of the item's questions are asked when it starts.
+   **Agreed on 12 Dec 2026** (four questions): the heads-up before **every** round (a short warning sound, the ring
+   flashes, then 0.6 s before the needle moves; recommended); the **gentle** pace for Levels 1–3 (items stay 10→13 s,
+   8→11 s, 6→9 s; new items 1.5 s apart, from 0.8 / 0.7 / 0.6 s; clocks +15 s, 60 / 75 / 95 s; the same number on
+   screen; recommended); the needle **a little slower** (one turn 1.6→2.0 s in round 1, 0.8→1.1 s in round 5, the
+   zones unchanged; recommended); and **Challenge a slower start** too (items stay 11 s, from 9 s, and come 1.2 s apart,
+   from 0.7 s, then speed up as before; the developer's pick over levels only). Nano Banana is not used (12 Dec).
+   **Built 12 Dec 2026 (Iteration 78) and accepted ("Feels right").** The sound made with ElevenLabs (`eleven_text_to_sound_v3`, one take, 17
+   credits; the developer asked for "a satisfying sound that match my game theme, kinda like dead by daylight vibe"):
+   `Audio/SFX/ElevenLabs/SFX_SkillWarning.mp3`, 0.65 s. **Shortened the same day** after the developer's look: "Shorten
+   the heads-up between round, it took too long": the heads-up 0.6 → 0.3 s with one blink, the gap 0.4 → 0.2 s (0.5 s
+   between rounds instead of 1.0 s). Look check: `Screenshot/D94_SkillCheck_HeadsUp_Play.png` (taken at 0.6 s); no new AI
+   tell. Docs: `DEVELOPMENT_LOG.md` Iteration 78, `GAME_SYSTEMS.md` §5.20 *The heads-up before each round*,
+   `REPORT_CHANGES.md` §10.22 (U193–U200), `ASSET_TRACKER.md` AU-08. **The developer adds ElevenLabs to the report**
+   (U196). Not heard by Claude: the sound in the game; not seen: a whole level at the new pace, Challenge, a full bin.
+5. ✅ **D95, F3: the loading card** (0.000000, F3).
+   **Agreed on 12 Dec 2026** (four questions): **tap to start** (the card stays at least 2 s, then "Ketik untuk mula /
+   Tap to start"; the 3-2-1 follows the tap; recommended); shown on **every move asked about**: the town into Levels
+   1–3 and Challenge, the sky island's Go inside into the practice room, the main menu's Challenge tile, and back to
+   the town (a level's To Town, Challenge's Menu from the town, the practice room's door); the card says **only the
+   level's number and the place's name** as on the town's paper chips, nothing under them (the developer: "Nothing.
+   Keep it simple"); behind it the **plain dark screen** of the fade (recommended).
+   **Built on 12 Dec 2026 (Iteration 79), accepted ("Looks good").** The card says the place's name only (no
+   number), in Permanent Marker on the D92 torn paper; "Tap to start" in Permanent Marker too (Archivo turned down:
+   "Strictly don't use this AI-looking font"). After the first look the cardboard plate was removed ("Just the paper
+   UI") and cards were added for Play → the town and Play / How to Play → the tutorial; after the second the tape bar
+   became a pencil line ("the loading bar feel too generic"), and the main menu's hover labels became Patrick Hand,
+   smaller, fitted to their word, with none on Play (**D107**, outside the plan). The pencil line's picture is a
+   stand-in, `PH_PencilScribble`, until the developer's Nano Banana 3 picture from Google Flow. Built by Recreo →
+   Tools → UI kit → Loading card (Systems prefab) and → Main menu: hover labels. Docs: `DEVELOPMENT_LOG.md` Iteration
+   79, `GAME_SYSTEMS.md` §3.4 and §10.20, `REPORT_CHANGES.md` §10.23 (U201–U208). Not seen: a first Play on a fresh
+   save, dioramas off, Malay, Space / Enter, a phone.
+6. 🧪 **D96, Patrick Hand everywhere** (request 2). **Already in the project since 12 Dec (D107):** `Assets/ThirdParty/PatrickHand/` (with `OFL.txt`, `SOURCE.md`), `Art/Fonts/PatrickHand SDF.asset`, `UiKitTool.HandFont` / `HandFontTtf`, used by the main menu's hover labels; no download needed. Already credited (`credits.fonts.body`, `CreditsTool`, 12 Dec). Patrick Hand (Patrick Wagesreiter, Google Fonts, SIL OFL 1.1)
+   replaces Archivo Medium and Bold in every text: body text, descriptions, How to Play, the Recycling Guide's cards,
+   the HUD and the credits' body ("replaced the AI looking front with Patrick Hand, not just in credit menu"). Not
+   changed: the button labels (Archivo ExtraBold capitals; "Don't change the box font") and the titles (Saira Stencil
+   One; "the font "CREDITS" is fine though"). The credits' headings become Permanent Marker. Why a handwritten font:
+   "just because adult is grown-up, doesn't mean that they dislike font like this. For example, the game Undertale
+   look childish but it's game made for adult." Ask before downloading the font (name, source, licence); put it in
+   `Assets/ThirdParty/PatrickHand/` with its OFL.txt and a SOURCE.md, and add it to the credits. Check every screen in
+   Malay and English.
+   **Agreed on 13 Dec 2026** (three questions): every swapped text **15 % bigger, with tighter line spacing** so
+   paragraphs keep about the same height (recommended; at the same size Patrick Hand's small letters are about 11 %
+   shorter and 25 % narrower than Archivo's, and its lines about 24 % taller); **bold text becomes thickened Patrick
+   Hand** (TextMeshPro's drawn bold, one font; recommended); the Results' mistake row uses **a colon** ("Botol: Kaca")
+   instead of "→", which Patrick Hand lacks (the developer's pick over borrowing the arrow from Archivo); Archivo
+   Medium was first added as Patrick Hand's fallback, for letters a player types in a nickname, then **removed**: it
+   drew every bold line in Archivo Bold (defect 65). Not asked, the usual
+   way: the HUD's timer, score and countdowns get even-width digits (Patrick Hand's digits are 363–495 units wide, so
+   a centred timer would shift every second); every Archivo Medium and Bold text changes, including the two button
+   labels set in them (the practice room door's sign "Ke Bandar", the town card's enter button); only the Archivo
+   ExtraBold button labels stay. **Facts (13 Dec, read from the files):** 101 texts in Archivo Medium and 20 in
+   Archivo Bold, in 4 scenes and 13 prefabs (including `Systems`); Patrick Hand has every character of both string
+   tables except "→" (U+2192, only in `results.mistakeRow`).
+   **Built on 13 Dec 2026 (Iteration 80), accepted ("Looks good").** Recreo → Tools → UI kit → Body text in Patrick
+   Hand (D96) (`BodyFontTool`) changed the 121 texts and the nickname field; the other builders follow it. After the
+   look check three labels were moved (the HUD's setting name under the Level chip, the Achievements' two lines and
+   the Leaderboard's subtitle under their title plates; defect 66). Docs: `DEVELOPMENT_LOG.md` Iteration 80,
+   `GAME_SYSTEMS.md` §10.21, `REPORT_CHANGES.md` §10.24 (U209–U214). Not seen: the Results with mistakes, How to
+   Play, the nickname panel, the town card, the door sign, a phone. Open: the credits' Permanent Marker line (§C3).
+7. ✅ **D97, icon buttons** (requests 3 and 5). An icon and one short word, and shorter buttons, on: the Settings
+   screen (Reset progress, Clear leaderboard), the pause card (Resume, Restart, Settings, End Game), the pause card's
+   settings (Back), the Results card (Retry Level, To Town and the rest) and the How to Play screen. The main menu's
+   Play and How to Play become **icon only** (the play triangle, the "?"), with the icon row's hover tooltip on
+   Windows. Not changed: the language buttons (a language has no fair icon), the Yes / Cancel buttons of the
+   confirmation cards, the cardboard boxes and the stencil title plates. **Label colour:** a light tint of the
+   button's colour on green, blue and red (#C4CBB0, #C4C8C3, #E5BFAB), dark kraft #433B2D on kraft. The developer had
+   asked for "the button colour but darker slightly", which can't be read on green, blue or red (the facts above);
+   they agreed the tint. **All 20 icons** (the 16 `Px_Icon*` and four new ones: a circular arrow for Restart and
+   Retry, a door for End Game, a house for To Town, a bin for Reset and Clear) are redrawn **hand-drawn and
+   friendly**, like the bin labels' Marker Sticker icons (D88), in Figma on the kit's 24-unit grid: "I don't like
+   sharp vector icon, it should look friendly", "don't make it look too AI-ish". The short words are Malay drafts
+   written at build time.
+   **Agreed on 13 Dec 2026 (four questions):** the icons from one Nano Banana 3 sheet the developer makes from Claude's
+   prompt (not Figma); "Kemajuan / Progress" and "Skor / Scores" for Reset and Clear; the label tint on every button;
+   one width per group. Play stays as D93/D107 made it (the triangle, no hover label); How to Play gets the "?" and a
+   hover label.
+   **Built on 13 Dec 2026 (Iteration 81), accepted ("Looks good").** 20 icons cut from the sheet (14 redrawn, 6 new;
+   the D72 icons archived); `IconButtonTool` (Recreo → Tools → UI kit → Icon buttons (D97)). **The look check's first
+   round was turned down:** "can we replace it with a hand-drawn font?" (every button word is now Permanent Marker as
+   written, sample B) and "remove the black ui, it doesn't look nice" (the town chips' stars dark gold on the paper,
+   sample F); the stencil titles kept. Defect 67: icons added inside `UI_Button` copies move after the word when
+   `UI_Button` is saved again; the rows use Reverse Arrangement. Docs: `DEVELOPMENT_LOG.md` Iteration 81,
+   `GAME_SYSTEMS.md` §10.22, `REPORT_CHANGES.md` §10.25 (U215–U220). Not seen: Malay on the buttons, the Results card,
+   How to Play's Tutorial button, a phone.
+   **Next (the developer, 13 Dec), before item 8:** the cardboard UI made with Nano Banana 3 (D108), one picture per
+   size, in a later session ("not now, I wanna save my weekly usage"). Agreed on 16 Dec 2026: neutral grey pictures
+   tinted in Unity, small pieces on five sheets and each big card alone (13 images), no dashed cut line, every
+   cardboard and paper piece in scope; prompts in `ArtSource/UI/D108_Cardboard_Prompts.md`; sheet A first.
+   🧪 **Part 1 built on 16 Dec 2026 (Iteration 82): the buttons**, from sheet A take 2 ("Retake sheet A", "Use take
+   2", "Wire buttons first"); accepted ("Looks good"). Still to come: sheets B–E and cards 1–8 from the developer.
+8. ⬜ **D98, F6: item names, reasons and the source check** (0.000000, F6).
+9. ⬜ **D99, the gameplay audio update** (request 1; `DEVELOPMENT_LOG.md` §C3, 4 Dec). Sounds and music made with
+   ElevenLabs on the free plan (subscribe only if the credits run out, or for commercial rights later); ElevenLabs
+   credited in the game's credits and in `ASSET_TRACKER.md`; the list of sounds and their prompts shown to the
+   developer first and generated only after their yes; one take each, a second only for a rejected one. About 20
+   sounds and three tracks: about 4,700 credits.
+10. ⬜ **D100, F4: the glass, plastic and metal looks** (0.000000, F4).
+11. ⬜ **D101, the tutorial with less reading** (request 4). Each lesson keeps one instruction line of at most 12 words,
+    with a **picture demo** in the bubble: the item's picture, a hand gesture (drag, tap or hold) and its target (a
+    bin or a button), animated by one reusable view built in Edit Mode, each lesson's demo set by data. The full
+    explanations move to How to Play. Lesson 7 (Points), the only one that is read and closed with Next, becomes an
+    action: sort the item right first time, and the bin's "+10" teaches the rest. After F6, which may change lesson 2.
+    Malay drafts for the developer.
+12. ⬜ **D102, the town redesign** (request 9). Still the fixed isometric camera. A **loop road with districts**; a
+    district still locked is closed by a road-works barrier ("Jalan Ditutup") that opens when its level unlocks.
+    Places by the levels' settings: Level 1 a **campus gate** with a guard post and a bus stop; Level 2 a **terrace
+    house** (rumah teres) in a taman; Level 3 the **taman's playground and field** (the gotong-royong); Challenge a
+    **recycling centre** (Pusat Kitar Semula) in the town centre. **New buildings:** the campus gate, terrace houses,
+    the recycling centre, a **modern café** in place of the kopitiam ("I want the kopitiam to be replaced with proper
+    cafe", "I want my cafe exterior to be more modern"), and a rebuilt shophouse row as the old town centre. Kept: the
+    small props (bins v4, litter piles, trees and grass, the bicycle, street furniture). More interesting: a monsoon
+    drain with a small bridge, and height changes (steps, a raised field). **One town everywhere:** it also replaces the
+    main menu's backdrop and the four menu screens' camera spots (the main menu's close-up is item 14). More triangles
+    are allowed ("It can have more triangles, but we need to optimise the android version"), so it is built for Android
+    from the start: merged meshes, shared materials, simpler versions far away (LODs). **Four stages, each approved by
+    the developer:** (1) a top-down plan in Figma (the places, the roads, the camera's view; the developer may add
+    reference pictures); (2) a grey box in Blender 5.2, seen from the game's camera; (3) the detail; (4) Unity: the
+    NavMesh, the spots, the camera shots, the tests.
+13. ⬜ **D103, animals, townsfolk and the campus bus.** Two stray cats (one asleep; one walking slowly that looks at the
+    player as they pass), a flock of mynahs that hop and fly off when the player comes near, two or three idle
+    townsfolk made from the player model, and a campus bus driving round the loop. No biawak. Imported models are
+    allowed "if it look better" (ask first: name, source, licence).
+14. ⬜ **D104, the main menu close-up.** The main menu shows a close-up of the **player figure sitting at the modern
+    café's terrace, idling, with a cat in the frame**, the town blurred behind (depth of field), like the developer's
+    reference picture (a game's main menu with a dark see-through panel on the left holding the logo and the buttons,
+    and a close-up 3D scene on the right). The menu moves into a **left column** (the logo at the top, Play below, the
+    icon row at the bottom) on a **black panel at about 50 %** ("a slightly low opacity black background"; tuned on
+    screenshots). The figure gets a **Unity Humanoid rig** in Blender 5.2 (its parts are separate, so each follows its
+    bone without weight painting) and an Animator with **standing idle, walking and sitting idle clips that the
+    developer will supply** ("Let me give you the animation from internet. Just remind me when the time comes for
+    adding this feature"): **remind them when this item starts**, and check each clip's licence. The walking clip
+    replaces the code walk (`CharacterWalkMotion`). A detail pass on the figure's face and hands, which the close-up
+    shows. This item also settles request 7: the figure idles from then on (the developer chose an idle animation over
+    hiding the figure); no temporary fix before it.
+15. ⬜ **D105, F1: Android performance** (0.000000, F1). A **Graphics quality** setting (Low / Medium / High) "so
+    low-range phone can still enjoy it", the 60 fps switch, and optimisation. Target: a steady 30 fps on a mid-range
+    phone (Poco F6 class) at Medium, 60 fps on the S25 at High. Last, measured on the finished town. Still to settle:
+    whether the developer can borrow a mid-range phone.
+
+### 0.000000 4 Dec 2026 (evening): after the beta, the list for the next update (the F1–F7 details; since 9 Dec the order is in 0.0000000)
 
 - **Committed and pushed (4 Dec, evening):** Iterations 61–70 as **`8296440`** "Recreo v0.8: beta build (credits, menu logo, tap ripple, cursors D82-D85; version renumber D87; bin labels D88; batch contamination and collection report D89; tutorial sky island and player figure v3 D86)" on `renderer-universal`
   (the developer: "First let's commit and push v0.8 to github"). Left out on purpose, as before: the two URP settings
@@ -356,7 +897,8 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 - **The developer's order (4 Dec, after the beta):** commit and push v0.8 (done) → `REPORT_CHANGES.md` for the report →
   the beta feedback and the tweaks it needs. Then: "Put the feedback and tweak needed along with the rest of the list
   for next update."
-- **The list for the next update.** One feature per session, as since 2 Dec (build it, update the markdown files,
+- **The list for the next update** (since 9 Dec the order and the agreed choices are in 0.0000000; the F items'
+  notes below still hold). One feature per session, as since 2 Dec (build it, update the markdown files,
   stop). The developer picks the order; ask before starting.
   1. **Beta feedback: fixes and tweaks.** **Order (the developer, 6 Dec: "We'll fix smaller stuff first before the big
      stuff that require alot of work"):** F7 → F5 → F2 → F3 → F6 → F4 → F1, one per session (Start here → The next
@@ -398,7 +940,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
        *Proposal:* a heads-up before every round: a short warning sound (a new slot in `AudioConfig`, one sound per
        event), the ring flashes, then a pause of about 0.6 s before the needle moves. The sound is our own or a
        download (ask first, licence in `ASSET_TRACKER.md`); it fits with the audio update (item 2). For the pace:
-       slow the levels' data (how often items appear, how long they stay, the timer), tuned in the Sandbox.
+       slow the levels' data (how often items appear, how long they stay, the timer), tuned in the Configuration window.
        *Effort:* the cue, half a day; the pace, a few hours of tuning with the developer. *Settle:* whether "too
        fast" meant the levels as a whole or only the skill check.
      - **F3. A loading screen before the levels and the practice room.** "transition from town to level 1, 2 and 3
@@ -458,6 +1000,13 @@ These were kept only in Claude's private memory until now. **When a new lesson i
        *Proposal:* a smaller, quiet Skip (a plain text button in a corner), and a question before it acts: "Skip the
        tutorial? You can play it later from How to Play" with **Skip** / **Keep playing**; the same for the practice
        room's Skip. *Effort:* a few hours. *Settle:* also hide Skip for the first few seconds?
+       **Agreed on 6 Dec 2026: option C** (of A, a quieter text button; B, A plus a question; C, A that must be held),
+       hidden until the first lesson is done: "Yes stay hidden until first lesson done, do C. Put skip on top left of
+       the screen instead of the tutorial card." **✅ Built 6 Dec (Iteration 71, D90; not committed; 417/417):** a small
+       "Hold to skip" chip (a 1 s hold; a tap does nothing) in the island's top-left corner and under the practice
+       room's score; on a first Journey it fades in after the first lesson, from How to Play at once. Tested by the
+       developer in the game on 6 Dec: good ("I tested it, it's good"); the Malay "Tahan untuk langkau" is still a draft. The same session: the player figure v3.1 (a flat seat) and
+       v3.2 (new hair, `Hair_Spiky_V2`). Details: `DEVELOPMENT_LOG.md` Iteration 71.
   2. **The gameplay audio update** (the developer, 4 Dec: "I think gameplay audio need a bit of an update since most
      use plain 8-bit audio"). The proposal is in `DEVELOPMENT_LOG.md` §C3 (4 Dec). Ask before downloading any sound,
      name its source and licence, and record it in `ASSET_TRACKER.md`.
@@ -466,7 +1015,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
      the platforms they played on, the valid responses and anything that went wrong, from the developer and the form
      data only (never estimate them). Chapter 5 is written from the beta data (the report folder's
      `FYPMemoryLogV2.md`, "Report v14: changes to make AFTER the beta test").
-- Next free decision number: **D90**.
+- Next free decision number: **D91** (D90 = the tutorial's hold-to-skip, F7, 6 Dec).
 
 ### 0.00000 2 Dec 2026: the plan for the rest of the beta week, one feature per session (all built; v0.8 committed as `8296440`).
 
@@ -532,7 +1081,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
        by making the bin dirtier every wrong sort until up to a point."). Each wrong sort on a bin makes it visibly
        **dirtier**; at a set number of wrong sorts it becomes **contaminated**, and the rules below apply from then.
        The number is still to settle (the supervisor's note in D77 said 2 wrong drops; a config value, perhaps per
-       level, tunable in the Sandbox). No "dirty item" flag on the items (a dirty item in a recycling bin is a wrong
+       level, tunable in the Configuration window). No "dirty item" flag on the items (a dirty item in a recycling bin is a wrong
        sort anyway), which differs from the supervisor's "or 1 dirty item": record it in `REPORT_CHANGES.md` and
        remind the developer to tell the supervisor. **Watch out:** the bins' dirty model already means "half full"
        (D64, bins v4: clean / dirty / full models), so the dirt from wrong sorts needs its own look that grows each
@@ -594,7 +1143,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 - **End of 2 Dec (Iteration 63, D83, not committed; 395/395):** the **main menu logo**. `MenuScreens/Screen_MainMenu/MainMenuCanvas/TitlePlate` restyled in place: "Recreo" in **Permanent Marker** (156 pt, ink #2C1E12; `Assets/ThirdParty/PermanentMarker/` with LICENSE and SOURCE.md, font asset `Art/Fonts/PermanentMarker SDF.asset`) on the kraft board at Figma's 866 × 252, tilted −1.5°, `UiSoftShadow`, new children `TapeLeft`, `TapeRight` (cream, −8° and 7°) and `Arrows` (`Art/UI/Px_TitleArrows.png` from the Figma export frame `2028:5214`), the arrows moved up to almost touch the right tape at the developer's word. The whole logo is at **80 %** so the right tape clears the "i". Built by **Recreo → Tools → UI kit → Main menu logo (MainMenu, open scene)** (`Editor/MenuLogoTool.cs`; the numbers are constants at its top). Permanent Marker is in the credits (`credits.fonts.body`, both languages; Build credits run again). Also at the developer's request: the Recycling Guide's **book icon** (`Art/UI/Px_IconBook.png`) has a short bookmark line at its bottom right, almost in line with the cover (original in `Archive/2026-12-02_book_icon/`; `ArtSource/UI/make_cardboard_ui.py` `i_book` matches). New test `ContentTests.MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`. Seen in Edit Mode and in Play (English, 16:9, no errors); ⚠️ not seen on a 4:3 window or a phone. **Waiting for the developer:** a look at the logo and the book icon (narrow window, phone). Docs: `DEVELOPMENT_LOG.md` Iteration 63, D83, §A4, §A7, §A8, §A9, §A10, §C2; `GAME_SYSTEMS.md` §10.16; `ASSET_TRACKER.md` 2D-36, 2D-37, 2D-05; `REPORT_CHANGES.md` §10.5 (U111–U113).
 - **Night of 2 Dec (Iteration 64, D84, not committed; 396/396):** the **click ripple** in the walkable town. A tap that sends the player walking shows, at the destination (a spot's stand point for a spot), a green ring (#5DBB63, dark ink edge) growing 0.3→1.05 m and fading while four chevrons close in 0.85→0.25 m, in 0.4 s on unscaled time; **no ripple with Reduce animations** (the developer's answer), but the tap sound stays. Sound: `Audio/SFX/drop_002.ogg` (Kenney, Interface Sounds, CC0; the developer said yes to the download; only this file copied), `AudioConfig` → Walkable town → Town Tap, volume 0.45. How it fits: `TownPlayerView.WalkTo` raises `WalkStarted(point)` once `SetDestination` succeeds → `TownController.OnWalkStarted` → `TapRipplePool.Play` + EventBus `TownWalkStarted` → `GameAudio` (`AudioService.PlaySfx(clip, volumeScale)`, new). Saved: prefab `Prefabs/Town/Town_TapRipple.prefab` (ring + `Chevron_N/E/S/W` quads, no colliders, `NavMeshModifier` ignoring the build), pool `Dioramas/Diorama_Menu/Town/TapRipples` with `Ripple_1`…`Ripple_4` saved inactive, `TownInstaller` → Ripples; materials `Art/Materials/Town/TOWN_ClickRing.mat`, `TOWN_ClickChevron.mat`; textures **`Art/Models/Town/TOWN_ClickRing.png` and `TOWN_ClickChevron.png`** (from the Figma export frames `2028:5206`, `2028:5210`; **not** `Art/UI/Px_Click*`: the UI import rule makes every `Art/UI/Px_*` a sprite without mipmaps). Built by **Recreo → Tools → Town → Build tap ripples (MainMenu, open scene)** (`Editor/TapRippleTool.cs`); timing, sizes and colour are fields on the prefab's `TapRippleView`. New test `ContentTests.Town_HasTheClickRipple_SavedPoolPrefabAndSound`. No tutorial lesson or How to Play page for the ripple (the developer: tap-to-move belongs in the tutorial's walkable area, item 6). Seen in Play on a street tap (no errors); ⚠️ not seen: a spot tap, the sound heard, Reduce animations, the real speed, quick taps, a phone. **Waiting for the developer:** walk the town, tap the street and a spot, listen, tap quickly, try Reduce animations and the phone. Docs: `DEVELOPMENT_LOG.md` Iteration 64, D84, §A4, §A7, §A8, §A9, §A10, §C2; `GAME_SYSTEMS.md` §10.17 (and 2, 3.3, 3.5, 10.14, 15); `ASSET_TRACKER.md` 2D-38, 2D-39, AU-05; `REPORT_CHANGES.md` §10.6 (U114–U117).
 - **Late night of 2 Dec (Iteration 65, D85, not committed; 398/398):** the **kraft cursor set** and the developer's **tap bug**. Cursors: five 48 px pictures from the Figma export frames `2028:5158`–`2028:5162` (the hands redrawn once: the developer found the first ones' fingers thin and the thumb odd, then said "Use these") in **`Art/UI/Cursors/Cursor_Default|Hover|Press|Grab|Drag.png`**, imported as Texture Type Cursor; `Data/Config/CursorConfig.asset` (pictures, hotspots (4, 3) / (24, 22) / (24, 24), **Use In Editor**); **`CursorService`** (`Scripts/Features/Cursors/`, namespace `Recreo.Cursors`) on the root of `Resources/Systems.prefab`, registered as `ICursorService`; Windows and the Editor only. Each LateUpdate: button held → the pressed object's `HeldCursor` (Drag for an item) or Press; over the interface → its `ICursorHint` (`DraggableItemView`: Grab, Hover for a rescue), Hover over an interactable `Selectable`, else Default; otherwise the town's `SetWorldHover` (Hover over a spot, from `TownController.UpdateHover`). The developer's other questions were left unanswered, so Claude's recommendations were used: Press on any click but not while carrying; a rescuable item shows Hover; no Settings switch (the build always shows them; untick Use In Editor to keep the system arrow in the Editor). Built by **Recreo → Tools → UI kit → Cursor set (Systems prefab)** (`Editor/CursorTool.cs`). The tap bug ("when I click a place above the trash, it will make the player go toward infront of the bin"): each spot's single 3.6 × 1.9 m trigger box caught the slanted ray aimed at the paving behind the pile; now four triggers per spot: `TapArea_Pile` (a **convex mesh collider** from the pile's mesh; a box was tried first and still caught a metre behind), `TapArea_SignBoard`, `TapArea_SignPole`, `Marker/TapArea`; `TownSpotView` → More Tap Areas, `Owns(collider)`. Built by **Recreo → Tools → Town → Fit spot tap areas (MainMenu, open scene)** (`Editor/TownTapAreaTool.cs`; Build town calls it). New tests `ContentTests.Town_SpotTapAreas_HugThePileSignAndMarker` and `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`. Seen in Play: a click behind the Campus pile walked there; the cursor's choice read back on the menu, in the town and in Level 1 (no errors). ⚠️ Not seen: the cursors themselves on screen (the system cursor is not in screenshots), a high-DPI screen, a rescuable item's arrow (Level 2), the Windows build. No tutorial lesson (a pointer look, not a mechanic). **Waiting for the developer:** move the mouse over the menu, the town and a level, carry an item, try Rescue in Level 2, tap behind the piles, and say whether the cursors are the right size. Funplay's `execute_code` works again after the Editor restart. Docs: `DEVELOPMENT_LOG.md` Iteration 65, D85, §A4, §A7, §A8, §A9, §A10 (and defect 42), §C2; `GAME_SYSTEMS.md` §10.18 and §10.14 *Iteration 65* (and 2, 3.1, 3.2, 5.5, 14, 15, 16); `ASSET_TRACKER.md` 2D-40; `REPORT_CHANGES.md` §10.7 (U118–U121).
-- **Night of 2 Dec to early 3 Dec (Iteration 66, D88, not committed; 398/398):** the **bin labels on the 3D bins**, asked for outside the list (the developer: "The paper logo is going over the bin. Can we redesign the bin label and stick it to the bin instead of just overlapping it?"), and the practice room's **cabinet** ("Yes, fix it too"). The way there: a voxel icon and a flat cream decal were drawn and turned down ("not too commercial and not minecraft-looking", "I don't want a corporate looking logo"); the developer then chose "marker sticker but the paper should match the bin colour slightly. Just add both stencil spray and marker sticker, make it so that I can swap it in sandbox setting" and "shouldnt this go to blender so it would stick to the bin?". Built: each bin's icon and **English name** are printed on the 3D model's own label face (`<NAME>_Logo`) in two looks, **Marker Sticker** (default; `Art/Models/Bins/BinLabel_<NAME>.png`, the FBX's own picture, so Edit Mode, the stills and the menu town show it) and **Stencil Spray** (`BinLabel_<NAME>_Stencil.png`, Play only), both 640 × 880 from Figma ("Recreo - Bin labels v4", section *Bin labels v7 (in the game)*, built by `Scripts/bin_labels_v7.js`). `PlayFieldConfig` → **Bin Label Style** (Sandbox → Items & 3D) switches live: `BinView.ApplyLabel` sets the Stencil picture through a `MaterialPropertyBlock` on the label renderers (`_BaseMap`, `_MainTex` and the toon style's texture properties, so it survives the toon swaps) and clears it for Marker; `CategoryCatalog` → Bin Label Marker / Bin Label Stencil; `Bins.cs` passes both. **Removed:** `UI_Bin` → `Body/Logo` (the D67 sticker and `NameTag/Label`), PlayFieldConfig's *Bin logo and name* settings, the catalog's Bin Logo, `MenuLookTool`'s hide-label option; the four `Art/Bins/BinSticker_*.png` archived in `Archive/2026-12-02_bin_stickers_D67/`, the trial scripts in `Archive/2026-12-02_bin_label_trials/`. **Rebuilt:** the play-field bin rigs (Gameplay, Challenge, saved), the four bin stills, the menu town's bins (`Diorama_Menu.blend` → `.fbx`). **The cabinet:** its baked photo colours looked patchy white, so `BlenderSource/Dioramas/practice_cabinet_paint.py` gives each part one flat colour (off-white paint, dark wood top, dark metal handles, dark insides; `Diorama_Practice.blend` → `.fbx`). New test `ContentTests.TheBinLabels_AreOnThe3DBins_InTwoLooks`. Seen in Play in Level 1 (both looks, the switch both ways, no errors; PlayerPrefs restored). ⚠️ Not seen in Unity: the menu town's bins and the cabinet (seen in Blender only; a capture that writes a file was blocked by Funplay's safety guard and not worked round), a dirty or full bin's label, Challenge, a phone. **Waiting for the developer:** play Levels 1–2 and Challenge, try both looks (Sandbox → Items & 3D → Bin Label Style), look at the menu town's bins and the tutorial's cabinet, and say whether the name on the label is big enough. Docs: `DEVELOPMENT_LOG.md` Iteration 66, D88, §A4, §A7, §A8, §A9, §A10 (defects 43–44), §C2; `GAME_SYSTEMS.md` §5.9 (*The bin labels on the 3D bins, in two looks*, replacing D67) and §5.30; `ASSET_TRACKER.md` 3D-01, 3D-04, DIO-06, DIO-07; `REPORT_CHANGES.md` §10.8 (U122–U125; U86 superseded).
+- **Night of 2 Dec to early 3 Dec (Iteration 66, D88, not committed; 398/398):** the **bin labels on the 3D bins**, asked for outside the list (the developer: "The paper logo is going over the bin. Can we redesign the bin label and stick it to the bin instead of just overlapping it?"), and the practice room's **cabinet** ("Yes, fix it too"). The way there: a voxel icon and a flat cream decal were drawn and turned down ("not too commercial and not minecraft-looking", "I don't want a corporate looking logo"); the developer then chose "marker sticker but the paper should match the bin colour slightly. Just add both stencil spray and marker sticker, make it so that I can swap it in sandbox setting" and "shouldnt this go to blender so it would stick to the bin?". Built: each bin's icon and **English name** are printed on the 3D model's own label face (`<NAME>_Logo`) in two looks, **Marker Sticker** (default; `Art/Models/Bins/BinLabel_<NAME>.png`, the FBX's own picture, so Edit Mode, the stills and the menu town show it) and **Stencil Spray** (`BinLabel_<NAME>_Stencil.png`, Play only), both 640 × 880 from Figma ("Recreo - Bin labels v4", section *Bin labels v7 (in the game)*, built by `Scripts/bin_labels_v7.js`). `PlayFieldConfig` → **Bin Label Style** (Configuration → Items & 3D) switches live: `BinView.ApplyLabel` sets the Stencil picture through a `MaterialPropertyBlock` on the label renderers (`_BaseMap`, `_MainTex` and the toon style's texture properties, so it survives the toon swaps) and clears it for Marker; `CategoryCatalog` → Bin Label Marker / Bin Label Stencil; `Bins.cs` passes both. **Removed:** `UI_Bin` → `Body/Logo` (the D67 sticker and `NameTag/Label`), PlayFieldConfig's *Bin logo and name* settings, the catalog's Bin Logo, `MenuLookTool`'s hide-label option; the four `Art/Bins/BinSticker_*.png` archived in `Archive/2026-12-02_bin_stickers_D67/`, the trial scripts in `Archive/2026-12-02_bin_label_trials/`. **Rebuilt:** the play-field bin rigs (Gameplay, Challenge, saved), the four bin stills, the menu town's bins (`Diorama_Menu.blend` → `.fbx`). **The cabinet:** its baked photo colours looked patchy white, so `BlenderSource/Dioramas/practice_cabinet_paint.py` gives each part one flat colour (off-white paint, dark wood top, dark metal handles, dark insides; `Diorama_Practice.blend` → `.fbx`). New test `ContentTests.TheBinLabels_AreOnThe3DBins_InTwoLooks`. Seen in Play in Level 1 (both looks, the switch both ways, no errors; PlayerPrefs restored). ⚠️ Not seen in Unity: the menu town's bins and the cabinet (seen in Blender only; a capture that writes a file was blocked by Funplay's safety guard and not worked round), a dirty or full bin's label, Challenge, a phone. **Waiting for the developer:** play Levels 1–2 and Challenge, try both looks (Configuration → Items & 3D → Bin Label Style), look at the menu town's bins and the tutorial's cabinet, and say whether the name on the label is big enough. Docs: `DEVELOPMENT_LOG.md` Iteration 66, D88, §A4, §A7, §A8, §A9, §A10 (defects 43–44), §C2; `GAME_SYSTEMS.md` §5.9 (*The bin labels on the 3D bins, in two looks*, replacing D67) and §5.30; `ASSET_TRACKER.md` 3D-01, 3D-04, DIO-06, DIO-07; `REPORT_CHANGES.md` §10.8 (U122–U125; U86 superseded).
 - **Morning of 3 Dec (Iteration 67, D89, not committed; 409/409):** **batch contamination and the Results' collection
   report** (item 5). In Levels 2–3 each wrong item dropped on a bin makes it a step dirtier (a grime tint); the third
   contaminates it (murky glow, "Tercemar! / Tahan untuk bersihkan", drops refused, not judged); a hold + one skill
@@ -614,7 +1163,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
   not freeze our game yet, fix this first, the text is too pixelated." The bins' label names are now drawn smoothly
   while the rest of the bin keeps its pixel blocks: mipmaps on the eight `BinLabel_*.png`; the three Recreo toon
   shaders mark the label (`_RecreoCrisp`, alpha 250/255, set by `BinView.ApplyLabel`) and `PixelSample` reads it
-  smoothly; Sandbox switch PlayFieldConfig → Crisp Bin Labels (on). Seen in Play (Levels 1 and 3, both looks, the
+  smoothly; Configuration switch PlayFieldConfig → Crisp Bin Labels (on). Seen in Play (Levels 1 and 3, both looks, the
   switch off). Details: `DEVELOPMENT_LOG.md` Iteration 68, `GAME_SYSTEMS.md` §5.9 *Crisp bin labels*; report rows
   `REPORT_CHANGES.md` §10.10 (U133–U135).
 - **Tools, night of 2 Dec:** Funplay, Figma and Blender connected. Funplay's **`execute_code` stopped working** mid-session (EXECUTION_JOURNAL_UNAVAILABLE, then JOURNAL_FORMAT_OR_INTEGRITY_INVALID on `Library/FunplayMcp/.../journal.json`, although the file is valid JSON; `recover_journal` failed). Its history was **not** cleared (that would remove the record of earlier runs: ask the developer first). Work-round used: run the Editor tool with `execute_menu_item` and read back with the structured tools (`get_component_properties`, `get_asset_import_settings`, `find_game_objects`). **Ask the developer to restart the Unity Editor** at the start of the next session; that should bring `execute_code` back. Taps in Play: `simulate_mouse_click` with `input_route` new_input_system, `coordinate_space` render_pixels, origin bottom_left; it fails with INPUT_DEVICE_DISABLED once the Game view loses focus (runInBackground is off by default).
@@ -763,7 +1312,7 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 **Iteration 55 came last** (DEVELOPMENT_LOG Iteration 55):
 - the bus-stop sign stands clear of the shelter roof, on top of its pole;
 - the green dashed rings round the litter spots are removed (the developer: "it look ugly");
-- the bus shelter's poster takes any image: drop it in Recreo → Sandbox → Town (`TownConfig` → Bus stop poster;
+- the bus shelter's poster takes any image: drop it in Recreo → Configuration → Town (`TownConfig` → Bus stop poster;
   placeholder `PH_BusStopPoster`, ASSET_TRACKER ENC-11).
 - last of all: Community Yard's swept leaves were back on their mound (they had been dropped by Iteration 53's
   settling; `_settle` now keeps the mound and its leaves together). Edit Mode tests 375/375.
@@ -844,10 +1393,10 @@ DEVELOPMENT_LOG Iteration 53, GAME_SYSTEMS 5.9 (*Bins v4*) and 10.14 (*Iteration
   - **Litter:** resting on the real floor, no bag through another, the bubble tea fixed.
   - **Removed:** the cones and tape.
   - **Player:** stands on the paving (NavMesh height mesh).
-  - **Border fog:** closer, and tunable in Recreo → Sandbox → **Town**.
+  - **Border fog:** closer, and tunable in Recreo → Configuration → **Town**.
 - **Edit Mode tests 375/375.** ⚠️ Not seen in Play: full and dirty bins in a level, walking the town with the new NavMesh,
   the fog from the walking camera. **For the developer:** play Level 2+ to a full bin; walk the town (each pile, the
-  House's step, a locked spot, both street ends); tune the fog in the Sandbox's Town tab; review the Figma labels.
+  House's step, a locked spot, both street ends); tune the fog in the Configuration window's Town tab; review the Figma labels.
 - **Commit when the developer says so.** It covers everything above, plus the archives
   `Archive/2026-11-28_bins_black_lids/` and `Archive/2026-11-28_bins_before_black_lids/`.
 - **If the menu town changes again:** run `Town/sample_spot_ground.py` in `Diorama_Menu.blend` (writes
@@ -1118,7 +1667,7 @@ for their go-ahead. They welcome questions; ask when unsure.
 Tick list (update it as you go):
 
 - [x] T1 Render the four bin still pictures again: **done on 13 Nov 2026 (Iteration 30)**; the command is Recreo → Tools → Render bin still pictures
-- [x] T1b The bin's name tag covered the logo in the levels (the developer's test, 13 Nov): **answered by D67 on 13 Nov 2026 (Iteration 31)**: a big logo sticker on each bin's front (`UI_Bin` → `Body/Logo`), the name tag off, settings in Sandbox → Items & 3D → *Bin logo and name*. Seen in Edit Mode only; wait for the developer's look (`GAME_SYSTEMS.md` §5.9, *The logo sticker in play*)
+- [x] T1b The bin's name tag covered the logo in the levels (the developer's test, 13 Nov): **answered by D67 on 13 Nov 2026 (Iteration 31)**: a big logo sticker on each bin's front (`UI_Bin` → `Body/Logo`), the name tag off, settings in Configuration → Items & 3D → *Bin logo and name*. Seen in Edit Mode only; wait for the developer's look (`GAME_SYSTEMS.md` §5.9, *The logo sticker in play*)
 - [ ] T2 Handle the developer's test report on Iterations 28–29 (size unknown)
 - [ ] T3 Measure the frame time on Web and Android (large; needs the developer)
 - [ ] T4 Web and Android builds and the phone checks (large; needs the developer)
@@ -1221,7 +1770,7 @@ The developer plays the game and reports only problems ("no report means it work
    `Assets/_Project/Art/Models/Bins/`, then T1's command for the stills. If a bin **model** changes, also run
    *Rebuild main menu bin rigs* (MainMenu) and *Rebuild play field bin rigs* (Gameplay, then Challenge), and
    re-export the menu background if its bins should match.
-4. Quick switches the developer can use meanwhile (Recreo → Sandbox → Visual Effects): Ink Depth Push 0 (old
+4. Quick switches the developer can use meanwhile (Recreo → Configuration → Visual Effects): Ink Depth Push 0 (old
    outlines), Fan Speed 0, Kitchen → Refresh Boost 1, the picture's Clear button, Dioramas off (photos come back).
 5. Each fix: a row in `DEVELOPMENT_LOG.md` §A10 (defects), and the usual documents.
 
@@ -1235,7 +1784,7 @@ measured it on a phone or in a browser. `GAME_SYSTEMS.md` §5.29 (*How it stays 
 **Do this.**
 1. Ask the developer: which phone, which browser, and whether the Web and Android build modules are installed in
    Unity Hub. Check with the MCP tool `get_build_settings`. If a module is missing, stop: they install it.
-2. A first estimate without a build: in the Editor, Sandbox → Visual Effects → **Preview Light Preset** on. With
+2. A first estimate without a build: in the Editor, Configuration → Visual Effects → **Preview Light Preset** on. With
    the developer's permission to enter Play Mode for a measurement, use the MCP tools `get_frame_timing` or
    `profiler_start` / `profiler_stop` on the main menu and on each level's first seconds. Editor numbers on a PC
    say little about a phone; use them only to compare the four scenes with each other.
@@ -1246,7 +1795,7 @@ measured it on a phone or in a browser. `GAME_SYSTEMS.md` §5.29 (*How it stays 
 4. Record per scene and device: average frame time, worst frame, and whether the hitch comes every 0.2 s (the
    diorama draw). Target to propose to the developer: 30 frames a second on their phone with no visible hitch.
 5. If it is too slow, change settings before geometry, one at a time, measuring after each (all in
-   `Data/Config/DioramaConfig.asset`, Sandbox → Visual Effects):
+   `Data/Config/DioramaConfig.asset`, Configuration → Visual Effects):
    1. Kitchen → Refresh Boost back to 1;
    2. Web/Android preset: Refresh Per Second 5 → 3; Resolution 720 → 540; Grass off; Anti-aliasing 2 → 1;
    3. only then lighter scenes: in the build scripts use `dio.LOD = 'far'` for more props, thin the grass
@@ -1290,7 +1839,7 @@ Only when the developer says the game content is settled.
    that the logos, dirty and full versions were added with Claude's help) and U85 (the black-spot defect) came from
    Iterations 28–29. The developer writes the report; you keep the list accurate.
 3. Figures the report will need, to take **after** the developer's test (ask before taking screenshots: they cost
-   usage): the main menu and each level with its background; a bin clean, dirty and full; the Sandbox's Visual
+   usage): the main menu and each level with its background; a bin clean, dirty and full; the Configuration window's Visual
    Effects tab with the fan and picture settings; the bins contact sheet already exists
    (`BlenderSource/Recreo3DAssets/Renders/Bins_v3/Bins_v3_ContactSheet.png`).
 
@@ -1605,7 +2154,7 @@ this if possible instead of script first").
 
 ### Open questions (asked on 14 Nov 2026; all answered the same day, kept for the record)
 
-Answers: 1. the whole Web/Android preset is the PC one, with a Sandbox switch back to the lighter one (built,
+Answers: 1. the whole Web/Android preset is the PC one, with a Configuration switch back to the lighter one (built,
 Iteration 34); 2. PrimeTween; 3. no personal best or rank title, and Skip doesn't earn the achievement; 4. Malaysian
 touches yes, no bins in the classroom, evening light with volumetric window light; 5. `*.blend1` ignored (done).
 
@@ -1783,7 +2332,7 @@ anything replaced into `Archive/` (never delete assets).
   (D53); hover names and the guide's hint. This is the core mechanic: every drag and drop check again, mouse and touch.
 - **B5. The pixel look and effects.** Pixel Cel (D61/D65) as a full-screen pixel pass on the 3D layer (a renderer
   feature) or a low-resolution target for the 3D camera, if the developer keeps it (question 6); the toon styles'
-  dropdown and the Sandbox's Visual Effects tab still working; soft shadows become real shadows.
+  dropdown and the Configuration window's Visual Effects tab still working; soft shadows become real shadows.
 - **B6. Challenge and How to Play.** Challenge has no diorama yet (2D-25): its items and bins as in B3–B4 over a plain
   background. How to Play waits for the classroom (V3).
 - **B7. Clean-up and records.** Archive what is no longer used (`ModelStage`'s per-item cameras and textures, the bin

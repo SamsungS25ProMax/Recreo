@@ -7,13 +7,14 @@ using UnityEngine;
 
 namespace Recreo.EditorTools
 {
-    /// Recreo → Sandbox: every number the developer may want to tune by hand, in one window (30 Oct 2026). It draws the
+    /// Recreo → Configuration: every number the developer may want to tune by hand, in one window (30 Oct 2026). It draws the
     /// normal Inspector of each tuning asset (PlayFieldConfig, VisualEffectsConfig since 3 Nov, the three levels,
     /// ChallengeConfig, ScoringConfig) and of
     /// the item and bin prefabs' animation settings, so it adds no rules of its own. The assets are the single place each value lives; the game reads them while it runs,
     /// so most changes made during Play Mode show at once and are kept when Play stops. Editor only: it is not part of
     /// a build.
-    public class SandboxWindow : EditorWindow
+    /// Called the Sandbox until 10 Dec 2026, when the developer asked for the name Configuration (D106).
+    public class ConfigurationWindow : EditorWindow
     {
         const string DataFolder = "Assets/_Project/Data";
         const string ItemCardPrefab = "Assets/_Project/Prefabs/UI/UI_ItemCard.prefab";
@@ -44,10 +45,10 @@ namespace Recreo.EditorTools
         DraggableItemView itemCard;
         BinView bin;
 
-        [MenuItem("Recreo/Sandbox (tuning)")]
+        [MenuItem("Recreo/Configuration (tuning)")]
         static void Open()
         {
-            var window = GetWindow<SandboxWindow>("Recreo Sandbox");
+            var window = GetWindow<ConfigurationWindow>("Recreo Configuration");
             window.minSize = new Vector2(560f, 480f);
         }
 
@@ -326,7 +327,7 @@ namespace Recreo.EditorTools
         // The selected toon style's own settings (4 Nov 2026), at the top of the Visual Effects tab: its Pixel Size
         // and every value of its shader, drawn by the template material's own Inspector. A change reaches every model
         // at once in Play Mode (ModelStage.RefreshStyles makes fresh copies of the template); it is saved in the
-        // template material (Art/Materials/ToonStyles/), like every other Sandbox change.
+        // template material (Art/Materials/ToonStyles/), like every other Configuration change.
         void DrawStyleSettings(VisualEffectsConfig config)
         {
             var style = config.SelectedStyle;

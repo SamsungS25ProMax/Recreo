@@ -47,7 +47,7 @@ namespace Recreo.EditorTools
         const string DioramaConfigPath = "Assets/_Project/Data/Config/DioramaConfig.asset";
         const string TownConfigPath = "Assets/_Project/Data/Config/TownConfig.asset";
         const string PlayerFbx = "Assets/_Project/Art/Models/Characters/PH_Character_Player.fbx";
-        const string FontPath = "Assets/_Project/Art/Fonts/Archivo ExtraBold SDF.asset";
+        const string FontPath = UiKitTool.ButtonFont;   // Permanent Marker since D97 (was Archivo ExtraBold)
         const string RootName = "SkyIsland";
         const string ScreenName = "Screen_SkyIsland";
         static readonly Vector3 IslandOffset = new(1000f, 0f, 0f); // from Dioramas: far beyond the town camera's 400 m
@@ -690,6 +690,7 @@ namespace Recreo.EditorTools
                     var spotCard = canvasGo.transform.Find("SpotCard");
                     if (spotCard != null) copy.transform.SetSiblingIndex(spotCard.GetSiblingIndex()); // the card draws on top
                     overlay = copy.GetComponent<TutorialOverlayView>();
+                    report.Add(TutorialTool.BuildSkip(overlay, TutorialTool.SkipInCorner)); // D90: hold to skip, top left corner
                     if (overlay.DoorButtonRect != null) overlay.DoorButtonRect.gameObject.SetActive(false);
                     if (overlay.DoorLabel != null) overlay.DoorLabel.gameObject.SetActive(false);
                     var anchorGo = new GameObject("PointerAnchor", typeof(RectTransform));

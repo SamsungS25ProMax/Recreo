@@ -44,6 +44,8 @@ namespace Recreo.RecyclingGuide
         [SerializeField] Sprite openTabSprite;
         [Tooltip("The other tabs: the kraft card.")]
         [SerializeField] Sprite closedTabSprite;
+        [Tooltip("The other tabs' tint. White on the kraft card; on D108's grey crumpled cardboard (16 Dec 2026) the kraft colour divided by the box body, like the open tab's bin colour.")]
+        [SerializeField] Color closedTabColor = Color.white;
         [SerializeField] Color openLabelColor = new(0.965f, 0.922f, 0.839f);  // V's cream
         [SerializeField] Color closedLabelColor = new(0.165f, 0.114f, 0.067f); // V's ink
         [Tooltip("Px_Box's grey body (235 / 255): a bin colour is divided by it so the box shows the colour itself.")]
@@ -123,7 +125,7 @@ namespace Recreo.RecyclingGuide
                     if (openTabSprite != null && closedTabSprite != null) image.sprite = open ? openTabSprite : closedTabSprite;
                     image.color = open
                         ? new Color(Mathf.Min(1f, binColor.r / boxBody), Mathf.Min(1f, binColor.g / boxBody), Mathf.Min(1f, binColor.b / boxBody), 1f)
-                        : Color.white;
+                        : closedTabColor;
                 }
                 if (i < tabLabels.Length && tabLabels[i] != null) tabLabels[i].color = open ? openLabelColor : closedLabelColor;
             }

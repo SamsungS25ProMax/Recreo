@@ -14,7 +14,7 @@ using UnityEngine.InputSystem;
 namespace Recreo.Town
 {
     /// The walkable town (28 Nov 2026): tap (or click) anywhere on the street and the player walks there; tap a spot's
-    /// sign or litter and the player walks to it and its card opens; Enter on the card loads that spot's level (or
+    /// name chip (D91), litter or "!" and the player walks to it and its card opens; Enter on the card loads that spot's level (or
     /// Challenge at the recycling corner). Spots are dirty until their level's goal is reached (TownRules), so the town
     /// visibly gets cleaner as the player sorts well. Built by TownInstaller each time the town screen opens.
     public class TownController : IDisposable
@@ -38,6 +38,7 @@ namespace Recreo.Town
         readonly List<TownSpotView> playOrder;
         readonly List<SpotState> playStates = new();
         readonly List<RaycastResult> uiHits = new();
+        readonly List<(TownSpotChipView chip, Action handler)> chipHandlers = new();
 
         TownSpotView target;
         TownSpotView cardSpot;
@@ -73,6 +74,15 @@ namespace Recreo.Town
             hud.EnterClicked += OnEnter;
             hud.CloseClicked += OnClose;
             text.LanguageChanged += Refresh;
+            // D91: a tap on a spot's name chip walks the player to the spot, as a tap on its litter does
+            foreach (var spot in spots)
+            {
+                if (spot == null || spot.Chip == null) continue;
+                var chosen = spot;
+                Action handler = () => OnChipClicked(chosen);
+                spot.Chip.Clicked += handler;
+                chipHandlers.Add((spot.Chip, handler));
+            }
         }
 
         /// Shows every spot's state, the star total and the hint; places the player (at the spot they come back to, or
@@ -94,12 +104,16 @@ namespace Recreo.Town
         void Refresh()
         {
             var total = 0;
+            var next = NextSpot();
+            var challengeScore = challengeBest?.Best ?? 0;
             foreach (var spot in spots)
             {
                 if (spot == null) continue;
                 var state = StateOf(spot);
                 total += state.Stars;
-                spot.Show(text.Get(spot.NameKey), state);
+                spot.Show(state, spot == next);   // D91: the "!" over the next spot only
+                if (spot.Chip != null)
+                    spot.Chip.Show(text.Get(spot.NameKey), TownRules.ChipFor(state, spot.IsChallenge, challengeScore));
             }
             hud.ShowStars(text.Format(TextKeys.TownStars, total, lastLevelNumber * 3));
             hud.ShowHint(text.Get(TextKeys.TownHint));
@@ -116,11 +130,18 @@ namespace Recreo.Town
                 path.Hide();
                 return;
             }
+            var next = NextSpot();
+            if (next == null) path.Hide();
+            else path.Guide(player.transform, next.StandPoint);
+        }
+
+        // The next spot to clean: the first open, dirty one in play order (TownRules.NextSpot), or null.
+        TownSpotView NextSpot()
+        {
             playStates.Clear();
             foreach (var spot in playOrder) playStates.Add(StateOf(spot));
             var next = TownRules.NextSpot(playStates);
-            if (next < 0) path.Hide();
-            else path.Guide(player.transform, playOrder[next].StandPoint);
+            return next < 0 ? null : playOrder[next];
         }
 
         SpotState StateOf(TownSpotView spot)
@@ -147,22 +168,43 @@ namespace Recreo.Town
             var ray = townCamera.ScreenPointToRay(screen);
             if (!Physics.Raycast(ray, out var hit, 500f, tapMask, QueryTriggerInteraction.Collide)) return;
 
+            CloseCardForWalk();
+            var spot = SpotOf(hit.collider);
+            if (spot != null) WalkToSpot(spot);
+            else
+            {
+                target = null;
+                player.WalkTo(hit.point);
+            }
+        }
+
+        // D91: a spot's name chip was tapped (its Button; the town screen's CanvasGroup must be interactable).
+        void OnChipClicked(TownSpotView spot)
+        {
+            if (spot == null) return;
+            CloseCardForWalk();
+            WalkToSpot(spot);
+        }
+
+        void CloseCardForWalk()
+        {
             var wasOpen = hud.CardOpen;
             hud.HideCard();
             cardSpot = null;
             if (wasOpen) UpdateGuide();
-            target = SpotOf(hit.collider);
-            if (target != null)
-            {
-                if (Vector3.Distance(Flat(player.Position), Flat(target.StandPoint)) <= config.ArriveDistance) OnArrived();
-                else if (!player.WalkTo(target.StandPoint)) target = null;
-            }
-            else player.WalkTo(hit.point);
+        }
+
+        // Walks the player to the spot's stand point; its card opens on arrival (at once if they already stand there).
+        void WalkToSpot(TownSpotView spot)
+        {
+            target = spot;
+            if (Vector3.Distance(Flat(player.Position), Flat(spot.StandPoint)) <= config.ArriveDistance) OnArrived();
+            else if (!player.WalkTo(spot.StandPoint)) target = null;
         }
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
-        // The spot a tap area belongs to (its pile, sign board, pole or "!"), or null for the street.
+        // The spot a tap area belongs to (its pile or "!"), or null for the street.
         TownSpotView SpotOf(Collider area)
         {
             foreach (var spot in spots)
@@ -235,15 +277,16 @@ namespace Recreo.Town
         void OnEnter()
         {
             if (cardSpot == null || !StateOf(cardSpot).Unlocked) return;
+            // D95: behind the loading card, which waits for a tap before the level's 3-2-1 (the beta's F3)
             if (cardSpot.IsChallenge)
             {
                 route?.EnterChallenge();
-                scenes.Load(SceneNames.Challenge);
+                scenes.Load(SceneNames.Challenge, LoadingCards.Challenge(text));
             }
             else
             {
                 route?.EnterLevel(cardSpot.LevelNumber - 1);
-                scenes.Load(SceneNames.Gameplay);
+                scenes.Load(SceneNames.Gameplay, LoadingCards.Place(text, cardSpot.NameKey));
             }
         }
 
@@ -270,6 +313,9 @@ namespace Recreo.Town
             hud.EnterClicked -= OnEnter;
             hud.CloseClicked -= OnClose;
             text.LanguageChanged -= Refresh;
+            foreach (var (chip, handler) in chipHandlers)
+                if (chip != null) chip.Clicked -= handler;
+            chipHandlers.Clear();
             cursor?.SetWorldHover(null);
         }
     }
