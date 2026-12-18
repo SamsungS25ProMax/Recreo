@@ -134,5 +134,34 @@ namespace Recreo.Tests
             foreach (var name in new[] { "Menu", "Campus", "Kitchen", "GotongRoyong" })
                 Assert.IsNotNull(saved.LookFor(name), $"DioramaConfig.asset has no fog for {name}.");
         }
+
+        [Test]
+        public void StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff()
+        {
+            Assert.IsTrue(config.StylisedEnvironment);
+            Assert.Greater(config.CloudShadowFor("Menu"), 0f, "outdoor town gets cloud shadows");
+            Assert.Greater(config.CloudShadowFor("Campus"), 0f, "outdoor campus gets cloud shadows");
+            Assert.AreEqual(0f, config.CloudShadowFor("Kitchen"), "indoor kitchen must not have cloud shadows");
+            Assert.AreEqual(0f, config.CloudShadowFor("Practice"), "indoor practice room must not have cloud shadows");
+            Assert.Greater(config.ColoredInk, 0f);
+            Assert.Greater(config.PaperGrain, 0f);
+            Assert.Greater(config.HatchStrength, 0f);
+            Assert.Greater(config.ShadowCrispness, 0f);
+            Assert.Greater(config.OutlineBoost, 1f);
+
+            var so = new UnityEditor.SerializedObject(config);
+            so.FindProperty("stylisedEnvironment").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Assert.AreEqual(0f, config.WarmSunStrength);
+            Assert.AreEqual(0f, config.CoolShadowStrength);
+            Assert.AreEqual(0f, config.HatchStrength);
+            Assert.AreEqual(0f, config.ShadowCrispness);
+            Assert.AreEqual(1f, config.OutlineBoost);
+            Assert.AreEqual(0f, config.CloudShadowFor("Menu"));
+            Assert.AreEqual(0f, config.GroundBounceAO);
+            Assert.AreEqual(0f, config.PaperGrain);
+            Assert.AreEqual(0f, config.ColoredInk);
+        }
     }
 }

@@ -531,9 +531,9 @@ namespace Recreo.EditorTools
         public static string AddChallengeHearts()
         {
             const string scenePath = "Assets/_Project/Scenes/Challenge.unity";
-            var full = LoadSprite(UiFolder + "Px_HeartFull.png");
-            var empty = LoadSprite(UiFolder + "Px_HeartEmpty.png");
-            if (full == null || empty == null) return "missing Px_HeartFull or Px_HeartEmpty";
+            var full = LoadSprite(UiFolder + "Cardboard/Cb_HeartFilled.png") ?? LoadSprite(UiFolder + "Px_HeartFull.png");
+            var empty = LoadSprite(UiFolder + "Cardboard/Cb_HeartEmpty.png") ?? LoadSprite(UiFolder + "Px_HeartEmpty.png");
+            if (full == null || empty == null) return "missing heart sprites";
             if (EditorSceneManager.GetSceneManagerSetup().Any(s => EditorSceneManager.GetSceneByPath(s.path).isDirty))
                 return "the open scene has unsaved changes: save it first";
             var openScene = EditorSceneManager.GetActiveScene().path;

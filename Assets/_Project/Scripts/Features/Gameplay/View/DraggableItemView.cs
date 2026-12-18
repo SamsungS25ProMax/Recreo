@@ -50,7 +50,7 @@ namespace Recreo.Gameplay
         [SerializeField] float vanishSeconds = 0.5f;
         [SerializeField] float bubbleFadeSeconds = 0.15f;
         [Tooltip("How long the name stays after a tap (touch screens have no hover).")]
-        [SerializeField] float tapBubbleSeconds = 1.5f;
+        [SerializeField] float tapBubbleSeconds = 2.2f;
         [Tooltip("D110: horizontal drag tilt sensitivity (degrees per UI-unit/s) and maximum lean angle.")]
         [SerializeField, Min(0f)] float dragTiltSensitivity = 0.012f;
         [SerializeField, Range(0f, 30f)] float dragTiltMaxDegrees = 16f;
@@ -160,7 +160,7 @@ namespace Recreo.Gameplay
             // Decay horizontal drag velocity smoothly so holding still settles the item upright.
             dragVelocityX = Mathf.Lerp(dragVelocityX, 0f, 1f - Mathf.Exp(-14f * dt));
 
-            var showName = forceBubble || hovered || dragging || Time.unscaledTime < tapUntil;
+            var showName = forceBubble || (!dragging && (hovered || Time.unscaledTime < tapUntil));
             bubble.alpha = Mathf.MoveTowards(bubble.alpha, showName ? 1f : 0f, dt / bubbleFadeSeconds);
 
             // The model stops turning while it's held, so the player can see what they're carrying.
@@ -439,6 +439,7 @@ namespace Recreo.Gameplay
             Reveal();
             StopMotion();
             dragging = true;
+            tapUntil = 0f;
             dropHandled = false;
             group.blocksRaycasts = false; // let the bins underneath receive the drop
             rect.localScale = Vector3.one * dragScale;

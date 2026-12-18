@@ -1,4 +1,5 @@
 using System;
+using Recreo.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,8 +13,16 @@ namespace Recreo.Town
     {
         [Tooltip("The agent on this object (walks the baked town NavMesh).")]
         [SerializeField] NavMeshAgent agent;
+        [Header("Footsteps (D99)")]
+        [Tooltip("Soft footstep clip played in rhythm while walking. Optional.")]
+        [SerializeField] AudioClip footstepClip;
+        [SerializeField, Range(0f, 1f)] float footstepVolume = 0.30f;
+        [SerializeField, Min(0.1f)] float stepInterval = 0.34f;
 
         bool moving;
+        float stepTimer;
+        AudioSource stepSource;
+        IAudioService audioService;
 
         /// Raised once when the player reaches the point it was sent to.
         public event Action Arrived;
@@ -70,10 +79,36 @@ namespace Recreo.Town
 
         void Update()
         {
+            if (moving && footstepClip != null && Speed > 0.25f)
+            {
+                stepTimer -= Time.deltaTime;
+                if (stepTimer <= 0f)
+                {
+                    PlayStep();
+                    stepTimer = stepInterval;
+                }
+            }
+            else stepTimer = 0.08f;
+
             if (!moving || agent == null || agent.pathPending) return;
             if (agent.remainingDistance > agent.stoppingDistance + 0.05f) return;
             moving = false;
             Arrived?.Invoke();
+        }
+
+        void PlayStep()
+        {
+            if (audioService == null) Services.TryGet(out audioService);
+            var vol = footstepVolume * (audioService != null ? audioService.SfxVolume : 1f);
+            if (vol <= 0.001f) return;
+            if (stepSource == null)
+            {
+                stepSource = gameObject.AddComponent<AudioSource>();
+                stepSource.playOnAwake = false;
+                stepSource.spatialBlend = 0f;
+            }
+            stepSource.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
+            stepSource.PlayOneShot(footstepClip, vol);
         }
 
         void Reset() => agent = GetComponent<NavMeshAgent>();

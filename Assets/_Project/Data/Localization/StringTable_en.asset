@@ -365,7 +365,7 @@ MonoBehaviour:
   - key: nickname.rules
     value: "3\u201312 letters, numbers or spaces. Use a nickname, not your real name."
   - key: nickname.placeholder
-    value: Your nickname
+    value: Enter nickname
   - key: nickname.save
     value: Save
   - key: nickname.skip
@@ -428,7 +428,7 @@ MonoBehaviour:
   - key: skill.none
     value: "{0}/{1} \xB7 No bonus this time"
   - key: hud.multiplier
-    value: "\xD7{0} \xB7 {1} left"
+    value: "\xD7{0} ({1})"
   - key: bin.fullTag
     value: Full! Hold to empty
   - key: bin.emptyTitle
@@ -491,8 +491,8 @@ MonoBehaviour:
   - key: item.toilet_roll_tube.note
     value: The last sheet has already been used.
   - key: item.aluminium_tray.desc
-    value: A foil tray from takeaway food or baking. Wipe off the leftovers so the
-      metal can be recycled.
+    value: 'A takeaway or baking foil tray. Wipe off leftovers so it recycles as
+      metal (SWCorp Act 672: clean foil recycles; greasy foil goes to general waste).'
   - key: item.aluminium_tray.note
     value: Shiny enough to see yourself in, if you squint.
   - key: item.biscuit_tin.desc
@@ -598,18 +598,18 @@ MonoBehaviour:
   - key: item.leftover_rice.note
     value: Nasi lemak without the sambal, sadly.
   - key: item.paper_coffee_cup.desc
-    value: A takeaway coffee cup with a plastic lid. It looks like paper, but the
-      plastic coating inside means it goes in general waste.
+    value: 'A takeaway coffee cup. Its inner plastic lining stops paper recycling,
+      so it goes to general waste (SWCorp Act 672: only clean, unlined paper recycles).'
   - key: item.paper_coffee_cup.note
     value: The sleeve keeps your fingers away from the heat.
   - key: item.plastic_cutlery.desc
-    value: A plastic spoon and fork from a takeaway order. They're too small and
-      light for most recycling, so they go in general waste.
+    value: Takeaway plastic spoon and fork. Too small and light for local recycling,
+      so they go to general waste (SWCorp Act 672 residual waste guidance).
   - key: item.plastic_cutlery.note
     value: Next time, say no to them when you order.
   - key: item.styrofoam_box.desc
-    value: A white polystyrene food box, common at food stalls. Few places in Malaysia
-      take it for recycling, so it goes in general waste.
+    value: A white polystyrene food box from food stalls. Rarely recycled in Malaysia,
+      so it goes to general waste (SWCorp Act 672 residual waste guidance).
   - key: item.styrofoam_box.note
     value: It squeaks when you close it.
   - key: item.used_paper_towel.desc
@@ -775,21 +775,18 @@ MonoBehaviour:
   - key: credits.fonts.heading
     value: Fonts
   - key: credits.fonts.body
-    value: 'Archivo and Saira Stencil One by Omnibus-Type, SIL Open Font License
-      1.1.
+    value: 'Saira Stencil One by Omnibus-Type, SIL Open Font License 1.1.
 
-      Permanent Marker by Font Diner, Apache License 2.0 (the game''s
-      logo).
+      Permanent
+      Marker by Font Diner, Apache License 2.0 (game logo and buttons).
 
-      Patrick Hand by Patrick Wagesreiter, SIL Open Font License 1.1.'
+      Patrick
+      Hand by Patrick Wagesreiter, SIL Open Font License 1.1.'
   - key: credits.sound.heading
     value: Sound and music
   - key: credits.sound.body
-    value: "Sound effects: Kenney (kenney.nl), the Interface Sounds, Digital Audio
-      and Music Jingles packs, CC0.\nSkill check warning sound: AI-generated with
-      ElevenLabs (elevenlabs.io).\nMusic: MintoDog (opengameart.org), \u201CCozy
-      Puzzle Title\u201D, \u201CCozy Puzzle In-Game 2\u201D and \u201CSci-fi Puzzle
-      In-Game 1\u201D, CC0."
+    value: 'Sound effects, town ambience and background music: AI-generated with
+      ElevenLabs (elevenlabs.io).'
   - key: credits.code.heading
     value: Software and code
   - key: credits.code.body
@@ -810,7 +807,8 @@ MonoBehaviour:
   - key: credits.tools.heading
     value: Tools
   - key: credits.tools.body
-    value: Blender (Blender Foundation) and Figma.
+    value: Blender (Blender Foundation), Figma, Nano Banana 3 by Google (cardboard
+      UI art and hand-drawn icons), and ElevenLabs (sound effects, ambience and music).
   - key: credits.thanks
     value: Thank you for playing!
   - key: bin.contaminatedTag
@@ -885,3 +883,11 @@ MonoBehaviour:
     value: Town
   - key: loading.tutorial
     value: Tutorial
+  - key: challenge.ok
+    value: OK
+  - key: challenge.rule1
+    value: Sort as many items as you can before time runs out.
+  - key: challenge.rule2
+    value: 'Right on the first try: +10 points and +2 seconds.'
+  - key: challenge.rule3
+    value: A mistake or a missed item costs one heart.

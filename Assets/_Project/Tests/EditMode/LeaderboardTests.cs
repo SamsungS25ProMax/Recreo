@@ -85,6 +85,17 @@ namespace Recreo.Tests
         }
 
         [Test]
+        public void CanEnter_ChecksRoomAndLowestScore()
+        {
+            Assert.IsFalse(board.CanEnter(0));
+            Assert.IsTrue(board.CanEnter(10), "any positive score fits while the board has fewer than 10 rows");
+
+            for (var i = 1; i <= 10; i++) board.Submit($"Player {i}", i * 10, Day.AddMinutes(i));
+            Assert.IsFalse(board.CanEnter(10), "tying the 10th entry cannot place on a full board");
+            Assert.IsTrue(board.CanEnter(11), "beating the 10th entry can place for a new player");
+        }
+
+        [Test]
         public void Json_RoundTrip_KeepsEveryEntry()
         {
             board.Submit("Ali", 100, Day);

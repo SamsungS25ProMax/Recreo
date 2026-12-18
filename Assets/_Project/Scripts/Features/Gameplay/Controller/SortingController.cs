@@ -155,8 +155,8 @@ namespace Recreo.Gameplay
             {
                 field.Remove(item);
                 binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
-                presenter.Accept(item, bin, Points(result), result.MysteryBonus || result.Multiplier > 1f
-                    ? BinFeedback.Bonus : BinFeedback.Correct);
+                presenter.Accept(item, bin, GuideMessage.WithReason(Points(result), item.Data, text, item.Data.IsTricky),
+                    result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
                 ShowStreak(streak.Hit(result.Attempt == 1));
                 freeze.Record(result.Attempt == 1);
                 skill.ShowMultiplier(level.Multiplier);
@@ -167,7 +167,7 @@ namespace Recreo.Gameplay
 
             streak.Reset();
             freeze.Record(false);
-            presenter.Reject(item, bin, text.Get(TextKeys.FeedbackIncorrect),
+            presenter.Reject(item, bin, GuideMessage.WithReason(text.Get(TextKeys.FeedbackIncorrect), item.Data, text, !result.ShowGuide),
                 result.ShowGuide ? GuideMessage.Build(item.Data, text) : null);
             // D89: the bin it was dropped on gets a step dirtier (contaminated at the level's Contaminate After).
             binFill.AddWrong(bin.Category);

@@ -107,11 +107,97 @@ Shader "Recreo/3D/Diorama"
                                  // z: the clear area's near edge (world z; the camera side); w: unused
         float4 _TownFogParams;   // x: metres over which the fog thickens; y: strength (0 = off)
 
+        // D111 (18 Dec 2026, Antigravity): Illustrated Comic / Sketchbook Ink 3D environment globals
+        // (set by DioramaRig from DioramaConfig; outside UnityPerMaterial so SRP Batcher stays intact,
+        // and defaulting to 0 falls back cleanly to the original D66 look).
+        half4 _DioWarmSun;       // rgb: warm sunlit tint, a: warmSunStrength
+        half4 _DioCoolShadow;    // rgb: cool comic shadow tint, a: coolShadowStrength
+        float4 _DioCloudParams;  // x: cloudStrength (0 indoors), y: cloudScale, z: cloudSpeed, w: groundBounceAO
+        float4 _DioStyleParams;  // x: paperTooth, y: coloredInk, z: outlineBoost, w: stylisedOn (1 = on)
+        float4 _DioComicParams;  // x: hatchStrength, y: hatchSpacingPx, z: halftoneMix (0=hatch, 1=dots), w: shadowCrispness
+        float _DioGroundY;       // active diorama's ground plane Y (for subtle vertical height gradient)
+
         half BorderFog(float3 positionWS)
         {
             if (_TownFogParams.y <= 0.0) return 0.0;
             float outside = max(abs(positionWS.x - _TownFogBox.x) - _TownFogBox.y, positionWS.z - _TownFogBox.z);
             return saturate(outside / max(0.5, _TownFogParams.x)) * _TownFogParams.y;
+        }
+
+        // Trig-free hash & rotated value noise (zero periodic stripes on flat surfaces).
+        float Hash12(float2 p)
+        {
+            float3 p3 = frac(float3(p.xyx) * 0.1031);
+            p3 += dot(p3, p3.yzx + 33.33);
+            return frac((p3.x + p3.y) * p3.z);
+        }
+
+        float ValueNoise2D(float2 p)
+        {
+            float2 i = floor(p);
+            float2 f = frac(p);
+            float2 u = f * f * (3.0 - 2.0 * f);
+            float a = Hash12(i);
+            float b = Hash12(i + float2(1.0, 0.0));
+            float c = Hash12(i + float2(0.0, 1.0));
+            float d = Hash12(i + float2(1.0, 1.0));
+            return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        }
+
+        float Fbm2D(float2 p)
+        {
+            float v = ValueNoise2D(p) * 0.64;
+            float2 q = float2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y) * 2.07 + float2(13.7, 29.3);
+            v += ValueNoise2D(q) * 0.36;
+            return v;
+        }
+
+        half CloudShadow(float3 positionWS)
+        {
+            if (_DioCloudParams.x <= 0.001) return 1.0;
+            float2 p = positionWS.xz * _DioCloudParams.y
+                + float2(_Time.y * _DioCloudParams.z, _Time.y * _DioCloudParams.z * 0.38);
+            float cloud = smoothstep(0.45, 0.72, Fbm2D(p));
+            return lerp(1.0, 1.0 - _DioCloudParams.x, cloud);
+        }
+
+        // Resolution-independent screen-space single-direction sketchbook ink hatching & optional halftone dots.
+        // Kept single-direction so shaded walls/ceilings never turn into a diamond waffle grid.
+        half ComicShadowPattern(float2 screenPos, half shadowMask)
+        {
+            if (_DioComicParams.x <= 0.001 || shadowMask <= 0.08) return 0.0;
+            float2 sp = screenPos * (1080.0 / max(1.0, _ScreenParams.y));
+            float spacing = max(4.5, _DioComicParams.y);
+            float wobble = (ValueNoise2D(sp * 0.025) - 0.5) * 1.4;
+
+            float2 rot = float2(0.743 * sp.x - 0.669 * sp.y, 0.669 * sp.x + 0.743 * sp.y);
+            float u = (rot.x + wobble) / spacing;
+            float dist = abs(frac(u) - 0.5);
+            float aa = max(fwidth(u), 0.04);
+            float thick = lerp(0.07, 0.16, saturate(shadowMask));
+            float mask = smoothstep(0.20, 0.50, shadowMask);
+            float inkHatch = (1.0 - smoothstep(thick - aa, thick + aa, dist)) * mask;
+
+            float halftone = 0.0;
+            if (_DioComicParams.z > 0.001)
+            {
+                float2 dotCell = frac(rot / (spacing * 1.1)) - 0.5;
+                float dotDist = length(dotCell);
+                float dotRad = lerp(0.15, 0.38, saturate(shadowMask));
+                float dotAA = max(fwidth(dotDist), 0.04);
+                halftone = (1.0 - smoothstep(dotRad - dotAA, dotRad + dotAA, dotDist)) * mask;
+            }
+
+            return (half)lerp(inkHatch, halftone, saturate(_DioComicParams.z)) * (half)_DioComicParams.x;
+        }
+
+        // Whisper-light screen-anchored sketchbook paper tooth (trig-free, never stripes or blotches).
+        half PaperTooth(float2 screenPos)
+        {
+            if (_DioStyleParams.x <= 0.0005) return 0.0;
+            float2 sp = screenPos * (1080.0 / max(1.0, _ScreenParams.y));
+            float n = ValueNoise2D(sp * 0.42) * 0.65 + ValueNoise2D(sp * 0.95 + float2(11.3, 5.7)) * 0.35;
+            return (half)((n - 0.5) * 2.0 * _DioStyleParams.x);
         }
 
         // The wind: a slow sway of the whole plant plus a quicker flutter, more towards the top.
@@ -202,27 +288,73 @@ Shader "Recreo/3D/Diorama"
                 // the back of a two-sided sheet (leaves, grass) is lit as its front turned round
                 if (!frontFace) normalWS = -normalWS;
                 half3 viewWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float camDist = length(input.positionWS - GetCameraPositionWS());
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half nDotL = dot(normalWS, sun.direction);
-                // A cast shadow darkens like the shaded side, never to black.
-                half shadow = lerp(1.0, sun.shadowAttenuation, _ShadowStrength);
-                half lit = Step(_LitThreshold, nDotL) * shadow;
-                half3 tone = lerp(_ShadeColor.rgb, _MidColor.rgb, Step(_ShadeThreshold, nDotL) * shadow);
-                tone = lerp(tone, half3(1, 1, 1), lit);
-                half3 colour = albedo * tone * (0.7 + 0.3 * sun.color);
-                colour += albedo * SampleSH(normalWS) * _AmbientStrength;
+                bool stylised = _DioStyleParams.w > 0.5;
 
-                // A soft rim of light along the edges.
-                half edge = 1.0 - saturate(dot(normalWS, viewWS));
-                colour += _RimColor.rgb * step(1.0 - _RimWidth, edge) * _RimStrength * lit;
+                // D111 Illustrated Comic / Sketchbook Ink:
+                // 1) Crisp graphic cast shadow with one unified edge (no double/overlapping cutout shadow).
+                half rawAtten = sun.shadowAttenuation;
+                half crispHalfWidth = lerp(0.28, 0.08, saturate((half)_DioComicParams.w));
+                half crispCast = stylised
+                    ? smoothstep(0.48 - crispHalfWidth, 0.48 + crispHalfWidth, rawAtten)
+                    : rawAtten;
+                half shadow = lerp(1.0, crispCast, _ShadowStrength);
 
-                // Lamps and lit windows glow (bloom picks up values above 1).
-                colour += albedo * _Emission;
+                // 2) Crisp cel lighting bands.
+                half celSoft = stylised ? 0.018 : _CelSoftness;
+                half midStep = smoothstep(_ShadeThreshold - celSoft, _ShadeThreshold + celSoft, nDotL) * shadow;
+                half lit = smoothstep(_LitThreshold - celSoft, _LitThreshold + celSoft, nDotL) * shadow;
 
-                // Haze with distance.
-                float distance = length(input.positionWS - GetCameraPositionWS());
-                half haze = saturate((distance - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
+                // 3) Warm sunlit highlight vs cool indigo-violet cel shadows (single shadow mask, no double step).
+                half3 litTone = lerp(half3(1, 1, 1), _DioWarmSun.rgb, _DioWarmSun.a);
+                half3 coolShade = lerp(_ShadeColor.rgb, _ShadeColor.rgb * _DioCoolShadow.rgb, _DioCoolShadow.a);
+                half castMask = stylised ? saturate((1.0 - crispCast) * _ShadowStrength) : 0.0;
+                half3 tone = lerp(coolShade, _MidColor.rgb, midStep);
+                tone = lerp(tone, litTone, lit);
+
+                // Subtle drifting outdoor cloud wash (gentle brightness only; never clutters sunlit road with ink).
+                half cloud = CloudShadow(input.positionWS);
+
+                // Grounded underside shading, sky bounce, and subtle vertical height gradient (bases grounded, roofs lifted).
+                half upFactor = saturate(normalWS.y * 0.5 + 0.5);
+                half ao = lerp(1.0 - _DioCloudParams.w, 1.0 + _DioCloudParams.w * 0.14, upFactor);
+                half heightGrad = stylised ? lerp(0.91, 1.06, saturate((input.positionWS.y - _DioGroundY) / 7.5)) : 1.0;
+
+                half3 colour = albedo * tone * (0.7 + 0.3 * sun.color) * ao * heightGrad * cloud;
+                colour += albedo * SampleSH(normalWS) * (_AmbientStrength * (stylised ? 0.85 : 1.0));
+
+                // 4) Single-direction ink hatching inside cast shadows & deep core shadows only (keeps mid-tone walls clean).
+                half haze = saturate((camDist - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
                 haze = max(haze, BorderFog(input.positionWS));
+                if (stylised)
+                {
+                    half coreShade = 1.0 - smoothstep(_ShadeThreshold - celSoft, _ShadeThreshold + celSoft, nDotL);
+                    half shadowMask = max(castMask, coreShade * 0.72);
+                    half inkPattern = ComicShadowPattern(input.positionCS.xy, shadowMask) * (1.0 - haze * 0.85);
+                    half3 hatchInk = lerp(half3(0.08, 0.07, 0.14), albedo * 0.18, 0.35);
+                    colour = lerp(colour, hatchInk, saturate(inkPattern));
+                }
+
+                // Whisper-light sketchbook paper tooth (completely clean, no blotches or stripes).
+                half tooth = stylised ? PaperTooth(input.positionCS.xy) : 0.0;
+                colour *= (1.0 + tooth);
+
+                // 5) Crisp comic silhouette rim highlight on sunlit edges.
+                half edge = 1.0 - saturate(dot(normalWS, viewWS));
+                half rimMask = stylised
+                    ? smoothstep(1.0 - _RimWidth - 0.025, 1.0 - _RimWidth + 0.015, edge) * step(0.15, nDotL)
+                    : step(1.0 - _RimWidth, edge);
+                half rimBoost = stylised ? 1.55 : 1.0;
+                colour += _RimColor.rgb * rimMask * _RimStrength * rimBoost * lit;
+
+                // Lamps and lit windows glow; warmed gently in comic mode so shopfronts don't glare pure white.
+                half3 glowTint = stylised ? half3(1.0, 0.94, 0.82) : half3(1.0, 1.0, 1.0);
+                half glowScale = stylised ? 0.82 : 1.0;
+                colour += albedo * glowTint * (_Emission * glowScale);
+
+                // Atmospheric haze with distance.
                 colour = lerp(colour, _HazeColor.rgb, haze);
                 half alpha = _Clear > 0.5 ? input.color.a * _BaseColor.a : 1.0;
                 return half4(colour, alpha);
@@ -246,12 +378,14 @@ Shader "Recreo/3D/Diorama"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
+                half4 color       : COLOR;
             };
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
+                half3 inkColor    : TEXCOORD1;
             };
 
             Varyings vert(Attributes input)
@@ -264,12 +398,21 @@ Shader "Recreo/3D/Diorama"
                 float len = length(normalCS);
                 float2 direction = len > 1e-5 ? normalCS / len : float2(0, 0);
                 float width = (_Unlit > 0.5 || _Emission > 0.0) ? 0.0 : _OutlineWidth;
+                if (width > 0.0 && _DioStyleParams.w > 0.5)
+                {
+                    // Bold graphic comic ink contour weight (matches cardboard UI's hand-inked borders).
+                    width *= max(1.0, _DioStyleParams.z);
+                }
                 positionCS.xy += direction * (width * 2.0 / _ScreenParams.xy) * positionCS.w;
                 // No ink at all at width 0 (glow, sky, grass): the vertex goes outside the view, so the hull isn't drawn
                 // (on two-sided grass blades it would otherwise sit exactly on the blade and flicker).
                 if (width <= 0.0) positionCS = float4(2.0, 2.0, 0.5, 1.0);
                 o.positionCS = positionCS;
                 o.positionWS = positionWS;
+                // D111 Illustrated Comic Ink: rich dark espresso-sepia outline tinted subtly to each object's colour.
+                half3 surfAlbedo = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
+                half3 comicInk = lerp(half3(0.08, 0.06, 0.08), surfAlbedo * 0.20, _DioStyleParams.y);
+                o.inkColor = _DioStyleParams.w > 0.5 ? comicInk : _OutlineColor.rgb;
                 return o;
             }
 
@@ -279,7 +422,7 @@ Shader "Recreo/3D/Diorama"
                 float distance = length(input.positionWS - GetCameraPositionWS());
                 half haze = saturate((distance - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
                 haze = max(haze, BorderFog(input.positionWS));
-                return half4(lerp(_OutlineColor.rgb, _HazeColor.rgb, haze), 1.0);
+                return half4(lerp(input.inkColor, _HazeColor.rgb, haze), 1.0);
             }
             ENDHLSL
         }

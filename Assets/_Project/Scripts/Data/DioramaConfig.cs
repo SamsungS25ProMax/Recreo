@@ -245,6 +245,38 @@ namespace Recreo.Data
         [SerializeField] Color softTint = new(0.93f, 0.96f, 1f, 1f);
         [SerializeField, Range(0f, 1f)] float softTintAmount = 0.04f;
 
+        [Header("Stylised environment — Illustrated Comic Ink (D111)")]
+        [Tooltip("Master switch for the Illustrated Comic / Sketchbook Ink 3D environment pass (crisp graphic cast shadows, ink cross-hatching / comic halftone dots inside shadows, bold ink outlines, warm sun vs cool violet shadow split, and subtle sketchbook paper tooth). Toggle off to compare with the original D66 look.")]
+        [SerializeField] bool stylisedEnvironment = true;
+        [Tooltip("Warm sunlit highlight tint on lit comic surfaces.")]
+        [SerializeField] Color warmSunTint = new(1.0f, 0.96f, 0.86f, 1f);
+        [SerializeField, Range(0f, 0.85f)] float warmSunStrength = 0.38f;
+        [Tooltip("Cool indigo-violet shadow tint applied to both cast shadows and shaded faces (replaces realistic dark grey shadows).")]
+        [SerializeField] Color coolShadowTint = new(0.45f, 0.54f, 0.88f, 1f);
+        [SerializeField, Range(0f, 0.85f)] float coolShadowStrength = 0.62f;
+        [Tooltip("Strength of the sketchbook ink cross-hatching / halftone pattern inside cast shadows and shaded faces (0 = off; sunlit surfaces stay clean).")]
+        [SerializeField, Range(0f, 0.85f)] float hatchStrength = 0.42f;
+        [Tooltip("Pixel spacing between ink hatch lines or halftone dots at 1080p (smaller = denser hatching).")]
+        [SerializeField, Range(5f, 18f)] float hatchSpacing = 9.0f;
+        [Tooltip("0 = Sketchbook Ink Cross-Hatching, 1 = Comic Ben-Day Halftone Dots, values in between blend both (Spider-Verse hybrid).")]
+        [SerializeField, Range(0f, 1f)] float halftoneMix = 0.0f;
+        [Tooltip("How crisp and graphic cast shadow edges become (0 = realistic soft Unity shadow, 1 = sharp cutout comic shadow).")]
+        [SerializeField, Range(0f, 1f)] float shadowCrispness = 0.92f;
+        [Tooltip("Multiplier on diorama ink outline width for bolder comic contours (1 = original thin lines, 1.65 = bold comic ink).")]
+        [SerializeField, Range(1f, 2.5f)] float outlineBoost = 1.65f;
+        [Tooltip("How far ink outlines tint toward each object's own colour (0 = deep espresso-ink black, 1 = full coloured ink).")]
+        [SerializeField, Range(0f, 1f)] float coloredInk = 0.45f;
+        [Tooltip("Soft drifting outdoor cloud brightness wash (automatically 0 indoors in Kitchen and Practice).")]
+        [SerializeField, Range(0f, 0.5f)] float cloudShadowStrength = 0.12f;
+        [Tooltip("World scale of the drifting cloud patches (smaller = wider clouds).")]
+        [SerializeField, Range(0.02f, 0.2f)] float cloudShadowScale = 0.055f;
+        [Tooltip("Drift speed of the cloud patches (0 = still; paused when Reduce animations is on).")]
+        [SerializeField, Range(0f, 1.5f)] float cloudShadowSpeed = 0.14f;
+        [Tooltip("Grounded shading on downward-facing undersides (eaves, benches, tree canopies) and gentle upward lift.")]
+        [SerializeField, Range(0f, 0.5f)] float groundBounceAO = 0.24f;
+        [Tooltip("Whisper-light screen-anchored sketchbook paper tooth tying the 3D world to the cardboard UI (0 = off).")]
+        [SerializeField, Range(0f, 0.1f)] float paperGrain = 0.022f;
+
         [Header("Each diorama's look (fog, sun, glow, colour, ink)")]
         [Tooltip("One entry per diorama: its fog (the render distance), sun, shadows, bloom, exposure, saturation and ink width.")]
         [FormerlySerializedAs("fog")]
@@ -292,6 +324,36 @@ namespace Recreo.Data
         public float Brightness => brightness;
         public Color SoftTint => softTint;
         public float SoftTintAmount => softTintAmount;
+        public bool StylisedEnvironment => stylisedEnvironment;
+        public Color WarmSunTint => warmSunTint;
+        public float WarmSunStrength => stylisedEnvironment ? Mathf.Clamp(warmSunStrength, 0f, 0.85f) : 0f;
+        public Color CoolShadowTint => coolShadowTint;
+        public float CoolShadowStrength => stylisedEnvironment ? Mathf.Clamp(coolShadowStrength, 0f, 0.85f) : 0f;
+        public float HatchStrength => stylisedEnvironment ? Mathf.Clamp(hatchStrength, 0f, 0.85f) : 0f;
+        public float HatchSpacing => Mathf.Clamp(hatchSpacing, 5f, 18f);
+        public float HalftoneMix => Mathf.Clamp01(halftoneMix);
+        public float ShadowCrispness => stylisedEnvironment ? Mathf.Clamp01(shadowCrispness) : 0f;
+        public float OutlineBoost => stylisedEnvironment ? Mathf.Clamp(outlineBoost, 1f, 2.5f) : 1f;
+        public float CloudShadowScale => Mathf.Clamp(cloudShadowScale, 0.02f, 0.2f);
+        public float CloudShadowSpeed => stylisedEnvironment ? Mathf.Clamp(cloudShadowSpeed, 0f, 1.5f) : 0f;
+        public float GroundBounceAO => stylisedEnvironment ? Mathf.Clamp(groundBounceAO, 0f, 0.5f) : 0f;
+        public float PaperGrain => stylisedEnvironment ? Mathf.Clamp(paperGrain, 0f, 0.1f) : 0f;
+        public float ColoredInk => stylisedEnvironment ? Mathf.Clamp01(coloredInk) : 0f;
+
+        /// True for indoor scenes (Kitchen, Practice) where outdoor drifting cloud shadows should not appear.
+        public static bool IsIndoorDiorama(string diorama) =>
+            string.Equals(diorama, "Kitchen", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(diorama, "Practice", StringComparison.OrdinalIgnoreCase);
+
+        /// Cloud shadow strength for a specific diorama (0 when stylised mode is off or the diorama is indoors).
+        public float CloudShadowFor(string diorama) =>
+            !stylisedEnvironment || IsIndoorDiorama(diorama) ? 0f : Mathf.Clamp(cloudShadowStrength, 0f, 0.5f);
+
+        /// Changes whenever any stylised environment slider changes (so Edit Mode and Play Mode update live).
+        public int StylisedKey => HashCode.Combine(
+            HashCode.Combine(stylisedEnvironment, warmSunTint, warmSunStrength, coolShadowTint, coolShadowStrength),
+            HashCode.Combine(hatchStrength, hatchSpacing, halftoneMix, shadowCrispness, outlineBoost),
+            HashCode.Combine(cloudShadowStrength, cloudShadowScale, cloudShadowSpeed, groundBounceAO, paperGrain, coloredInk));
 
         /// The preset for a platform. Web and Android get the PC one while Web And Android Use PC Look is on (the
         /// default since 14 Nov 2026), and the light one when it is off; in the Editor, the light one only when

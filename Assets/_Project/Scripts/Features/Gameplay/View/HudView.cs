@@ -73,8 +73,10 @@ namespace Recreo.Gameplay
         [SerializeField] ParticleSystem freezeSparkle;
 
         [Header("Skill check (D56)")]
-        [Tooltip("The multiplier and the sorts it has left, e.g. \"×1.8 · 5 left\". Optional.")]
+        [Tooltip("The multiplier and the sorts it has left, e.g. \"×1.8 (5)\". Optional.")]
         [SerializeField] TMP_Text multiplierLabel;
+        [Tooltip("Cardboard badge behind MultiplierLabel; hidden with it.")]
+        [SerializeField] GameObject multiplierChip;
 
         [Header("Animation (D37)")]
         [SerializeField, Min(0f)] float scoreCountSeconds = 0.3f;
@@ -129,6 +131,7 @@ namespace Recreo.Gameplay
             if (freezeGlow != null) freezeGlow.gameObject.SetActive(false);
             if (freezeShine != null) freezeShine.enabled = false;
             if (multiplierLabel != null) multiplierLabel.gameObject.SetActive(false);
+            if (multiplierChip != null) multiplierChip.SetActive(false);
             levelColor = levelLabel.color;
             levelHome = levelLabel.rectTransform.anchoredPosition;
         }
@@ -210,8 +213,10 @@ namespace Recreo.Gameplay
         {
             if (multiplierLabel == null) return;
 
+            var on = !string.IsNullOrEmpty(text);
             multiplierLabel.text = text ?? string.Empty;
-            multiplierLabel.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            multiplierLabel.gameObject.SetActive(on);
+            if (multiplierChip != null) multiplierChip.SetActive(on);
         }
 
         /// The pause button is switched off while the skill check has paused the game (D56).

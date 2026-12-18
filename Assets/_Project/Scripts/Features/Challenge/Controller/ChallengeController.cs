@@ -179,7 +179,7 @@ namespace Recreo.Challenge
                 // Golden points are gold and bigger; combo points are bigger (D40).
                 var kind = result.Golden ? BinFeedback.Golden
                     : result.Combo || sort.MysteryBonus || sort.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct;
-                presenter.Accept(item, bin, Points(sort), kind);
+                presenter.Accept(item, bin, GuideMessage.WithReason(Points(sort), item.Data, text, item.Data.IsTricky), kind);
                 timer.AddSeconds(result.SecondsAdded);
                 freeze.Record(sort.Attempt == 1);
                 skill.ShowMultiplier(model.Multiplier);
@@ -326,7 +326,8 @@ namespace Recreo.Challenge
 
             var isNewBest = best.Submit(model.Score);
             EventBus<ChallengeFinished>.Publish(new ChallengeFinished(model.Score, isNewBest));
-            var entry = LeaderboardSubmission.Enter(profile, leaderboard, model.Score, DateTime.Now);
+            var canPrompt = profile.JourneyFinished && new LeaderboardModel(leaderboard.Load()).CanEnter(model.Score);
+            var initialLine = !profile.JourneyFinished ? text.Get(TextKeys.LeaderboardNeedJourney) : string.Empty;
 
             var facts = config.FactKeys;
             results.Show(new ResultsDisplay
@@ -344,12 +345,12 @@ namespace Recreo.Challenge
                 NextIcon = ResultsNextIcon.Again,
                 ShowMenuButton = true,
                 Golden = text.Format(TextKeys.ChallengeGolden, model.GoldenSortedFirstTry, model.GoldenAppeared),
-                Leaderboard = LeaderboardLine(entry)
+                Leaderboard = initialLine
             });
 
-            // Journey finished but no nickname yet (D50): ask now, and enter this run's score if one is saved. A score of
-            // 0 never goes on the board, so it doesn't ask then.
-            if (entry.Outcome != LeaderboardOutcome.NeedNickname || model.Score <= 0) return;
+            // Ask for a nickname at the end of every qualifying Challenge run (pre-filled with the last saved name),
+            // so returning players confirm in one tap and another player on the same device can enter their own name.
+            if (!canPrompt) return;
             var score = model.Score;
             nickname.Open(TextKeys.NicknameJoinTitle, saved =>
             {

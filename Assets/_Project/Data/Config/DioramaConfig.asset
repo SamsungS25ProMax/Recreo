@@ -35,6 +35,9 @@ MonoBehaviour:
   driftSpeed: 0.02
   cameraSwayDegrees: 0.25
   fanSpeed: 0.5
+  handheldCamera: 1
+  handheldAmplitude: 0.3
+  handheldFrequency: 0.5
   menuCameraMoves: 1
   moveSeconds: 0.7
   uiFadeOutSeconds: 0.1
@@ -57,6 +60,22 @@ MonoBehaviour:
   brightness: 0.97
   softTint: {r: 0.93, g: 0.96, b: 1, a: 1}
   softTintAmount: 0.04
+  stylisedEnvironment: 1
+  warmSunTint: {r: 1, g: 0.96, b: 0.86, a: 1}
+  warmSunStrength: 0.38
+  coolShadowTint: {r: 0.45, g: 0.54, b: 0.88, a: 1}
+  coolShadowStrength: 0.62
+  hatchStrength: 0.42
+  hatchSpacing: 9
+  halftoneMix: 0
+  shadowCrispness: 0.92
+  outlineBoost: 1.65
+  coloredInk: 0.45
+  cloudShadowStrength: 0.12
+  cloudShadowScale: 0.055
+  cloudShadowSpeed: 0.14
+  groundBounceAO: 0.24
+  paperGrain: 0.022
   looks:
   - diorama: Menu
     fog: 1

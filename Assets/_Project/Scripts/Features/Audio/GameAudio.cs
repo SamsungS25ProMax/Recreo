@@ -6,6 +6,7 @@ using Recreo.Data;
 using Recreo.Gameplay;
 using Recreo.RecyclingGuide;
 using Recreo.Town;
+using Recreo.Tutorial;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,11 +16,24 @@ namespace Recreo.Audio
     /// no gameplay code references audio.
     public class GameAudio : MonoBehaviour
     {
+        // Ascending Do-Re-Mi-Fa-Sol pitch steps for consecutive Skill Check hits (Valorant-style escalation).
+        static readonly float[] SkillHitPitches = { 1.00f, 1.122f, 1.260f, 1.335f, 1.498f };
+
         [SerializeField] AudioService audioService;
         [SerializeField] AudioConfig config;
 
+        bool inLoadingScreen;
+        bool skyIslandShown;
+        int activeLevelNumber;
+
         void OnEnable()
         {
+            EventBus<GameplayPaused>.Subscribe(OnGameplayPaused);
+            EventBus<LevelStarted>.Subscribe(OnLevelStarted);
+            EventBus<LoadingScreenShown>.Subscribe(OnLoadingScreenShown);
+            EventBus<LoadingScreenRevealed>.Subscribe(OnLoadingScreenRevealed);
+            EventBus<SkyIslandShownChanged>.Subscribe(OnSkyIslandShownChanged);
+            EventBus<TutorialLessonStarted>.Subscribe(OnTutorialLessonStarted);
             EventBus<UiClicked>.Subscribe(OnUiClicked);
             EventBus<UiHovered>.Subscribe(OnUiHovered);
             EventBus<TownWalkStarted>.Subscribe(OnTownWalkStarted);
@@ -58,6 +72,12 @@ namespace Recreo.Audio
 
         void OnDisable()
         {
+            EventBus<GameplayPaused>.Unsubscribe(OnGameplayPaused);
+            EventBus<LevelStarted>.Unsubscribe(OnLevelStarted);
+            EventBus<LoadingScreenShown>.Unsubscribe(OnLoadingScreenShown);
+            EventBus<LoadingScreenRevealed>.Unsubscribe(OnLoadingScreenRevealed);
+            EventBus<SkyIslandShownChanged>.Unsubscribe(OnSkyIslandShownChanged);
+            EventBus<TutorialLessonStarted>.Unsubscribe(OnTutorialLessonStarted);
             EventBus<UiClicked>.Unsubscribe(OnUiClicked);
             EventBus<UiHovered>.Unsubscribe(OnUiHovered);
             EventBus<TownWalkStarted>.Unsubscribe(OnTownWalkStarted);
@@ -113,8 +133,12 @@ namespace Recreo.Audio
         void OnGoldenItemAppeared(GoldenItemAppeared evt) => audioService.PlaySfx(config.GoldenAppear);
         void OnSkillTokenAppeared(SkillTokenAppeared evt) => audioService.PlaySfx(config.SkillToken);
         void OnSkillCheckRoundWarned(SkillCheckRoundWarned evt) => audioService.PlaySfx(config.SkillWarning);
-        void OnSkillCheckRoundEnded(SkillCheckRoundEnded evt) =>
-            audioService.PlaySfx(evt.Hit ? config.SkillHit : config.SkillMiss);
+        void OnSkillCheckRoundEnded(SkillCheckRoundEnded evt)
+        {
+            if (!evt.Hit) { audioService.PlaySfx(config.SkillMiss); return; }
+            var idx = Mathf.Clamp(evt.HitCount - 1, 0, SkillHitPitches.Length - 1);
+            audioService.PlaySfxPitched(config.SkillHit, SkillHitPitches[idx]);
+        }
 
         // No hits: the last miss already sounded, so nothing more.
         void OnSkillCheckFinished(SkillCheckFinished evt)
@@ -130,7 +154,52 @@ namespace Recreo.Audio
         void OnBinEmptied(BinEmptied evt) => audioService.PlaySfx(config.BinEmptied);
         void OnBinContaminated(BinContaminated evt) => audioService.PlaySfx(config.BinContaminated); // D89
         void OnBinCleaned(BinCleaned evt) => audioService.PlaySfx(config.BinCleaned);
-        void OnCountdownTicked(CountdownTicked evt) => audioService.PlaySfx(evt.IsGo ? config.CountdownGo : config.Countdown);
+        void OnGameplayPaused(GameplayPaused evt) => audioService.SetMusicMuffled(evt.Paused);
+        void OnLevelStarted(LevelStarted evt) => activeLevelNumber = evt.LevelNumber;
+
+        void OnLoadingScreenShown(LoadingScreenShown evt)
+        {
+            inLoadingScreen = true;
+            audioService.PlayMusic(null);
+        }
+
+        void OnLoadingScreenRevealed(LoadingScreenRevealed evt)
+        {
+            inLoadingScreen = false;
+            audioService.SetMusicMuffled(false);
+            var scene = SceneManager.GetActiveScene().name;
+            if (scene != SceneNames.Gameplay && scene != SceneNames.Challenge && !skyIslandShown)
+                audioService.PlayMusic(config.MenuMusic);
+        }
+
+        void OnSkyIslandShownChanged(SkyIslandShownChanged evt)
+        {
+            skyIslandShown = evt.Shown;
+            if (evt.Shown)
+                audioService.PlayMusic(null);
+            else if (!inLoadingScreen)
+                audioService.PlayMusic(config.MenuMusic);
+        }
+
+        void OnTutorialLessonStarted(TutorialLessonStarted evt)
+        {
+            if (!inLoadingScreen && SceneManager.GetActiveScene().name == SceneNames.Gameplay)
+                audioService.PlayMusic(config.GameplayMusic);
+        }
+
+        void OnCountdownTicked(CountdownTicked evt)
+        {
+            audioService.PlaySfx(evt.IsGo ? config.CountdownGo : config.Countdown);
+            if (!evt.IsGo)
+            {
+                // Keep countdown quiet (including after Pause → Restart) so music drops right on GO!
+                audioService.PlayMusic(null);
+                return;
+            }
+            var scene = SceneManager.GetActiveScene().name;
+            if (scene == SceneNames.Gameplay) audioService.PlayMusic(config.MusicForLevel(activeLevelNumber));
+            else if (scene == SceneNames.Challenge) audioService.PlayMusic(config.ChallengeMusic);
+        }
         void OnClockLow(ClockLow evt) => audioService.PlaySfx(config.ClockLow);
         void OnTimeUp(TimeUp evt) => audioService.PlaySfx(config.TimeUp);
         void OnLevelCompleted(LevelCompleted evt) => audioService.PlaySfx(config.LevelComplete);
@@ -141,9 +210,19 @@ namespace Recreo.Audio
         void OnPersonalBestShown(PersonalBestShown evt) => audioService.PlaySfx(config.PersonalBest);
         void OnRankUpShown(RankUpShown evt) => audioService.PlaySfx(config.RankUp);
 
-        void OnSceneLoaded(Scene scene, LoadSceneMode mode) =>
-            audioService.PlayMusic(scene.name == SceneNames.Gameplay ? config.GameplayMusic
-                : scene.name == SceneNames.Challenge ? config.ChallengeMusic
-                : config.MenuMusic);
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            audioService.SetMusicMuffled(false);
+            activeLevelNumber = 0;
+            if (scene.name == SceneNames.Gameplay || scene.name == SceneNames.Challenge)
+            {
+                skyIslandShown = false;
+                // Wait until the 3-2-1 countdown finishes (GO!) or tutorial begins.
+                audioService.PlayMusic(null);
+                return;
+            }
+            if (!inLoadingScreen && !skyIslandShown)
+                audioService.PlayMusic(config.MenuMusic);
+        }
     }
 }

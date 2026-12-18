@@ -130,6 +130,7 @@ namespace Recreo.Gameplay
             playing = false;
             levelDone = false;
             var data = levels[index];
+            EventBus<LevelStarted>.Publish(new LevelStarted(data.LevelNumber));
 
             results.Hide();
             foreach (var bin in bins) bin.SetVisible(data.Categories.Contains(bin.Category));
@@ -237,26 +238,17 @@ namespace Recreo.Gameplay
 
         void OnNextClicked()
         {
-            // From the town: back to the town, where this level's spot may now be clean. The last level still asks for a
-            // nickname first after a real finish (D41).
+            // From the town: back to the town, where this level's spot may now be clean. Nickname is asked only at the
+            // end of a Challenge run so different players on one device can each enter their own name.
             if (FromTown)
             {
-                var number = levels[levelIndex].LevelNumber;
-                void Back()
-                {
-                    route.ReturnToTown(number);
-                    scenes.Load(SceneNames.MainMenu, LoadingCards.Town(text)); // D95
-                }
-                if (IsFinalLevel && !lastEndedEarly) nickname.Open(TextKeys.NicknameTitle, _ => Back());
-                else Back();
+                route.ReturnToTown(levels[levelIndex].LevelNumber);
+                scenes.Load(SceneNames.MainMenu, LoadingCards.Town(text)); // D95
                 return;
             }
 
-            // After every finished Journey: choose or confirm a nickname, then the menu (D41). An ended Level 3 isn't a
-            // finished Journey (D49), so it goes straight to the menu.
             if (!IsFinalLevel) StartLevel(levelIndex + 1);
-            else if (lastEndedEarly) scenes.Load(SceneNames.MainMenu);
-            else nickname.Open(TextKeys.NicknameTitle, _ => scenes.Load(SceneNames.MainMenu));
+            else scenes.Load(SceneNames.MainMenu);
         }
 
         // Play the same level again (D34). Not a new play: "in one play" achievement counts carry on.

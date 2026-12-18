@@ -72,6 +72,11 @@ namespace Recreo.Gameplay
         [SerializeField] TMP_Text totalLabel;
         [SerializeField] TMP_Text bestLabel;
         [SerializeField] TMP_Text missedLabel;
+        [Header("Two-column tally slip (optional)")]
+        [SerializeField] TMP_Text itemsValueLabel;
+        [SerializeField] TMP_Text timeBonusValueLabel;
+        [SerializeField] TMP_Text totalValueLabel;
+        [SerializeField] TMP_Text metaLabel;
         [Tooltip("Challenge only: the golden-items line, in the space the stars use in a level (D40).")]
         [SerializeField] TMP_Text goldenLabel;
         [Tooltip("Challenge only: the leaderboard line, under the golden line (D41).")]
@@ -89,6 +94,8 @@ namespace Recreo.Gameplay
         [SerializeField] TMP_Text moreMistakesLabel;
         [SerializeField] GameObject starsGroup;
         [SerializeField] Image[] stars;
+        [SerializeField] Sprite starOnSprite;
+        [SerializeField] Sprite starOffSprite;
         [SerializeField] Color starOnColor = new(1f, 0.76f, 0.15f);
         [SerializeField] Color starOffColor = new(0.8f, 0.8f, 0.8f);
         [SerializeField] TMP_Text factLabel;
@@ -158,20 +165,63 @@ namespace Recreo.Gameplay
             _ => nextIcon
         };
 
+        static void SetRow(TMP_Text left, TMP_Text right, string full)
+        {
+            if (right == null)
+            {
+                if (left != null) left.text = full ?? string.Empty;
+                return;
+            }
+            SplitPair(full, out var label, out var value);
+            if (left != null) left.text = label;
+            right.text = EvenDigits.InText(value);
+        }
+
+        static void SplitPair(string full, out string label, out string value)
+        {
+            if (string.IsNullOrEmpty(full)) { label = string.Empty; value = string.Empty; return; }
+            var colon = full.IndexOf(':');
+            if (colon < 0) { label = full; value = string.Empty; return; }
+            label = full.Substring(0, colon).Trim();
+            value = full.Substring(colon + 1).Trim();
+        }
+
         public void Show(ResultsDisplay display)
         {
             shown = display;
             titleLabel.text = display.Title;
-            itemsScoreLabel.text = display.ItemsScore;
-            timeBonusLabel.text = display.TimeBonus;
-            bestLabel.text = display.Best;
-            bestLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Best));
-            missedLabel.text = display.Missed;
+            SetRow(itemsScoreLabel, itemsValueLabel, display.ItemsScore);
+            SetRow(timeBonusLabel, timeBonusValueLabel, display.TimeBonus);
+            if (metaLabel != null)
+            {
+                var hasBest = !string.IsNullOrEmpty(display.Best);
+                var hasMissed = !string.IsNullOrEmpty(display.Missed);
+                metaLabel.text = hasBest && hasMissed ? $"{display.Best}   |   {display.Missed}"
+                    : hasBest ? display.Best : display.Missed ?? string.Empty;
+                metaLabel.gameObject.SetActive(hasBest || hasMissed);
+                if (bestLabel != null) bestLabel.gameObject.SetActive(false);
+                if (missedLabel != null) missedLabel.gameObject.SetActive(false);
+            }
+            else
+            {
+                bestLabel.text = display.Best;
+                bestLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Best));
+                missedLabel.text = display.Missed;
+            }
             goldenLabel.text = display.Golden;
             goldenLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Golden));
             SetLeaderboardLine(display.Leaderboard);
             starsGroup.SetActive(!display.HideStars);
-            for (var i = 0; i < stars.Length; i++) stars[i].color = i < display.Stars ? starOnColor : starOffColor;
+            for (var i = 0; i < stars.Length; i++)
+            {
+                var on = i < display.Stars;
+                if (starOnSprite != null && starOffSprite != null)
+                {
+                    stars[i].sprite = on ? starOnSprite : starOffSprite;
+                    stars[i].color = Color.white;
+                }
+                else stars[i].color = on ? starOnColor : starOffColor;
+            }
             factLabel.text = display.Fact;
 
             nextButtonLabel.text = display.NextLabel;
@@ -253,8 +303,20 @@ namespace Recreo.Gameplay
         {
             revealing = true;
             var counts = !string.IsNullOrEmpty(shown.TotalFormat);
-            var totalFormat = EvenDigits.InFormat(shown.TotalFormat);   // D96: even-width digits while it counts up
-            totalLabel.text = counts ? string.Format(totalFormat, 0) : EvenDigits.InText(shown.Total);
+            var totalTarget = totalValueLabel != null ? totalValueLabel : totalLabel;
+            string totalFormat;
+            if (totalValueLabel != null)
+            {
+                SplitPair(shown.Total, out var label, out var value);
+                totalLabel.text = label;
+                totalFormat = EvenDigits.InFormat("{0}");
+                totalValueLabel.text = counts ? string.Format(totalFormat, 0) : EvenDigits.InText(value);
+            }
+            else
+            {
+                totalFormat = EvenDigits.InFormat(shown.TotalFormat);   // D96: even-width digits while it counts up
+                totalLabel.text = counts ? string.Format(totalFormat, 0) : EvenDigits.InText(shown.Total);
+            }
             foreach (var star in stars) star.transform.localScale = Vector3.zero;
             newBestBadge.localScale = Vector3.zero;
             rankUpBadge.localScale = Vector3.zero;
@@ -262,7 +324,7 @@ namespace Recreo.Gameplay
             SetButtonsVisible(false);
 
             yield return new WaitForSecondsRealtime(startDelaySeconds);
-            if (counts) yield return UiTween.CountUp(totalLabel, totalFormat, 0, shown.TotalValue, countSeconds, true);
+            if (counts) yield return UiTween.CountUp(totalTarget, totalFormat, 0, shown.TotalValue, countSeconds, true);
 
             if (!shown.HideStars)
             {
@@ -355,7 +417,8 @@ namespace Recreo.Gameplay
 
         void ShowEndState()
         {
-            totalLabel.text = EvenDigits.InText(shown.Total);   // the same even digits as the count-up (D96)
+            if (totalValueLabel != null) SetRow(totalLabel, totalValueLabel, shown.Total);
+            else totalLabel.text = EvenDigits.InText(shown.Total);   // the same even digits as the count-up (D96)
             foreach (var star in stars) star.transform.localScale = Vector3.one;
             newBestBadge.localScale = Vector3.one;
             rankUpBadge.localScale = Vector3.one;

@@ -32,6 +32,8 @@ namespace Recreo.Challenge
         [SerializeField] AudioSettingsView pauseAudioSettings;
         [Tooltip("Asks for a nickname on the end card when Journey is finished but none is saved yet (D50).")]
         [SerializeField] NicknamePanelView nicknamePanel;
+        [Tooltip("Pre-run Challenge rules pop-up shown once before the first 3-2-1 countdown. Optional.")]
+        [SerializeField] ChallengeRulesView rulesCard;
         [Header("Skill check (D56)")]
         [Tooltip("The token on the field (under the item layer, switched off).")]
         [SerializeField] SkillTokenView skillToken;
@@ -86,8 +88,12 @@ namespace Recreo.Challenge
             disposables.Add(pauseController);
             disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
 
-            // D95: the run's 3-2-1 starts after the loading card's tap, as the screen clears (at once without a card)
-            scenes.WhenRevealed(challenge.Begin);
+            // D95: the run's rules card (then 3-2-1) opens after the loading card's tap, as the screen clears
+            scenes.WhenRevealed(() =>
+            {
+                if (rulesCard != null) rulesCard.Show(text, challenge.Begin);
+                else challenge.Begin();
+            });
         }
 
         // The only per-frame work in the scene: the run's clock and the items on screen.

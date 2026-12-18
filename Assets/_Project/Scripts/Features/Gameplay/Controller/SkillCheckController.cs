@@ -176,7 +176,7 @@ namespace Recreo.Gameplay
         {
             panel.SetPip(round, hit);
             if (hit) { hits++; ShowEarned(); }
-            EventBus<SkillCheckRoundEnded>.Publish(new SkillCheckRoundEnded(hit));
+            EventBus<SkillCheckRoundEnded>.Publish(new SkillCheckRoundEnded(hit, hit ? hits : 0));
         }
 
         void OnCompleted(int hits)

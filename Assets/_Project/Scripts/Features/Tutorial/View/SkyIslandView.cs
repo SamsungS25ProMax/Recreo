@@ -5,6 +5,13 @@ using UnityEngine;
 
 namespace Recreo.Tutorial
 {
+    /// Published when the tutorial's 3D sky island opens or closes (lets GameAudio mute menu music for the wind ambience).
+    public readonly struct SkyIslandShownChanged
+    {
+        public readonly bool Shown;
+        public SkyIslandShownChanged(bool shown) => Shown = shown;
+    }
+
     /// The tutorial's sky island in the MainMenu scene (D86, 3 Dec 2026): two floating islands joined by a stone bridge
     /// at golden hour, with a small stone tower whose door leads into the practice room. Saved under
     /// `Dioramas/SkyIsland` (the Blender model Diorama_SkyIsland.fbx on the Diorama3D layer, far from the town so the
@@ -86,6 +93,7 @@ namespace Recreo.Tutorial
         {
             Capture();
             Shown = true;
+            EventBus<SkyIslandShownChanged>.Publish(new SkyIslandShownChanged(true));
             if (townSun != null) townSun.enabled = false;
             if (sun != null) sun.enabled = true;
             CloseDoor();
@@ -105,6 +113,7 @@ namespace Recreo.Tutorial
         public void Exit(float fadeSeconds)
         {
             Shown = false;
+            EventBus<SkyIslandShownChanged>.Publish(new SkyIslandShownChanged(false));
             if (sun != null) sun.enabled = false;
             if (townSun != null) townSun.enabled = true;
             windTarget = 0f;

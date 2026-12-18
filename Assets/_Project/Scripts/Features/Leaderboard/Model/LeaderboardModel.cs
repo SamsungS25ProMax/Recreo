@@ -69,6 +69,11 @@ namespace Recreo.Leaderboard
             return index < 0 ? 0 : index + 1;
         }
 
+        /// Whether a score could place on this board (for some player): positive, and either the board has room or it
+        /// beats the lowest entry. Used to decide whether to ask for a nickname at the end of a Challenge run.
+        public bool CanEnter(int score) =>
+            score > 0 && (entries.Count < Capacity || score > entries[entries.Count - 1].score);
+
         /// The nickname's rank (1 = top), or 0 when it isn't on the board.
         public int RankOf(string nickname)
         {

@@ -371,7 +371,7 @@ MonoBehaviour:
     value: "3\u201312 huruf, nombor atau ruang. Gunakan nama samaran, bukan nama
       sebenar."
   - key: nickname.placeholder
-    value: Nama samaran anda
+    value: Masukkan nama samaran
   - key: nickname.save
     value: Simpan
   - key: nickname.skip
@@ -434,7 +434,7 @@ MonoBehaviour:
   - key: skill.none
     value: "{0}/{1} \xB7 Tiada bonus kali ini"
   - key: hud.multiplier
-    value: "\xD7{0} \xB7 {1} lagi"
+    value: "\xD7{0} ({1})"
   - key: bin.fullTag
     value: Penuh! Tahan untuk kosongkan
   - key: bin.emptyTitle
@@ -497,8 +497,8 @@ MonoBehaviour:
   - key: item.toilet_roll_tube.note
     value: Helaian terakhir sudah pun digunakan.
   - key: item.aluminium_tray.desc
-    value: Bekas foil daripada makanan bungkus atau kek. Lap sisa makanan supaya
-      logamnya boleh dikitar semula.
+    value: 'Bekas foil makanan bungkus atau kek. Lap sisa makanan supaya boleh dikitar
+      semula (SWCorp Akta 672: foil bersih masuk logam; berminyak masuk sisa am).'
   - key: item.aluminium_tray.note
     value: Cukup berkilat untuk melihat bayang sendiri, kalau dikecilkan mata.
   - key: item.biscuit_tin.desc
@@ -604,19 +604,18 @@ MonoBehaviour:
   - key: item.leftover_rice.note
     value: Nasi lemak tanpa sambal. Sedih.
   - key: item.paper_coffee_cup.desc
-    value: Cawan kopi bungkus dengan penutup plastik. Cawan ini nampak seperti kertas,
-      tetapi salutan plastik di dalamnya menyebabkan ia masuk sisa am.
+    value: 'Cawan kopi bungkus. Lapisan plastik di dalamnya menghalang kitar semula
+      kertas, jadi masuk sisa am (SWCorp Akta 672: hanya kertas bersih tanpa plastik).'
   - key: item.paper_coffee_cup.note
     value: Sarungnya melindungi jari daripada panas.
   - key: item.plastic_cutlery.desc
-    value: Sudu dan garpu plastik daripada pesanan makanan bungkus. Ia terlalu kecil
-      dan ringan untuk kebanyakan kitar semula, jadi masuk sisa am.
+    value: Sudu dan garpu plastik bungkus. Terlalu kecil dan ringan untuk dikitar
+      semula, jadi masuk sisa am (panduan sisa baki SWCorp Akta 672).
   - key: item.plastic_cutlery.note
     value: Lain kali, tolak sahaja apabila membuat pesanan.
   - key: item.styrofoam_box.desc
-    value: Bekas makanan polistirena putih, biasa di gerai makanan. Tidak banyak
-      tempat di Malaysia yang menerimanya untuk dikitar semula, jadi ia masuk sisa
-      am.
+    value: Bekas makanan polistirena putih dari gerai. Jarang dikitar semula di Malaysia,
+      jadi masuk sisa am (panduan sisa baki SWCorp Akta 672).
   - key: item.styrofoam_box.note
     value: Berbunyi kriuk apabila ditutup.
   - key: item.used_paper_towel.desc
@@ -784,21 +783,18 @@ MonoBehaviour:
   - key: credits.fonts.heading
     value: Fon
   - key: credits.fonts.body
-    value: 'Archivo dan Saira Stencil One oleh Omnibus-Type, SIL Open Font License
-      1.1.
+    value: 'Saira Stencil One oleh Omnibus-Type, SIL Open Font License 1.1.
 
-      Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).
+      Permanent
+      Marker oleh Font Diner, Apache License 2.0 (logo permainan dan butang).
 
       Patrick
       Hand oleh Patrick Wagesreiter, SIL Open Font License 1.1.'
   - key: credits.sound.heading
     value: Bunyi dan muzik
   - key: credits.sound.body
-    value: "Kesan bunyi: Kenney (kenney.nl), pek Interface Sounds, Digital Audio
-      dan Music Jingles, CC0.\nBunyi amaran ujian kemahiran: dijana oleh AI dengan
-      ElevenLabs (elevenlabs.io).\nMuzik: MintoDog (opengameart.org), \u201CCozy
-      Puzzle Title\u201D, \u201CCozy Puzzle In-Game 2\u201D dan \u201CSci-fi Puzzle
-      In-Game 1\u201D, CC0."
+    value: 'Kesan bunyi, bunyi latar pekan dan muzik latar: dijana oleh AI dengan
+      ElevenLabs (elevenlabs.io).'
   - key: credits.code.heading
     value: Perisian dan kod
   - key: credits.code.body
@@ -819,7 +815,9 @@ MonoBehaviour:
   - key: credits.tools.heading
     value: Alat
   - key: credits.tools.body
-    value: Blender (Blender Foundation) dan Figma.
+    value: Blender (Blender Foundation), Figma, Nano Banana 3 oleh Google (seni UI
+      kadbod dan ikon lukisan tangan) dan ElevenLabs (kesan bunyi, bunyi latar dan
+      muzik).
   - key: credits.thanks
     value: Terima kasih kerana bermain!
   - key: bin.contaminatedTag
@@ -894,3 +892,11 @@ MonoBehaviour:
     value: Bandar
   - key: loading.tutorial
     value: Tutorial
+  - key: challenge.ok
+    value: OK
+  - key: challenge.rule1
+    value: Isih seberapa banyak item yang boleh sebelum masa tamat.
+  - key: challenge.rule2
+    value: 'Betul pada cubaan pertama: +10 mata dan +2 saat.'
+  - key: challenge.rule3
+    value: 'Salah atau terlepas: hilang satu nyawa.'

@@ -258,6 +258,8 @@ namespace Recreo.Town
             var state = StateOf(spot);
             var title = text.Get(spot.NameKey);
             string body;
+            string subtitle = null;
+            var stars = -1;
             if (!state.Unlocked)
             {
                 var before = spots.FirstOrDefault(s => s != null && !s.IsChallenge &&
@@ -267,10 +269,11 @@ namespace Recreo.Town
             else if (spot.IsChallenge) body = text.Get(TextKeys.TownChallengeBody);
             else
             {
-                body = text.Format(TextKeys.TownLevelBody, spot.LevelNumber, state.Stars) + "\n" +
-                       (state.Cleaned ? text.Get(TextKeys.TownClean) : text.Format(TextKeys.TownDirty, Math.Max(1, config.CleanStars)));
+                subtitle = text.Format(TextKeys.HudLevel, spot.LevelNumber);
+                stars = state.Stars;
+                body = state.Cleaned ? text.Get(TextKeys.TownClean) : text.Format(TextKeys.TownDirty, Math.Max(1, config.CleanStars));
             }
-            hud.ShowCard(title, body, text.Get(TextKeys.TownEnter), state.Unlocked);
+            hud.ShowCard(title, body, text.Get(TextKeys.TownEnter), state.Unlocked, stars, subtitle);
             path?.Hide();
         }
 

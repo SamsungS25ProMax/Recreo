@@ -320,21 +320,17 @@ namespace Recreo.EditorTools
 
             { "credits.fonts.heading", ("Fon", "Fonts") },
             { "credits.fonts.body", (
-                "Archivo dan Saira Stencil One oleh Omnibus-Type, SIL Open Font License 1.1.\n" +
-                "Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan).\n" +
+                "Saira Stencil One oleh Omnibus-Type, SIL Open Font License 1.1.\n" +
+                "Permanent Marker oleh Font Diner, Apache License 2.0 (logo permainan dan butang).\n" +
                 "Patrick Hand oleh Patrick Wagesreiter, SIL Open Font License 1.1.",
-                "Archivo and Saira Stencil One by Omnibus-Type, SIL Open Font License 1.1.\n" +
-                "Permanent Marker by Font Diner, Apache License 2.0 (the game's logo).\n" +
+                "Saira Stencil One by Omnibus-Type, SIL Open Font License 1.1.\n" +
+                "Permanent Marker by Font Diner, Apache License 2.0 (game logo and buttons).\n" +
                 "Patrick Hand by Patrick Wagesreiter, SIL Open Font License 1.1.") },
 
             { "credits.sound.heading", ("Bunyi dan muzik", "Sound and music") },
             { "credits.sound.body", (
-                "Kesan bunyi: Kenney (kenney.nl), pek Interface Sounds, Digital Audio dan Music Jingles, CC0.\n" +
-                "Bunyi amaran ujian kemahiran: dijana oleh AI dengan ElevenLabs (elevenlabs.io).\n" +
-                "Muzik: MintoDog (opengameart.org), “Cozy Puzzle Title”, “Cozy Puzzle In-Game 2” dan “Sci-fi Puzzle In-Game 1”, CC0.",
-                "Sound effects: Kenney (kenney.nl), the Interface Sounds, Digital Audio and Music Jingles packs, CC0.\n" +
-                "Skill check warning sound: AI-generated with ElevenLabs (elevenlabs.io).\n" +
-                "Music: MintoDog (opengameart.org), “Cozy Puzzle Title”, “Cozy Puzzle In-Game 2” and “Sci-fi Puzzle In-Game 1”, CC0.") },
+                "Kesan bunyi, bunyi latar pekan dan muzik latar: dijana oleh AI dengan ElevenLabs (elevenlabs.io).",
+                "Sound effects, town ambience and background music: AI-generated with ElevenLabs (elevenlabs.io).") },
 
             { "credits.code.heading", ("Perisian dan kod", "Software and code") },
             { "credits.code.body", (
@@ -350,7 +346,9 @@ namespace Recreo.EditorTools
                 "URP Toon Lit Shader Example by ColinLeung-NiloCat, MIT License.") },
 
             { "credits.tools.heading", ("Alat", "Tools") },
-            { "credits.tools.body", ("Blender (Blender Foundation) dan Figma.", "Blender (Blender Foundation) and Figma.") },
+            { "credits.tools.body", (
+                "Blender (Blender Foundation), Figma, Nano Banana 3 oleh Google (seni UI kadbod dan ikon lukisan tangan) dan ElevenLabs (kesan bunyi, bunyi latar dan muzik).",
+                "Blender (Blender Foundation), Figma, Nano Banana 3 by Google (cardboard UI art and hand-drawn icons), and ElevenLabs (sound effects, ambience and music).") },
 
             { "credits.thanks", ("Terima kasih kerana bermain!", "Thank you for playing!") },
         };

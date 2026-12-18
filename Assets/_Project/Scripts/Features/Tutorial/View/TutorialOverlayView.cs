@@ -62,7 +62,12 @@ namespace Recreo.Tutorial
 
         void Awake()
         {
-            if (nextButton != null) nextButton.onClick.AddListener(() => NextClicked?.Invoke());
+            if (nextButton != null)
+                nextButton.onClick.AddListener(() =>
+                {
+                    nextButton.gameObject.SetActive(false);
+                    NextClicked?.Invoke();
+                });
             if (skipHold != null) skipHold.Held += () => SkipHeld?.Invoke();
             if (doorButton != null) doorButton.onClick.AddListener(() => DoorClicked?.Invoke());
         }

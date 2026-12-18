@@ -56,5 +56,25 @@ namespace Recreo.Tests
 
             StringAssert.EndsWith("Botol dan balang kaca boleh dikitar semula.", message);
         }
+
+        [Test]
+        public void WithReason_AppendsItemHintWhenRequestedAndPresent()
+        {
+            var item = data.Item("coffee_jar", WasteCategory.Glass);
+
+            var withReason = GuideMessage.WithReason("+10", item, text, true);
+            var skipped = GuideMessage.WithReason("+10", item, text, false);
+
+            Assert.AreEqual("+10\n<color=#F6F2E9><size=64%>Kosongkan dan bilas dahulu.</size></color>", withReason);
+            Assert.AreEqual("+10", skipped);
+        }
+
+        [Test]
+        public void WithReason_ReturnsHeadlineUnchangedWhenItemHasNoHint()
+        {
+            var item = data.Item("jam_jar", WasteCategory.Glass);
+
+            Assert.AreEqual("Wrong!", GuideMessage.WithReason("Wrong!", item, text, true));
+        }
     }
 }

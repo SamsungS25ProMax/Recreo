@@ -11,8 +11,10 @@ namespace Recreo.Data
         [Header("Music")]
         [Tooltip("Main menu and the other menu screens.")]
         [SerializeField] AudioClip menuMusic;
-        [Tooltip("The three levels.")]
+        [Tooltip("Practice Room and fallback if a per-level track is empty.")]
         [SerializeField] AudioClip gameplayMusic;
+        [Tooltip("Per-level tracks (index 0 = Level 1, 1 = Level 2, 2 = Level 3). Empty slots fall back to Gameplay Music.")]
+        [SerializeField] AudioClip[] levelMusic;
         [Tooltip("Challenge mode. Leave empty to use the gameplay music.")]
         [SerializeField] AudioClip challengeMusic;
 
@@ -110,6 +112,14 @@ namespace Recreo.Data
         public AudioClip MenuMusic => menuMusic;
         public AudioClip GameplayMusic => gameplayMusic;
         public AudioClip ChallengeMusic => challengeMusic != null ? challengeMusic : gameplayMusic;
+
+        public AudioClip MusicForLevel(int levelNumber)
+        {
+            var i = levelNumber - 1;
+            if (levelMusic != null && i >= 0 && i < levelMusic.Length && levelMusic[i] != null)
+                return levelMusic[i];
+            return gameplayMusic;
+        }
 
         public AudioClip Click => click;
         public AudioClip Hover => hover;

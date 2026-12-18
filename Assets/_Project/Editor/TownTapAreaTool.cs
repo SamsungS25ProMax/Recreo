@@ -119,10 +119,60 @@ namespace Recreo.EditorTools
             go.transform.localScale = new Vector3(ms.x / Safe(rs.x), ms.y / Safe(rs.y), ms.z / Safe(rs.z));
             foreach (var old in go.GetComponents<BoxCollider>()) Object.DestroyImmediate(old); // the first try's box
             if (!go.TryGetComponent<MeshCollider>(out var hull)) hull = go.AddComponent<MeshCollider>();
-            hull.sharedMesh = mesh;
+            hull.sharedMesh = ProxyHullMesh(mesh);
             hull.convex = true;
             hull.isTrigger = true;
             return hull;
+        }
+
+        // High-poly litter piles (~44k tris) can exceed PhysX's 256-polygon convex hull limit and log a warning on load.
+        // Voxel-quantizing the vertex cloud into a tiny proxy mesh (~80–160 verts) hugs the exact same sloping heap with
+        // zero hull warnings.
+        static Mesh ProxyHullMesh(Mesh source)
+        {
+            if (source == null || source.vertexCount <= 200) return source;
+
+            const string dir = "Assets/_Project/Art/Models/Town/Hulls";
+            if (!AssetDatabase.IsValidFolder(dir))
+                AssetDatabase.CreateFolder("Assets/_Project/Art/Models/Town", "Hulls");
+
+            var path = $"{dir}/Hull_{source.name}.asset";
+            var cell = Mathf.Max(0.18f, source.bounds.size.magnitude / 12f);
+            var buckets = new Dictionary<Vector3Int, (Vector3 sum, int count)>();
+            foreach (var v in source.vertices)
+            {
+                var key = new Vector3Int(Mathf.RoundToInt(v.x / cell), Mathf.RoundToInt(v.y / cell), Mathf.RoundToInt(v.z / cell));
+                buckets[key] = buckets.TryGetValue(key, out var acc) ? (acc.sum + v, acc.count + 1) : (v, 1);
+            }
+
+            // Cap to <= 80 points so PhysX's convex hull stays comfortably under 256 polygons.
+            var pts = buckets.Values.Select(b => b.sum / b.count).ToList();
+            while (pts.Count > 80)
+            {
+                cell *= 1.25f;
+                buckets.Clear();
+                foreach (var v in pts)
+                {
+                    var key = new Vector3Int(Mathf.RoundToInt(v.x / cell), Mathf.RoundToInt(v.y / cell), Mathf.RoundToInt(v.z / cell));
+                    buckets[key] = buckets.TryGetValue(key, out var acc) ? (acc.sum + v, acc.count + 1) : (v, 1);
+                }
+                pts = buckets.Values.Select(b => b.sum / b.count).ToList();
+            }
+
+            // Build degenerate fan triangles referencing every point so PhysX builds the convex hull from all pts.
+            var tris = new List<int>(pts.Count * 3);
+            for (var i = 2; i < pts.Count; i++) { tris.Add(0); tris.Add(i - 1); tris.Add(i); }
+
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            var proxy = existing != null ? existing : new Mesh { name = "Hull_" + source.name };
+            proxy.Clear();
+            proxy.SetVertices(pts);
+            proxy.SetTriangles(tris, 0);
+            proxy.RecalculateBounds();
+            if (existing == null) AssetDatabase.CreateAsset(proxy, path);
+            else EditorUtility.SetDirty(proxy);
+            AssetDatabase.SaveAssets();
+            return proxy;
         }
 
         static float Safe(float v) => Mathf.Max(0.001f, Mathf.Abs(v));

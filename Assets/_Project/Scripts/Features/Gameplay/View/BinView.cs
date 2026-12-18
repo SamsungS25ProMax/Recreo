@@ -35,6 +35,8 @@ namespace Recreo.Gameplay
 
         [Header("Feedback above the bin (D30)")]
         [SerializeField] TMP_Text floatLabel;
+        [Tooltip("D98: optional dark pill container behind Float so feedback and sorting reasons stay readable over any diorama.")]
+        [SerializeField] CanvasGroup floatGroup;
         [SerializeField] float floatSeconds = 0.9f;
         [SerializeField] float floatRise = 90f;
         [SerializeField] Color correctColor = new(0.18f, 0.55f, 0.2f);
@@ -63,6 +65,9 @@ namespace Recreo.Gameplay
         [Header("Full bins (D64)")]
         [Tooltip("\"Full! Hold to empty\" above the bin while it is full. Optional.")]
         [SerializeField] TMP_Text fullTag;
+        [Tooltip("High-contrast dark pill behind FullTag so full/contaminated alerts stay readable over any diorama.")]
+        [SerializeField] RectTransform fullTagChip;
+        [SerializeField] Image fullTagChipImage;
         [Tooltip("A ring that fills while the player holds a full bin (an Image set to Filled, Radial 360). Optional.")]
         [SerializeField] Image holdRing;
         [Tooltip("A sparkle burst when the bin is emptied (a ParticleSystem under a UIParticle). Optional.")]
@@ -128,11 +133,14 @@ namespace Recreo.Gameplay
                 hasBurstDefaults = true;
             }
             if (model != null) model.gameObject.SetActive(false);
+            if (fullTagChip != null) fullTagChip.gameObject.SetActive(false);
             if (fullTag != null) fullTag.gameObject.SetActive(false);
             if (holdRing != null) holdRing.gameObject.SetActive(false);
             if (floatLabel == null) return;
-            floatStart = floatLabel.rectTransform.anchoredPosition;
-            floatLabel.alpha = 0f;
+            var floatRt = floatGroup != null ? (RectTransform)floatGroup.transform : floatLabel.rectTransform;
+            floatStart = floatRt.anchoredPosition;
+            if (floatGroup != null) floatGroup.alpha = 0f;
+            else floatLabel.alpha = 0f;
         }
 
         /// binModel: the 3D bin for this category (CategoryCatalog); picture: its still picture. Without a stage or a
@@ -241,8 +249,25 @@ namespace Recreo.Gameplay
                     _ => correctColor
                 };
                 var big = kind == BinFeedback.Bonus || kind == BinFeedback.Golden;
-                floatLabel.rectTransform.localScale = Vector3.one * (big ? bonusTextScale : 1f);
-                floating = StartCoroutine(Float());
+                var hasReason = !string.IsNullOrEmpty(text) && text.IndexOf('\n') >= 0;
+                var targetRt = floatGroup != null ? (RectTransform)floatGroup.transform : floatLabel.rectTransform;
+                targetRt.localScale = Vector3.one * (big ? bonusTextScale : 1f);
+                if (floatGroup != null)
+                {
+                    floatLabel.alpha = 1f;
+                    floatLabel.textWrappingMode = hasReason ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+                    floatLabel.enableAutoSizing = !hasReason;
+                    if (!hasReason)
+                    {
+                        floatLabel.fontSizeMin = 26f;
+                        floatLabel.fontSizeMax = 40f;
+                    }
+                    else floatLabel.fontSize = 40f;
+                    var w = hasReason ? 340f : 280f;
+                    targetRt.sizeDelta = new Vector2(w, targetRt.sizeDelta.y);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(targetRt);
+                }
+                floating = StartCoroutine(Float(hasReason ? Mathf.Max(floatSeconds, 2.2f) : floatSeconds));
             }
 
             if (kind == BinFeedback.Lost) return; // D89: the text only; the bin keeps its "emptied" bounce
@@ -254,6 +279,7 @@ namespace Recreo.Gameplay
                 var strength = kind == BinFeedback.Correct ? 1f : 1.25f;
                 bodyMotion = StartCoroutine(SquashAndStretch(strength));
                 EmitSortBurst(kind);
+                ScoreFlyView.PlayFrom(DropPoint, kind);
             }
             else if (kind == BinFeedback.Wrong) bodyMotion = StartCoroutine(UiTween.Shake(DropPoint, 14f, 0.3f));
         }
@@ -356,7 +382,8 @@ namespace Recreo.Gameplay
             {
                 tagTime += Time.unscaledDeltaTime;
                 var k = UiTween.Reduced ? 0f : Mathf.Sin(tagTime * Mathf.PI * 2f / 0.8f);
-                fullTag.rectTransform.localScale = Vector3.one * (1f + 0.06f * k);
+                var tagRt = fullTagChip != null ? fullTagChip : fullTag.rectTransform;
+                tagRt.localScale = Vector3.one * (1f + 0.06f * k);
             }
             if (!holding) return;
             if (!Holdable || Time.timeScale <= 0f)
@@ -430,6 +457,16 @@ namespace Recreo.Gameplay
         {
             if (fullTag == null) return;
             fullTag.text = contaminated ? contaminatedTagText : fullTagText;
+            if (fullTagChip != null)
+            {
+                fullTagChip.gameObject.SetActive(Holdable);
+                fullTag.gameObject.SetActive(Holdable);
+                if (fullTagChipImage != null)
+                    fullTagChipImage.color = contaminated ? new Color(0.32f, 0.08f, 0.07f, 0.93f) : new Color(0.14f, 0.10f, 0.07f, 0.90f);
+                fullTag.color = contaminated ? new Color(1f, 0.93f, 0.90f, 1f) : new Color(1f, 0.96f, 0.84f, 1f);
+                if (!Holdable) fullTagChip.localScale = Vector3.one;
+                return;
+            }
             fullTag.gameObject.SetActive(Holdable);
             if (!Holdable) fullTag.rectTransform.localScale = Vector3.one;
         }
@@ -523,18 +560,23 @@ namespace Recreo.Gameplay
             SetLidOpen(false);
         }
 
-        IEnumerator Float()
+        IEnumerator Float(float duration)
         {
-            var rt = floatLabel.rectTransform;
-            for (var t = 0f; t < floatSeconds; t += Time.deltaTime)
+            var rt = floatGroup != null ? (RectTransform)floatGroup.transform : floatLabel.rectTransform;
+            var holdRatio = duration > floatSeconds ? 0.72f : 0.6f;
+            for (var t = 0f; t < duration; t += Time.deltaTime)
             {
-                var k = t / floatSeconds;
+                var k = t / duration;
+                var origin = Holdable ? floatStart + new Vector2(0f, 155f) : floatStart;
                 // With Reduce animations the text stays put and only fades (D37).
-                rt.anchoredPosition = floatStart + new Vector2(0f, UiTween.Reduced ? 0f : floatRise * k);
-                floatLabel.alpha = k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f;
+                rt.anchoredPosition = origin + new Vector2(0f, UiTween.Reduced ? 0f : floatRise * k);
+                var alpha = k < holdRatio ? 1f : 1f - (k - holdRatio) / (1f - holdRatio);
+                if (floatGroup != null) floatGroup.alpha = alpha;
+                else floatLabel.alpha = alpha;
                 yield return null;
             }
-            floatLabel.alpha = 0f;
+            if (floatGroup != null) floatGroup.alpha = 0f;
+            else floatLabel.alpha = 0f;
             rt.anchoredPosition = floatStart;
             floating = null;
         }

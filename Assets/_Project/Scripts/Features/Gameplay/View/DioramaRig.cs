@@ -71,6 +71,13 @@ namespace Recreo.Gameplay
         static readonly int PictureId = Shader.PropertyToID("_BaseMap");
         static readonly int PictureTilingId = Shader.PropertyToID("_BaseMap_ST");
         static readonly int ShadowStrengthId = Shader.PropertyToID("_ShadowStrength");
+        // D111: global uniforms for the Illustrated Comic / Sketchbook Ink pass in Diorama.shader (SRP Batcher safe).
+        static readonly int DioWarmSunId = Shader.PropertyToID("_DioWarmSun");
+        static readonly int DioCoolShadowId = Shader.PropertyToID("_DioCoolShadow");
+        static readonly int DioCloudParamsId = Shader.PropertyToID("_DioCloudParams");
+        static readonly int DioStyleParamsId = Shader.PropertyToID("_DioStyleParams");
+        static readonly int DioComicParamsId = Shader.PropertyToID("_DioComicParams");
+        static readonly int DioGroundYId = Shader.PropertyToID("_DioGroundY");
 
         float untilNext;
         Material viewMaterial;
@@ -78,6 +85,7 @@ namespace Recreo.Gameplay
         bool shown;
         int presetApplied = -1; // bloom, shadows and grass as bits, so a Configuration change applies at once
         int lookApplied;        // the look's Key when last applied (0 = not yet)
+        int styleApplied;       // D111: DioramaConfig.StylisedKey when last applied (0 = not yet)
         Renderer[] renderers;
         MaterialPropertyBlock lookBlock;
         RenderTexture liveTexture; // Play only: the picture at the preset's resolution, when it differs from the saved one
@@ -189,6 +197,7 @@ namespace Recreo.Gameplay
         public void RenderNow()
         {
             if (drawsToScreen || dioramaCamera == null || texture == null) return;
+            ApplyStylisedGlobals();
             // URP only gives a camera the lights whose culling mask shares its layers, so this camera's main light is the
             // diorama's Sun (Diorama3D) and the item and bin cameras keep their key light (Models3D). Checked 8 Nov 2026:
             // drawing with the scene's sun set to the key light gave the same picture, pixel for pixel.
@@ -294,7 +303,38 @@ namespace Recreo.Gameplay
         bool LookChanged()
         {
             var look = config != null ? config.LookFor(dioramaName) : null;
-            return look != null && look.Key != lookApplied;
+            var styleChanged = config != null && config.StylisedKey != styleApplied;
+            return styleChanged || (look != null && look.Key != lookApplied);
+        }
+
+        // D111: pushes DioramaConfig's stylised environment settings as global shader uniforms (SRP Batcher safe).
+        // Outdoor dioramas (Menu, Campus, GotongRoyong, SkyIsland) get drifting cloud shadows; indoor ones (Kitchen, Practice) get 0.
+        void ApplyStylisedGlobals()
+        {
+            if (config == null) return;
+            styleApplied = config.StylisedKey;
+            var warm = config.WarmSunTint;
+            var cool = config.CoolShadowTint;
+            var reduced = Application.isPlaying && Common.UiTween.Reduced;
+            var cloudSpeed = reduced ? 0f : config.CloudShadowSpeed;
+            Shader.SetGlobalVector(DioWarmSunId, new Vector4(warm.r, warm.g, warm.b, config.WarmSunStrength));
+            Shader.SetGlobalVector(DioCoolShadowId, new Vector4(cool.r, cool.g, cool.b, config.CoolShadowStrength));
+            Shader.SetGlobalVector(DioCloudParamsId, new Vector4(
+                config.CloudShadowFor(dioramaName),
+                config.CloudShadowScale,
+                cloudSpeed,
+                config.GroundBounceAO));
+            Shader.SetGlobalVector(DioStyleParamsId, new Vector4(
+                config.PaperGrain,
+                config.ColoredInk,
+                config.OutlineBoost,
+                config.StylisedEnvironment ? 1f : 0f));
+            Shader.SetGlobalVector(DioComicParamsId, new Vector4(
+                config.HatchStrength,
+                config.HatchSpacing,
+                config.HalftoneMix,
+                config.ShadowCrispness));
+            Shader.SetGlobalFloat(DioGroundYId, transform.position.y);
         }
 
         // The config's look for this diorama: fog, shadow strength and ink width on every renderer through a property
@@ -304,6 +344,7 @@ namespace Recreo.Gameplay
         // only when the look has a picture, cropped to fill the panel without stretching (10 Nov 2026).
         void ApplyLook()
         {
+            ApplyStylisedGlobals();
             var look = config != null ? config.LookFor(dioramaName) : null;
             if (look == null || look.Key == lookApplied) return;
             lookApplied = look.Key;

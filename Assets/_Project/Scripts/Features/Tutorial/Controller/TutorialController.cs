@@ -354,8 +354,8 @@ namespace Recreo.Tutorial
             {
                 field.Remove(item);
                 binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
-                presenter.Accept(item, bin, Points(result), result.MysteryBonus || result.Multiplier > 1f
-                    ? BinFeedback.Bonus : BinFeedback.Correct);
+                presenter.Accept(item, bin, GuideMessage.WithReason(Points(result), item.Data, text, item.Data.IsTricky),
+                    result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
                 freeze.Record(result.Attempt == 1 && !item.Rescued);
                 skill.ShowMultiplier(scoring.Multiplier);
                 lessonItems.Remove(item);

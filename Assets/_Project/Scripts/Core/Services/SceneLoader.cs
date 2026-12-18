@@ -6,6 +6,12 @@ using UnityEngine.SceneManagement;
 
 namespace Recreo.Core
 {
+    /// Published when a loading card transition covers the screen (so music fades out cleanly during loading).
+    public readonly struct LoadingScreenShown { }
+
+    /// Published right after the player taps "Tap to start" on the loading card and the screen reveals.
+    public readonly struct LoadingScreenRevealed { }
+
     public interface ISceneLoader
     {
         /// Loads a scene behind a fade to black (D37). (The menu's five screens are panels of one scene since D70 and
@@ -25,6 +31,9 @@ namespace Recreo.Core
         /// bar for a couple of seconds, then "Tap to start"; the screen clears after the tap (Play into the walkable
         /// town, into the tutorial's sky island).
         void FadeThrough(Action whileDark, LoadingCard card);
+
+        /// True while a scene load or loading-card transition is in progress (used to keep town ambience quiet behind cards).
+        bool IsTransitioning => false;
 
         /// D95: runs `action` once the screen starts to clear: at once, unless a loading card is waiting for its tap.
         /// The levels, Challenge and the tutorial start through it, so their 3-2-1 (or first lesson) begins after the
@@ -55,6 +64,8 @@ namespace Recreo.Core
         readonly List<Action> whenRevealed = new();
         bool loading;
         bool holding;
+
+        public bool IsTransitioning => loading;
 
         ILoadingCardView Card => loadingCard as ILoadingCardView;
 
@@ -120,7 +131,11 @@ namespace Recreo.Core
             loading = true;
             fade.blocksRaycasts = true;
             holding = card.HasValue;
-            if (holding) Card.Show(card.Value);
+            if (holding)
+            {
+                Card.Show(card.Value);
+                EventBus<LoadingScreenShown>.Publish(new LoadingScreenShown());
+            }
             yield return FadeTo(1f);
             var started = Time.unscaledTime;
             whileDark?.Invoke();
@@ -140,6 +155,7 @@ namespace Recreo.Core
             // of starting it behind the card.
             holding = card.HasValue;
             if (holding) Card.Show(card.Value);
+            EventBus<LoadingScreenShown>.Publish(new LoadingScreenShown());
             yield return FadeTo(1f);
 
             // Loading in the background keeps the dark screen up until the new scene is ready.
@@ -158,6 +174,7 @@ namespace Recreo.Core
             }
 
             if (holding) yield return HoldCard(started);
+            else EventBus<LoadingScreenRevealed>.Publish(new LoadingScreenRevealed());
 
             yield return FadeTo(0f);
             if (card.HasValue) Card.Hide();
@@ -180,6 +197,7 @@ namespace Recreo.Core
             while (!Card.Tapped) yield return null;
 
             holding = false;
+            EventBus<LoadingScreenRevealed>.Publish(new LoadingScreenRevealed());
             var queued = whenRevealed.ToArray();
             whenRevealed.Clear();
             foreach (var action in queued)

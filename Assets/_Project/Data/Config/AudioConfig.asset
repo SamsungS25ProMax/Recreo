@@ -12,46 +12,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82da61b1c5d69184b8dd25aa3c71525e, type: 3}
   m_Name: AudioConfig
   m_EditorClassIdentifier: Recreo::Recreo.Data.AudioConfig
-  menuMusic: {fileID: 8300000, guid: d893fad513a0a17408e243769d1e353d, type: 3}
-  gameplayMusic: {fileID: 8300000, guid: 3a4c6a7b6b059e6418cb1ab03410ccd7, type: 3}
-  challengeMusic: {fileID: 8300000, guid: 8f87aac00f5635b43824642b9495b126, type: 3}
-  click: {fileID: 8300000, guid: 5ed8b83126ab76444bcd50b0fbc80cfd, type: 3}
+  menuMusic: {fileID: 8300000, guid: eaecd0b9b6d1cca4fb7f683c62a4b13c, type: 3}
+  gameplayMusic: {fileID: 8300000, guid: 8d31c7d4975f2e24fa2f3ae6f291c6fa, type: 3}
+  levelMusic:
+  - {fileID: 8300000, guid: 8d31c7d4975f2e24fa2f3ae6f291c6fa, type: 3}
+  - {fileID: 8300000, guid: 7a8588df088f8d1449298afbf5716f54, type: 3}
+  - {fileID: 8300000, guid: dece2e66e66285d41bd5bff325fac1b5, type: 3}
+  challengeMusic: {fileID: 8300000, guid: d7b8ef7ea7c48ba489181ef70991da70, type: 3}
+  click: {fileID: 8300000, guid: b377a34585e34a041a9d8137e3d63e29, type: 3}
   hover: {fileID: 0}
-  townTap: {fileID: 8300000, guid: ca2eb061ae6e50f4c83f1c7aff276dd9, type: 3}
+  townTap: {fileID: 8300000, guid: fe76b471e2408b6449fd828da1cf4984, type: 3}
   townTapVolume: 0.45
-  itemAppear: {fileID: 0}
-  pickUp: {fileID: 8300000, guid: fc5e86ef6f3a3c948bdafaa0b23ec512, type: 3}
-  correct: {fileID: 8300000, guid: 4d972a5884d25c744908f4ba1269679b, type: 3}
-  error: {fileID: 8300000, guid: 46d60d885d0bdf44e9c0ddcd5f46daa1, type: 3}
-  guide: {fileID: 8300000, guid: 12c01a98e0ed1b344a75c052e266b8a0, type: 3}
-  itemWarning: {fileID: 0}
-  missed: {fileID: 8300000, guid: 60d1f0fca93538647b7df4edc8e7f329, type: 3}
-  streak: {fileID: 8300000, guid: 17aed6faa56613f4fa7881f7d706ccde, type: 3}
-  comboStart: {fileID: 8300000, guid: 400fae8f46f02f44cadb4362d37ba35d, type: 3}
-  goldenAppear: {fileID: 8300000, guid: 3683bf83892e2c44082218fa95faf466, type: 3}
-  skillToken: {fileID: 8300000, guid: 842e1ca538bf3d140babeccfdc8dc1db, type: 3}
+  itemAppear: {fileID: 8300000, guid: 85d7194b569d9b04b980215fb7808154, type: 3}
+  pickUp: {fileID: 8300000, guid: f1e1b98ccb4d3b84ab104e5bbab9962e, type: 3}
+  correct: {fileID: 8300000, guid: b8591986c20089d4c9fed7a904293c4b, type: 3}
+  error: {fileID: 8300000, guid: c455d0de794b72645a38838e22e898c7, type: 3}
+  guide: {fileID: 8300000, guid: c455d0de794b72645a38838e22e898c7, type: 3}
+  itemWarning: {fileID: 8300000, guid: e7acd7552ca480d4b81559b614a19982, type: 3}
+  missed: {fileID: 8300000, guid: 39005a690246e924389d276c328b5f30, type: 3}
+  streak: {fileID: 8300000, guid: 381bf4e6e3e8fc44a86d82af7122d7c8, type: 3}
+  comboStart: {fileID: 8300000, guid: be70756fb53eeb64ab9799ac704d0f82, type: 3}
+  goldenAppear: {fileID: 8300000, guid: 8a1fdbb0f2be25b4780d426024eb3da8, type: 3}
+  skillToken: {fileID: 8300000, guid: 59961f567fa17744dbb03f9dcf1c8f23, type: 3}
   skillWarning: {fileID: 8300000, guid: 68777f7579485af4b9a05f6f6324887a, type: 3}
-  skillHit: {fileID: 8300000, guid: b7a9782b95b7971439a7740f45add470, type: 3}
-  skillMiss: {fileID: 8300000, guid: fb1266989783f294dbbdad75152e3596, type: 3}
-  skillDone: {fileID: 8300000, guid: 8c75530f152e6a2408213430ac1c743d, type: 3}
-  skillPerfect: {fileID: 8300000, guid: ca45c5a9466c26647a8d08527ebf620e, type: 3}
-  mysteryAppear: {fileID: 8300000, guid: bc2900115c1f72a4d845134717bb5572, type: 3}
-  freezeCharged: {fileID: 8300000, guid: f091564f5e66e734ab27a4871a4634c0, type: 3}
-  freezeUsed: {fileID: 8300000, guid: 7c1a2ecd3e4f8f8418838fefa47430d8, type: 3}
-  itemRescued: {fileID: 8300000, guid: 7685d406e37a78a4b9ffb71b0692427b, type: 3}
-  binFull: {fileID: 8300000, guid: 6d25ee0b25ed7a640a230527b594bfd9, type: 3}
-  binEmptied: {fileID: 8300000, guid: 17aed6faa56613f4fa7881f7d706ccde, type: 3}
-  binContaminated: {fileID: 8300000, guid: 60d1f0fca93538647b7df4edc8e7f329, type: 3}
-  binCleaned: {fileID: 8300000, guid: 3683bf83892e2c44082218fa95faf466, type: 3}
-  countdown: {fileID: 8300000, guid: 12d54e9a2abe1ce44bd7f0080bb0db5f, type: 3}
-  countdownGo: {fileID: 8300000, guid: dfbf0b80cb570ce40946e659d870e517, type: 3}
-  clockLow: {fileID: 8300000, guid: 07189d87932ad3548a4a9c4dd640e4b5, type: 3}
-  timeUp: {fileID: 8300000, guid: 6d25ee0b25ed7a640a230527b594bfd9, type: 3}
-  levelComplete: {fileID: 8300000, guid: f93cc4e428d897d4fab7a0072776760b, type: 3}
-  challengeOver: {fileID: 8300000, guid: 876d7cbfd7b60284e90b299b2f6b2f97, type: 3}
-  newRecord: {fileID: 8300000, guid: d372840e219a9844dbedce6018aacb7a, type: 3}
-  achievementUnlocked: {fileID: 8300000, guid: 142cb5ea19bbaf24c956e6a7ba1df93a, type: 3}
-  guideCardUnlocked: {fileID: 8300000, guid: 9d4a8f9f693e4eb4e9380f87926e2742, type: 3}
-  starPop: {fileID: 8300000, guid: 9d6f8385f4f889d4fb806c3f54df7626, type: 3}
-  personalBest: {fileID: 8300000, guid: ebd7708aa0c97584db8fca91378028ba, type: 3}
-  rankUp: {fileID: 8300000, guid: 557f36687ee3c5244baf8bd254482a3b, type: 3}
+  skillHit: {fileID: 8300000, guid: 77642d417268b674e812917665e35f1a, type: 3}
+  skillMiss: {fileID: 8300000, guid: 84a2a0912e3415f45842b909ee915f39, type: 3}
+  skillDone: {fileID: 8300000, guid: 45638618fb5d3dd4a9f8055ddd9fa1f4, type: 3}
+  skillPerfect: {fileID: 8300000, guid: a8a6de3fa81fe7e48b7c6e86f9418522, type: 3}
+  mysteryAppear: {fileID: 8300000, guid: b875282deda37804484287da1f9bdb4a, type: 3}
+  freezeCharged: {fileID: 8300000, guid: 3a5dc24f3581a86469c0dbcd398f2c62, type: 3}
+  freezeUsed: {fileID: 8300000, guid: 6a83de1c27ecde44fbde1dbfb928cb79, type: 3}
+  itemRescued: {fileID: 8300000, guid: 02bbda95c1c6cb247a6ccbb732499076, type: 3}
+  binFull: {fileID: 8300000, guid: 5a25833ab3f1f964eaa0a0073de57106, type: 3}
+  binEmptied: {fileID: 8300000, guid: c112e3dab6aefdc46bce6eac6c4e89e5, type: 3}
+  binContaminated: {fileID: 8300000, guid: a034104139b6a2d4fa9efe5469c4c309, type: 3}
+  binCleaned: {fileID: 8300000, guid: 154b44758457ce648a97ecb0588019b6, type: 3}
+  countdown: {fileID: 8300000, guid: acaba5971eba55e43bef22e01265e822, type: 3}
+  countdownGo: {fileID: 8300000, guid: 8acb316d98dabfc4bab43d01086836bd, type: 3}
+  clockLow: {fileID: 8300000, guid: 4d43ce35e5a1b09448eaaafcc8e70029, type: 3}
+  timeUp: {fileID: 8300000, guid: ddab5dfd1bedd394582c7c84cee13e1d, type: 3}
+  levelComplete: {fileID: 8300000, guid: eabe5319d2826ed4285fda7be4f81512, type: 3}
+  challengeOver: {fileID: 8300000, guid: 96feb668af04e154791004519d111796, type: 3}
+  newRecord: {fileID: 8300000, guid: 3f9b2e605208fde4b9ca3571f5105161, type: 3}
+  achievementUnlocked: {fileID: 8300000, guid: 3f9b2e605208fde4b9ca3571f5105161, type: 3}
+  guideCardUnlocked: {fileID: 8300000, guid: e58b021730942f64985bd3320a4ba5a8, type: 3}
+  starPop: {fileID: 8300000, guid: e58b021730942f64985bd3320a4ba5a8, type: 3}
+  personalBest: {fileID: 8300000, guid: 3f9b2e605208fde4b9ca3571f5105161, type: 3}
+  rankUp: {fileID: 8300000, guid: 3f9b2e605208fde4b9ca3571f5105161, type: 3}

@@ -17,8 +17,9 @@ the files below.
    0.000000 holds the beta feedback F1–F7 that it refers to.
 3. **If you are not Claude Code:** the Start here block's "If you are not Claude Code" section. You reach Unity only
    through Funplay MCP, which the developer connects for your tool. Read its "Lessons learned" too.
-4. **`DEVELOPMENT_LOG.md` and `GAME_SYSTEMS.md`:** only the sections the Start here block names. Both are about 6,250
+4. **`DEVELOPMENT_LOG.md` and `GAME_SYSTEMS.md`:** only the sections the Start here block names. Both are about 7,000+
    lines, so search their headings instead of reading them whole.
+5. **`MOCK_PRESENTATION_GUIDE.md`:** open this whenever the developer asks for CSP650 architecture coaching or mock viva Q&A drills.
 
 `CLAUDE.md` holds the full rules. It is not in Git, so it exists only on the developer's computer. The Start here block
 repeats what matters from it.
@@ -39,6 +40,7 @@ The full list is in the Start here block.
 - **One feature per session.** Then update the markdown files (the checklist in the Start here block) and stop.
 - **The report's grammar slips are deliberate** (FYP Report v16.1 onward, about 270, the developer's request). Never
   correct them when you edit the report.
+- **Report tone:** Describe the final state for a university examiner — no dev-log/version history, no minor UI bug-fix chatter, and no AI-agent names in report prose (keep agent attribution in internal `.md` logs only).
 
 ## Tools
 

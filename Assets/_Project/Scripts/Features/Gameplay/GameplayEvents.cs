@@ -6,6 +6,20 @@ namespace Recreo.Gameplay
     /// per-play counts.
     public readonly struct PlayStarted { }
 
+    /// Published when a specific level starts its 3-2-1 countdown (1-based: 1 = Campus, 2 = Kitchen, 3 = Gotong-Royong).
+    public readonly struct LevelStarted
+    {
+        public readonly int LevelNumber;
+        public LevelStarted(int levelNumber) => LevelNumber = levelNumber;
+    }
+
+    /// Published when gameplay is paused or resumed via the Pause menu (used by GameAudio to muffle music).
+    public readonly struct GameplayPaused
+    {
+        public readonly bool Paused;
+        public GameplayPaused(bool paused) => Paused = paused;
+    }
+
     /// Published on the EventBus after every drop into a bin.
     public readonly struct ItemSorted
     {
@@ -77,7 +91,13 @@ namespace Recreo.Gameplay
     public readonly struct SkillCheckRoundEnded
     {
         public readonly bool Hit;
-        public SkillCheckRoundEnded(bool hit) => Hit = hit;
+        /// 1-based hit count so far in this skill check (0 on a miss); drives rising hit pitch.
+        public readonly int HitCount;
+        public SkillCheckRoundEnded(bool hit, int hitCount = 0)
+        {
+            Hit = hit;
+            HitCount = hitCount;
+        }
     }
 
     /// Published when a skill check is over (D56), for its sound.
