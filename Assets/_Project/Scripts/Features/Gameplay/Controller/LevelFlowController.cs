@@ -36,6 +36,7 @@ namespace Recreo.Gameplay
         readonly Random random;
         readonly JourneyRoute route; // 28 Nov 2026: a level entered from a town spot goes back to the town
         int levelIndex;
+        int resultsShownCount;
         bool playing;
         bool levelDone;
         bool lastEndedEarly;
@@ -133,6 +134,7 @@ namespace Recreo.Gameplay
             EventBus<LevelStarted>.Publish(new LevelStarted(data.LevelNumber));
 
             results.Hide();
+            hud.SetVisible(true);
             foreach (var bin in bins) bin.SetVisible(data.Categories.Contains(bin.Category));
             hud.ShowLevel(text.Format(TextKeys.HudLevel, data.LevelNumber));
             hud.ShowSetting(string.IsNullOrEmpty(data.SettingKey) ? null : text.Get(data.SettingKey));
@@ -223,7 +225,7 @@ namespace Recreo.Gameplay
                 RankUp = rankUp,
                 Missed = text.Format(TextKeys.ResultsMissed, result.Missed),
                 Stars = result.Stars,
-                Fact = text.Get(level.Data.FactKey),
+                Fact = PickFact(level.Data),
                 NextLabel = text.Get(FromTown ? TextKeys.ResultsBackToTown
                     : IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
                 NextIcon = FromTown ? ResultsNextIcon.Town : IsFinalLevel ? ResultsNextIcon.Finish : ResultsNextIcon.Next,
@@ -233,7 +235,18 @@ namespace Recreo.Gameplay
                 ShowRetryButton = true
             };
             AddReport(ref display, result, level);
+            hud.SetVisible(false);
             results.Show(display);
+        }
+
+        // First finish of a level shows its own fact; replays cycle through all levels' facts so the card stays fresh.
+        string PickFact(LevelData current)
+        {
+            var play = resultsShownCount++;
+            if (play == 0 || levels.Count <= 1) return text.Get(current.FactKey);
+            var start = Math.Max(0, levels.ToList().IndexOf(current));
+            var picked = levels[(start + play) % levels.Count];
+            return text.Get(string.IsNullOrEmpty(picked.FactKey) ? current.FactKey : picked.FactKey);
         }
 
         void OnNextClicked()

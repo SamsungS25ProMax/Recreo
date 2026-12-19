@@ -271,9 +271,12 @@ namespace Recreo.Town
             {
                 subtitle = text.Format(TextKeys.HudLevel, spot.LevelNumber);
                 stars = state.Stars;
-                body = state.Cleaned ? text.Get(TextKeys.TownClean) : text.Format(TextKeys.TownDirty, Math.Max(1, config.CleanStars));
+                body = stars >= 3 ? text.Get(TextKeys.TownMaxStars)
+                    : state.Cleaned ? text.Get(TextKeys.TownClean)
+                    : text.Format(TextKeys.TownDirty, Math.Max(1, config.CleanStars));
             }
-            hud.ShowCard(title, body, text.Get(TextKeys.TownEnter), state.Unlocked, stars, subtitle);
+            var enterKey = !spot.IsChallenge && stars >= 3 ? TextKeys.TownReplay : TextKeys.TownEnter;
+            hud.ShowCard(title, body, text.Get(enterKey), state.Unlocked, stars, subtitle);
             path?.Hide();
         }
 

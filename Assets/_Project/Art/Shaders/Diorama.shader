@@ -173,9 +173,9 @@ Shader "Recreo/3D/Diorama"
             float2 rot = float2(0.743 * sp.x - 0.669 * sp.y, 0.669 * sp.x + 0.743 * sp.y);
             float u = (rot.x + wobble) / spacing;
             float dist = abs(frac(u) - 0.5);
-            float aa = max(fwidth(u), 0.04);
-            float thick = lerp(0.07, 0.16, saturate(shadowMask));
-            float mask = smoothstep(0.20, 0.50, shadowMask);
+            float aa = max(fwidth(u), 0.045);
+            float thick = lerp(0.045, 0.10, saturate(shadowMask));
+            float mask = smoothstep(0.32, 0.68, shadowMask);
             float inkHatch = (1.0 - smoothstep(thick - aa, thick + aa, dist)) * mask;
 
             float halftone = 0.0;

@@ -103,6 +103,7 @@ namespace Recreo.Gameplay
         Color fillTint = Color.white;
         PlayFieldConfig tintLook;
         bool holding;
+        bool promptsSuppressed;
         float holdTime;
         float holdSeconds = 0.5f;
         float tagTime;
@@ -452,23 +453,37 @@ namespace Recreo.Gameplay
             if (glow != null) glow.SetContaminated(contaminated);
         }
 
+        /// Hides the full/contaminated prompt badge and any floating toast while an overlay (Empty/Clean chalkboard) is open.
+        public void SetPromptsSuppressed(bool suppressed)
+        {
+            promptsSuppressed = suppressed;
+            if (suppressed)
+            {
+                if (floating != null) { StopCoroutine(floating); floating = null; }
+                if (floatGroup != null) floatGroup.alpha = 0f;
+                else if (floatLabel != null) floatLabel.alpha = 0f;
+            }
+            UpdateTag();
+        }
+
         // One tag above the bin: contaminated wins over full (D89; one hold cleans and empties it).
         void UpdateTag()
         {
             if (fullTag == null) return;
+            var show = Holdable && !promptsSuppressed;
             fullTag.text = contaminated ? contaminatedTagText : fullTagText;
             if (fullTagChip != null)
             {
-                fullTagChip.gameObject.SetActive(Holdable);
-                fullTag.gameObject.SetActive(Holdable);
+                fullTagChip.gameObject.SetActive(show);
+                fullTag.gameObject.SetActive(show);
                 if (fullTagChipImage != null)
                     fullTagChipImage.color = contaminated ? new Color(0.32f, 0.08f, 0.07f, 0.93f) : new Color(0.14f, 0.10f, 0.07f, 0.90f);
                 fullTag.color = contaminated ? new Color(1f, 0.93f, 0.90f, 1f) : new Color(1f, 0.96f, 0.84f, 1f);
-                if (!Holdable) fullTagChip.localScale = Vector3.one;
+                if (!show) fullTagChip.localScale = Vector3.one;
                 return;
             }
-            fullTag.gameObject.SetActive(Holdable);
-            if (!Holdable) fullTag.rectTransform.localScale = Vector3.one;
+            fullTag.gameObject.SetActive(show);
+            if (!show) fullTag.rectTransform.localScale = Vector3.one;
         }
 
         // The fill's placeholder tint (D64) times the grime of wrong sorts (D89).

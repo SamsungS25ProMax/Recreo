@@ -222,6 +222,9 @@ namespace Recreo.Gameplay
         /// The pause button is switched off while the skill check has paused the game (D56).
         public void SetPauseEnabled(bool enabled) => pauseButton.interactable = enabled;
 
+        /// Hides or shows the top HUD bar (hidden while Results is open so pills and Pause do not peek behind the card).
+        public void SetVisible(bool visible) => gameObject.SetActive(visible);
+
         /// format has one {0} for the number (e.g. "Skor: {0}"). A higher score counts up; a lower one (a new level or
         /// run) is shown at once. The digits are even-width (D96), so the label does not shift as it counts.
         public void ShowScore(int score, string format)

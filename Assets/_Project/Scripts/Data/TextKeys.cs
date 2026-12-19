@@ -83,9 +83,11 @@ namespace Recreo.Data
         public const string TownHint = "town.hint";
         public const string TownStars = "town.stars";                 // {0} stars earned, {1} stars possible
         public const string TownEnter = "town.enter";
+        public const string TownReplay = "town.replay";
         public const string TownLocked = "town.locked";               // {0} the spot to finish first
         public const string TownLevelBody = "town.levelBody";         // {0} level number, {1} best stars
         public const string TownClean = "town.clean";
+        public const string TownMaxStars = "town.maxStars";
         public const string TownDirty = "town.dirty";                 // {0} stars needed
         public const string TownChallengeBody = "town.challengeBody";
         public const string TownSpotCampus = "town.spot.campus";

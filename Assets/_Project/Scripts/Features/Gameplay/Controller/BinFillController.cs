@@ -187,6 +187,7 @@ namespace Recreo.Gameplay
             open = true;
             Time.timeScale = 0f;
             hud.SetPauseEnabled(false);
+            foreach (var b in bins) b.SetPromptsSuppressed(true);
 
             Unhook();
             var sweep = look.EmptySweepSeconds;
@@ -262,6 +263,7 @@ namespace Recreo.Gameplay
             emptying = null;
             cleaning = false;
             panel.Close();
+            foreach (var b in bins) b.SetPromptsSuppressed(false);
             Time.timeScale = 1f;
             hud.SetPauseEnabled(true);
         }

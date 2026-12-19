@@ -891,3 +891,7 @@ MonoBehaviour:
     value: 'Right on the first try: +10 points and +2 seconds.'
   - key: challenge.rule3
     value: A mistake or a missed item costs one heart.
+  - key: town.maxStars
+    value: All 3 stars earned! Play again to beat your best score.
+  - key: town.replay
+    value: Play again

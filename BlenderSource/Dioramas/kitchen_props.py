@@ -477,15 +477,17 @@ def bucket(name, loc=(0, 0, 0), rot=0.0, color='#2f62b8'):
 def stool(name, loc=(0, 0, 0), rot=0.0, color='#d0402f'):
     """A red plastic stool (kerusi plastik): a round seat with a rolled lip and a hand hole, a short apron, four
     splayed legs and a brace ring between them. 0.45 m tall."""
-    p = [L(name + '_Seat', [(0, 0.425), (0.15, 0.425), (0.162, 0.433), (0.165, 0.445), (0.158, 0.452), (0, 0.452)], color,
+    p = [L(name + '_Seat', [(0, 0.422), (0.152, 0.422), (0.162, 0.433), (0.165, 0.445), (0.158, 0.452), (0, 0.452)], color,
            segs=48)]
-    p.append(L(name + '_Apron', [(0.13, 0.36), (0.142, 0.36), (0.155, 0.43), (0.143, 0.43)], color, segs=48))
+    p.append(L(name + '_Apron', [(0.132, 0.36), (0.146, 0.36), (0.157, 0.432), (0.142, 0.432)], color, segs=48))
     for k in range(4):
         a = k / 4 * math.tau + math.pi / 4
-        top = Vector((math.cos(a) * 0.125, math.sin(a) * 0.125, 0.4))
-        foot = Vector((math.cos(a) * 0.19, math.sin(a) * 0.19, 0.0))
-        p.append(dio.limb(name + f'_Leg{k}', foot, top, 0.026, 0.034, color, verts=16))
-        p.append(L(name + f'_Foot{k}', [(0, 0), (0.028, 0), (0.028, 0.012), (0, 0.012)], '#a8302a', loc=tuple(foot), segs=14))
+        # Embed leg tops solidly inside the seat underside (z=0.435) and tucked neatly inside the apron (r=0.114 + 0.029 = 0.143 <= 0.155)
+        top = Vector((math.cos(a) * 0.114, math.sin(a) * 0.114, 0.435))
+        foot = Vector((math.cos(a) * 0.188, math.sin(a) * 0.188, 0.0))
+        p.append(dio.limb(name + f'_Leg{k}', foot, top, 0.025, 0.029, color, verts=16))
+        p.append(L(name + f'_Foot{k}', [(0, 0), (0.027, 0), (0.027, 0.012), (0, 0.012)], '#a8302a', loc=tuple(foot), segs=14))
+    # Brace ring radius matched to leg centerline at z=0.13: 0.188 + (0.114 - 0.188)*(0.13/0.435) = 0.166
     p.append(dio.torus(name + '_Brace', 0.165, 0.011, (0, 0, 0.13), color, rot=(0, 0, 0), segs=(48, 10)))
     hole = dio.cutter_cyl(0.03, 0.2, (0, 0, 0.44), verts=24)
     dio.cut(p[0], hole)

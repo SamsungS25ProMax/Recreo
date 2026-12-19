@@ -255,9 +255,9 @@ namespace Recreo.Data
         [SerializeField] Color coolShadowTint = new(0.45f, 0.54f, 0.88f, 1f);
         [SerializeField, Range(0f, 0.85f)] float coolShadowStrength = 0.62f;
         [Tooltip("Strength of the sketchbook ink cross-hatching / halftone pattern inside cast shadows and shaded faces (0 = off; sunlit surfaces stay clean).")]
-        [SerializeField, Range(0f, 0.85f)] float hatchStrength = 0.42f;
+        [SerializeField, Range(0f, 0.85f)] float hatchStrength = 0.14f;
         [Tooltip("Pixel spacing between ink hatch lines or halftone dots at 1080p (smaller = denser hatching).")]
-        [SerializeField, Range(5f, 18f)] float hatchSpacing = 9.0f;
+        [SerializeField, Range(5f, 18f)] float hatchSpacing = 11.0f;
         [Tooltip("0 = Sketchbook Ink Cross-Hatching, 1 = Comic Ben-Day Halftone Dots, values in between blend both (Spider-Verse hybrid).")]
         [SerializeField, Range(0f, 1f)] float halftoneMix = 0.0f;
         [Tooltip("How crisp and graphic cast shadow edges become (0 = realistic soft Unity shadow, 1 = sharp cutout comic shadow).")]

@@ -26,6 +26,13 @@ namespace Recreo.Gameplay
             group.blocksRaycasts = false;
             group.interactable = false;
             if (comboLabel != null) comboLabel.SetActive(false);
+            if (label != null)
+            {
+                // High-contrast gold fill with warm dark outline so streak callouts pop cleanly over light skies.
+                label.color = new Color(1f, 0.86f, 0.28f, 1f);
+                label.outlineWidth = 0.24f;
+                label.outlineColor = new Color32(42, 28, 18, 245);
+            }
         }
 
         /// combo: also show the "Combo!" label (Challenge mode).

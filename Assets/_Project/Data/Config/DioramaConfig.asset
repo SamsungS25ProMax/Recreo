@@ -65,8 +65,8 @@ MonoBehaviour:
   warmSunStrength: 0.38
   coolShadowTint: {r: 0.45, g: 0.54, b: 0.88, a: 1}
   coolShadowStrength: 0.62
-  hatchStrength: 0.42
-  hatchSpacing: 9
+  hatchStrength: 0.14
+  hatchSpacing: 11
   halftoneMix: 0
   shadowCrispness: 0.92
   outlineBoost: 1.65

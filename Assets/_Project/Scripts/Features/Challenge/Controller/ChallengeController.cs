@@ -93,6 +93,7 @@ namespace Recreo.Challenge
             EventBus<PlayStarted>.Publish(new PlayStarted());
 
             results.Hide();
+            hud.SetVisible(true);
             presenter.ClearAll();
             streakView.Hide();
             foreach (var bin in bins) bin.SetVisible(true);
@@ -330,6 +331,7 @@ namespace Recreo.Challenge
             var initialLine = !profile.JourneyFinished ? text.Get(TextKeys.LeaderboardNeedJourney) : string.Empty;
 
             var facts = config.FactKeys;
+            hud.SetVisible(false);
             results.Show(new ResultsDisplay
             {
                 Title = text.Get(isNewBest ? TextKeys.ChallengeNewBest : TextKeys.ChallengeOver),

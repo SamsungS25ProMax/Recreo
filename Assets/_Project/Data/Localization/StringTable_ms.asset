@@ -900,3 +900,7 @@ MonoBehaviour:
     value: 'Betul pada cubaan pertama: +10 mata dan +2 saat.'
   - key: challenge.rule3
     value: 'Salah atau terlepas: hilang satu nyawa.'
+  - key: town.maxStars
+    value: Semua 3 bintang diperoleh! Main lagi untuk pecahkan skor terbaik anda.
+  - key: town.replay
+    value: Main lagi
