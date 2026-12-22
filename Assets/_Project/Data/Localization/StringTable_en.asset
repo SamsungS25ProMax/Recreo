@@ -472,8 +472,8 @@ MonoBehaviour:
   - key: item.toilet_roll_tube.note
     value: The last sheet has already been used.
   - key: item.aluminium_tray.desc
-    value: 'A takeaway or baking foil tray. Wipe off leftovers so it recycles as
-      metal (SWCorp Act 672: clean foil recycles; greasy foil goes to general waste).'
+    value: A takeaway or baking foil tray. Wipe off leftovers first, since foil must
+      be clean to be recycled (Zero Waste Malaysia).
   - key: item.aluminium_tray.note
     value: Shiny enough to see yourself in, if you squint.
   - key: item.biscuit_tin.desc
@@ -579,18 +579,18 @@ MonoBehaviour:
   - key: item.leftover_rice.note
     value: Nasi lemak without the sambal, sadly.
   - key: item.paper_coffee_cup.desc
-    value: 'A takeaway coffee cup. Its inner plastic lining stops paper recycling,
-      so it goes to general waste (SWCorp Act 672: only clean, unlined paper recycles).'
+    value: A takeaway coffee cup with a plastic lining inside. Most paper cups are
+      not recycled, so it goes to general waste (Zero Waste Malaysia).
   - key: item.paper_coffee_cup.note
     value: The sleeve keeps your fingers away from the heat.
   - key: item.plastic_cutlery.desc
-    value: Takeaway plastic spoon and fork. Too small and light for local recycling,
-      so they go to general waste (SWCorp Act 672 residual waste guidance).
+    value: A takeaway polystyrene spoon and fork. Polystyrene is not generally recycled,
+      so they go to general waste (Biji-biji Initiative).
   - key: item.plastic_cutlery.note
     value: Next time, say no to them when you order.
   - key: item.styrofoam_box.desc
-    value: A white polystyrene food box from food stalls. Rarely recycled in Malaysia,
-      so it goes to general waste (SWCorp Act 672 residual waste guidance).
+    value: A white polystyrene food box from food stalls. Polystyrene is not generally
+      recycled, so it goes to general waste (Biji-biji Initiative).
   - key: item.styrofoam_box.note
     value: It squeaks when you close it.
   - key: item.used_paper_towel.desc

@@ -38,8 +38,8 @@ The full list is in the Start here block.
   (`REPORT_CHANGES.md`), `ASSET_TRACKER.md` and the game's credits; remind the developer to add it to the report.
 - **Never write test results, beta data or ✅ for anything that wasn't actually observed.**
 - **One feature per session.** Then update the markdown files (the checklist in the Start here block) and stop.
-- **The report's grammar slips are deliberate** (FYP Report v16.1 onward, about 270, the developer's request). Never
-  correct them when you edit the report.
+- **The report must have no grammar errors** (the developer, 22 Dec 2026; this replaces the earlier rule to keep about
+  270 deliberate slips). FYP Report v16.15 is the newest and is corrected. Correct grammar only and keep the developer's wording.
 - **Report tone:** Describe the final state for a university examiner — no dev-log/version history, no minor UI bug-fix chatter, and no AI-agent names in report prose (keep agent attribution in internal `.md` logs only).
 
 ## Tools

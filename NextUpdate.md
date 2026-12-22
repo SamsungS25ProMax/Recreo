@@ -1,7 +1,7 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **22 Dec 2026** (Iterations 90–103: D113–D123 and D105, committed and pushed as **v0.9**). The developer starts a fresh chat after each feature, so this file has to
+last updated **22 Dec 2026** (Iteration 104, committed and pushed as **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
@@ -12,6 +12,9 @@ If anything here disagrees with what you find in the project, **the project wins
 
 ### Read this first: the state on 22 Dec 2026
 
+- **v0.9.1 (Iteration 104, Android code 17, committed and pushed on 22 Dec):** four Recycling Guide descriptions name real
+  sources (Zero Waste Malaysia, Biji-biji Initiative) instead of "SWCorp Act 672", which had no source. Don't bring that
+  wording back. The Malay texts are drafts for the developer.
 - **Committed and pushed as v0.9** (Android code 16, 22 Dec, at the developer's request): Iterations 90–103 (D113–D123 and
   D105). Left out on purpose, besides the usual files: `Archive/2026-12-22_diorama_touchup/` (226 MB, only on the
   developer's computer). Commit and push only when the developer says so. Leave
@@ -45,8 +48,9 @@ If anything here disagrees with what you find in the project, **the project wins
 
 **The next task**
 
-1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`). The builds are made: `Builds/Windows_v0.9/`
-   and `Builds/Android_v0.9/Recreo_v0.9.apk` (installed on the S25). Both start; nobody has played them through yet.
+1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`). The newest builds are `Builds/Windows_v0.9.1/`
+   (starts) and `Builds/Android_v0.9.1/Recreo_v0.9.1.apk` (not installed on a phone yet; v0.9 is on the S25). Nobody has
+   played them through yet.
 2. **All the obstacles the developer chose are built, and so is the playable boy (D121).** Fix what they report after
    playing.
 3. **Android:** done on the Galaxy S25. Medium and Low need a mid-range or cheap phone if the developer can borrow one
@@ -204,7 +208,7 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
   Figma*), redrew the Scene 6 wireframe without rings or tape (`Screenshot/Report_v16/S06_WalkableTown.png`) and moved
   the Figure 4.13 paragraph out of the pseudocode box; **v16.2** removed §4.6.2 *Automated Tests*, so *Defects Found
   and Fixed* is now §4.6.2 and the test counts are no longer in the report. **v16.1 onward has about 270 grammar
-  slips put in on purpose** (the developer asked for them): never correct them in a later pass. Settled by the
+  slips put in on purpose** (the developer asked for them). **Reversed on 22 Dec 2026: v16.11 is corrected, and no grammar errors may stay.** Settled by the
   developer: the June 2026 dates stay, no extra AI disclosure, Audacity stays in the software table. Still open: the
   page numbers in the contents and lists after a Word export, and the sentence in §4.6 that still names the automated
   tests (`REPORT_CHANGES.md` §10.18). The report's own log is `FYPMemoryLogV2.md` (up to v16.1); every v15 → v16
@@ -524,7 +528,7 @@ The report itself is not in this project. It lives in the developer's CSP650 rep
 Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
 beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.10.docx`** (19 Dec; seen in
 the folder on 22 Dec). **For Chapter 4 start at `REPORT_CHANGES.md` §10.44, for Chapters 5 and 6 at §10.47**; the table at the
-top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **Its grammar slips are deliberate** (about 270, since v16.1): never correct them when editing it.
+top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **No grammar errors may stay in it** (the developer, 22 Dec 2026; the older rule to keep about 270 slips is gone). The newest is v16.15 (22 Dec), which covers game v0.9.1.
 
 ### Tools and traps
 
@@ -532,7 +536,7 @@ top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **Its grammar s
   (`C:\Users\amiru\.claude\skills\nobullshitwriting\`, user level, not in this project) keeps AI narration ("Claude
   did…", "Gemini did the wiring…"), filler, hype and internal codes (D97, U221, iteration numbers) out of text meant for
   readers: the report, emails, captions, slides. It keeps the AI disclosures the developer chose to put in (the
-  software table, the asset list) and works with `report-writing-mine-v2`; the report's deliberate grammar slips stay.
+  software table, the asset list) and works with `report-writing-mine-v2`; since 22 Dec the report's grammar must be correct.
   Not for these docs, the logs or memory, where tool names and codes belong.
 - **Tools:**
   - **Unity** is driven through **Funplay MCP** (server `funplay-recreo`). The Editor must be open. If the server

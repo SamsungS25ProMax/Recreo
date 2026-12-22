@@ -9,7 +9,7 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **22 Dec 2026, read this one:** the newest report file is `FYP Report v16.10.docx` (19 Dec) in the developer's report folder, and the game is at **v0.9**. To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+> **22 Dec 2026, read this one:** the newest report file is `FYP Report v16.15.docx` (22 Dec) in the developer's report folder, and the game is at **v0.9.1**. To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
 
 > **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
@@ -728,10 +728,10 @@ Completed in **Antigravity** on 18 Dec 2026 after pushing checkpoint `5c31f78`: 
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U225 | Chapter 4 §4.2.4 (the UI design, direction V) and §4.3 (supersedes the "drawn boxes stay on cards, chips and plates" caveat in U222) | buttons are crumpled cardboard; cards, chips, title plates and paper still use drawn D72 boxes with dashed cut lines | **All** in-scope UI surfaces — buttons, tick boxes, cards, panels, HUD chips, Results badges, list rows, title plates, main menu logo plate, hover tooltips, town hint bar and paper panels — now use **one-picture-per-size crumpled cardboard / crumpled paper** tinted in Unity (no dashed cut lines); dynamic-width plates, tooltips and the hint bar pick the smallest fixed-width sprite that fits their text (`CrumpledWidthPicker`). Chalkboard skill check, sliders and dark tooltips stay unchanged | D108 part 2; Iteration 83 (Antigravity) | ⬜ |
-| U226 | Chapter 4 §4.2.2 / §4.4, AI tools and asset list (extends U206, U217, U221, U223) | four images made with Nano Banana 3 (paper D92, pencil stroke D95, icon sheet D97, button sheet D108 part 1) | **Sixteen images** in total (add the 12 D108 part 2 images: sheets B–E for chips/badges/rows/tooltips, title plates, crumpled paper and small cards, plus 8 individual big card images, cut into 32 sprites — 45 `Cb_*` sprites in total with sheet A). **The developer adds them to the report** | D108 part 2; `ASSET_TRACKER.md` 2D-46 (Antigravity) | ⬜ |
-| U227 | Chapter 4 §4.3 / §4.4 figures (with U219, U224) | screenshots with drawn D72 cards, chips, plates and paper | **Retake** all affected Chapter 4 figures in Malay now that D108 is complete (one retake pass covers U219, U224 and U227); English Play screenshots captured by Antigravity on 18 Dec are `Screenshot/D108_Part2_MainMenu_Play.png`, `D108_Part2_RecyclingGuide_Play.png`, `D108_Part2_Achievements_Play.png`, `D108_Part2_Town_Play.png`, `D108_Part2_Gameplay_HUD_Play.png`, and `D108_Part2_Results_Play.png` | D108 part 2; Iteration 83 (Antigravity) | ⬜ |
-| U228 | Chapter 4 §4.6.2 Defects Found and Fixed (if updated after v0.8.1) | defects 1–67 | Note defect 68 if post-v0.8.1 defects are added: `MainMenuCanvas/TitlePlate` enlarged 1.5× when swapping to a 1.5× `Cb_Plate_863x253` sprite while `ContentSizeFitter` remained set to `PreferredSize`; fixed by constraining the fitter and locking `863 × 253` | D108 part 2; Iteration 83 (Antigravity) | ⬜ |
+| U225 | Chapter 4 §4.2.4 (the UI design, direction V) and §4.3 (supersedes the "drawn boxes stay on cards, chips and plates" caveat in U222) | buttons are crumpled cardboard; cards, chips, title plates and paper still use drawn D72 boxes with dashed cut lines | **All** in-scope UI surfaces — buttons, tick boxes, cards, panels, HUD chips, Results badges, list rows, title plates, main menu logo plate, hover tooltips, town hint bar and paper panels — now use **one-picture-per-size crumpled cardboard / crumpled paper** tinted in Unity (no dashed cut lines); dynamic-width plates, tooltips and the hint bar pick the smallest fixed-width sprite that fits their text (`CrumpledWidthPicker`). Chalkboard skill check, sliders and dark tooltips stay unchanged | D108 part 2; Iteration 83 (Antigravity) | ✅ v16.11 |
+| U226 | Chapter 4 §4.2.2 / §4.4, AI tools and asset list (extends U206, U217, U221, U223) | four images made with Nano Banana 3 (paper D92, pencil stroke D95, icon sheet D97, button sheet D108 part 1) | **Sixteen images** in total (add the 12 D108 part 2 images: sheets B–E for chips/badges/rows/tooltips, title plates, crumpled paper and small cards, plus 8 individual big card images, cut into 32 sprites — 45 `Cb_*` sprites in total with sheet A). **The developer adds them to the report** | D108 part 2; `ASSET_TRACKER.md` 2D-46 (Antigravity) | ✅ v16.11 |
+| U227 | Chapter 4 §4.3 / §4.4 figures (with U219, U224) | screenshots with drawn D72 cards, chips, plates and paper | **Retake** all affected Chapter 4 figures in Malay now that D108 is complete (one retake pass covers U219, U224 and U227); English Play screenshots captured by Antigravity on 18 Dec are `Screenshot/D108_Part2_MainMenu_Play.png`, `D108_Part2_RecyclingGuide_Play.png`, `D108_Part2_Achievements_Play.png`, `D108_Part2_Town_Play.png`, `D108_Part2_Gameplay_HUD_Play.png`, and `D108_Part2_Results_Play.png` | D108 part 2; Iteration 83 (Antigravity) | ✅ v16.11 |
+| U228 | Chapter 4 §4.6.2 Defects Found and Fixed (if updated after v0.8.1) | defects 1–67 | Note defect 68 if post-v0.8.1 defects are added: `MainMenuCanvas/TitlePlate` enlarged 1.5× when swapping to a 1.5× `Cb_Plate_863x253` sprite while `ContentSizeFitter` remained set to `PreferredSize`; fixed by constraining the fitter and locking `863 × 253` | D108 part 2; Iteration 83 (Antigravity) | ✅ v16.11 |
 
 ### 10.29 Batch 1 UI scrapbook & visual polish (D109, outside the 9 Dec plan; Iteration 84, 18 Dec 2026 — Antigravity)
 
@@ -739,9 +739,9 @@ Completed in **Antigravity** on 18 Dec 2026: four UI polish improvements on top 
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U229 | Chapter 4 §4.2.4 / §4.3.1 (Recycling Guide and Achievements / Leaderboard UI) | locked Recycling Guide cards show a generic `?` icon; repeated cardboard cards and rows use one uniform face; guide tabs use square cardboard | Locked Recycling Guide cards (and the locked Detail Popup) show a dark ink silhouette of the item's own sprite to hint what can be unlocked; Recycling Guide category tabs pick fixed-width crumpled plates without stretching; repeated cardboard cards and list rows vary horizontally (`CardboardFaceVariant`) so adjacent surfaces do not look clone-stamped | D109; Iteration 84 (Antigravity) | ⬜ |
-| U230 | Chapter 4 §4.3.2 (Results & Collection Report UI, with U227) | crumpled paper fact and mistake panels sit plain on the Results card; flat gold stars | Cream masking tape strips pin the *Did you know?* (`FactPanel`) and *Your mistakes* (`MistakesPanel`) notes onto the cardboard matching the Main Menu logo; the three rating stars carry dark ink outlines and playful hand-stuck tilts. Retake Results, Recycling Guide, and Achievements figures in Malay (English Play shots: `Screenshot/D109_Batch1_RecyclingGuide_Play.png`, `D109_Batch1_GuideDetailLocked_Play.png`, `D109_Batch1_Achievements_Play.png`, `D109_Batch1_Results_Play.png`) | D109; Iteration 84 (Antigravity) | ⬜ |
-| U231 | Chapter 4 §4.6.2 Defects Found and Fixed (if updated after v0.8.1, with U228) | defects 1–68 | Note defect 69 if post-v0.8.1 defects are added: vertical UV flips (`flipY`) in `CardboardFaceVariant` inverted the top-lit bottom cardboard bevel onto the top edge of alternate Recycling Guide cards; fixed by restricting variation to horizontal flips (`flipX`) only and locking that rule with a unit test | D109; Iteration 84 (Antigravity) | ⬜ |
+| U229 | Chapter 4 §4.2.4 / §4.3.1 (Recycling Guide and Achievements / Leaderboard UI) | locked Recycling Guide cards show a generic `?` icon; repeated cardboard cards and rows use one uniform face; guide tabs use square cardboard | Locked Recycling Guide cards (and the locked Detail Popup) show a dark ink silhouette of the item's own sprite to hint what can be unlocked; Recycling Guide category tabs pick fixed-width crumpled plates without stretching; repeated cardboard cards and list rows vary horizontally (`CardboardFaceVariant`) so adjacent surfaces do not look clone-stamped | D109; Iteration 84 (Antigravity) | ✅ v16.11 |
+| U230 | Chapter 4 §4.3.2 (Results & Collection Report UI, with U227) | crumpled paper fact and mistake panels sit plain on the Results card; flat gold stars | Cream masking tape strips pin the *Did you know?* (`FactPanel`) and *Your mistakes* (`MistakesPanel`) notes onto the cardboard matching the Main Menu logo; the three rating stars carry dark ink outlines and playful hand-stuck tilts. Retake Results, Recycling Guide, and Achievements figures in Malay (English Play shots: `Screenshot/D109_Batch1_RecyclingGuide_Play.png`, `D109_Batch1_GuideDetailLocked_Play.png`, `D109_Batch1_Achievements_Play.png`, `D109_Batch1_Results_Play.png`) | D109; Iteration 84 (Antigravity) | ✅ v16.11 |
+| U231 | Chapter 4 §4.6.2 Defects Found and Fixed (if updated after v0.8.1, with U228) | defects 1–68 | Note defect 69 if post-v0.8.1 defects are added: vertical UV flips (`flipY`) in `CardboardFaceVariant` inverted the top-lit bottom cardboard bevel onto the top edge of alternate Recycling Guide cards; fixed by restricting variation to horizontal flips (`flipX`) only and locking that rule with a unit test | D109; Iteration 84 (Antigravity) | ✅ v16.11 |
 
 ### 10.30 Batch 2 tactile game feel & Freeze button cardboard integration (D110, outside the 9 Dec plan; Iteration 85, 18 Dec 2026 — Antigravity)
 
@@ -749,9 +749,9 @@ Completed in **Antigravity** on 18 Dec 2026: four tactile feedback animations (`
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U232 | Chapter 4 §4.3.2 (Gameplay interaction & tactile feedback) | dragged items move upright at uniform scale; bins play a simple uniform bounce on correct sorts; expiring items signal only through the draining outline and warning sound | Dragging an item tilts its body smoothly with horizontal drag velocity while keeping its name label level; items in their final 2 s shiver subtly to draw peripheral attention; correct drops trigger a grounded squash-and-stretch gulp and a colour-matched sparkle burst above the bin; the Collection Report slams onto the Results screen like a rubber stamp. All motion cues are bypassed when *Reduce animations* is enabled | D110; Iteration 85 (Antigravity) | ⬜ |
-| U233 | Chapter 4 §4.3.2 (Freeze power-up HUD button, with U227) | Freeze button uses a straight-edged `Px_FreezeTank` blue fill, dark ink snowflake, and soft rounded glow | Freeze button's icy fill hugs the wavy `Cb_Button_Square` cardboard silhouette while preserving its creases, ink border, and bottom lip through an updated `LiquidFill` shader (vertical frost gradient, smooth wave crest, subtle ready sheen), topped by a frost-white outlined snowflake and a tight cardboard-shaped frost rim. Retake Gameplay/Challenge HUD figures in Malay (English Play shots: `Screenshot/D110_Batch2_Gameplay_Play.png`, `D110_Batch2_ResultsStamp_Play.png`, `D110_Freeze_Ready_Play.png`, `D110_Freeze_Charging_Play.png`) | D110; Iteration 85 (Antigravity) | ⬜ |
-| U234 | Chapter 4 §4.5 (ARCS Attention & Satisfaction, if updated) | visual feedback relies on bin popups/floats and outline colour | Note that tactile drag tilt, urgent shiver cues, grounded bin squash + colour-matched sparkles, and the rubber-stamp report reveal reinforce perceptual arousal (Attention) and immediate positive feedback (Satisfaction) without adding extra HUD clutter | D110; Iteration 85 (Antigravity) | ⬜ |
+| U232 | Chapter 4 §4.3.2 (Gameplay interaction & tactile feedback) | dragged items move upright at uniform scale; bins play a simple uniform bounce on correct sorts; expiring items signal only through the draining outline and warning sound | Dragging an item tilts its body smoothly with horizontal drag velocity while keeping its name label level; items in their final 2 s shiver subtly to draw peripheral attention; correct drops trigger a grounded squash-and-stretch gulp and a colour-matched sparkle burst above the bin; the Collection Report slams onto the Results screen like a rubber stamp. All motion cues are bypassed when *Reduce animations* is enabled | D110; Iteration 85 (Antigravity) | ✅ v16.11 |
+| U233 | Chapter 4 §4.3.2 (Freeze power-up HUD button, with U227) | Freeze button uses a straight-edged `Px_FreezeTank` blue fill, dark ink snowflake, and soft rounded glow | Freeze button's icy fill hugs the wavy `Cb_Button_Square` cardboard silhouette while preserving its creases, ink border, and bottom lip through an updated `LiquidFill` shader (vertical frost gradient, smooth wave crest, subtle ready sheen), topped by a frost-white outlined snowflake and a tight cardboard-shaped frost rim. Retake Gameplay/Challenge HUD figures in Malay (English Play shots: `Screenshot/D110_Batch2_Gameplay_Play.png`, `D110_Batch2_ResultsStamp_Play.png`, `D110_Freeze_Ready_Play.png`, `D110_Freeze_Charging_Play.png`) | D110; Iteration 85 (Antigravity) | ✅ v16.11 |
+| U234 | Chapter 4 §4.5 (ARCS Attention & Satisfaction, if updated) | visual feedback relies on bin popups/floats and outline colour | Note that tactile drag tilt, urgent shiver cues, grounded bin squash + colour-matched sparkles, and the rubber-stamp report reveal reinforce perceptual arousal (Attention) and immediate positive feedback (Satisfaction) without adding extra HUD clutter | D110; Iteration 85 (Antigravity) | ✅ v16.11 |
 
 ### 10.31 Stylised comic-ink 3D environment shading (D111, outside the 9 Dec plan; Iteration 86, 18 Dec 2026 — Antigravity)
 
@@ -759,8 +759,8 @@ Completed in **Antigravity** on 18 Dec 2026: unified the 3D diorama environments
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U235 | Chapter 4 §4.2.4 / §4.4 (3D environment visual style & shading) | 3D dioramas use flat three-band toon shading with soft real-time shadows and thin uniform grey outlines | Describe the final stylised environment rendering: crisp cool-tinted cutout shadows filled with single-direction diagonal ink hatching, bold surface-tinted ink outlines, sunlit rim highlights, subtle sketchbook paper texture, a vertical height gradient, import-time baked vertex ambient occlusion on diorama geometry, and warm/cool URP Split Toning with a light vignette so the 3D scenes match the illustrated cardboard interface without extra runtime draw calls. Retake Main Menu, Walkable Town, and Level screenshots in Malay (English Play shots: `Screenshot/D111_ComicPlus_MainMenu_Play.png`, `D111_ComicPlus_Town_Play.png`, `D111_ComicPlus_Campus_Play.png`, `D111_Comic_Practice_Fixed_Play.png`) | D111; Iteration 86 (Antigravity) | ⬜ |
-| U236 | Chapter 4 §4.5 (ARCS Attention & Confidence, if updated) | stylised visuals noted only for items, bins, and cardboard UI | Note that cohesive illustrated comic-ink shading across the 3D environments reinforces perceptual arousal (Attention) while keeping sunlit surfaces clean and readable so players can focus on sorting waste items without visual clutter (Confidence) | D111; Iteration 86 (Antigravity) | ⬜ |
+| U235 | Chapter 4 §4.2.4 / §4.4 (3D environment visual style & shading) | 3D dioramas use flat three-band toon shading with soft real-time shadows and thin uniform grey outlines | Describe the final stylised environment rendering: crisp cool-tinted cutout shadows filled with single-direction diagonal ink hatching, bold surface-tinted ink outlines, sunlit rim highlights, subtle sketchbook paper texture, a vertical height gradient, import-time baked vertex ambient occlusion on diorama geometry, and warm/cool URP Split Toning with a light vignette so the 3D scenes match the illustrated cardboard interface without extra runtime draw calls. Retake Main Menu, Walkable Town, and Level screenshots in Malay (English Play shots: `Screenshot/D111_ComicPlus_MainMenu_Play.png`, `D111_ComicPlus_Town_Play.png`, `D111_ComicPlus_Campus_Play.png`, `D111_Comic_Practice_Fixed_Play.png`) | D111; Iteration 86 (Antigravity) | ✅ v16.11 |
+| U236 | Chapter 4 §4.5 (ARCS Attention & Confidence, if updated) | stylised visuals noted only for items, bins, and cardboard UI | Note that cohesive illustrated comic-ink shading across the 3D environments reinforces perceptual arousal (Attention) while keeping sunlit surfaces clean and readable so players can focus on sorting waste items without visual clutter (Confidence) | D111; Iteration 86 (Antigravity) | ✅ v16.11 |
 
 ### 10.32 Item names, sorting reasons, Malaysian SWCorp source check, and final UI & leaderboard refinements (D98 & D112; Iteration 87, 18 Dec 2026)
 
@@ -768,10 +768,10 @@ Covers item 8 of the post-beta plan (beta feedback F6) and the accompanying inte
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U237 | Chapter 4 §4.3.2 (Play-field item labels & sorting feedback) | hover/tap shows a small item name label; bin feedback displays only "+10" or "Incorrect" while explanations appear only in the hint banner after repeated mistakes | Hovering, tapping, or dragging an item displays a larger, phone-readable dark-ink name label (held for 2.2 s on tap); dropping a tricky item into its correct bin or making a first wrong drop displays a brief one-line sorting reason directly beneath the bin feedback inside a high-contrast dark pill so players learn why an item belongs in its bin without stopping play | D98 (F6) | ⬜ |
-| U238 | Chapter 4 §4.2.2 / §4.3.1 (Recycling Guide content & Malaysian sorting accuracy) | Recycling Guide item descriptions state bin rules without citing national policy on look-alike items | Descriptions for the commonly questioned look-alike items (aluminium tray, plastic cutlery, styrofoam box, and paper coffee cup) include concise references to Malaysia's SWCorp / KPKT Separation at Source guidelines under the Solid Waste and Public Cleansing Management Act 2007 (Act 672) | D98 (F6) | ⬜ |
-| U239 | Chapter 4 §4.2.2 / §4.3.2 / §4.4 (Results tally slip, hand-drawn stars & hearts, Town spot card, Challenge rules card & Nano Banana 3 asset count, extending U226) | sixteen Nano Banana 3 images; plain score lines on the Results card, plain text star count on the Town spot card, and Challenge rules printed below the HUD timer | **Nineteen Nano Banana 3 images** in total (adding the taped cream receipt tally slip for the two-column Results score breakdown, the matched comic-ink filled/empty star icons used on Results and the Walkable Town spot card, and the matching comic-ink filled/empty life hearts for Challenge mode). The Town spot card displays the level number alongside three visual stars, a taped paper status note, and a primary green action button; the HUD skill-check multiplier sits on a matching gold cardboard badge beside the score; Challenge mode presents its rules once in a pre-run cardboard pop-up (`OK` to start) rather than printing text below the timer during play | D112; `ASSET_TRACKER.md` 2D-47 | ⬜ |
-| U240 | Chapter 4 §4.3.2 (Challenge leaderboard nickname entry) | nickname prompt opens after finishing Level 3 and once on a player's first Challenge run | Nickname entry is requested exclusively at the end of qualifying Challenge runs (positive score able to enter the local top 10, pre-filled with the last saved nickname), allowing returning players to confirm in one tap while letting different players on a shared device enter separate names without overwriting one another's leaderboard rows | D112 | ⬜ |
+| U237 | Chapter 4 §4.3.2 (Play-field item labels & sorting feedback) | hover/tap shows a small item name label; bin feedback displays only "+10" or "Incorrect" while explanations appear only in the hint banner after repeated mistakes | Hovering, tapping, or dragging an item displays a larger, phone-readable dark-ink name label (held for 2.2 s on tap); dropping a tricky item into its correct bin or making a first wrong drop displays a brief one-line sorting reason directly beneath the bin feedback inside a high-contrast dark pill so players learn why an item belongs in its bin without stopping play | D98 (F6) | ✅ v16.11; replaced by U308 in v16.15 |
+| U238 | Chapter 4 §4.2.2 / §4.3.1 (Recycling Guide content & Malaysian sorting accuracy) | Recycling Guide item descriptions state bin rules without citing national policy on look-alike items | Descriptions for the commonly questioned look-alike items (aluminium tray, plastic cutlery, styrofoam box, and paper coffee cup) include concise references to Malaysia's SWCorp / KPKT Separation at Source guidelines under the Solid Waste and Public Cleansing Management Act 2007 (Act 672) | D98 (F6) | ✅ v16.11 |
+| U239 | Chapter 4 §4.2.2 / §4.3.2 / §4.4 (Results tally slip, hand-drawn stars & hearts, Town spot card, Challenge rules card & Nano Banana 3 asset count, extending U226) | sixteen Nano Banana 3 images; plain score lines on the Results card, plain text star count on the Town spot card, and Challenge rules printed below the HUD timer | **Nineteen Nano Banana 3 images** in total (adding the taped cream receipt tally slip for the two-column Results score breakdown, the matched comic-ink filled/empty star icons used on Results and the Walkable Town spot card, and the matching comic-ink filled/empty life hearts for Challenge mode). The Town spot card displays the level number alongside three visual stars, a taped paper status note, and a primary green action button; the HUD skill-check multiplier sits on a matching gold cardboard badge beside the score; Challenge mode presents its rules once in a pre-run cardboard pop-up (`OK` to start) rather than printing text below the timer during play | D112; `ASSET_TRACKER.md` 2D-47 | ✅ v16.11 |
+| U240 | Chapter 4 §4.3.2 (Challenge leaderboard nickname entry) | nickname prompt opens after finishing Level 3 and once on a player's first Challenge run | Nickname entry is requested exclusively at the end of qualifying Challenge runs (positive score able to enter the local top 10, pre-filled with the last saved nickname), allowing returning players to confirm in one tap while letting different players on a shared device enter separate names without overwriting one another's leaderboard rows | D112 | ✅ v16.11 |
 
 ### 10.33 Audio suite, per-level soundtracks, visual score feedback, and credits (D99; Iteration 88, 18 Dec 2026)
 
@@ -779,10 +779,10 @@ Covers item 9 of the post-beta plan. Written for a post-beta report pass describ
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U241 | Chapter 4 §4.2.2 / §4.4 (Audio assets & AI-generated media table, replacing Kenney SFX and MintoDog loops) | 30 CC0 sound effects by Kenney, 3 CC0 music loops by MintoDog, and 1 ElevenLabs skill-check warning sound | All gameplay, UI, and footstep sound effects (34 clips including the skill-check warning cue), the daytime Walkable Town ambient soundscape, and 5 distinct instrumental background soundtracks — one each for the Main Menu/Town, Level 1 (Campus), Level 2 (Kitchen), Level 3 (Gotong-Royong), and Challenge Mode — are generated with **ElevenLabs** and loudness-normalized for balanced playback alongside gameplay audio. Remove Kenney and MintoDog from the active asset list and credits table | D99; `ASSET_TRACKER.md` AU-09–AU-11 | ⬜ |
-| U242 | Chapter 4 §4.3.2 (Audio playback behaviour & responsive feedback) | one gameplay loop plays continuously across levels and menus | Each gameplay level and Challenge Mode plays its own instrumental track beginning cleanly right after the `3-2-1-GO!` countdown ends; background music fades out during loading screens and the Sky Island tutorial (where wind ambience plays), smoothly low-pass muffles while the Pause menu is open so pause UI cues remain clear, and plays alongside soft footsteps and daytime neighbourhood ambience in the Walkable Town. Consecutive Skill Check hits rise in musical pitch, and correct sorts launch pooled star icons from the bin to the HUD score display | D99 | ⬜ |
-| U243 | Chapter 4 §4.5 (ARCS Attention & Satisfaction, if updated) | audio noted only as basic feedback tones and a shared loop | Note that per-level instrumental music with gradual rhythmic build-up, rising Skill Check hit pitch, and flying score stars reinforce perceptual arousal (Attention) and immediate rewarding feedback (Satisfaction) | D99 | ⬜ |
-| U244 | Chapter 4 §4.2.2 / §4.3.1 (In-game Credits screen) | credits list Kenney, MintoDog, and Archivo alongside Poly Haven and Sketchfab models | The in-game Credits panel attributes ElevenLabs (sound effects, town ambience, and music) and Nano Banana 3 (interface graphics) alongside the remaining 3D model and font attributions, and omits replaced placeholder packs | D99 | ⬜ |
+| U241 | Chapter 4 §4.2.2 / §4.4 (Audio assets & AI-generated media table, replacing Kenney SFX and MintoDog loops) | 30 CC0 sound effects by Kenney, 3 CC0 music loops by MintoDog, and 1 ElevenLabs skill-check warning sound | All gameplay, UI, and footstep sound effects (34 clips including the skill-check warning cue), the daytime Walkable Town ambient soundscape, and 5 distinct instrumental background soundtracks — one each for the Main Menu/Town, Level 1 (Campus), Level 2 (Kitchen), Level 3 (Gotong-Royong), and Challenge Mode — are generated with **ElevenLabs** and loudness-normalized for balanced playback alongside gameplay audio. Remove Kenney and MintoDog from the active asset list and credits table | D99; `ASSET_TRACKER.md` AU-09–AU-11 | ✅ v16.11 |
+| U242 | Chapter 4 §4.3.2 (Audio playback behaviour & responsive feedback) | one gameplay loop plays continuously across levels and menus | Each gameplay level and Challenge Mode plays its own instrumental track beginning cleanly right after the `3-2-1-GO!` countdown ends; background music fades out during loading screens and the Sky Island tutorial (where wind ambience plays), smoothly low-pass muffles while the Pause menu is open so pause UI cues remain clear, and plays alongside soft footsteps and daytime neighbourhood ambience in the Walkable Town. Consecutive Skill Check hits rise in musical pitch, and correct sorts launch pooled star icons from the bin to the HUD score display | D99 | ✅ v16.11 |
+| U243 | Chapter 4 §4.5 (ARCS Attention & Satisfaction, if updated) | audio noted only as basic feedback tones and a shared loop | Note that per-level instrumental music with gradual rhythmic build-up, rising Skill Check hit pitch, and flying score stars reinforce perceptual arousal (Attention) and immediate rewarding feedback (Satisfaction) | D99 | ✅ v16.11 |
+| U244 | Chapter 4 §4.2.2 / §4.3.1 (In-game Credits screen) | credits list Kenney, MintoDog, and Archivo alongside Poly Haven and Sketchfab models | The in-game Credits panel attributes ElevenLabs (sound effects, town ambience, and music) and Nano Banana 3 (interface graphics) alongside the remaining 3D model and font attributions, and omits replaced placeholder packs | D99 | ✅ v16.11 |
 
 ### 10.34 Material differentiation for glass, clear plastic, and metal items, Malaysian print textures, and gameplay flow refinements (D100; Iteration 89, 19 Dec 2026)
 
@@ -790,9 +790,9 @@ Covers item 10 of the post-beta plan (beta feedback F4) and the accompanying int
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U245 | Chapter 4 §4.2.4 / §4.4 (3D waste item shading and material readability) | glass, clear plastic, and metal waste items share uniform cel shading without distinct surface cues | Waste item shaders differentiate the three commonly confused material groups at a glance: glass items render tinted glossy walls with crisp dark silhouette rims and bright reflection highlights, clear plastic containers and bottles render as lighter frosted translucent surfaces with squeeze ribs on PET bottles, and aluminium/tin items display diagonal metallic sheen bands and cool steel shadows; opaque bins and matte waste items keep clean cel shading while background environments use subtle ink hatching restricted to deep cast shadows | D100 (F4) | ⬜ |
-| U246 | Chapter 4 §4.2.2 / §4.4 (Malaysian waste item models and printed textures) | paper items use generic placeholder graphics and bottle silhouettes look uniform | Printed paper items feature readable Malaysian-themed designs (*Warta Hijau* newspaper, *Hijau* eco magazine, and a *Laporan Kitar Semula* office memo), and key household items carry distinct real-world Malaysian silhouettes and labels (ribbed PET water bottle, crowned glass bottle, curved pump-dispenser *Syampu Herba* bottle, 325 ml ring-pull *Segar 100* drink can, flip-top *Cap Bintang* soy sauce bottle, moulded detergent jug handle, and clearly separated disposable fork and spoon) | D100 (F4) | ⬜ |
-| U247 | Chapter 4 §4.3.2 (Walkable Town spot card, gameplay HUD, and Results flow) | town spot cards always prompt players to replay for more stars; the top HUD remains visible behind Results; level replays repeat one fixed fact | Completed Walkable Town spots that already hold all three stars prompt the player to replay for a higher score rather than more stars; the top HUD hides cleanly while the Results panel is displayed; active bin prompts and floating toasts pause out of view while the bin-emptying or bin-cleaning mini-game is open; streak callouts use high-contrast outlined gold lettering; and level replays cycle through recycling facts across levels while displaying mistake entries in a larger readable layout | D100 | ⬜ |
+| U245 | Chapter 4 §4.2.4 / §4.4 (3D waste item shading and material readability) | glass, clear plastic, and metal waste items share uniform cel shading without distinct surface cues | Waste item shaders differentiate the three commonly confused material groups at a glance: glass items render tinted glossy walls with crisp dark silhouette rims and bright reflection highlights, clear plastic containers and bottles render as lighter frosted translucent surfaces with squeeze ribs on PET bottles, and aluminium/tin items display diagonal metallic sheen bands and cool steel shadows; opaque bins and matte waste items keep clean cel shading while background environments use subtle ink hatching restricted to deep cast shadows | D100 (F4) | ✅ v16.11 |
+| U246 | Chapter 4 §4.2.2 / §4.4 (Malaysian waste item models and printed textures) | paper items use generic placeholder graphics and bottle silhouettes look uniform | Printed paper items feature readable Malaysian-themed designs (*Warta Hijau* newspaper, *Hijau* eco magazine, and a *Laporan Kitar Semula* office memo), and key household items carry distinct real-world Malaysian silhouettes and labels (ribbed PET water bottle, crowned glass bottle, curved pump-dispenser *Syampu Herba* bottle, 325 ml ring-pull *Segar 100* drink can, flip-top *Cap Bintang* soy sauce bottle, moulded detergent jug handle, and clearly separated disposable fork and spoon) | D100 (F4) | ✅ v16.11 |
+| U247 | Chapter 4 §4.3.2 (Walkable Town spot card, gameplay HUD, and Results flow) | town spot cards always prompt players to replay for more stars; the top HUD remains visible behind Results; level replays repeat one fixed fact | Completed Walkable Town spots that already hold all three stars prompt the player to replay for a higher score rather than more stars; the top HUD hides cleanly while the Results panel is displayed; active bin prompts and floating toasts pause out of view while the bin-emptying or bin-cleaning mini-game is open; streak callouts use high-contrast outlined gold lettering; and level replays cycle through recycling facts across levels while displaying mistake entries in a larger readable layout | D100 | ✅ v16.11 |
 
 ### 10.35 The painted environment style and the lighter town (D113, D114; Iterations 90–91, 22 Dec 2026)
 
@@ -800,9 +800,9 @@ Chapter 4 describes v0.8.1 and is frozen there. Use these rows only if it is bro
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U248 | Chapter 4 §4.2.4 / §4.4 (the look of the 3D environments) | toon shading with ink outlines | The environments use a painted cartoon style: all shade is one blue-violet colour, shadows have a crisp painted edge, and sunlight is warm | D113 | ⬜ |
-| U249 | Chapter 4 §4.4 and the asset list (the town) | shophouses in several colours with signs, striped awnings and red lanterns | The shophouse row has one cream wall colour with green shutters, without signs, awnings or lanterns; the coffee shop's board shows a menu picture drawn for the game | D114 | ⬜ |
-| U250 | Screenshots of the main menu, the town, the sky island and Levels 1–3 | earlier look and camera positions | Retake from the final build; `Screenshot/D114_*.png` show the present look | D113, D114 | ⬜ |
+| U248 | Chapter 4 §4.2.4 / §4.4 (the look of the 3D environments) | toon shading with ink outlines | The environments use a painted cartoon style: all shade is one blue-violet colour, shadows have a crisp painted edge, and sunlight is warm | D113 | ✅ v16.11 |
+| U249 | Chapter 4 §4.4 and the asset list (the town) | shophouses in several colours with signs, striped awnings and red lanterns | The shophouse row has one cream wall colour with green shutters, without signs, awnings or lanterns; the coffee shop's board shows a menu picture drawn for the game | D114 | ✅ v16.11 |
+| U250 | Screenshots of the main menu, the town, the sky island and Levels 1–3 | earlier look and camera positions | Retake from the final build; `Screenshot/D114_*.png` show the present look | D113, D114 | ✅ v16.11 |
 | U251 | Chapter 4 (optimisation, if described) or Chapter 6 (limitations) | — | The main menu is drawn with about 0.64 million triangles instead of 1.53 million and the walkable town with about 0.79 million instead of 1.69 million, measured in the Unity Editor on a PC. These are triangle counts, not frame rates; for those see U256 and U296 | D114 | ⬜ |
 
 ### 10.36 How to Play, minor fixes, graphics quality (D115, D105; Iterations 92–93, 22 Dec 2026)
@@ -811,11 +811,11 @@ Chapter 4 describes v0.8.1 and is frozen there. Use these rows only if it is bro
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U252 | Chapter 3 Table 3.1 / Chapter 4 (How to Play) | a separate screen with numbered steps and an item to try dragging | How to Play opens over the main menu's town and shows the four bins, two short notes and a button to the tutorial, where the player practises | D115 | ⬜ |
-| U253 | Screenshots of How to Play, Settings, the main menu and Levels 1 and 3 | earlier look | Retake from the final build; `Screenshot/D115_*.png` and `D105_*.png` show the present look | D115, D105 | ⬜ |
-| U254 | Chapter 4 §4.4 (asset list, the environments) | — | The coffee shop has roller-shuttered neighbours and a grumpy orange cat lying on its fridge (D122); the campus has flowering bushes of different heights | D115 | ⬜ |
-| U255 | Chapter 4 (Settings) | language, sound, Reduce animations, Bin names | Settings also has a graphics quality (Low, Medium, High) and a choice of 30 or 60 frames per second; the game picks a starting level for the device | D105 | ⬜ |
-| U256 | Chapter 4 (testing or optimisation) | — | On a laptop's built-in graphics chip (AMD Radeon Graphics) at 1920 × 1080, the main menu ran at 69 frames per second at High, 86 at Medium and 135 at Low; Level 3 averaged 168, 213 and 192. One laptop, a Windows development build. For Android see U296 | D105 | ⬜ |
+| U252 | Chapter 3 Table 3.1 / Chapter 4 (How to Play) | a separate screen with numbered steps and an item to try dragging | How to Play opens over the main menu's town and shows the four bins, two short notes and a button to the tutorial, where the player practises | D115 | ✅ v16.11 |
+| U253 | Screenshots of How to Play, Settings, the main menu and Levels 1 and 3 | earlier look | Retake from the final build; `Screenshot/D115_*.png` and `D105_*.png` show the present look | D115, D105 | ✅ v16.11 |
+| U254 | Chapter 4 §4.4 (asset list, the environments) | — | The coffee shop has roller-shuttered neighbours and a grumpy orange cat lying on its fridge (D122); the campus has flowering bushes of different heights | D115 | ✅ v16.11 |
+| U255 | Chapter 4 (Settings) | language, sound, Reduce animations, Bin names | Settings also has a graphics quality (Low, Medium, High) and a choice of 30 or 60 frames per second; the game picks a starting level for the device | D105 | ✅ v16.11 |
+| U256 | Chapter 4 (testing or optimisation) | — | On a laptop's built-in graphics chip (AMD Radeon Graphics) at 1920 × 1080, the main menu ran at 69 frames per second at High, 86 at Medium and 135 at Low; Level 3 averaged 168, 213 and 192. One laptop, a Windows development build. For Android see U296 | D105 | ✅ v16.11 |
 | U257 | Chapter 6 (limitations) | — | The frame rate was measured on one laptop and one flagship phone, not on mid-range or cheap phones (updated 22 Dec, U298) | D105 | ⬜ |
 
 ### 10.37 The stray cat (D116; Iteration 94, 22 Dec 2026)
@@ -824,12 +824,12 @@ Chapter 4 describes v0.8.1 and is frozen there. Use these rows only if it is bro
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U258 | Chapter 3 Table 3.2 / Chapter 4 (Level 2) | sorting, full and contaminated bins | In Level 2 a stray cat runs in twice and takes an item. Tapping him returns it; if he escapes, the item counts as missed. Added after the lecturer suggested obstacles during play | D116 | ⬜ |
-| U259 | Chapter 4 (tutorial) and U128, U139, U140 | 16 steps | 17 steps: a lesson on the stray cat comes before the door | D116 | ⬜ |
-| U260 | Chapter 4 (How to Play) and U252 | two short notes | three short notes, the third on the cat | D116 | ⬜ |
-| U261 | Chapter 4 §4.4 (asset list) | — | The cat was modelled and animated (a trot and a gallop) in Blender with Claude's help. His two sounds were generated with ElevenLabs | D116 | ⬜ |
-| U262 | Chapter 4 (Settings) and U255 | the game picks a starting level for the device | A flagship phone starts at High and 60 frames per second, other phones at Medium or Low and 30. The game decides from the memory size and the graphics chip's name | D105, D116 | ⬜ |
-| U263 | Screenshots of Level 2, the tutorial and How to Play | without the cat | Retake from the final build; `Screenshot/D116_*.png` show the present look | D116 | ⬜ |
+| U258 | Chapter 3 Table 3.2 / Chapter 4 (Level 2) | sorting, full and contaminated bins | In Level 2 a stray cat runs in twice and takes an item. Tapping him returns it; if he escapes, the item counts as missed. Added after the lecturer suggested obstacles during play | D116 | ✅ v16.11 |
+| U259 | Chapter 4 (tutorial) and U128, U139, U140 | 16 steps | 17 steps: a lesson on the stray cat comes before the door | D116 | ✅ v16.11 |
+| U260 | Chapter 4 (How to Play) and U252 | two short notes | three short notes, the third on the cat | D116 | ✅ v16.11 |
+| U261 | Chapter 4 §4.4 (asset list) | — | The cat was modelled and animated (a trot and a gallop) in Blender with Claude's help. His two sounds were generated with ElevenLabs | D116 | ✅ v16.11 |
+| U262 | Chapter 4 (Settings) and U255 | the game picks a starting level for the device | A flagship phone starts at High and 60 frames per second, other phones at Medium or Low and 30. The game decides from the memory size and the graphics chip's name | D105, D116 | ✅ v16.11 |
+| U263 | Screenshots of Level 2, the tutorial and How to Play | without the cat | Retake from the final build; `Screenshot/D116_*.png` show the present look | D116 | ✅ v16.11 |
 
 ### 10.38 The tied bag (D117; Iteration 95, 22 Dec 2026)
 
@@ -837,11 +837,11 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U264 | Chapter 3 Table 3.2 / Chapter 4 (Level 1) | sorting only | In Level 1 a tied rubbish bag lands with three of the level's six items inside. Three taps open it | D117 | ⬜ |
-| U265 | Chapter 4 (tutorial) and U259 | 17 steps | 18 steps: a lesson on the tied bag comes before the cat's | D117 | ⬜ |
-| U266 | Chapter 4 (How to Play) and U260 | the third note is on the cat | The third note shows the bag and the cat | D117 | ⬜ |
-| U267 | Chapter 4 §4.4 (asset list) | — | The bag was modelled in Blender with Claude's help. Its three sounds were generated with ElevenLabs | D117 | ⬜ |
-| U268 | Screenshots of Level 1, the tutorial and How to Play | without the bag | Retake from the final build; `Screenshot/D117_*.png` show the present look | D117 | ⬜ |
+| U264 | Chapter 3 Table 3.2 / Chapter 4 (Level 1) | sorting only | In Level 1 a tied rubbish bag lands with three of the level's six items inside. Three taps open it | D117 | ✅ v16.11 |
+| U265 | Chapter 4 (tutorial) and U259 | 17 steps | 18 steps: a lesson on the tied bag comes before the cat's | D117 | ✅ v16.11 |
+| U266 | Chapter 4 (How to Play) and U260 | the third note is on the cat | The third note shows the bag and the cat | D117 | ✅ v16.11 |
+| U267 | Chapter 4 §4.4 (asset list) | — | The bag was modelled in Blender with Claude's help. Its three sounds were generated with ElevenLabs | D117 | ✅ v16.11 |
+| U268 | Screenshots of Level 1, the tutorial and How to Play | without the bag | Retake from the final build; `Screenshot/D117_*.png` show the present look | D117 | ✅ v16.11 |
 
 ### 10.39 Longer levels and a gentler Challenge (D118; Iteration 96, 22 Dec 2026)
 
@@ -849,20 +849,20 @@ As with §10.37: only if Chapter 4 is brought up to the final version. The beta 
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U269 | Chapter 3 Table 3.2 / Chapter 4 (levels) | the earlier items, times and speeds | 12 / 20 / 28 items; 90 / 120 / 160 s; items at once 1→2, 2→3, 2→4; an item stays 16→13, 14→11, 12→9 s. Each level starts slow and gets faster | D118 | ⬜ |
-| U270 | Chapter 4 (Challenge) | 60 s, items start at 11 s, faster every 5 sorts | 90 s, items start at 13 s, 0.75 s less every 8 sorts | D118 | ⬜ |
-| U271 | Chapter 4 (Level 2) and U258 | the cat comes twice; bins hold 4 | The cat comes three times; bins hold 6 | D118 | ⬜ |
-| U272 | U264 (the tied bag) | three of the level's six items | Three of the level's twelve items | D118 | ⬜ |
+| U269 | Chapter 3 Table 3.2 / Chapter 4 (levels) | the earlier items, times and speeds | 12 / 20 / 28 items; 90 / 120 / 160 s; items at once 1→2, 2→3, 2→4; an item stays 16→13, 14→11, 12→9 s. Each level starts slow and gets faster | D118 | ✅ v16.11 |
+| U270 | Chapter 4 (Challenge) | 60 s, items start at 11 s, faster every 5 sorts | 90 s, items start at 13 s, 0.75 s less every 8 sorts | D118 | ✅ v16.11 |
+| U271 | Chapter 4 (Level 2) and U258 | the cat comes twice; bins hold 4 | The cat comes three times; bins hold 6 | D118 | ✅ v16.11 |
+| U272 | U264 (the tied bag) | three of the level's six items | Three of the level's twelve items | D118 | ✅ v16.11 |
 
 ### 10.40 The final rush (D119; Iteration 97, 22 Dec 2026)
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U273 | Chapter 3 Table 3.2 / Chapter 4 (Level 3) | no rush | Level 3's last 8 items come fast, up to 5 at once, for double points | D119 | ⬜ |
-| U274 | Chapter 4 (tutorial) and U265 | 18 steps | 19 steps: a lesson on the final rush comes before the door | D119 | ⬜ |
-| U275 | Chapter 4 (How to Play) and U266 | three notes | Four notes; the fourth is the final rush | D119 | ⬜ |
-| U276 | Chapter 4 §4.4 (asset list) | — | The final rush's whistle was generated with ElevenLabs | D119 | ⬜ |
-| U277 | Screenshots of Levels 1 and 3, the tutorial and How to Play | without the rush | Retake from the final build; `Screenshot/D118_*.png` and `D119_*.png` show the present look | D118, D119 | ⬜ |
+| U273 | Chapter 3 Table 3.2 / Chapter 4 (Level 3) | no rush | Level 3's last 8 items come fast, up to 5 at once, for double points | D119 | ✅ v16.11 |
+| U274 | Chapter 4 (tutorial) and U265 | 18 steps | 19 steps: a lesson on the final rush comes before the door | D119 | ✅ v16.11 |
+| U275 | Chapter 4 (How to Play) and U266 | three notes | Four notes; the fourth is the final rush | D119 | ✅ v16.11 |
+| U276 | Chapter 4 §4.4 (asset list) | — | The final rush's whistle was generated with ElevenLabs | D119 | ✅ v16.11 |
+| U277 | Screenshots of Levels 1 and 3, the tutorial and How to Play | without the rush | Retake from the final build; `Screenshot/D118_*.png` and `D119_*.png` show the present look | D118, D119 | ✅ v16.11 |
 
 ### 10.41 The careless passer-by and the obstacle mix (D120; Iteration 98, 22 Dec 2026)
 
@@ -870,13 +870,13 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U278 | Chapter 3 Table 3.2 / Chapter 4 (Level 3) | no passer-by; the final rush only (U273) | Level 3 has the tied bag, two visits of the cat and two of a careless passer-by who throws an item at the screen, then the final rush | D120 | ⬜ |
-| U279 | Chapter 4 (Challenge) | no obstacles | One of the three obstacles comes at random, at first 15 s apart, later 6 s; a cat that escapes costs a heart | D120 | ⬜ |
-| U280 | Chapter 4 (tutorial) and U274 | 19 steps | 20 steps: a lesson on the passer-by comes before the final rush | D120 | ⬜ |
-| U281 | Chapter 4 (How to Play) and U275 | four notes | Five notes; the fourth is the passer-by | D120 | ⬜ |
-| U282 | Chapter 4 §4.4 (asset list) | — | The passer-by: modelled, painted, rigged and animated for this project in Blender 5.2.5 (2,524 triangles) | D120 | ⬜ |
-| U283 | Chapter 4 §4.4 (asset list) | — | Her three sounds were generated with ElevenLabs | D120 | ⬜ |
-| U284 | Screenshots of Level 3, Challenge, the tutorial and How to Play | without the passer-by | Retake from the final build; `Screenshot/D120_*.png` show the present look | D120 | ⬜ |
+| U278 | Chapter 3 Table 3.2 / Chapter 4 (Level 3) | no passer-by; the final rush only (U273) | Level 3 has the tied bag, two visits of the cat and two of a careless passer-by who throws an item at the screen, then the final rush | D120 | ✅ v16.11 |
+| U279 | Chapter 4 (Challenge) | no obstacles | One of the three obstacles comes at random, at first 15 s apart, later 6 s; a cat that escapes costs a heart | D120 | ✅ v16.11 |
+| U280 | Chapter 4 (tutorial) and U274 | 19 steps | 20 steps: a lesson on the passer-by comes before the final rush | D120 | ✅ v16.11 |
+| U281 | Chapter 4 (How to Play) and U275 | four notes | Five notes; the fourth is the passer-by | D120 | ✅ v16.11 |
+| U282 | Chapter 4 §4.4 (asset list) | — | The passer-by: modelled, painted, rigged and animated for this project in Blender 5.2.5 (2,524 triangles) | D120 | ✅ v16.11 |
+| U283 | Chapter 4 §4.4 (asset list) | — | Her three sounds were generated with ElevenLabs | D120 | ✅ v16.11 |
+| U284 | Screenshots of Level 3, Challenge, the tutorial and How to Play | without the passer-by | Retake from the final build; `Screenshot/D120_*.png` show the present look | D120 | ✅ v16.11 |
 
 ### 10.42 The playable boy (D121; Iteration 99, 22 Dec 2026)
 
@@ -884,11 +884,11 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U285 | Chapter 4 (the player figure; U142, U161, U166) | the figure v3.2: a backpack, brown faceted hair, separate arms and legs swung in code | A boy with black hair, a plain dark green hoodie and plain brown trousers, rigged with bones, with three animations: jogging, standing, and hands in the pocket after 6.5 s without walking | D121 | ⬜ |
-| U286 | Chapter 4 §4.4 (asset list) and Table 3.5 | the player figure as a placeholder | Modelled, painted, rigged and animated for this project in Blender 5.2.5 (5,132 triangles); no longer a placeholder | D121 | ⬜ |
+| U285 | Chapter 4 (the player figure; U142, U161, U166) | the figure v3.2: a backpack, brown faceted hair, separate arms and legs swung in code | A boy with black hair, a plain dark green hoodie and plain brown trousers, rigged with bones, with three animations: jogging, standing, and hands in the pocket after 6.5 s without walking | D121 | ✅ v16.11 |
+| U286 | Chapter 4 §4.4 (asset list) and Table 3.5 | the player figure as a placeholder | Modelled, painted, rigged and animated for this project in Blender 5.2.5 (5,132 triangles); no longer a placeholder | D121 | ✅ v16.11 |
 | U287 | Chapter 6 limitations (U148) | "the player figure is still a placeholder" | Remove; the hair and clothes have no motion of their own | D121 | ⬜ |
-| U288 | Defects (alpha testing) | up to defect 74 | Defect 75: the hair cut through the ears; defect 76: the sleeves stood apart from the shoulders; both fixed | D121 | ⬜ |
-| U289 | Screenshots of the walkable town and the tutorial's sky island | the old figure | Retake from the final build; `Screenshot/D121_*.png` show the present look | D121 | ⬜ |
+| U288 | Defects (alpha testing) | up to defect 74 | Defect 75: the hair cut through the ears; defect 76: the sleeves stood apart from the shoulders; both fixed | D121 | ✅ left out in v16.12: not a bug (the developer) |
+| U289 | Screenshots of the walkable town and the tutorial's sky island | the old figure | Retake from the final build; `Screenshot/D121_*.png` show the present look | D121 | ✅ v16.11 |
 
 ### 10.43 The town without the "!" and the cat on the fridge (D122; Iteration 100, 22 Dec 2026)
 
@@ -896,10 +896,10 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U290 | Chapter 4 §4.4.7 (the walkable town), Chapter 3 Scene 6, and U170, U171, U173 | a "!" marks the next spot | No "!". A dotted path leads to the next place to clean, and each open place has its name on a paper chip | D122 | ⬜ |
-| U291 | Chapter 4 §4.4 (asset list) and U254 | — | The cat on the coffee shop's fridge was modelled and painted for this project in Blender 5.2.5 (9,295 triangles) | D122 | ⬜ |
+| U290 | Chapter 4 §4.4.7 (the walkable town), Chapter 3 Scene 6, and U170, U171, U173 | a "!" marks the next spot | No "!". A dotted path leads to the next place to clean, and each open place has its name on a paper chip | D122 | ✅ v16.11 |
+| U291 | Chapter 4 §4.4 (asset list) and U254 | — | The cat on the coffee shop's fridge was modelled and painted for this project in Blender 5.2.5 (9,295 triangles) | D122 | ✅ v16.11 |
 | U292 | Chapter 4 (testing) | — | The automated check of the town's tap areas now expects one area for each place, its litter pile; 473 tests in all. Report v16.3 leaves automated tests out: use this only if they come back | D122 | ⬜ |
-| U293 | Screenshots of the main menu and the walkable town | with the "!" or the earlier cat | Retake from the final build; `Screenshot/D122_*.png` show the present look | D122 | ⬜ |
+| U293 | Screenshots of the main menu and the walkable town | with the "!" or the earlier cat | Retake from the final build; `Screenshot/D122_*.png` show the present look | D122 | ✅ v16.11 |
 
 ### 10.44 Everything of 22 Dec 2026, by Chapter 4 topic (D105, D113–D123; Iterations 90–103)
 
@@ -926,8 +926,8 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U294 | Chapter 4 (Challenge) and §4.4 (asset list) | a flat cream background | A plain slate blue cutting mat with faint lines, drawn for this project. It has no motion, so that the player can concentrate on the items; blue was chosen because green items were hard to see on green | D123 | ⬜ |
-| U295 | Screenshots of Challenge | the cream background | Retake from the final build; `Screenshot/D123_Challenge_Mat_Play.png` shows the present look | D123 | ⬜ |
+| U294 | Chapter 4 (Challenge) and §4.4 (asset list) | a flat cream background | A plain slate blue cutting mat with faint lines, drawn for this project. It has no motion, so that the player can concentrate on the items; blue was chosen because green items were hard to see on green | D123 | ✅ v16.11 |
+| U295 | Screenshots of Challenge | the cream background | Retake from the final build; `Screenshot/D123_Challenge_Mat_Play.png` shows the present look | D123 | ✅ v16.11 |
 
 ### 10.46 Performance on an Android phone (D105; Iteration 102, 22 Dec 2026)
 
@@ -935,11 +935,11 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 
 | # | Where | Currently says | Change | Source | Status |
 |---|---|---|---|---|---|
-| U296 | Chapter 4 (testing or optimisation) | — | On a Samsung Galaxy S25 without a frame limit, the main menu and the town ran at the screen's maximum of about 120 frames per second at every graphics level. At High and 60 frames per second, Level 3 had 2 to 3 late frames in 300 and Level 2 had 1 in 300 (a late frame took longer than 25 ms). One phone, a development build, 5 seconds a measurement | D105 | ⬜ |
-| U297 | Chapter 4 (defects) | up to defect 76 (U288) | Defect 77: Level 3 stuttered on the phone at High (46 of 249 frames late). Changing one setting at a time showed that the redraw of the 3D background caused it. Phones now draw it at 1080 lines, the height of the phone's screen, instead of 1440 | D105 | ⬜ |
+| U296 | Chapter 4 (testing or optimisation) | — | On a Samsung Galaxy S25 without a frame limit, the main menu and the town ran at the screen's maximum of about 120 frames per second at every graphics level. At High and 60 frames per second, Level 3 had 2 to 3 late frames in 300 and Level 2 had 1 in 300 (a late frame took longer than 25 ms). One phone, a development build, 5 seconds a measurement | D105 | ✅ v16.11 |
+| U297 | Chapter 4 (defects) | up to defect 76 (U288) | Defect 77: Level 3 stuttered on the phone at High (46 of 249 frames late). Changing one setting at a time showed that the redraw of the 3D background caused it. Phones now draw it at 1080 lines, the height of the phone's screen, instead of 1440 | D105 | ✅ v16.11 |
 | U298 | Chapter 6 (limitations) and U257 | — | Performance was measured on one laptop and one flagship phone; mid-range and cheap phones were not measured | D105 | ⬜ |
-| U299 | Chapter 4 (Settings) and U255 | — | High on a phone draws the level backgrounds at Medium's size; the rest of the picture is at High | D105 | ⬜ |
-| U300 | Chapter 4 (testing or optimisation) and U256 | — | The level backgrounds are drawn no larger than the screen. On a laptop's built-in graphics chip at High and 1920 × 1080, the slowest 5 % of Level 3's frames went from 27.0 to 8.8 milliseconds; on its RTX 2050 graphics card, from 6.9 to 3.5. U256's figures for Level 3 at High are from before this change: use 232 frames per second for the built-in chip | D105 | ⬜ |
+| U299 | Chapter 4 (Settings) and U255 | — | High on a phone draws the level backgrounds at Medium's size; the rest of the picture is at High | D105 | ✅ v16.11 |
+| U300 | Chapter 4 (testing or optimisation) and U256 | — | The level backgrounds are drawn no larger than the screen. On a laptop's built-in graphics chip at High and 1920 × 1080, the slowest 5 % of Level 3's frames went from 27.0 to 8.8 milliseconds; on its RTX 2050 graphics card, from 6.9 to 3.5. U256's figures for Level 3 at High are from before this change: use 232 frames per second for the built-in chip | D105 | ✅ v16.11 |
 
 ### 10.47 The final version v0.9, and what Chapters 5 and 6 need (22 Dec 2026)
 
@@ -956,3 +956,11 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 | U307 | Chapter 6 §6.3 | — | Recommend evaluating the final version, measuring it on mid-range and cheap phones, and an easier setting | §C3 | ⬜ |
 
 **Citations.** The sample report has none in Chapters 4 and 6 and one in Chapter 5. Cite in Chapter 5 where a published method or an earlier study is named. The Chapter 6 draft already cites a few sources from Chapters 1 to 3; it may keep them.
+
+### 10.48 The Recycling Guide's sources corrected (v0.9.1, Iteration 104, 22 Dec 2026)
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U308 | 4.3.1, 4.5.2 and storyboard Scene 16 (replaces U238) | the guide's cards carry SWCorp / KPKT Act 672 notes | No SWCorp or KPKT document says how to sort the four items: the cards give a short reason based on Teh (2020) and Zero Waste Malaysia (2023) | Iteration 104 | ✅ v16.15 |
+| U309 | Appendix D, Table D.1 | hints that differ from the game for all 36 items | The column holds the text of the game's Recycling Guide cards, word for word, in both languages; rows 14 and 32 also cite Zero Waste Malaysia. If a card's text changes in the game, change it here too | Iteration 104 | ✅ v16.15 |
+| U310 | References | — | New entry: Zero Waste Malaysia. (2023). *Trashpedia*. https://trashpedia.zerowastemalaysia.org/ | Iteration 104 | ✅ v16.15 |

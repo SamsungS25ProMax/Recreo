@@ -4,7 +4,7 @@ How every part of Recreo works, written for a developer who is still learning Un
 the game **as it is actually built**, not as it is planned. Planned work lives in `DEVELOPMENT_LOG.md`
 and the report checklist in `REPORT_CHANGES.md`.
 
-- **Version described: v0.9** (22 Dec 2026, Iterations up to 103). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
+- **Version described: v0.9.1** (22 Dec 2026, Iterations up to 104). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
   and four play-field extras: a Skill check quick-time event, Mystery items, Freeze with its meter, Rescue; the Skill
   check replaced the first Perfect drop on the same day, D56). v1.5 (29 Oct: the 3D items and bins, the
   timer outline, the six new items, no contamination rate) and v1.6 were committed on 3 Nov 2026 as "Recreo v1.6".
@@ -4974,7 +4974,7 @@ The main menu shows the game's version at the bottom left ("v0.8.1"). `MainMenuC
 `text.Format("menu.version", Application.version)`, and `Application.version` is whatever is typed in
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
-**Current values (6 Dec 2026, v0.8.1, the builds for the supervisor):** Version **0.8.1**, Android Bundle Version Code **12**. (Before: 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
+**Current values (22 Dec 2026):** Version **0.9.1**, Android Bundle Version Code **17**. (Before: 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
 
 **Renumbered on 2 Dec 2026 (D87):** the game is a beta, so the first number is 0 until the finished game (the developer's mapping: v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta). The old numbers still appear in commit messages, the tag `v1.8-beta-fallback` and older notes; the table below gives both.
 
@@ -4998,6 +4998,8 @@ version. When you change Player Settings → Version, also change `MainMenuCanva
 | v0.7 | 2 Dec 2026 | Renumbered (D87), the version label in cream stencil text, then this week's features (credits, logo, click ripple, cursors, bin labels, batch contamination, the sky island) |
 | v0.8 | 4 Dec 2026 | **The beta builds** (Windows and Android), the game frozen for the beta: everything up to Iteration 69 (the tutorial's sky island and the player figure v3) |
 | v0.8.1 | 6 Dec 2026 | **The builds for the supervisor** (Windows and Android): v0.8 with the first beta fix, the tutorial's hold-to-skip (D90, F7), the player figure v3.2, and the credits' real names (Iteration 72) |
+| v0.9 | 22 Dec 2026 | The obstacles, longer levels, the new character, the painted look and the graphics settings (Iterations 90–103) |
+| v0.9.1 | 22 Dec 2026 | v0.9 with the sources on four Recycling Guide cards corrected (Iteration 104) |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
@@ -6934,7 +6936,8 @@ Four targeted polish upgrades layered on top of D108's crumpled cardboard UI wit
 ### 10.27 F6 item names, sorting reasons & SWCorp source check (D98) + UI polish & Challenge-only multi-player nickname flow (D112, 18 Dec 2026, Iteration 87 — Antigravity)
 
 - **Play-field item names & sorting reasons (`UI_ItemCard.prefab`, `DraggableItemView`, `GuideMessage.WithReason`, `SortingController`, `ChallengeController`, `TutorialController`, `UI_Bin.prefab`, `BinView`):** `UI_ItemCard/Bubble` is `360 × 74` (`22–34 pt` auto-size) and holds for `2.2 s` on tap. Tricky correct sorts (Levels, Challenge, Tutorial) and first wrong drops append a short `<color=#F6F2E9><size=64%>` sorting reason line inside `UI_Bin`'s dark charcoal `FloatPill` (`floatGroup` `CanvasGroup`, `2.2 s` hold). Single-line pills are `280 px` (`NoWrap`, `26–40 pt` auto-size) and reason pills `340 px`; whenever `Holdable` is true (bin full or contaminated), `FloatPill` starts `+155 px` higher so it stays clear of `FullTag`.
-- **SWCorp / KPKT Act 672 sources (`StringTable_en.asset`, `StringTable_ms.asset`):** Kept `plastic_cutlery` → General Waste and `aluminium_tray` → Plastic & Metal, adding concise Act 672 / SWCorp source notes to `aluminium_tray`, `plastic_cutlery`, `styrofoam_box`, and `paper_coffee_cup`.
+- **Sources on the four commonly questioned items (corrected on 22 Dec 2026, Iteration 104):** the descriptions of `aluminium_tray` and `paper_coffee_cup` name Zero Waste Malaysia, and those of `styrofoam_box` and `plastic_cutlery` the Biji-biji Initiative (Teh, 2020). They are plain text in the two string tables (`item.<id>.desc`), shown only on the Recycling Guide's detail card; the short hint above the bin is a separate key (`item.<id>.hint`). The older SWCorp wording described next had no source behind it and is gone.
+- **(History, until v0.9) SWCorp / KPKT Act 672 sources (`StringTable_en.asset`, `StringTable_ms.asset`):** Kept `plastic_cutlery` → General Waste and `aluminium_tray` → Plastic & Metal, adding concise Act 672 / SWCorp source notes to `aluminium_tray`, `plastic_cutlery`, `styrofoam_box`, and `paper_coffee_cup`.
 - **Results tally slip & unclipped comic-ink stars (`UI_ResultsPanel.prefab`, `ResultsView`, `Cb_ResultsSlip.png`, `Cb_StarFilled.png`, `Cb_StarEmpty.png`):** Optional 2-column fields (`itemsValueLabel`, `timeBonusValueLabel`, `totalValueLabel`, `metaLabel`) split `"Label: Value"` across the taped crumpled receipt slip (`TotalValue` animates right-aligned with even-width digits) with a `Terbaik | Terlepas` footer below; `Star1..3` use the padded comic-ink star pair (`starOnSprite` / `starOffSprite`, `Color.white`, `UI.Outline` removed so tips never clip).
 - **Town Spot Card, HUD Multiplier Badge & Skill Check Hint (`MainMenu.unity`, `TownHudView`, `TownController`, `HudView`, `Gameplay.unity`, `Challenge.unity`, `UI_SkillCheckPanel.prefab`):** Town `SpotCard` separates `TitlePlate` from `CloseButton`, shows `Tahap N` + 3 visual comic-ink stars in `SpotStars` (distinct from town chip `Stars` checked by `ContentTests`), wraps status text in a taped `Cb_Paper_560x260` note, and uses a green cardboard `EnterButton`. HUD `MultiplierLabel` (`×{0} ({1})`) sits inside a warm-gold cardboard `MultiplierChip` (`Cb_Chip_230x72`, `#FCC143`) at `x = 452` beside `ScoreLabelChip`, with `StreakLabel` centered at `x = 226`. `UI_SkillCheckPanel/Card/Hint` uses a centered `HorizontalLayoutGroup` + `ContentSizeFitter` so `[Space] or tap` / `[Space] atau ketik` centers automatically in both languages.
 - **Challenge-only multi-player nickname flow (`UI_NicknamePanel.prefab`, `LevelFlowController`, `ChallengeController`, `LeaderboardModel`):** Removed `Card/Rules` and set `nickname.placeholder` to `"Enter nickname"` / `"Masukkan nama samaran"`. Level 3 no longer opens the nickname dialog; `ChallengeController.Finish` opens it on every qualifying run (`profile.JourneyFinished && new LeaderboardModel(leaderboard.Load()).CanEnter(model.Score)`), pre-filled with the last saved nickname so returning players confirm in 1 tap while other players on the same device can type their own nickname into a separate top-10 row.
@@ -7423,6 +7426,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
 | 2026-12-22 | **The cat's third version (D116): fat, looks where he runs, a real trot and gallop** (section 10.32) | `CatView`, `CatController`, `CatTool`, `build_stray_cat.py`, `animate_stray_cat.py` (new) | 462/462 tests; filmed in Play |
+| 2026-12-22 | **Version 0.9.1, Iteration 104:** the sources on four Recycling Guide descriptions corrected (section 10.27) | `StringTable_en`, `StringTable_ms`, `MainMenu.unity`, `ProjectSettings` | 478/478 tests; two cards seen in Play; the Windows build starts |
 | 2026-12-22 | **Version 0.9** (Player Settings 0.9, Android code 16; the main menu's saved version text `v0.9`), Iterations 90–103 | `ProjectSettings`, `MainMenu.unity` | 478/478 tests |
 | 2026-12-22 | **Iteration 103 (D105): the levels' 3D room no larger than the screen, on a PC too** (section 10.31) | `DioramaConfig` (`HeightFor`, `WidthOf`), `DioramaRig`, `DioramaConfigTests` | 478/478 tests; measured on the laptop's two graphics chips |
 | 2026-12-22 | **Iteration 102 (D105): measured on a Galaxy S25; the levels' stutter at High fixed** (section 10.31) | `DioramaConfig` (`PresetFor`, Medium without edge smoothing), `FrameBench`, `DioramaConfigTests` | 473/473 tests; measured before and after on the phone |

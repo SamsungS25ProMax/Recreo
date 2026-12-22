@@ -477,8 +477,8 @@ MonoBehaviour:
   - key: item.toilet_roll_tube.note
     value: Helaian terakhir sudah pun digunakan.
   - key: item.aluminium_tray.desc
-    value: 'Bekas foil makanan bungkus atau kek. Lap sisa makanan supaya boleh dikitar
-      semula (SWCorp Akta 672: foil bersih masuk logam; berminyak masuk sisa am).'
+    value: Bekas foil makanan bungkus atau kek. Lap sisa makanan dahulu, kerana foil
+      mesti bersih untuk dikitar semula (Zero Waste Malaysia).
   - key: item.aluminium_tray.note
     value: Cukup berkilat untuk melihat bayang sendiri, kalau dikecilkan mata.
   - key: item.biscuit_tin.desc
@@ -584,18 +584,18 @@ MonoBehaviour:
   - key: item.leftover_rice.note
     value: Nasi lemak tanpa sambal. Sedih.
   - key: item.paper_coffee_cup.desc
-    value: 'Cawan kopi bungkus. Lapisan plastik di dalamnya menghalang kitar semula
-      kertas, jadi masuk sisa am (SWCorp Akta 672: hanya kertas bersih tanpa plastik).'
+    value: Cawan kopi bungkus dengan lapisan plastik di dalamnya. Kebanyakan cawan
+      kertas tidak dikitar semula, jadi masuk sisa am (Zero Waste Malaysia).
   - key: item.paper_coffee_cup.note
     value: Sarungnya melindungi jari daripada panas.
   - key: item.plastic_cutlery.desc
-    value: Sudu dan garpu plastik bungkus. Terlalu kecil dan ringan untuk dikitar
-      semula, jadi masuk sisa am (panduan sisa baki SWCorp Akta 672).
+    value: Sudu dan garpu polistirena bungkus. Polistirena biasanya tidak dikitar
+      semula, jadi masuk sisa am (Biji-biji Initiative).
   - key: item.plastic_cutlery.note
     value: Lain kali, tolak sahaja apabila membuat pesanan.
   - key: item.styrofoam_box.desc
-    value: Bekas makanan polistirena putih dari gerai. Jarang dikitar semula di Malaysia,
-      jadi masuk sisa am (panduan sisa baki SWCorp Akta 672).
+    value: Bekas makanan polistirena putih dari gerai. Polistirena biasanya tidak
+      dikitar semula, jadi masuk sisa am (Biji-biji Initiative).
   - key: item.styrofoam_box.note
     value: Berbunyi kriuk apabila ditutup.
   - key: item.used_paper_towel.desc
