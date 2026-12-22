@@ -672,14 +672,14 @@ planks of a door look bumpy without extra triangles. Its texture must be importe
 as directions, not colours), and the Poly Haven `_nor_gl_` files are the OpenGL kind Unity expects. The Diorama shader
 uses one when its `_BumpMap` slot is filled (keyword `_NORMALMAP`).
 
-**Lofts and superellipsoids (the Blender builders, D86).** The player figure is made by Python code, not by hand. A
+**Lofts and superellipsoids (the Blender builders, D86; used by the player figure until 22 Dec 2026, D121).** The figure was made by Python code, not by hand. A
 *loft* sweeps a ring (an oval cross-section) along a smooth curve through a few points (a Catmull-Rom curve) and joins
 the rings into a tube, with rounded caps: one loft makes a whole arm from the shoulder to the fingertips, so there is
 no seam at the elbow or the wrist for the ink outline to catch. A *superellipsoid* is a rounded box: two exponents say
 how square or how round it is (0.3 is nearly a box, 1 a plain ellipsoid), which gives the shoes' soles and the
 backpack their soft-cornered shapes.
 
-**A closed mesh, poking faces into pyramids, and a child object in an FBX (the player's hair, 6 Dec 2026).** A mesh
+**A closed mesh, poking faces into pyramids, and a child object in an FBX (the old player figure's hair, 6 to 22 Dec 2026).** A mesh
 is *closed* (also called *manifold* or watertight) when every edge is shared by exactly two faces: there are no holes,
 so it looks solid from every side. The hair (`Hair_Spiky_V2`) starts as a cap of flat faces over the head. To
 *poke* a face, the face is taken out and a new point (the *apex*) is added outside it; each edge of the hole is then
@@ -889,6 +889,10 @@ has its own list of listeners. All lists are emptied when Play starts.
 | `BinFilled`, `BinEmptied` | `BinFillController`: a bin became full; a full bin was emptied by a hit (D64) | `GameAudio` | the bin's category |
 | `BinContaminated` | `BinFillController.AddWrong` (a wrong sort made a bin contaminated) and `Soil` (the tutorial soiled a bin to its limit) (D89) | `GameAudio`, `TutorialController` (lesson 12's goal) | the bin's category |
 | `BinCleaned` | `BinFillController`, when a contaminated bin is cleaned by a hit (D89) | `GameAudio` | the bin's category, items lost, points lost |
+| `CatAppeared`, `CatStopped` | `CatController`: the stray cat runs in; he was tapped in time (D116) | `GameAudio` | — |
+| `BagLanded`, `BagTapped`, `BagOpened` | `BagController`: the tied bag lands, is tapped, opens (D117) | `GameAudio` | — |
+| `FinalRushStarted` | `SortingController`: the first rush item appears; `TutorialController`: the rush lesson starts (D119) | `GameAudio` | — |
+| `PasserByAppeared`, `ItemThrown`, `ItemHitScreen` | `PasserByController`: she walks in, lets go of an item; `ItemHitScreen`: it hits the screen (D120) | `GameAudio` | — |
 | `TutorialLessonStarted` | `TutorialController.StartLesson` (D81) | — (for sounds and tests later) | lesson index |
 | `TutorialCompleted` | `TutorialController`, when the player taps the open door (D81) | `AchievementTracker` (`tutorial_done`) | — |
 
@@ -1304,7 +1308,7 @@ All in `Assets/_Project/Data/`. Change these in the Inspector; no code changes n
 | `Levels/Level_1..3.asset` | `LevelData` | level number, bins in play, items, time limit, **items at once, item lifetime, gap between items**, setting key, background picture, fact key and source |
 | `Config/WasteItemCatalog.asset` | `WasteItemCatalog` | all 36 items in level order (Recycling Guide order; Challenge pool) |
 | `Config/ScoringConfig.asset` | `ScoringConfig` | points by attempt `{10, 5, 2}` (the last repeats), stars at 90 / 70 / 50 % first-try accuracy, time bonus 1 per second |
-| `Config/ChallengeConfig.asset` | `ChallengeConfig` | 60 s start, +2 s and +10 points per first-try sort, 3 lives; difficulty: 2 → 5 items at once, 11 → 4 s lifetime (9 → 4 s before D94), a step every 5 sorts (−0.5 s), 1.2 s gap (0.7 s before D94); facts `fact.level1..3`; since v1.4 the combo (after 5 first-try sorts in a row, +15) and golden items (after 5 sorts, 1 in 12, × 2 points, +3 s; since v1.5 they last 60 % of a normal item's time, `goldenLifetimeFactor`) (section 6.9) |
+| `Config/ChallengeConfig.asset` | `ChallengeConfig` | 90 s start (60 s before D118), +2 s and +10 points per first-try sort, 3 lives; difficulty: 2 → 5 items at once, 13 → 4 s lifetime (11 s before D118), a step every 8 sorts (−0.75 s; every 5 sorts, −0.5 s before D118), 1.2 s gap (0.7 s before D94); facts `fact.level1..3`; since v1.4 the combo (after 5 first-try sorts in a row, +15) and golden items (after 5 sorts, 1 in 12, × 2 points, +3 s; since v1.5 they last 60 % of a normal item's time, `goldenLifetimeFactor`) (section 6.9) |
 | `Config/CategoryCatalog.asset` | `CategoryCatalog` | each bin's colour, and since v1.5 its 3D model (`binModel`) and still picture (`binPicture`) (section 5.9) |
 | `Config/AchievementCatalog.asset` | `AchievementCatalog` | the 10 achievement ids in display order |
 | `Config/AudioConfig.asset` | `AudioConfig` | every sound: 3 music slots and 19 sound-effect slots (section 3.5) |
@@ -1344,7 +1348,7 @@ Inspector of the assets below, so editing there is the same as selecting the ass
 |---|---|---|
 | Items & 3D | `Data/Config/PlayFieldConfig.asset` | Item size, how far the 3D picture reaches past it (room for the outline), spacing between items, the warning time; the 3D items' picture size, camera angle, padding (lower = bigger model), spin speed and resting angle; the timer outline's width, dark edge, colour stops and colours; the bins' size on screen, picture width, camera angle, padding, turn, lid angle, lid speed and hold time; renderer, layer, anti-aliasing, ambient light; when the clock turns red; the pause before the results; since v1.6 the skill check (rounds, the first and last round's sweep time and zone width, where a zone may start, the pause between rounds, how long the result stays, the token's size and pulse), the mystery silhouette (colour, reveal time), Freeze (sorts in a row to earn one, how many can be saved, how long, the icy colour) and Rescue (how long a missed item can be tapped, how long it then stays) |
 | Visual Effects (since 3 Nov 2026, D58) | `Data/Config/VisualEffectsConfig.asset` | How the 3D items and bins look, each effect with its own switch (section 5.24): **Toon Shading** (bands, band softness, highlight, rim strength, width and colour), **Studio Lighting** (back light brightness, colour and angle, reflection strength, the studio's ceiling, wall and floor colours, soft box brightness), **Sharper Pictures** (picture scale), **Soft Shadows** (item and bin offset, softness, strength, colour) |
-| Levels | `Data/Levels/Level_1..3.asset` | Bins, items, time limit, items at once, **how long each item lasts before it disappears (Item Lifetime Seconds)**, the gap between items, setting, fact; since v1.6 **how many skill check tokens appear in the level (Skill Tokens, 0–5)**, the part of the level they appear in (Skill Token From / To) and how long each stays (Skill Token Seconds) |
+| Levels | `Data/Levels/Level_1..3.asset` | Bins, items, time limit, items at once, **how long each item lasts before it disappears (Item Lifetime Seconds)**, the easier start (Start Max On Screen, Start Lifetime Seconds; D118), the final rush (Rush Items, Rush Max On Screen, Rush Spawn Delay Seconds; D119), the gap between items, setting, fact; since v1.6 **how many skill check tokens appear in the level (Skill Tokens, 0–5)**, the part of the level they appear in (Skill Token From / To) and how long each stays (Skill Token Seconds) |
 | Challenge | `Data/Config/ChallengeConfig.asset` | Start time, lives, points, extra time, how long items last at the start and at the hardest, the difficulty steps, the combo, golden items and their shorter life; since v1.6 the skill check tokens (after how many sorts, the chance, the cooldown, the most per run, how long each stays) and reward (the multiplier for each number of hits, for how many sorts, seconds per hit), mystery items (after how many sorts, the chance, the extra second) and a rescued item's share of the points |
 | Scoring | `Data/Config/ScoringConfig.asset` | Points by attempt, time bonus, star thresholds; since v1.6 the levels' skill check reward (the multiplier for each number of hits, for how many sorts), mystery items (from which level, the chance, the bonus) and a rescued item's share of the points |
 | Menu Look (since 3 Nov 2026, D59) | `Data/Config/UiLookConfig.asset` and `Art/PostProcessing/MenuPostProfile.asset` (moved there 4 Nov) | The menu screens' look, each with its own switch (section 10.10): **Ui Shadows** (offset, softness, spread, strength, colour), **Text Shadows** (offset, softness, strength), **Vignette** (strength, start, softness, colour), **Gradient** (top and bottom colours), **Menu 3D Bins** (size, how long a lid pops), **Post Processing**; under it the profile: Color Adjustments, Bloom, Vignette, each with a checkbox |
@@ -1645,7 +1649,7 @@ the item layer's `keepClear`, so items never appear under it.
   that punches in from 140 % and, for the numbers, fades out towards the end of its step; D37). The clock and the
   items wait until it ends. It counts game time, so pausing during the countdown pauses it (✅ 25 Oct 2026). Each step raises `Stepped`, which `LevelFlowController`
   turns into `EventBus<CountdownTicked>` for the beep (and a different sound for "Mula!").
-- **Clock.** Counts down from the level's limit (60 / 75 / 95 s since D94; 45 / 60 / 80 s before). Reaching 0 raises `TimeRanOut` once and the HUD
+- **Clock.** Counts down from the level's limit (90 / 120 / 160 s since D118; 60 / 75 / 95 s since D94). Reaching 0 raises `TimeRanOut` once and the HUD
   shows "Masa tamat, teruskan!": the level carries on (items keep coming), with no bonus (D28).
 - **Stop.** The clock freezes the moment every item has been sorted or missed.
 - **Time bonus** = full seconds left × 1 point (0 after time-up).
@@ -1718,7 +1722,7 @@ the item's `RawImage` (240 × 240, a little larger than the card, so the outline
   (`frac(atan2(x, y) / 2π + 1)`). The outline is drawn only where that number is at least `1 − _Fill`. At `_Fill` 1 the
   ring is whole; as `_Fill` goes down it empties **clockwise from the top**; at 0 it is gone.
 - **Dark edge.** A soft dark band `_EdgeWidth` (2) texels outside the outline at `_EdgeAlpha` (0.45), so a white
-  outline still shows on the light backgrounds (the campus photo, Challenge's cream). Set **Dark Edge Strength** to 0
+  outline still shows on the light backgrounds (the campus photo; Challenge was cream until D123). Set **Dark Edge Strength** to 0
   in `PlayFieldConfig` to turn it off. (The width and edge on `M_ItemOutline` itself are only its starting values;
   each item's copy gets the config's.)
 - It keeps the standard UI shader parts (stencil, `RectMask2D` clipping, vertex colour), so a CanvasGroup fade and the
@@ -3192,7 +3196,7 @@ Levels 2 and 3 and in Challenge; Level 1 stays a warm-up.
 - Every item the player sorts into a bin adds one. A wrong drop doesn't (the item comes back), and since 4 Nov a
   missed item flying into its bin doesn't either (`PlayFieldConfig` → **Misses Fill Bins**, off; switch it on to count
   them again).
-- After **Bin Capacity** items the bin is **full**: Level 1 0 (never), Level 2 **4**, Level 3 **6**, Challenge **8**
+- After **Bin Capacity** items the bin is **full**: Level 1 0 (never), Level 2 **6** (4 before D118), Level 3 **6**, Challenge **8**
   (`LevelData` → Bin Capacity, `ChallengeConfig` → Bin Capacity; 0 turns it off). The first values (4 / 3 / 4, with
   misses counting) filled bins too quickly in the developer's test; the levels' items per bin decided the new ones:
   Level 2 has Paper 3, Plastic & Metal 5, Glass 4, so at 4 Plastic & Metal fills once (and Glass on its last item);
@@ -3295,6 +3299,7 @@ until B3, and the menu's town before B2.*
 **How it stays light.** The diorama has its own camera, which is switched off and drawn by hand only **10 times a
 second** (not every frame). Between draws the background is one picture, as cheap as the old photo. One draw costs
 about 0.7 ms of CPU in the Editor (8 Nov; the graphics card's cost on a phone and in a browser is not measured yet).
+*Since 22 Dec 2026 (D105) the preset follows the player's graphics quality, on every device: see §10.31. The switch described next is gone.*
 **Since 14 Nov 2026 Web and Android get the same look as a PC** (the developer: "Let the phone have the same setting as
 PC, I will test it if it stutter myself"): 10 draws a second, bloom, shadows, full resolution. If a phone or a browser
 lags, switch off **Web And Android Use PC Look** (Configuration → Visual Effects → `DioramaConfig`, under the two presets):
@@ -3313,7 +3318,7 @@ on. A PC is never affected by the switch.
 | Its renderer | `Assets/Settings/RendererDiorama.asset` (index 2 in `UniversalRP.asset`) | A copy of `Renderer3D` with post-processing data, so bloom works. The item and bin cameras keep `Renderer3D` |
 | Its post-processing | `Art/PostProcessing/DioramaPost_Menu.asset` | Bloom (threshold 1, intensity 0.8), Color Adjustments (exposure +0.1, contrast +6, saturation +10), Tonemapping (Neutral). Only the diorama camera sees it (Volume on Diorama3D, the camera's volume mask) |
 | Its materials | `Art/Materials/Dioramas/Menu/DIO_Solid`, `DIO_Foliage` (wind on), `DIO_Glow` (glow 2.5), `DIO_Sky` (unlit); later `DIO_Grass` and `DIO_NoShadow`; since 10 Nov `DIO_Photo` (a picture: no ink, casts no shadow) and `DIO_Leaves` (a little wind, no ink) | On `Recreo/3D/Diorama`; the FBX's Blender materials are remapped to them by name (its import settings) |
-| Settings | `Data/Config/DioramaConfig.asset` (Configuration → Visual Effects, under the toon settings) | On/off; the PC and Web/Android presets (refresh per second, bloom, shadows, **resolution** (picture height, 16:9), **anti-aliasing**, **grass**); **Web And Android Use PC Look** (14 Nov 2026; on: the browser and Android use the PC preset, off: the lighter one); *Preview Light Preset* (Editor); sway, drift and camera sway (the slight camera movement; 0 = still), **Fan Speed** (10 Nov); tilt-shift band, blur and softening; **each diorama's look**: fog, sun (strength, colour, height, direction), shadow strength, bloom strength, exposure, saturation, ink width, a **Picture** with Zoom and Offset, and **Refresh Boost** (below) |
+| Settings | `Data/Config/DioramaConfig.asset` (Configuration → Visual Effects, under the toon settings) | On/off; since D105 one preset for each graphics quality (*Pc* = High, *Medium*, *Light* = Low; the switch and *Preview Light Preset* named here are gone); before, the PC and Web/Android presets (refresh per second, bloom, shadows, **resolution** (picture height, 16:9), **anti-aliasing**, **grass**); **Web And Android Use PC Look** (14 Nov 2026; on: the browser and Android use the PC preset, off: the lighter one); *Preview Light Preset* (Editor); sway, drift and camera sway (the slight camera movement; 0 = still), **Fan Speed** (10 Nov); tilt-shift band, blur and softening; **each diorama's look**: fog, sun (strength, colour, height, direction), shadow strength, bloom strength, exposure, saturation, ink width, a **Picture** with Zoom and Offset, and **Refresh Boost** (below) |
 | The menu's bins | Inside `Diorama_Menu.blend` (the developer's four bin models, imported, colours turned into vertex colours, 1.6 m tall, two at each side of the near pavement) | Since 8 Nov 2026 they are part of the diorama; the UI bins (`BinsDecor`) are the rig's fallback and show only with dioramas off. Since 10 Nov the v3 bins, with their logos as modelled shapes |
 | The level dioramas | `BlenderSource/Dioramas/Diorama_Campus.blend`, `Diorama_Kitchen.blend`, `Diorama_GotongRoyong.blend`, each made by a script next to it (`build_campus.py`, `build_kitchen.py`, `build_gotongroyong.py`: run it in Blender through the MCP to rebuild the scene) → `Art/Models/Dioramas/Diorama_<Name>.fbx` | **Campus:** a faculty with a tiered *limas* roof, a portico, a sign, louvred windows; a covered walkway, a lawn with grass, flower beds, flags, a *wakaf*, path lights, bollards, scooters and bicycles, hills and other blocks far behind. **Kitchen:** a gas stove with a wok, a sink under a grilled window with curtains, a rice cooker, spice shelves, a fridge, a *nako* louvre window, a wall fan, a kopitiam table with red stools; outside a garden with banana plants, palms and a laundry line. **Gotong-royong:** two-storey terrace houses (porches, gates, cars), a road and drain, a playground, a *khemah* with drink coolers and bunting, rubbish bags, leaf piles, *penyapu lidi* brooms, rakes, a wheelbarrow, a blank banner |
 | Their rigs and pictures | Gameplay → `Dioramas/Diorama_Campus`, `Diorama_Kitchen`, `Diorama_GotongRoyong`; pictures `GameplayCanvas/…/Scenery/Diorama_<Name>` (RawImages above the photo and its tint) | Only Level 1's rig and picture are saved on, and the photo and tint are saved off, so Edit Mode shows the campus. `SceneryView` switches them per level |
@@ -3674,7 +3679,7 @@ its fan: Refresh Boost). Only the kitchen has a picture frame, and its picture i
 |---|---|
 | Shaders compile; the rig, texture, materials, renderer, layer and config are saved and wired | ✅ 8 Nov 2026 (`ContentTests`, readback) |
 | The preset choice (Web/Android light, PC full) | ✅ 8 Nov 2026 (`DioramaConfigTests`) |
-| Web And Android Use PC Look: on by default (Web and Android get the PC preset); off gives them the light preset; a PC never changes | ✅ 14 Nov 2026 (`DioramaConfigTests`) |
+| Web And Android Use PC Look (removed 22 Dec 2026, D105) | — |
 | The PC look on a real phone and in a browser (smooth or not) | ⚠️ not seen (no Web or Android build yet; the developer tests it) |
 | The menu diorama in Edit Mode (with the bins on its pavement) and its texture picture | ✅ 8 Nov 2026 (screenshots) |
 | Play: drawn every 0.1 s with the camera off; a lantern swayed 2.75° and a cloud moved 0.7 m in 1.5 s; bloom and hard shadows on the PC preset | ✅ 8 Nov 2026 (read back) |
@@ -3709,7 +3714,7 @@ walkable town (§10.14). ARCS: Confidence (C1 learning requirements, C2 success 
   ("3 / 16"). With the dioramas switched off there is no island: `EnterTutorial(false)` and Gameplay at once, as before
   D86. Afterwards Journey opens the town as before.
 - **How to Play → "Main Tutorial / Play the Tutorial"** (`HowToPlayView.tutorialButton`): since D86
-  `EnterSkyIsland(true, true)` and the MainMenu scene, which opens the island at once (`TakeOpenSkyIsland`); Go inside
+  `EnterSkyIsland(true)` and the MainMenu scene, which opens the island at once (`TakeOpenSkyIsland`); Go inside
   then calls `EnterTutorial(true, 2)`.
 - `GameplayInstaller` checks `route.InTutorial`: if true it builds `TutorialController` **instead of**
   `LevelFlowController` + `SortingController` (only one of them may handle drops); the shared pieces (HUD, presenter,
@@ -4065,7 +4070,7 @@ drift, the water ripples, the plants sway, the wind blows, and the camera moves 
 **Execution flow.**
 1. *The way in.* The first Journey on a device: `MainMenuController` calls `route.EnterSkyIsland(false, false)` and
    `scenes.FadeThrough(() => screens.ShowNow(MenuScreen.SkyIsland))` (a fade to black, the switch, a fade back; the
-   camera cuts instead of flying). How to Play → Play the Tutorial: `route.EnterSkyIsland(true, true)` and the MainMenu
+   camera cuts instead of flying). How to Play → Play the Tutorial: `route.EnterSkyIsland(true)` and the MainMenu
    scene loads; `MainMenuController` reads `route.TakeOpenSkyIsland()` once and opens the island at once. With the
    dioramas switched off (no island) both go straight to the practice room as before.
 2. *The screen opens.* `MenuScreens` switches `Screen_SkyIsland` on, so `SkyIslandInstaller.OnEnable` runs: it checks
@@ -4160,47 +4165,31 @@ mentions the island. New `TutorialMechanic` values Walk and SpotCard, goal `Walk
   `T_SKY_WaterStreaks.png`; the same distance haze as the islands. The masks are the pond mesh's vertex colours (red =
   foam, blue = depth, alpha = opacity), written in Blender. It moves with `_Time`, so it also moves in Edit Mode.
 - *The wind*: `Audio/Ambience/amb_wind_sky_island.wav` (our own, `ArtSource/Audio/make_wind_ambience.py`).
-- *The player figure* (`Art/Models/Characters/PH_Character_Player.fbx`, v3, 4 Dec 2026, then v3.1 and v3.2, 6 Dec
-  2026; shared with the town):
-  `BlenderSource/Characters/build_player.py` builds it from lofts and superellipsoids (§2): the simple face (oval eyes,
-  ears, a small nose), one smooth hair shell tucked into the scalp, continuous arms and legs with mitten hands, straps
-  into the backpack's lower corners, trainers, a rounded backpack with zips and a pocket. **v3.1** (the developer,
-  6 Dec 2026: "remove those circle butt please. Let it stay flat"): the two round seat balls and the crotch ball are
-  gone, and the pelvis's underside is rounded down to 0.615 m instead, so the jeans' seat is one smooth, flat shape (v3
-  is archived in `Archive/2026-12-06_player_v3_round_seat/`). 25,408 triangles (v3: 26,560), 1.62 m. The review renders
-  have three extra seat views (`seat`, `seatlow`, `seatside`).
-  **v3.2** (6 Dec 2026, from the developer's reference pictures and briefs made with Gemini; approved: "Looks right"):
-  the smooth hair is replaced by `Hair_Spiky_V2`, chunky, faceted low-poly hair. It is its own object, a child of
-  `Player_Body` (`hair()`), with its origin at the head's centre, no rotation and scale 1; the figure has no rig, so it
-  moves with the body. `hair_shell()` builds it as one closed mesh (§2, *A closed mesh*):
-  - a base cap of flat faces over the skull, every face's middle 1.03 head radii out (`CAP_SCALE`), so the scalp
-    never shows between the clumps; its lower edge follows `HAIRLINE` and lies on the skin at the front and the sides
-    (`RIM_SCALE`), so the bangs, temple pieces and sideburns can lie flat; a rim and a lining under the scalp close it;
-  - 40 clumps, each a group of the cap's faces poked out into one 4- to 6-sided pyramid: six pairs at the crown (three
-    taller "hero" peaks, `HERO_PEAKS`), six pairs below, twelve middle faces (sleeker at the sides, layered at the
-    back), and sixteen pieces along the hairline: five uneven bangs lying on the forehead to mid-forehead (`BANG_DROP`,
-    `BANG_JAG`, `BANG_SWEEP`), a temple piece beside each eye (`TEMPLE_DROP`), a sideburn in front of each ear
-    (`SIDEBURN_EL`), a short point over each ear, points behind them and a zig-zag at the nape. `HAIR_SPLITS` cuts the
-    faces that become the five bangs and the sideburns;
-  - flat-shaded, dark brown `#2A1D17` as vertex colours on the shared `DIO_Solid` (each clump a little lighter or
-    darker), smart UVs.
-  The script stops if the hair has an open edge or a clump folds through itself, and prints how close it comes to the
-  head and the ears (`@@HAIR@@ tris 344, 40 clumps, the outside never closer than 1.003 head radii, the ears 1.28 ear
-  radii away`). Every setting is at the top of the script. The figure: 23,000 triangles (the hair 344), 1.66 m to the
-  hair's top. v3.1 is archived in `Archive/2026-12-06_player_v3_1_smooth_hair/`.
-  In MainMenu each figure has `Model/Player_Body/Hair_Spiky_V2`. The FBX brings it in with its own URP Lit material on
-  the Default layer, so it was given the body's `DIO_Solid` material (`Recreo/3D/Diorama`) and the `Diorama3D` layer
-  in the scene. `TownTool` and `SkyIslandTool` give every renderer in the figure that material and layer when they
-  rebuild it.
-  Its part names and pivots are what `TownPlayerView`'s walk swings, so keep them when changing it. Command:
-  `cd BlenderSource/Characters && "D:/BLENDER 5.2.5/blender.exe" -b --factory-startup --python-exit-code 1 -P build_player.py -- --headless [--no-export] [--shots DIR]`
-  (it exports the FBX unless `--no-export` is given), then Build sky island again (it copies the figure) and check the
-  town's player.
+- *The player figure* (`Art/Models/Characters/Player.fbx`, D121, 22 Dec 2026; shared with the town): a boy with black hair,
+  a plain dark green hoodie and plain brown trousers, built, painted, rigged and animated by
+  `BlenderSource/Characters/build_player.py`. It replaced the figure without bones (v3.2, in
+  `Archive/2026-12-22_player_v3_2/`).
+  - *Two meshes*: `Player_Mesh` (body and clothes) and `Player_Hair`. The hair casts no shadow, because its thin locks
+    threw streaks on the cheeks. Both use `DIO_Player.mat`, a copy of that place's `DIO_Solid` with `Player.png` on it
+    (one in `Materials/Dioramas/Menu`, one in `…/SkyIsland`), so he is lit like the place he stands in.
+  - *Three clips* (bones and clips are explained in §10.32): `Run`, one cycle of two steps, 2.16 m; `Stand`, 4 s, arms
+    down, breathing; `Idle`, 0.67 s of putting the hands in the pocket, then 4 s that loop.
+  - *Who plays them*: `CharacterWalkMotion` on `Player`. Each frame it reads the NavMeshAgent's speed. Above 0.2 m/s it
+    blends to Run and sets `normalizedSpeed = speed / stride` (cycles a second), so the feet keep pace with the ground.
+    Below that it blends to Stand and counts the seconds; at **Idle After Seconds** (6.5) it blends to Idle. A script sets
+    Idle's time itself, so the reach plays once and only the rest repeats. The next walk resets the count.
+  - *Settings* (Inspector of `Player` → Character Walk Motion): Agent, Clips (the `Model`'s Animation), Stride (printed
+    by the build script; change it only with the clip), Blend Seconds 0.15, Idle After Seconds 6.5.
+  - *Changing him*: edit the colours or shapes in `build_player.py`; run it with Python (paints the picture), then with
+    Blender `-b --factory-startup --python-exit-code 1 -P build_player.py` (exports the FBX; add `-- sheet.png` to render
+    review pictures instead). The script stops if hair cuts through an ear. In Unity with MainMenu open: Recreo → Tools →
+    Town → **Refresh the player figure (MainMenu scene)**, which replaces only the `Model` child of both players.
+  - *Checked* ✅ 22 Dec in Play: jog, stand, pocket after 6.5 s, jog again. ⚠️ Not on a phone.
 
 **Design decisions.** A screen of the menu scene, not a scene of its own, so it reuses the town's player, card, path,
 ripples, cursor and camera rig, and opening it loads nothing. Far from the town (1000 m), so one camera never sees both,
 with its own sun swapped in because a directional light lights every Diorama3D object. The island's two lessons use
-the practice room's lesson rules and overlay, so the count runs on across both (16 steps). The figure and the island
+the practice room's lesson rules and overlay, so the count runs on across both (20 steps since D120). The figure and the island
 are built by scripts, so a change is a re-run, not hand work, and Blender runs headless so a crash can't take a live
 session down (defect 51).
 
@@ -4208,11 +4197,9 @@ session down (defect 51).
 is missing from the scene (or dioramas are off), the tutorial opens straight in the practice room. A tap outside the
 NavMesh (a cliff edge) does nothing beyond the nearest walkable point within 2.5 m. A tap on the door in the walking
 lesson only walks there (no card). The wobble is on by default; only Reduce animations or DioramaConfig → Handheld
-camera turn it off. The figure has no rig; its hair is a stiff separate object with no motion of its own (it moves with
-the body); a slight crease shows where the sleeve meets the torso. The hair (v3.2) was seen in Blender and the
-island's Scene view, then tested by the developer in the game on 6 Dec ("I tested it, it's good"). If the hair
-looks flat and unlit next to the body, it has lost the scene material: run the town's or the island's build again, or
-give `Hair_Spiky_V2` the body's `DIO_Solid` material and the `Diorama3D` layer.
+camera turn it off. The player's hair and hood have no motion of their own, and his face has one painted expression. If he
+stands frozen or in a T-pose, `CharacterWalkMotion` has lost Clips or a clip's name changed (it asks for `Run`, `Stand`
+and `Idle`); if he is grey or unlit, his material is not `DIO_Player`: run *Refresh the player figure* for both.
 
 **Debugging.**
 - *The island screen opens black or shows the town:* run Recreo → Tools → Tutorial → Build sky island again; check
@@ -4322,6 +4309,9 @@ Finish()
 ```
 
 ### 6.5 Required GameObjects and Inspector references (Challenge scene)
+
+**The background (D123, 22 Dec 2026).** `ChallengeCanvas/Background` is an Image with the sprite `Art/Textures/Challenge/TX_CuttingMat.png` and Image Type **Tiled**: Unity repeats the 640 px square to fill any screen shape, so nothing stretches on a wide phone. It is a slate blue cutting mat with faint lines and nothing on it moves, so the player can watch the items. It is not green because the green glass bottle, the can and the jars disappeared on green. To change the colours, edit the numbers at the top of `ArtSource/draw_cutting_mat.py` and run it with the path of the picture. If lines or gaps show between the squares, check the picture's Wrap Mode is Repeat and its Mesh Type is Full Rect.
+
 
 The scene is a copy of `Gameplay` with these differences:
 - `ChallengeInstaller` replaces `GameplayInstaller`: items = `WasteItemCatalog`; config = `ChallengeConfig`;
@@ -4798,6 +4788,10 @@ Scene `Settings`. Folder `Scripts/Features/Settings/`.
   `BinNamesSetting.On` (PlayerPrefs `settings.binNames`, 1 or 0, saved at once). When the screen opens the controller
   calls `SettingsView.ShowBinNames(BinNamesSetting.On)`. What it changes: the paper name strips under the bins' lids
   (section 5.9), from the next level. Reset progress keeps it. Not on the pause card's settings.
+- **Graphics and Smoother motion (D105, 22 Dec 2026):** three buttons (Low, Medium, High; the chosen one is green) and a
+  checkbox; section 10.31. With them the screen became two columns: language (x −455) and sound on the left, graphics
+  and the three checkboxes (x 455) on the right, Reset and Clear in the middle at y −270. The positions given under
+  *Inspector* below are the earlier ones.
 - **Clear leaderboard (v1.4, D41):** "Kosongkan papan pendahulu" → the same confirmation card with its own question →
   Ya, padam → `ILeaderboardStore.Clear()` → "Papan pendahulu telah dikosongkan." Nothing else is touched.
 - **One confirmation, two questions.** `SettingsController` remembers which button opened the card (`confirmingClear`)
@@ -5754,7 +5748,7 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
    written, the player is placed (at the spot they come back from, or at `StartPoint`), and a spot just cleaned plays
    its burst.
 3. Each frame `TownController.Tick` reads a tap (Input System pointer; taps on the interface are ignored), raycasts the
-   `Diorama3D` layer: any of a spot's tap areas (its pile and its "!"; Iteration 65; the sign's went with it in D91) walks the player to its stand point; a tap on a spot's name chip (D91) does the same; anywhere else walks there
+   `Diorama3D` layer: a spot's tap area (its pile; Iteration 65) walks the player to its stand point; a tap on a spot's name chip (D91) does the same; anywhere else walks there
    (`TownPlayerView.WalkTo`, a NavMeshAgent). On arrival the spot's card opens (title, level, stars, clean or not,
    locked text); Enter stores the choice in `JourneyRoute` and loads Gameplay (or Challenge).
 4. After the level, Results' "Ke Bandar" calls `JourneyRoute.ReturnToTown`; the menu scene opens the town at once
@@ -5770,8 +5764,8 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
 | `Model/JourneyRoute.cs` | plain C# service (registered by `SystemsInstaller`) | Remembers that a level was entered from the town, which level, and the spot to celebrate on return |
 | `Controller/TownController.cs` | plain C# | Taps, walking, the spot card, Enter/Back, the stars total, the path's target (`UpdateGuide`), name chip taps (`OnChipClicked`, D91) |
 | `TownInstaller.cs` | MonoBehaviour (composition root) | Builds the controller when the screen opens; camera from `TownConfig` (Camera Offset, Aim Offset, Field Of View, Follow Damping); fog on/off |
-| `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs` | views | The NavMeshAgent walk and arrival; the figure's swinging arms and legs and bob (no Animator) |
-| `View/TownSpotView.cs` | view | One spot: litter, its name chip (Chip, D91; the sign's name until then), the bobbing "!" (since D91 only over the next spot), clean-up burst; `HideAids`; its tap areas (Tap Area, the pile's, off once clean; More Tap Areas: the "!"; the sign's board and pole until D91) and `Owns(collider)` (Iteration 65). Its Locked Mark (the cones and tape) is empty since Iteration 53 and its Ring since Iteration 55 (both removed at the developer's request) |
+| `View/TownPlayerView.cs`, `View/CharacterWalkMotion.cs` | views | The NavMeshAgent walk and arrival; the figure's clips Run, Stand and Idle (D121, §5.32) |
+| `View/TownSpotView.cs` | view | One spot: litter, its name chip (Chip, D91; the sign's name until then), clean-up burst; `HideAids`; its tap area (Tap Area, the pile's, off once clean) and `Owns(collider)` (Iteration 65). The green "!" over the next spot was removed on 22 Dec 2026 (D122). Its Locked Mark (the cones and tape) is empty since Iteration 53 and its Ring since Iteration 55 (both removed at the developer's request) |
 | `View/TownSpotChipView.cs` | view | (D91) One spot's name chip on the town screen: badge, name, lock, stars or trophy and best score; `Show`, `Clicked`. See *Name chips* below |
 | `Common/WorldPointFollower.cs` | view | (D91) Keeps a chip over its spot's `ChipAnchor`, hides it off screen, moves it clear of the HUD |
 | `View/TownPathView.cs` | view | The dotted green line to the next spot: `NavMesh.CalculatePath` five times a second, drawn by a saved LineRenderer whose dots drift toward the spot |
@@ -5779,10 +5773,10 @@ Next becomes "Ke Bandar / To Town" and comes back to the town.
 | `View/TownBorderFog.cs` | view (`[ExecuteAlways]`) | Sets the Diorama shader's two globals `_TownFogBox`, `_TownFogParams`: past Half Length (26 m) along the street or Near Edge (16 m) toward the camera, the town fades into its haze colour over Fade (10 m); fades in and out over 1 s with the screen; Preview In Edit Mode to tune it |
 | `View/TownHudView.cs` | view | Back, hint (on a kraft chip), star plate, the spot card |
 | `View/TapRippleView.cs`, `View/TapRipplePool.cs` | views | The click ripple where a tap sends the player (D84, section 10.17) |
-| `Data/TownConfig.cs` | ScriptableObject (`Data/Config/TownConfig.asset`) | Clean Stars, Arrive Distance, walking speed and swing, camera, **Preview All Dirty** (testing only: every spot open and dirty) |
+| `Data/TownConfig.cs` | ScriptableObject (`Data/Config/TownConfig.asset`) | Clean Stars, Arrive Distance, walking speed, camera, **Preview All Dirty** (testing only: every spot open and dirty) |
 
 **Scene objects (MainMenu).** `Dioramas/Diorama_Menu/Town`: `Player`, `StartPoint`, `Spots/Spot_*` (each: `Mess`,
-`ChipAnchor` (D91; until then a `Sign` with its `Label`), `Marker`, `Ring`, `Tape`, `StandPoint`, and the trigger tap areas `TapArea_Pile` and `Marker/TapArea` (Iteration 65; the sign's two went with it in D91)), `NextPath`
+`ChipAnchor` (D91; until then a `Sign` with its `Label`), `Ring`, `Tape`, `StandPoint`, and the trigger tap area `TapArea_Pile` (Iteration 65)), `NextPath`
 (LineRenderer + TownPathView), `TapFloor` (a trigger the taps hit), `TownWalk` (NavMeshSurface, baked to
 `Scenes/MainMenu/NavMesh_Town.asset`; volume x ±20, z −8 to 13: the pavements, the road and the arcade), `TownShot`
 (CinemachineCamera + CinemachineFollow), and `TownBorderFog` on `Town` itself. `Dioramas/Diorama_Menu/Town_Walk`: the
@@ -5794,7 +5788,7 @@ path's points and the aids' pulse change at run time.
 **Models and where they come from.** Litter and signpost (the signpost not placed since D91; the FBX keeps it): `Art/Models/Town/Props_Town.fbx` (`BlenderSource/Town/
 build_town_props.py`). Row ends, edge, tape, trees, grass, landmarks: `Art/Models/Town/Town_Walk.fbx`
 (`build_town_walk.py`). The menu town's own fixes (bins grouped, scooters removed, paving): `BlenderSource/Dioramas/
-menu_walk_fixes.py`. Player: `PH_Character_Player.fbx` (placeholder). Ring: `Mesh_SpotRing.asset` and
+menu_walk_fixes.py`. Player: `Player.fbx` (D121, §5.32). Ring: `Mesh_SpotRing.asset` and
 `Art/Materials/Town/TOWN_SpotRing.mat` (URP Unlit, transparent); path: `TOWN_PathDot.png` and `TOWN_PathDots.mat`.
 
 **Editor commands** (Recreo → Tools → Town): *Build town in MainMenu* (everything from scratch), *Add finding aids*,
@@ -5808,9 +5802,9 @@ round them). To see every spot dirty on a finished save, tick `TownConfig` → P
 
 **Debugging.** Taps do nothing → `TownInstaller` → Tap Mask must be Diorama3D, the screen's CanvasGroup must be
 interactable, `TapFloor` must exist. A tap on the paving behind a pile walks the player to the pile, or a tap on a
-pile or its "!" does nothing → run *Fit spot tap areas* and check the spot's `TownSpotView` → Tap Area and More Tap Areas. The player won't move or walks through things → run *Place walk models* (rebakes;
+pile does nothing → run *Fit spot tap areas* and check the spot's `TownSpotView` → Tap Area. The player won't move or walks through things → run *Place walk models* (rebakes;
 the landmarks' NavMeshModifiers must not be set to Ignore). No path → `TownInstaller` → Path, and is any spot open and
-dirty? Rings or "!" on the main menu → `HideAids` runs in `TownSpotView.Awake` and `TownInstaller.OnDisable`. No fog →
+dirty? Rings or the path on the main menu → `HideAids` runs in `TownSpotView.Awake` and `TownInstaller.OnDisable`. No fog →
 `TownInstaller` → Border Fog; the shader globals are zero whenever `TownBorderFog` is off (so the levels never get it).
 A name chip missing, misplaced or not walking the player there → *Name chips (D91)* below (until D91 a sign's place
 was `TownTool` → SpotDef Sign At).
@@ -5850,7 +5844,7 @@ was `TownTool` → SpotDef Sign At).
 
 **Limitations.** The street trees' crowns can hide the player at the far corners of the walking area. The town adds
 about 115k triangles of walk models to the menu town (about 440k); not measured on a phone. The CC BY credit for the
-forest pack has no place in the game yet. The player figure is a placeholder.
+forest pack has no place in the game yet.
 
 | Check | Status |
 |---|---|
@@ -5930,6 +5924,9 @@ forest pack has no place in the game yet. The player figure is a placeholder.
 
 #### Iteration 65: tap areas that hug the pile, the sign and the "!" (2 Dec 2026)
 
+> **Since 22 Dec 2026 (D122) only `TapArea_Pile` is left.** The sign's two areas went with the signs (D91) and the
+> "!" with its area on 22 Dec, so `TownSpotView` has no More Tap Areas list any more. The rest below tells how it was built.
+
 - **The bug** (the developer's screenshot, 2 Dec): a click on the paving just behind a spot's litter pile walked the
   player to the front of the pile. Each spot had one invisible trigger box on its root, 3.6 m wide and 1.9 m tall,
   round the pile and the sign. The town camera looks down at about 30°, so a ray aimed at the paving behind the pile
@@ -5959,8 +5956,8 @@ forest pack has no place in the game yet. The player figure is a placeholder.
   there does nothing.
 - **How to test.** Play; click the paving just behind each pile (the developer's red circles were behind
   the Recycling Corner and Campus Bus Stop piles): the player walks there. Click the pile, the sign's board, its pole
-  and the "!": the player walks to the spot. `ContentTests.Town_SpotTapAreas_HugThePileAndMarker` (renamed in D91) checks the saved
-  scene (since D91: four pile areas, one "!" area per spot, no sign areas; the slots filled, the pile areas convex trigger mesh colliders) and `TownSpotView.Owns`.
+  and the "!": the player walks to the spot. `ContentTests.Town_SpotTapAreas_HugThePile_AndNoMarker` (renamed in D91 and D122) checks the saved
+  scene (since D122: four pile areas, no "!" and no sign areas; the slots filled, the pile areas convex trigger mesh colliders) and `TownSpotView.Owns`.
 - **Status.** ✅ 2 Dec 2026: Edit Mode rays from the town camera at paving 0.3 m or more behind each heap's outline reach
   the tap floor; in Play a click behind the Campus pile walked the player there (0.13 m from the aim). ⚠️ Not seen: the
   other three spots in Play, a phone.
@@ -5979,10 +5976,10 @@ named by chips on the screen instead of the signposts (the developer: "the defau
   with the level (1, 2, 3; C for the Recycling Corner), the place's name, then a lock (locked), nothing (open, not yet
   finished), three stars on an ink pill (finished; gold for each one earned) or a gold trophy and the best score
   (Challenge, once played). A locked chip has a muted badge and name. Each is tilted a little (−1.5°, 1.2°, −0.8°,
-  1.5°). Tapping one walks the player to its spot. The "!" shows only over the next spot.
+  1.5°). Tapping one walks the player to its spot.
 - **How it runs.**
   1. `TownController.Refresh` works out each spot's `SpotState` (as before).
-  2. It calls `spot.Show(state, spot == NextSpot())`, which shows the "!" only over the next spot.
+  2. It calls `spot.Show(state)`: the litter, or the clean place.
   3. It calls `spot.Chip.Show(name, TownRules.ChipFor(state, isChallenge, best))`; the name comes from the spot's Name
      Key. Since D92 `Show` hides the chip (`SetActive(false)`) while its status is Locked; before, a badge (the Level
      Number, or `town.chipChallenge` "C") came first.
@@ -6018,7 +6015,7 @@ named by chips on the screen instead of the signposts (the developer: "the defau
   `TownWalk`. *Build town in MainMenu* calls it. In Edit Mode every chip shows, open, so all four can be seen and
   edited (since D92; the game hides the locked ones).
 - **Tap areas.** The sign's two tap areas went with it; *Fit spot tap areas* deletes any left, and the content check is
-  now `Town_SpotTapAreas_HugThePileAndMarker`.
+  now `Town_SpotTapAreas_HugThePile_AndNoMarker`.
 - **Design choices.**
   - On the screen, not in the 3D scene: the names stay readable at any distance and in the kit's look, and no prop
     only labels things (tell 4 of the look check, `NextUpdate.md`).
@@ -6045,7 +6042,7 @@ named by chips on the screen instead of the signposts (the developer: "the defau
   1. Check that each open spot has its chip (name, stars) and that a locked spot has none.
   2. Walk until a spot leaves the screen (its chip goes), then come back.
   3. Tap a chip: the player walks there and the card opens.
-  4. Check the "!" is only over the spot the path leads to.
+  4. Check the green dotted path leads to the next spot to clean.
   5. Switch to Malay and look again.
   `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`
   check the rule and the saved scene.
@@ -6970,23 +6967,276 @@ Four targeted polish upgrades layered on top of D108's crumpled cardboard UI wit
   - `StreakView` applies high-contrast gold text with a dark warm outline; `UI_ResultsPanel.prefab` enlarges `MistakesPanel/Row_*` + `MoreMistakes` auto-size to `20–29 pt`.
 - **Verification:** 🧪 442/442 Edit Mode tests; 0 console errors; item renders and Blender kitchen stool close-up visually verified (19 Dec 2026); ⚠️ live Play pass on the 5 UI/flow tweaks + fixed stools awaiting developer check.
 
+### 10.30 The Painted Cartoon style, the calmer town and the lighter scenes (D113, D114; 22 Dec 2026, Iterations 90–91)
+
+**What it is.** A second look for the 3D environments, a plainer town, and less work for the graphics card.
+
+**Switching the style.** Recreo → Configuration → Visual Effects → *Environment Style*: **Painted Cartoon** (on now) or **Comic Ink** (D111). `DioramaConfig.environmentStyle` holds it, `DioramaRig` sends it to `Diorama.shader` as a global value (`_DioStyleParams.w` = 2 for painted). The wavy edge of the shadows is part of the style.
+
+**Three words to know.**
+- *Triangle*: every 3D shape is made of them. The diorama shader draws each shape three times (colour, shadow, ink outline), so one triangle saved counts three times.
+- *Batch* (draw call): one order from the processor to the graphics card. Many small orders are slow, often slower than many triangles, above all on phones.
+- *SRP Batcher*: Unity's way of making orders cheap when objects use the same shader and plain materials. A `MaterialPropertyBlock` (settings placed on one object) switches it off for that object.
+
+**How the code saves draws.**
+- `DioramaRig.ApplyLook` runs when the look changes. In Play it calls `ShareLook` for each object: the rig makes one copy of each material, puts the fog, shadow and ink values in it, and all its objects share it. `OnDestroy` removes the copies. In Edit Mode, and for `Photo_*` pictures, it still uses a property block, so the saved materials never change.
+- `MenuBinView.DrawRig` switches the camera of a menu bin's rig on in `OnEnable` and off in `OnDisable`. Over the 3D town those bins are off, so nothing draws them.
+
+**How the models are made lighter.** Close Blender's copy of the file, then run, from `BlenderSource/Dioramas`: `blender -b Diorama_<Name>.blend --python-exit-code 1 -P optimise_dioramas.py -- <Name>`. It gives bevels one step, reduces heavy props through a modifier named `Lite`, saves and exports. `RULES` in that file lists how much of each prop stays. For the walk area and the litter use `../Town/optimise_town.py`.
+
+**Good to know / what can go wrong.**
+- A hole at the edge of a level's picture after moving its camera: the export leaves out what the fixed camera can't see. Move `DioramaCamera` in the .blend and export again.
+- A new part of the town is invisible in Unity: new parts arrive on the *Default* layer; set them to *Diorama3D*.
+- The kopitiam's menu is a picture: change the lines in `ArtSource/draw_kopitiam_menu.ps1`, run it with the path of `Art/Textures/Town/TX_KopitiamMenu.png`. Its object is `Static_MenuBoard`; never name it `Photo_*`, or the rig hides it.
+- **The cat on the kopitiam's fridge** (D122) is made by `BlenderSource/Dioramas/fridge_cat.py`: it writes `FridgeCat.blend` and the painted fur `Art/Textures/Town/TX_FridgeCat.png` (add `-- sheet.png` to also render a review sheet). Then run `optimise_dioramas.py -- Menu`, which copies him onto the fridge and exports the town. In Unity he is `Static_CatFur` with the material `DIO_CatFur` (a copy of `DIO_MenuBoard` with his picture), a still model: 9,295 triangles, one draw.
+- The script stops if two parts of him share one place in the picture (it showed as a white patch on his tail). Lower the unwrap angle if it does.
+
+**How to measure.** Play → Game view → *Stats* shows Batches and Tris. On 22 Dec on the PC: menu 0.64 M / 194, town 0.79 M / 201, sky island 0.83 M / 137, Levels 1–3 about 390–420 batches (mostly bins and items, not yet reduced).
+
+**Status:** ✅ seen in Play on the PC (menu, town, sky island, Levels 1–3), 443/443 tests. ⚠️ Android not tried; no frame rate measured.
+
+**Older sections:** where §10 mentions the town's shop signs, striped awnings, 22 lanterns or three scooters, D114 has removed them.
+
+### 10.31 Graphics quality, 60 fps and drawing bins on change (D105, 22 Dec 2026, Iteration 93)
+
+**Purpose.** The game should run on a low-range phone and on a computer without a graphics card.
+
+**What the player sees.** Settings → Graphics: **Low**, **Medium**, **High**, and the checkbox **Smoother motion (60 fps)** (cleared = 30 fps). Both work at once, are saved, and stay after Reset progress.
+
+**How it works.**
+1. `Bootstrap` calls `GraphicsSetting.Apply()` before the first scene.
+2. `GraphicsSetting.Level` reads PlayerPrefs `settings.graphics` (0 Low, 1 Medium, 2 High). Without a saved choice `DefaultLevel` picks one: a phone gets Medium, or Low with under about 6 GB of memory, or High with a flagship's memory (about 8 GB) and graphics chip (`Flagship` reads the chip's name; such a phone also starts at 60 fps); a PC gets High, or Medium when the graphics chip's name says it is built into the processor.
+3. `Apply` switches Unity's **quality level** (*new concept*: a named set of drawing settings in Project Settings → Quality) to the one with the same name. Low, Medium and High each have their own URP asset, which holds the picture size (**render scale**: 0.7 draws the picture at 70 % and enlarges it), HDR and the shadow map.
+4. `Application.targetFrameRate` becomes 60 or 30 (`settings.sixtyFps`; on by default on a PC, off on a phone). vSync is off, because Unity ignores the target while it is on.
+5. `DioramaRig` reads `DioramaConfig.Current`, the preset of the chosen level, every frame, so the 3D scene changes at once too.
+
+| | Low | Medium | High |
+|---|---|---|---|
+| URP asset (`Assets/Settings/`) | `UniversalRP_Low`: 0.7, no HDR, shadow map 1024 | `UniversalRP_Medium`: 0.85, 2048 | `UniversalRP`: 1.0, 2048 |
+| `DioramaConfig` preset | *Light*: 5 draws a second, 720 lines, no bloom, shadows or tilt-shift | *Medium*: 10, 1080, no edge smoothing (2 samples until Iteration 102) | *Pc*: 10, 1440, 4 samples; **on a phone Medium's preset** |
+
+**Why a phone at High uses Medium's preset** (Iteration 102). The 3D room behind a level is redrawn 10 times a second (the kitchen 20). On a Galaxy S25 at 60 fps each frame has 16.7 ms, and a redraw at 1440 lines did not fit in it, so 10 frames a second came late: a stutter that the average frame rate hides. `DioramaConfig.PresetFor(level, phone)` gives a phone the 1080-line picture; its screen is 1080 pixels high, so the larger one was wasted. The main menu and the town are drawn straight to the screen and are not affected.
+
+**Bins drawn on change.** Each 3D bin has its own camera that draws it into a picture. `ModelStage.LateUpdate` compares where the bin's parts are with where they were when last drawn, and switches the camera on only when something moved, when its model or look changed (`ApplyMaterials` clears `DrawnPose`), or after one second. The one-second redraw covers a value changed in the Configuration window or a phone that lost its pictures in the background. Items still draw every frame, because they spin.
+
+**Scripts.** `GraphicsSetting` (Core), `SettingsView.GraphicsChosen` / `SixtyFpsChanged` → `SettingsController`, `DioramaConfig.PresetFor(GraphicsLevel)`, `ModelStage`, `FrameBench` (development builds only), `GraphicsQualityTool` (Editor).
+
+**Inspector.** `SettingsView`: *Graphics Buttons* and *Graphics Labels* (Low, Medium, High in this order), *Sixty Fps Toggle*. Rebuild with Recreo → Tools → Graphics quality. To tune a level, change its URP asset and its preset (Configuration → Visual Effects).
+
+**Measured.** Measured on 22 Dec 2026 with a Windows development build on the built-in graphics of the developer's laptop (AMD Radeon Graphics in a Ryzen 5 7535HS, its RTX 2050 not used), 5 seconds a screen.
+
+| Screen (1920 × 1080, no frame limit) | High | Medium | Low |
+|---|---|---|---|
+| Main menu | 14.6 ms (69 fps) | 11.6 ms (86 fps) | 7.4 ms (135 fps) |
+| Walkable town | 14.6 ms (69 fps) | 12.1 ms (83 fps) | 7.4 ms (135 fps) |
+| Level 3 | 5.9 ms (168 fps) | 4.7 ms (213 fps) | 5.2 ms (192 fps) |
+| Level 2 | 5.4 ms (185 fps) | 4.6 ms (216 fps) | 4.9 ms (204 fps) |
+| Level 3, the slowest 5 % of frames | 21.8 ms | 10.3 ms | 9.0 ms |
+
+**Measured on a phone** (Samsung Galaxy S25, 2340 × 1080, 22 Dec 2026, a development build).
+
+| No frame limit (the screen stops at 120) | High (before the fix) | Medium | Low |
+|---|---|---|---|
+| Main menu | 119 fps | 120 fps | 119 fps |
+| Walkable town | 120 fps | 120 fps | 119 fps |
+| Level 3 | 92 fps | 101 fps | 116 fps |
+| Level 2 | 103 fps | 101 fps | 114 fps |
+
+| At High and 60 fps, 5 seconds | Late frames before | Late frames after |
+|---|---|---|
+| Level 3 | 46 of 249 | 3 of 299 and 2 of 300 |
+| Level 2 | not measured | 1 of 300, twice |
+| The room not redrawn at all (Level 3) | 0 of 301 | 0 of 301 |
+
+A *late frame* took more than one and a half times its share (25 ms at 60 fps). No other phone was measured.
+
+**The room is never larger than the screen** (Iteration 103). `DioramaPreset.HeightFor(screenHeight)` takes the smaller of the preset's lines and the screen's height, and never asks for less than 1080 because of the screen, so a PC at High draws 1080 lines on a Full HD screen and 1440 on a larger one. `DioramaRig.ApplyResolution` uses it.
+
+| Laptop at High, 1920 × 1080, no frame limit, the slowest 5 % of frames | Before | After |
+|---|---|---|
+| Built-in chip, Level 3 | 27.0 ms | 8.8 ms |
+| Built-in chip, Level 2 | 15.9 ms | 11.2 ms |
+| RTX 2050, Level 3 | 6.9 ms | 3.5 ms |
+| RTX 2050, Level 2 | 4.2 ms | 3.7 ms |
+
+The menu and the town hardly changed (they are drawn straight to the screen). The older build is from earlier on 22 Dec, so it also lacks the last obstacles and the new character.
+
+**How to measure again.** Close every other game and program that uses the graphics card and run one copy at a time (with another game open, Level 3 showed 20 fps instead of over 300). Make a **Development Build**, then run it with `-bench` (add `-force-d3d11 -force-device-index 1` for this laptop's built-in chip). It closes itself; search its log for `BENCH`. On a phone, a development build shows the frame time at the top. Over USB: `adb shell am start -S -n com.recreo.game/com.unity3d.player.UnityPlayerGameActivity --ez bench true`, then `adb logcat -s Unity` and look for `BENCH`. To find what makes a level slow, add `--ei level 3 --es tries 'as-is;still;small={"pc":{"resolution":1080}}'`: it measures the level at High and 60 fps once for each name, with that change laid over `DioramaConfig`; `still` stops the room's redraws. On a phone at High change `medium`, not `pc`.
+
+**If something is wrong.**
+- *A bin looks frozen or late:* is `ModelStage` active, and is the part that changed one of the slot's `Renderers`? A change that moves nothing and doesn't go through `ApplyMaterials` waits up to a second.
+- *A level changes nothing:* Project Settings → Quality must have levels named Low, Medium and High, each with its own URP asset (a test checks this).
+- *Stuck at 30 fps:* the checkbox, or the phone's own battery saver.
+
+| Check | Status |
+|---|---|
+| Settings in English and Malay; the menu and Level 1 at Low; Level 1 at Medium | ✅ 22 Dec 2026 (Play) |
+| Level 1: 386 batches a frame before, 36 on most frames after (137 when the background redraws) | ✅ 22 Dec 2026 (Play) |
+| A moved bin part switches that bin's camera on for one frame | ✅ 22 Dec 2026 (read back in Play) |
+| Levels 2 and 3 and Level 3's look on a Galaxy S25 | ✅ 22 Dec 2026 (test build) |
+| Presets, first-start levels, quality levels and wiring | ✅ `DioramaConfigTests`, `ContentTests` |
+| An Android phone; 30 fps by eye; a first start without a saved choice | ⚠️ |
+
+### 10.32 The stray cat (D116, 22 Dec 2026, Iteration 94)
+
+**Purpose.** An obstacle that breaks up the dragging: the player must watch the field and act fast.
+
+**What the player sees.** Twice in Level 2 a ginger cat runs in, takes an item and runs to the other side. Tap him and he drops it; if he gets off the screen with it, it is a miss.
+
+**How it works.**
+1. `SortingController.SendObstacle` asks a schedule (`SkillTokenSchedule`, the one the skill check tokens use) if a visit is due, and calls `CatController.TryStart(field)`. It waits while a token or a skill check is up.
+2. `CatRun.Pick` chooses a random item that nobody holds and that will still be there when he arrives. He comes from the side nearer the item, so he crosses more of the screen with it and there is time to tap.
+3. Each frame `Tick` moves `CatRun` (*plain C#*: only a position and a state, Arriving, Carrying or Leaving) and places the view. On the grab the item is *held*, so its countdown stops, and it follows his mouth.
+4. **Tapped:** the item goes back to its place, he flees, `CatStopped` is published. **Escaped:** `SortingController.OnCatEscaped` removes the item and counts the miss.
+5. If the player picks the item up before he gets there, he leaves with nothing.
+
+**The run.** *New concept, bones*: a model's skin can follow a skeleton, so bending a bone bends the leg. *New concept, animation clip*: a saved list of bone poses over time. `StrayCat.fbx` has two, one stride each: **Trot** (diagonal legs together; he comes in and carries) and **Gallop** (back feet, then front feet, his spine stretching and folding; he flees). `CatView` doesn't play them by the clock: it moves the clip on by the distance he covered (`trotStride`, `gallopStride`), so his paws don't slide at any speed, and blends between the two over `changeSeconds`. Reduce animations keeps him in one pose. He has his own small camera (`ModelStage/CatRig`) that draws him into `RT_StrayCat`, shown on a button; `ModelSlot.Redraw` asks for a new picture each time he moves.
+
+The clips are made in Blender by `animate_stray_cat.py`: it says where each paw is through the stride, and *inverse kinematics* works out the knee and elbow angles that reach it.
+
+**Inspector.** `PlayFieldConfig`: Cat Size, Cat Run / Carry / Flee Speed (pixels a second). `LevelData`: Cat Visits (0 = none), Cat From, Cat To (share of the level's items). `AudioConfig`: Cat Appear, Cat Stopped. `CatView` on `PlayArea/ItemLayer/StrayCat`: Gaits, Trot Stride, Gallop Stride, Change Seconds. `GameplayInstaller`: Cat.
+
+**Changing the model.** Edit `BlenderSource/Characters/build_stray_cat.py` (`FAT`: 0 = slim, 1 = fat), run it with Blender 5.2.5 in background mode, then `animate_stray_cat.py` on the `StrayCat.blend` it made (that one writes the FBX). Copy the two strides it prints into `CatView`'s Trot Stride and Gallop Stride, open Gameplay and run Recreo → Tools → Obstacles → Build the stray cat, then Recreo's How to Play tool if his picture should change there too.
+
+**If something is wrong.**
+- *His legs don't move:* the FBX's Rig must be Legacy (None drops the bones; Generic makes clips that can't be set by hand), and Settings → Reduce animations must be off.
+- *His paws slide:* Trot Stride and Gallop Stride don't match what `animate_stray_cat.py` printed.
+- *He is invisible:* `CatRig/Pivot/StrayCat` must sit at local 0, 0, 0 in front of its camera.
+- *He never comes:* Cat Visits is 0, or every item was held or about to run out.
+
+| Check | Status |
+|---|---|
+| Arrives, takes an item; a tap returns it; an escape is a miss | ✅ 22 Dec 2026 (Play, visits started from code) |
+| Tutorial lesson 15 (14 until D117) and its second try; How to Play's note, English | ✅ 22 Dec 2026 (Play) |
+| Which item he takes, the states | ✅ `CatRunTests` |
+| A whole Level 2 with his own visits, the sounds, Malay, Reduce animations, a phone | ⚠️ |
+
+### 10.33 The tied bag (D117, 22 Dec 2026, Iteration 95)
+
+**Purpose.** Level 1's obstacle: a gentle surprise that asks for taps instead of a drag, then a small rush of items.
+
+**What the player sees.** After the first item a tied rubbish bag drops onto the field. Three taps open it and three items fly out.
+
+**How it works.**
+1. `SortingController.SendObstacle` checks the bag's schedule (`LevelData`: Bag Items, Bag At) and calls `BagController.TryStart(field, 3)`. Only one obstacle is out at a time, and none during a skill check.
+2. `ItemField.Reserve(3)` takes the next three items out of the level's queue without showing them. They are the level's own items, so the count, stars and time stay the same.
+3. The bag lands at a free spot. `ItemFieldPresenter.KeepClear` holds that spot, so new items appear beside it.
+4. Each tap reaches `BagView` (a *Button*), which only reports it. `BagController` counts: before the last tap the bag shakes; on the last one `ItemField.Spill` puts all three on the field at once, past the usual limit, and `FlyFrom` glides each from the bag to its place. Their countdown starts now.
+5. No new item appears until the field is back under its limit.
+6. A bag nobody opens stays. When the time runs out, its items are unsorted and count as missed, as always.
+
+**Its look.** Two saved pictures, tied and open, drawn once by the tool from the 3D models in the game's toon style. `BagView` moves them: drop, shake, slump, fade. Reduce animations keeps them still.
+
+**Inspector.** `PlayFieldConfig`: Bag Size, Bag Taps. `LevelData`: Bag Items (0 = no bag), Bag At (share of the level's items). `AudioConfig`: Bag Landed, Bag Tapped, Bag Opened. `BagView` on `PlayArea/ItemLayer/TiedBag` (saved switched off): Tied, Open, Drop Height, Drop Seconds, Open Seconds. `GameplayInstaller`: Bag.
+
+**Changing the model.** Edit `BlenderSource/Obstacles/build_tied_bag.py`, run it with Blender 5.2.5 in background mode, open Gameplay and run Recreo → Tools → Obstacles → Build the tied bag. Run it again after a change of the toon style too: the pictures don't follow it by themselves. The tool also sets Level 1's Bag Items to 3.
+
+**If something is wrong.**
+- *It never lands:* Bag Items is 0, a skill check token is waiting on the field, or no item is left to put in it.
+- *Taps do nothing:* something covers it; it must be the last child of `ItemLayer` while it is up.
+
+| Check | Status |
+|---|---|
+| Lands by its schedule in Level 1, three taps, three items spill, the level ends (6 of 6 then, 12 of 12 since D118) | ✅ 22 Dec 2026 (Play, taps from code) |
+| Tutorial lesson 14, its items sorted, the next lesson starts; How to Play's note, English | ✅ 22 Dec 2026 (Play) |
+| Reserving and spilling items | ✅ `TiedBagTests` |
+| A full Level 1 by hand, the sounds, Malay, Reduce animations, a phone | ⚠️ |
+
+### 10.34 The pace of a level and the final rush (D118, D119; 22 Dec 2026, Iterations 96–97)
+
+**Purpose.** A level starts easy and slowly gets harder; Level 3 ends with a rush for double points.
+
+**How the pace works.**
+1. `LevelModel.Progress` goes from 0 (first item) to 1 (last item), by how many items have come out.
+2. `MaxOnScreen` and `LifetimeSeconds` move from the level's start values to its end values with it. This is *linear interpolation* (`Mathf.Lerp`): halfway through the level, the value is halfway between the two.
+3. `SortingController.Tick` copies them into the `ItemField` every frame. An item keeps the lifetime it appeared with.
+4. The order is random, but look-alike items (the tricky ones) wait until about a third of the level has passed (`TrickyFrom`).
+
+| | Level 1 | Level 2 | Level 3 | Challenge |
+|---|---|---|---|---|
+| Items | 12 | 20 | 28 | endless |
+| Clock | 90 s | 120 s | 160 s | 90 s |
+| At once | 1 → 2 | 2 → 3 | 2 → 4, rush 5 | 2 → 5 |
+| An item stays | 16 → 13 s | 14 → 11 s | 12 → 9 s, rush 12 s | 13 → 4 s |
+| Bins hold | no limit | 6 | 6 | unchanged |
+
+**How the rush works.**
+1. `LevelModel.InRush` is true while the last Rush Items (8) come out. From then on the pace is Rush Max On Screen, Rush Spawn Delay Seconds and the level's start lifetime.
+2. At its first item `SortingController` shows `RushBanner` and publishes `FinalRushStarted`; `GameAudio` plays the whistle.
+3. `LevelModel` doubles the points (`RushPoints`) before the skill check's multiplier.
+4. No skill check token and no obstacle start during the rush.
+
+**Inspector.** `LevelData`: the start values and the three Rush fields (Rush Items 0 = no rush). `ChallengeConfig`: Start Seconds, Start Lifetime Seconds, Items Per Step, Lifetime Step Seconds. `AudioConfig`: Final Rush. `GameplayInstaller`: Rush Banner, the saved object `GameplayCanvas/HUD/RushBanner` (a `StreakView` with Own Look on, so it keeps its ink on paper; Show Seconds 2.2). Text key `rush.banner`.
+
+**If something is wrong.**
+- *The rush never comes:* Rush Items is 0 in the level's asset.
+- *The banner doesn't show:* `GameplayInstaller` → Rush Banner is empty; the Console names it.
+- *A level feels too hard at the start:* raise Start Lifetime Seconds or lower Start Max On Screen. The end has its own values.
+
+| Check | Status |
+|---|---|
+| Levels 1–3 from the first item to the last, the pace changing, the rush at the 21st item with 5 at once | ✅ 22 Dec 2026 (Play, sorted by a script) |
+| The rush lesson, then the door; How to Play's fourth note, English | ✅ 22 Dec 2026 (Play) |
+| Pace, rush, double points, look-alikes later | ✅ `LevelPaceTests` |
+| Challenge's new numbers | 🧪 `ContentTests` checks them; not played |
+| By hand, the sound by ear, Malay on screen, a phone | ⚠️ |
+
+### 10.35 The careless passer-by and the obstacle mix (D120, 22 Dec 2026, Iteration 98)
+
+**Purpose.** An item that arrives in an unexpected way, and three obstacles that mix in Level 3 and Challenge.
+
+**How she works.**
+1. `SortingController.SendObstacle` (levels), `ChallengeController.SendObstacle` (Challenge) or the tutorial's lesson calls `PasserByController.TryStart(field, 1)`. It *reserves* the level's next item, so she never adds to the total.
+2. `PasserByWalk` (plain C#) picks a side at random and moves her across. It says when she takes the item out and when she lets go.
+3. `PasserByView` plays two animation clips of `PasserBy.fbx`. **Walk** follows the distance she covers, so her feet don't slide. **Throw** plays once, on the upper body only (*mixing transforms*: the clip moves just the bones it is given), while the legs keep walking.
+4. While she holds it, the item's card follows her hand and its countdown stands still (`FieldItem.Held`).
+5. `ItemFieldPresenter.ThrowAtScreen` flies the card at the screen: it grows to Thrown Item Scale, sticks for a moment, then drops to a free spot. Its countdown starts there.
+
+She stands first under `PlayArea`, so the bins and the items are drawn over her. Taps go through her.
+
+**How Challenge chooses.** A counter runs only while no obstacle and no skill check is out. At 0 one of the three comes, never the same twice in a row; then the counter starts at `ChallengeModel.ObstacleGapSeconds` (15 s, 1.5 s less at each step, at least 6 s). If the cat finds no item he can reach, the next frame tries again. A cat that escapes counts as a miss, so a heart is lost. The end of the run removes whatever is out.
+
+| Script | Job |
+|---|---|
+| `PasserByWalk` | Position, direction, the moments of the throw |
+| `PasserByController` | Reserves, carries and throws; `Busy`; publishes the events |
+| `PasserByView` | Her picture, both clips, the place of her hand |
+| `ChallengeController`, `ChallengeModel` | Which obstacle comes in Challenge, and when |
+| `PasserByTool` | Builds her into the open Gameplay or Challenge scene |
+
+**Inspector.** `PlayFieldConfig`: Passer By Size (700 px), Passer By Speed (430 px a second), Thrown Item Scale. `LevelData`: Passer Visits (0 = none), Passer Items, Passer From, Passer To. `ChallengeConfig`: Obstacle Gap Seconds, Obstacle Gap Step Seconds, Obstacle Min Gap Seconds, Obstacle Bag Items. `AudioConfig`: Passer By, Item Thrown, Hit Screen. Both installers: Cat, Bag, Passer By.
+
+**Changing the model.** Edit `BlenderSource/Characters/build_passer_by.py`. Run it with Python (it paints `PasserBy.png`), then with Blender 5.2.5 in background mode (it writes `PasserBy.fbx` and `PasserBy.blend`). Then open Gameplay and run Recreo → Tools → Obstacles → Build the passer-by; the same in Challenge.
+
+**If something is wrong.**
+- *She never comes in a level:* Passer Visits is 0, or the rush began first (nothing starts during it).
+- *She slides without moving her legs:* the Walk clip has no weight; `PasserByView.Awake` sets it to 1.
+- *Her face is in big blocks:* her Picture must have no material; the pixel material's blocks are a share of the picture.
+- *She covers the bins:* `PasserBy` must be the first child of `PlayArea`.
+
+**Limits.** She is one person every time. Her size and pace are estimates, not tested with players.
+
+| Check | Status |
+|---|---|
+| Both directions, one throw, the item sorted afterwards, Level 3 to its end with all three obstacles and the rush | ✅ 22 Dec 2026 (Play, sorted by a script) |
+| Challenge: all three, one at a time | ✅ 22 Dec 2026 (Play, one run of 76 s) |
+| Lesson 16; How to Play's note, English and Malay | ✅ 22 Dec 2026 (Play) |
+| The walk, the throw's moment; Challenge's shrinking gap | ✅ `PasserByTests`, `ChallengeModelTests` |
+| By hand, the sounds by ear, a phone | ⚠️ |
+
 ## 11. How to Play
 
-Scene `HowToPlay`. `HowToPlayController` fills four `CategoryCardView`s (Card_Paper, Card_PlasticMetal,
-Card_Glass, Card_General) with each bin's name, sentence and, since v1.5, the still picture of its 3D bin
-(`CategoryCatalog` → `binPicture`; without one the placeholder bin is tinted in the bin's colour). The `Instructions` text (key `howto.steps`)
-has five steps (the fifth since D89, 3 Dec 2026: "Wrong items make a bin dirty. Too many and it's contaminated: hold it to clean it, but its points are lost."; ⚠️ its fit in the box not seen): items appear and vanish if left; drag each to the right bin; point at or tap an item to see its
-name; first try scores most, finishing fast gives a time bonus. It sits on the left (1180 × 270, auto-size
-28–36 pt). `ExampleItem` is a copy of `UI_ItemCard` showing the newspaper's Blender render (the scene has no model
-stage, so it is flat and has no outline), with no controller: you can drag it and it always glides home, because
-nothing handles the drop. Its caption "Cuba seret saya!" is centred under
-it. Back → main menu. Layout ✅ 17 Oct 2026; dragging the example ✅ 11 Oct 2026 (v1.1); the bin pictures and the
-newspaper render ✅ 29 Oct 2026 (screenshot).
+*Rebuilt on 22 Dec 2026 (D115). Before that it was its own scene, `HowToPlay`, with numbered steps and an item to drag; that scene is in `Archive/2026-12-22_howtoplay_scene/`.*
 
-**Play the tutorial (D81, 1 Dec 2026).** `TutorialButton` (green, top right, "Main Tutorial" / "Play the Tutorial",
-auto-sized 22–36 pt) → `HowToPlayController.OnTutorialClicked`: `JourneyRoute.EnterTutorial(true)` and Gameplay. The
-tutorial's Skip comes back here; its door leads to the town (section 5.30). Made by Recreo → Tools → Tutorial → Add
-tutorial button (HowToPlay). ✅ Seen in Play (1 Dec 2026).
+How to Play is a screen of the MainMenu scene (`MenuScreens` → HowToPlay, §10.12), shown over the town like Settings. It has the four bin cards (name, sentence and picture from `CategoryCatalog`), five notes (the third shows the tied bag and the stray cat, D116–D117; the fourth the passer-by, D120; the fifth the final rush, D119), the Tutorial button and Back. `HowToPlayInstaller` builds `HowToPlayController` each time the screen is shown.
+
+- **Tutorial** → `JourneyRoute.EnterSkyIsland(true)` → the sky island. `true` remembers that the player came from here, so Skip comes back (`ReturnToHowToPlay`, then the menu opens the screen through `TakeOpenHowToPlay`).
+- **Rebuild:** `HowToPlayTool` (Recreo → Tools). Running it again replaces the screen's contents.
+- **Texts:** `howto.*` in both string tables. A test (`Texts_HaveNoMiddleDots`) fails if any text uses "·".
+
+**The walkable town's house front.** `TownInstaller.homeFront` (`Town_Walk/Landmark_Home`) is saved off and switched on only while the town is open, because it showed behind the main menu.
+
+✅ Seen in Play, 22 Dec 2026. ⚠️ The house front appearing during the camera flight into the town was not watched.
 
 ---
 
@@ -7014,6 +7264,8 @@ orientation flips. ⚠️ Not yet tested on a real phone or in a portrait browse
 | `tutorial.seen` | 1 once the tutorial was finished or skipped (the first Journey then opens the town) | `PlayerPrefsTutorialProgressStore` | Yes |
 | `tutorial.finished` | 1 once the tutorial was finished through its door | `PlayerPrefsTutorialProgressStore` | Yes |
 | `settings.reduceMotion` | 1 when Reduce animations is on (missing = off) | `MotionSettingsService` | No |
+| `settings.graphics` | 0 Low, 1 Medium, 2 High (missing = picked for the device) | `GraphicsSetting` | No |
+| `settings.sixtyFps` | 1 = 60 fps, 0 = 30 (missing = on for a PC, off for a phone) | `GraphicsSetting` | No |
 
 **Where PlayerPrefs live:** Windows build: the registry, `HKEY_CURRENT_USER\Software\DefaultCompany\Recreo`.
 Editor: a separate place under `…\Unity\UnityEditor\DefaultCompany\Recreo`, so Editor progress and build
@@ -7048,7 +7300,7 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **442 tests, all passing on 18 Dec 2026** (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
+Run them from **Window → General → Test Runner → EditMode → Run All**. **478 tests, all passing on 22 Dec 2026** (+5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
 (the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
@@ -7063,7 +7315,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `SkillCheckTests` | 6 | starts at 12 o'clock outside the zone; one turn per sweep and wrap-around; in the zone and just outside; the zone within its limits (2 rolls); a stopped check is never perfect |
 | `BinFillTests` | 6 | (D64) one item at a time, full at capacity; a full bin takes no more; fullness; capacity 0 never fills; emptying; a new capacity, and a negative one means off |
 | `BinContaminationTests` | 10 | (D89) a step of dirt per wrong sort until the limit contaminates the bin; limit 0 is off; cleaning loses the batch and leaves the bin clean and empty; emptying a full bin keeps its points but not its dirt; `Soil`; `Reset` with a new limit; `LevelModel.ForfeitBatch` takes the points and counts the loss, never below 0; the mistakes list; `LevelResult` carries the numbers (the old class of that name went with the contamination rate, D47) |
-| `DioramaConfigTests` | 12 | (D66, D111) Web/Android presets, per-diorama fog/refresh/picture tiling, and (18 Dec, D111, Antigravity) stylised environment indoor cloud suppression and zero-out when toggled off |
+| `DioramaConfigTests` | 13 | (D66, D111) Web/Android presets, per-diorama fog/refresh/picture tiling, and (18 Dec, D111, Antigravity) stylised environment indoor cloud suppression and zero-out when toggled off |
 | `FreezeChargeTests` | 7 | earning after 5 in a row, a mistake restarts, the maximum, using one and its countdown, one at a time, 0 = off; the meter's progress |
 | `TutorialTests` | 18 | (D81) a lesson ends when its goal happens often enough; other goals ignored; Clear Field waits for the items; retries and the pass after the tries; no limit; restart; finished; scoring (a wrong drop guides; second-try points; a rescued item's share; reset); the item field that waits for more; `FreezeCharge.Grant`; the route (from Journey, from How to Play, a level never as the tutorial); the door's achievement and practice sorts unlocking nothing; (D90) a hold completes once after the hold time, a quick tap never completes and an early release drains, Skip hidden on the first Journey until the first lesson is done |
 | `TownTests` | 14 | (12 Dec, D95: each loading card's name) (D76) the town's rules and `JourneyRoute`; (D86) the sky island from How to Play opens once and counts its two lessons into the practice room, and from the first Journey opens in place and is forgotten later; (D91) what a spot's name chip shows (a lock, open, stars clamped 0–3, Challenge's best score); (D93) when the main menu shows Journey and Challenge (the same rule as the Recycling Corner) |
@@ -7170,6 +7422,19 @@ playing to see its live values in the Inspector; run the unit tests after every 
 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
+| 2026-12-22 | **The cat's third version (D116): fat, looks where he runs, a real trot and gallop** (section 10.32) | `CatView`, `CatController`, `CatTool`, `build_stray_cat.py`, `animate_stray_cat.py` (new) | 462/462 tests; filmed in Play |
+| 2026-12-22 | **Version 0.9** (Player Settings 0.9, Android code 16; the main menu's saved version text `v0.9`), Iterations 90–103 | `ProjectSettings`, `MainMenu.unity` | 478/478 tests |
+| 2026-12-22 | **Iteration 103 (D105): the levels' 3D room no larger than the screen, on a PC too** (section 10.31) | `DioramaConfig` (`HeightFor`, `WidthOf`), `DioramaRig`, `DioramaConfigTests` | 478/478 tests; measured on the laptop's two graphics chips |
+| 2026-12-22 | **Iteration 102 (D105): measured on a Galaxy S25; the levels' stutter at High fixed** (section 10.31) | `DioramaConfig` (`PresetFor`, Medium without edge smoothing), `FrameBench`, `DioramaConfigTests` | 473/473 tests; measured before and after on the phone |
+| 2026-12-22 | **Iteration 101 (D123): a calm cutting mat behind Challenge** (section 6.5) | `TX_CuttingMat.png` (new), `draw_cutting_mat.py` (new), Challenge scene | 473/473 tests; seen in Play |
+| 2026-12-22 | **Iteration 100 (D122): no "!" over the town's spots, and a new cat on the fridge** (sections 10.14 and the lighter scenes) | `TownSpotView`, `TownController`, `TownTool`, `TownTapAreaTool`, `ContentTests`, `fridge_cat.py` (new), `optimise_dioramas.py`, `Diorama_Menu.fbx`, `TX_FridgeCat.png`, `DIO_CatFur.mat`, MainMenu | 473/473 tests; seen in Play |
+| 2026-12-22 | **Iteration 99 (D121): the playable boy, with bones, a jog, a stance and a pocket idle** (sections 5.32, 10.14) | `CharacterWalkMotion` (rewritten), `TownTool`, `SkyIslandTool`, `TownConfig`, `Diorama.shader` (Ink pass), `build_player.py` (rewritten), `Player.fbx`, `Player.png`, MainMenu | 473/473 tests; seen in Play |
+| 2026-12-22 | **Iteration 98 (D120): the careless passer-by; the bag, the cat and her in Level 3 and Challenge** (sections 3.3, 10.35, 11; 18 lessons, 20 steps with the sky island) | `PasserByWalk`, `PasserByController`, `PasserByView`, `PasserByTool`, `PasserByTests` (new); `ChallengeController`, `ChallengeModel`, `ChallengeConfig`, `ChallengeInstaller`, `SortingController`, `ItemFieldPresenter`, `CatTool`, `BagTool`, Level 3 | 473/473 tests; see 10.35 for what was seen |
+| 2026-12-22 | **Iterations 96–97 (D118, D119): longer levels that start easy, a gentler Challenge, the final rush in Level 3** (sections 3.3, 10.34, 11; 17 lessons, 19 steps with the sky island) | `LevelData`, `LevelModel`, `SortingController`, `StreakView`, `GameplayInstaller`, `TutorialController`, `TutorialTool`, `HowToPlayTool`, `LevelPaceTests` (new), Levels 1–3, `ChallengeConfig` | 468/468 tests; see 10.34 for what was seen |
+| 2026-12-22 | **Iteration 95 (D117): the tied bag in Level 1** (sections 3.3, 10.33, 11; the tutorial now has 16 lessons, 18 steps with the sky island) | `BagController`, `BagView`, `BagTool` (new); `ItemField`, `ItemFieldPresenter`, `SortingController`, `TutorialController` and others (Iteration 95) | 462/462 tests; see 10.33 for what was seen |
+| 2026-12-22 | **Iteration 94 (D116): the stray cat in Level 2; flagship phones start at High and 60 fps** (sections 3.3, 10.31, 10.32; the tutorial now has 15 lessons, 17 steps with the sky island) | `CatRun`, `CatController`, `CatView`, `CatTool` (new); `SortingController`, `ItemFieldPresenter`, `TutorialController`, `ModelStage`, `GraphicsSetting` and others (Iteration 94) | 460/460 tests; see 10.32 for what was seen |
+| 2026-12-22 | **Iterations 92–93 (D115, D105): How to Play as a menu screen, minor fixes; Graphics quality, 60 fps and bins drawn only when they change** (sections 9, 10.31, 11, 13) | `GraphicsSetting`, `FrameBench`, `GraphicsQualityTool`, `HowToPlayTool` (new); `ModelStage`, `DioramaRig`, `DioramaConfig`, `Bootstrap`, `SettingsView`, `SettingsController`, `MenuScreens`, `JourneyRoute`, `HowToPlayController`, `TownInstaller`; `MainMenu.unity` | Seen in Play on the PC, measured on a built-in graphics chip; Android not tried |
+| 2026-12-22 | **Iterations 90–91 (D113, D114): the Painted Cartoon environment style, the calmer town and lighter 3D scenes** (section 10.30) | `Diorama.shader`, `DioramaConfig`, `DioramaRig`, `MenuBinView`, `TownSpotView`, `TownTool`, `MenuLookTool`, both scenes, all diorama and town models | Seen in Play on the PC; Android not tried |
 | 2026-12-19 | **[Antigravity] Iteration 89 (D100 / item 10, F4): glass, plastic & metal comic shading, Malaysian print art, 6 polished item FBXs + fixed kitchen stools, shader hatching cleanup & 5 playtest UI/flow fixes** (section 10.29). Upgraded toon shaders & 23 materials for distinct glossy glass, frosty clear plastic, and comic-chrome metal; removed item/bin hatching and dialed diorama hatching to `0.14`; replaced 3 paper textures with readable Malaysian print art; polished/rebuilt 6 item FBXs + connected red kitchen stools in `Diorama_Kitchen.fbx` (Blender 5.2.5 LTS, originals archived); re-rendered all 36 item PNGs; added 3-star Town spot card copy/button, HUD hide on Results, bin prompt suppression during Empty/Clean chalkboard, cycling replay facts, high-contrast streak callout, and larger mistake rows | New `polish_f4_bottles.py`, `build_f4_pilot.py`, `T_{Shampoo_Body,DrinkCan_Paint,SoySauce_Label}.png`; changed `ToonCelInk`, `ToonPixelCel`, `Toon`, `Diorama` shaders, `DioramaConfig.cs`/`.asset`, 23 `.mat`, 3 print PNGs, 7 FBXs, 36 item PNGs, `kitchen_props.py`, `TextKeys.cs`, `TownController.cs`, `HudView.cs`, `LevelFlowController.cs`, `ChallengeController.cs`, `BinView.cs`, `BinFillController.cs`, `StreakView.cs`, both string tables, `UI_ResultsPanel.prefab` | 442/442 Edit Mode tests; 0 errors; item PNGs & stool close-up verified; ⚠️ live Play check of 5 UI/flow tweaks pending |
 | 2026-12-18 | **[Antigravity] Iteration 88 (D99 / item 9): ElevenLabs audio overhaul, 5 per-level bespoke soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly, Credits update & 8 playtest video bug fixes** (sections 10.28, 15). Replaced Kenney SFX & MintoDog music (archived) with 33 ElevenLabs SFX, `AMB_TownDay.mp3`, and 5 bespoke 60 s `music_v2` soundtracks (`MUS_MenuTown`, `MUS_Level1_Campus`, `MUS_Level2_Kitchen`, `MUS_Level3_GotongRoyong`, `MUS_Challenge`, Starter plan `composition_plan`, gradual intros, `-15 LUFS`, Streaming/Vorbis 0.7). Added per-level music routing (`LevelStarted`, `AudioConfig.MusicForLevel`), `PitchedSfxSource` (ascending skill-check pitch), `MusicSource` + `AudioLowPassFilter` (Pause muffle), quiet loading cards & Sky Island (`ISceneLoader.IsTransitioning`), `3-2-1-GO!` music drop, `ScoreFlyView` star flight, updated Credits, 4 PhysX convex hulls, and 8 playtest video bug fixes | New `Audio/SFX/ElevenLabs/SFX_*.mp3` (33), `AMB_TownDay.mp3`, `MUS_*.mp3` (5), `TownAmbienceView.cs`, `ScoreFlyView.cs`, `Hull_Mess_*.asset` (4); changed `AudioConfig.cs`/`.asset`, `AudioService.cs`, `GameAudio.cs`, `GameplayEvents.cs`, `LevelFlowController.cs`, `PauseController.cs`, `SceneLoader.cs`, `SkyIslandView.cs`, `TownPlayerView.cs`, `TownHudView.cs`, `TownTapAreaTool.cs`, `DraggableItemView.cs`, `BinView.cs`, `TutorialOverlayView.cs`, `CreditsTool.cs`, `Systems.prefab`, `UI_AudioSettings`, `UI_GuideCard`, `UI_Bin`, `MainMenu`/`Gameplay`/`Challenge`, both string tables, `SOURCE.md` | Verified across 3 playtest videos + live developer audition (0 errors/warnings); accepted (*"Alright that sound much more better"*); 442/442 |
 | 2026-12-18 | **[Antigravity] Iteration 87 (D98 / item 8 F6 + D112): item names, sorting reasons, SWCorp Act 672 source notes, Nano Banana Results tally slip & padded comic-ink stars, Town Spot Card, cardboard HUD multiplier badge, centered skill-check hint & Challenge-only multi-player nickname flow** (sections 10.27, 15). Enlarged `UI_ItemCard/Bubble` (`360×74`, `2.2 s`), added `GuideMessage.WithReason` inside dark `FloatPill` (widened & lifted `+155 px` above `FullTag` when `Holdable`), added SWCorp Act 672 source notes to 4 look-alike items, added `Cb_ResultsSlip` 2-column Results table + padded `Cb_StarFilled`/`Cb_StarEmpty` (removing clipped `UI.Outline`), upgraded Town `SpotCard` (`SpotStars` + taped paper + green CTA), put HUD multiplier (`×{0} ({1})`) on gold cardboard `MultiplierChip`, centered `[Space] or tap` in `UI_SkillCheckPanel`, cleaned `UI_NicknamePanel`, and moved nickname prompt to qualifying Challenge runs only (`LeaderboardModel.CanEnter`) | New `Art/UI/Cardboard/Cb_{ResultsSlip,StarFilled,StarEmpty}.png`; changed `GuideMessage.cs`, `SortingController.cs`, `ChallengeController.cs`, `TutorialController.cs`, `BinView.cs`, `DraggableItemView.cs`, `HudView.cs`, `LevelFlowController.cs`, `LeaderboardModel.cs`, `ResultsView.cs`, `TownHudView.cs`, `TownController.cs`, `GuideMessageTests.cs`, `LeaderboardTests.cs`; prefabs `UI_ItemCard`, `UI_Bin`, `UI_NicknamePanel`, `UI_ResultsPanel`, `UI_SkillCheckPanel`; scenes `MainMenu`, `Gameplay`, `Challenge`; both string tables | Seen in Play by Antigravity (6 shots, Malay & English, 0 errors); accepted by developer; 442/442; ⚠️ Challenge end card & phone not captured separately |

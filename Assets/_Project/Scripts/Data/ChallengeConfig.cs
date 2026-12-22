@@ -76,6 +76,16 @@ namespace Recreo.Data
         [Tooltip("Extra seconds for a mystery item sorted right on the first try.")]
         [SerializeField, Min(0f)] float mysteryBonusSeconds = 1f;
 
+        [Header("Obstacles (D120): the cat, the tied bag or the passer-by, one at a time")]
+        [Tooltip("Seconds without an obstacle before the first one, and between two at the start of the run.")]
+        [SerializeField, Min(1f)] float obstacleGapSeconds = 15f;
+        [Tooltip("The gap gets this much shorter at each step (Items Per Step).")]
+        [SerializeField, Min(0f)] float obstacleGapStepSeconds = 1.5f;
+        [Tooltip("The gap never gets shorter than this.")]
+        [SerializeField, Min(1f)] float obstacleMinGapSeconds = 6f;
+        [Tooltip("Items in a tied bag.")]
+        [SerializeField, Range(1, 6)] int obstacleBagItems = 2;
+
         [Header("Rescue (D54)")]
         [Tooltip("A rescued item sorted right without a mistake earns this share of the first-try points (no extra time, no combo), and its life is kept.")]
         [SerializeField, Range(0f, 1f)] float rescuePointsFactor = 0.5f;
@@ -115,6 +125,10 @@ namespace Recreo.Data
         public int MysteryAfterSorts => mysteryAfterSorts;
         public int MysteryOneIn => mysteryOneIn;
         public float MysteryBonusSeconds => mysteryBonusSeconds;
+        public float ObstacleGapSeconds => obstacleGapSeconds;
+        public float ObstacleGapStepSeconds => obstacleGapStepSeconds;
+        public float ObstacleMinGapSeconds => obstacleMinGapSeconds;
+        public int ObstacleBagItems => obstacleBagItems;
         public float RescuePointsFactor => rescuePointsFactor;
     }
 }

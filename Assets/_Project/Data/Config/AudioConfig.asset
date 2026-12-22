@@ -43,6 +43,15 @@ MonoBehaviour:
   freezeCharged: {fileID: 8300000, guid: 3a5dc24f3581a86469c0dbcd398f2c62, type: 3}
   freezeUsed: {fileID: 8300000, guid: 6a83de1c27ecde44fbde1dbfb928cb79, type: 3}
   itemRescued: {fileID: 8300000, guid: 02bbda95c1c6cb247a6ccbb732499076, type: 3}
+  catAppear: {fileID: 8300000, guid: 90000eab24c393f41a135beedb6e8f37, type: 3}
+  catStopped: {fileID: 8300000, guid: d18804abf28406e44a3e8aea318ae373, type: 3}
+  bagLanded: {fileID: 8300000, guid: da2abd57de2b5024d9ec48758494e831, type: 3}
+  bagTapped: {fileID: 8300000, guid: b1014ebcb86eca247a5c28f1460818d2, type: 3}
+  bagOpened: {fileID: 8300000, guid: 9bafb9b3c6de550489f7c60e16aa2e9d, type: 3}
+  finalRush: {fileID: 8300000, guid: 6ff0f19b881a9b844871202ee5251785, type: 3}
+  passerBy: {fileID: 8300000, guid: ee2bd26b41bc5e5478b6a9b9c27e5dff, type: 3}
+  itemThrown: {fileID: 8300000, guid: 981298a429223d144b7e1d706250bfa3, type: 3}
+  hitScreen: {fileID: 8300000, guid: 07ddc35d28807ec448fc4207555d0350, type: 3}
   binFull: {fileID: 8300000, guid: 5a25833ab3f1f964eaa0a0073de57106, type: 3}
   binEmptied: {fileID: 8300000, guid: c112e3dab6aefdc46bce6eac6c4e89e5, type: 3}
   binContaminated: {fileID: 8300000, guid: a034104139b6a2d4fa9efe5469c4c309, type: 3}

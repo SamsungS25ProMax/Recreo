@@ -12,7 +12,7 @@ namespace Recreo.Tests
         public void OnlyTheMainMenu_KeepsTheTownSharp()
         {
             Assert.IsFalse(MenuScreens.IsCalm(MenuScreen.MainMenu));
-            foreach (var screen in new[] { MenuScreen.RecyclingGuide, MenuScreen.Achievements, MenuScreen.Leaderboard, MenuScreen.Settings })
+            foreach (var screen in new[] { MenuScreen.RecyclingGuide, MenuScreen.Achievements, MenuScreen.Leaderboard, MenuScreen.Settings, MenuScreen.HowToPlay })
                 Assert.IsTrue(MenuScreens.IsCalm(screen), $"{screen}'s text needs the blurred, washed town behind it");
         }
 

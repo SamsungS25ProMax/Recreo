@@ -21,7 +21,6 @@ namespace Recreo.EditorTools
     public static class GuideScreenTool
     {
         const string MainMenu = "Assets/_Project/Scenes/MainMenu.unity";
-        const string HowToPlay = "Assets/_Project/Scenes/HowToPlay.unity";
         const string CardPrefab = "Assets/_Project/Prefabs/UI/UI_GuideCard.prefab";
         static readonly Color32 Ink = new(0x2A, 0x1D, 0x11, 255), Muted = new(0x6A, 0x56, 0x42, 255),
             Cream = new(0xF6, 0xEB, 0xD6, 255), Green = new(0x2F, 0x6B, 0x3F, 255);
@@ -292,7 +291,7 @@ namespace Recreo.EditorTools
             if (arrow == null) return "missing Px_IconBack";
             var openScene = EditorSceneManager.GetActiveScene().path;
             var report = new List<string>();
-            foreach (var path in new[] { MainMenu, HowToPlay })
+            foreach (var path in new[] { MainMenu })
             {
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 var buttons = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Button>(true)).Where(b => b.name == "BackButton").ToList();

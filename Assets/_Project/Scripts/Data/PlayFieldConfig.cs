@@ -185,6 +185,30 @@ namespace Recreo.Data
         [Tooltip("The contaminated glow's strength, as a share of Glow Strength.")]
         [SerializeField, Range(0f, 1f)] float contaminatedGlowStrength = 0.8f;
 
+        [Header("Stray cat (D116)")]
+        [Tooltip("How big the cat is on screen, in pixels at 1920 × 1080. His whole square can be tapped.")]
+        [SerializeField, Range(150f, 500f)] float catSize = 390f;
+        [Tooltip("Pixels a second on his way to the item.")]
+        [SerializeField, Range(100f, 1500f)] float catRunSpeed = 520f;
+        [Tooltip("Pixels a second with the item in his mouth: lower = more time to tap him.")]
+        [SerializeField, Range(100f, 1500f)] float catCarrySpeed = 430f;
+        [Tooltip("Pixels a second when he runs away with nothing.")]
+        [SerializeField, Range(100f, 3000f)] float catFleeSpeed = 1200f;
+
+        [Header("Tied bag (D117)")]
+        [Tooltip("How big the bag is on screen, in pixels at 1920 × 1080.")]
+        [SerializeField, Range(150f, 500f)] float bagSize = 290f;
+        [Tooltip("How many taps open it.")]
+        [SerializeField, Range(1, 10)] int bagTaps = 3;
+
+        [Header("Careless passer-by (D120)")]
+        [Tooltip("How tall their picture is on screen, in pixels at 1920 × 1080 (it shows them from the knees up).")]
+        [SerializeField, Range(500f, 1500f)] float passerBySize = 700f;
+        [Tooltip("How fast they walk past, in pixels a second.")]
+        [SerializeField, Range(200f, 1500f)] float passerBySpeed = 430f;
+        [Tooltip("How big a thrown item is when it hits the screen (1 = its normal size).")]
+        [SerializeField, Range(1f, 4f)] float thrownItemScale = 2.4f;
+
         [Header("Bin label (D88)")]
         [Tooltip("The picture on the label of each 3D bin's front, printed on the model itself (designed in Figma, 2 Dec 2026; CategoryCatalog → Bin Label Marker and Bin Label Stencil). Marker Sticker: a paper sticker tinted toward the bin's colour, drawn by hand, the name in Permanent Marker. Stencil Spray: sprayed through a stencil straight onto the bin, the name in Saira Stencil One. Changes at once, also during play.")]
         [SerializeField] BinLabelStyle binLabelStyle = BinLabelStyle.MarkerSticker;
@@ -286,6 +310,15 @@ namespace Recreo.Data
         public Color ContaminatedGlowColor => contaminatedGlowColor;
         public float ContaminatedGlowStrength => contaminatedGlowStrength;
         public BinLabelStyle BinLabelStyle => binLabelStyle;
+        public float CatSize => catSize;
+        public float CatRunSpeed => catRunSpeed;
+        public float CatCarrySpeed => catCarrySpeed;
+        public float CatFleeSpeed => catFleeSpeed;
+        public float BagSize => bagSize;
+        public int BagTaps => bagTaps;
+        public float PasserBySize => passerBySize;
+        public float PasserBySpeed => passerBySpeed;
+        public float ThrownItemScale => thrownItemScale;
         public bool CrispBinLabels => crispBinLabels;
         public float RescueWindowSeconds => rescueWindowSeconds;
         public float RescueLifetimeSeconds => rescueLifetimeSeconds;

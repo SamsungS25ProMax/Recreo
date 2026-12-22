@@ -9,7 +9,7 @@ namespace Recreo.Town
     public class JourneyRoute
     {
         bool openTown;
-        bool openSkyIsland;
+        bool openHowToPlay;
         int celebrateLevel;
 
         /// The Journey level (0-based) Gameplay starts with: 0 unless a town spot asked for another.
@@ -45,12 +45,12 @@ namespace Recreo.Town
             TutorialFromHowToPlay = fromHowToPlay;
             TutorialStepsBefore = Math.Max(0, stepsBefore);
             SkyIslandFromHowToPlay = false;
-            openSkyIsland = false;
+            openHowToPlay = false;
         }
 
-        /// D86 (3 Dec 2026): the tutorial starts on the sky island, a screen of the menu scene. From How to Play the menu
-        /// scene is loaded and opens it at once (TakeOpenSkyIsland); the first Journey opens it in place.
-        public void EnterSkyIsland(bool fromHowToPlay, bool afterSceneLoad)
+        /// D86 (3 Dec 2026): the tutorial starts on the sky island, a screen of the menu scene, opened in place by the first
+        /// Journey and by How to Play (a screen of the same scene since D115).
+        public void EnterSkyIsland(bool fromHowToPlay)
         {
             StartLevelIndex = 0;
             FromTown = false;
@@ -59,7 +59,7 @@ namespace Recreo.Town
             TutorialFromHowToPlay = false;
             TutorialStepsBefore = 0;
             SkyIslandFromHowToPlay = fromHowToPlay;
-            openSkyIsland = afterSceneLoad;
+            openHowToPlay = false;
             openTown = false;
         }
 
@@ -99,15 +99,22 @@ namespace Recreo.Town
             TutorialFromHowToPlay = false;
             SkyIslandFromHowToPlay = false;
             TutorialStepsBefore = 0;
-            openSkyIsland = false;
+            openHowToPlay = false;
             StartLevelIndex = 0;
+        }
+
+        /// D115: the practice room's Skip, when the tutorial was opened from How to Play: the menu scene opens it again.
+        public void ReturnToHowToPlay()
+        {
+            Clear();
+            openHowToPlay = true;
         }
 
         /// Leaving to the main menu instead: nothing is pending any more.
         public void Clear()
         {
             openTown = false;
-            openSkyIsland = false;
+            openHowToPlay = false;
             celebrateLevel = 0;
             FromTown = false;
             ChallengeFromTown = false;
@@ -126,11 +133,11 @@ namespace Recreo.Town
             return value;
         }
 
-        /// D86: read once by the main menu when it opens: true means show the tutorial's sky island straight away.
-        public bool TakeOpenSkyIsland()
+        /// D115: read once by the main menu when it opens: true means show How to Play straight away.
+        public bool TakeOpenHowToPlay()
         {
-            var value = openSkyIsland;
-            openSkyIsland = false;
+            var value = openHowToPlay;
+            openHowToPlay = false;
             return value;
         }
 

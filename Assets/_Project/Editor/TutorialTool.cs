@@ -244,55 +244,6 @@ namespace Recreo.EditorTools
             rect.localScale = Vector3.one;
         }
 
-        [MenuItem("Recreo/Tools/Tutorial/Add tutorial button (HowToPlay, open scene)")]
-        static void HowToPlayMenu() => Debug.Log("Tutorial button: " + AddHowToPlayButton());
-
-        public static string AddHowToPlayButton()
-        {
-            var scene = EditorSceneManager.GetActiveScene();
-            if (scene.name != "HowToPlay") return "open the HowToPlay scene first";
-            var canvas = scene.GetRootGameObjects().FirstOrDefault(r => r.name == "HowToPlayCanvas");
-            var view = canvas != null ? canvas.GetComponent<Recreo.HowToPlay.HowToPlayView>() : null;
-            var back = canvas != null ? canvas.transform.Find("BackButton") : null;
-            if (view == null || back == null) return "HowToPlayCanvas, its HowToPlayView or BackButton not found";
-
-            var old = canvas.transform.Find("TutorialButton");
-            if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
-            var copy = Object.Instantiate(back.gameObject, canvas.transform);
-            Undo.RegisterCreatedObjectUndo(copy, "Tutorial button");
-            copy.name = "TutorialButton";
-            var rect = (RectTransform)copy.transform;
-            Place(rect, new Vector2(1f, 1f), new Vector2(-270f, -85f), new Vector2(460f, 100f));
-            var image = copy.GetComponent<Image>();
-            image.sprite = UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Box.png") ?? image.sprite;
-            image.type = Image.Type.Sliced;
-            image.color = new Color(0.2f, 0.455f, 0.268f, 1f);   // the kit's green: "go" (D72)
-            var icon = copy.transform.Find("Icon");
-            if (icon != null) icon.gameObject.SetActive(false);
-            var label = copy.transform.Find("Label")?.GetComponent<TMP_Text>();
-            if (label != null)
-            {
-                label.gameObject.SetActive(true);
-                Stretch((RectTransform)label.transform, 18f);
-                // the stencil title font is wide, and "PLAY THE TUTORIAL" / "MAIN TUTORIAL" differ in length: it fits itself
-                label.enableAutoSizing = true;
-                label.fontSizeMin = 22;
-                label.fontSizeMax = 36;
-                label.alignment = TextAlignmentOptions.Center;
-                label.color = CardboardKitTool.GreenTint;   // D97: the tint on green
-                SetLocalized(label.gameObject, TextKeys.HowToTutorial);
-                label.text = "Tutorial";
-            }
-            var button = copy.GetComponent<Button>();
-            button.onClick.RemoveAllListeners();
-            var so = new SerializedObject(view);
-            so.FindProperty("tutorialButton").objectReferenceValue = button;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            return "TutorialButton added and wired";
-        }
-
         // ---------------------------------------------------------------- the lessons (data)
 
         readonly struct LessonRow
@@ -358,7 +309,18 @@ namespace Recreo.EditorTools
             new LessonRow("13_CleanBin", "cleanBin", TutorialMechanic.Contamination, None, new string[0], 0f,
                 TutorialGoal.BinCleaned, TutorialPointer.Bin, WasteCategory.Paper, clear: true, tries: 0, soil: 3,
                 soilBin: WasteCategory.Paper),
-            new LessonRow("14_Finish", "finish", TutorialMechanic.Finish, None, new string[0], 0f,
+            // D117 (22 Dec 2026): the tied bag (Level 1); D116: the stray cat (Level 2)
+            new LessonRow("14_Bag", "bag", TutorialMechanic.Bag, None, new[] { "envelope", "drink_can", "glass_bottle" }, 0f,
+                TutorialGoal.BagOpened, TutorialPointer.Bag, clear: true, tries: 0),
+            new LessonRow("15_Cat", "cat", TutorialMechanic.Cat, None, new[] { "cereal_box" }, 0f,
+                TutorialGoal.CatStopped, TutorialPointer.Cat, clear: true, retry: true),
+            // D120: the careless passer-by (Level 3)
+            new LessonRow("16_PasserBy", "passer", TutorialMechanic.PasserBy, None, new[] { "plastic_water_bottle" }, 0f,
+                TutorialGoal.SortCorrect, TutorialPointer.None, clear: true),
+            // D119: the final rush (Level 3): several at once, no countdown here, double points
+            new LessonRow("17_Rush", "rush", TutorialMechanic.FinalRush, None, new[] { "newspaper", "drink_can", "jam_jar", "banana_peel" }, 0f,
+                TutorialGoal.SortCorrect, TutorialPointer.None, count: 4, clear: true),
+            new LessonRow("18_Finish", "finish", TutorialMechanic.Finish, None, new string[0], 0f,
                 TutorialGoal.Door, TutorialPointer.Door, door: true, tries: 0),
         };
 
@@ -372,9 +334,9 @@ namespace Recreo.EditorTools
                 TutorialGoal.Door, TutorialPointer.Door, tries: 0),
         };
 
-        // Lessons renamed when lessons were added before them (D89: the door lesson 12 → 14). Moved, so the asset keeps its
+        // Lessons renamed when lessons were added before them (the door lesson: 12 → 14 for D89, 14 → 18 for D116, D117, D119 and D120). Moved, so the asset keeps its
         // GUID and nothing that points at it breaks.
-        static readonly (string from, string to)[] Renamed = { ("12_Finish", "14_Finish") };
+        static readonly (string from, string to)[] Renamed = { ("17_Finish", "18_Finish"), ("16_Rush", "17_Rush"), ("14_Cat", "15_Cat") };
 
         static TutorialConfig BuildData(List<string> report)
         {
@@ -434,13 +396,6 @@ namespace Recreo.EditorTools
             return lesson;
         }
 
-        /// How to Play's numbered steps (D89 added 5, contamination; D86 added 6, walking and a place's card on a Journey).
-        /// ContaminationTool sets the same text.
-        internal const string HowToStepsMs =
-            "1. Item sisa muncul di merata tempat dan hilang jika dibiarkan.\n2. Seret setiap item ke tong yang betul.\n3. Halakan tetikus atau ketik item untuk melihat namanya.\n4. Betul pada cubaan pertama = mata paling tinggi. Selesai cepat untuk bonus masa!\n5. Barang yang salah mengotorkan tong. Terlalu banyak, tong tercemar: tahan untuk bersihkan, tetapi matanya hilang.\n6. Dalam Perjalanan, ketik tanah untuk berjalan. Ketik sesuatu tempat untuk membuka kadnya, kemudian tekan butangnya.";
-        internal const string HowToStepsEn =
-            "1. Waste items pop up around the screen and vanish if left too long.\n2. Drag each one into the right bin.\n3. Point at or tap an item to see its name.\n4. Right on the first try scores the most. Finish fast for a time bonus!\n5. Wrong items make a bin dirty. Too many and it's contaminated: hold it to clean it, but its points are lost.\n6. On a Journey, tap the ground to walk. Tap a place to open its card, then press its button.";
-
         /// Every tutorial string, Malay (drafts for the developer to review) and English.
         static Dictionary<string, (string ms, string en)> Strings() => new()
         {
@@ -464,7 +419,6 @@ namespace Recreo.EditorTools
                 "Inside is the practice room: learn to sort rubbish into the four bins, one step at a time.") },
             { TextKeys.IslandSign, ("Menara Latihan", "Practice Tower") },
             { TextKeys.IslandCardEnter, ("Masuk", "Go inside") },
-            { "howto.steps", (HowToStepsMs, HowToStepsEn) },
             { "achievement.tutorial_done.name", ("Sedia Mengasing", "Ready to Sort") },
             { "achievement.tutorial_done.desc", ("Tamatkan tutorial dan keluar melalui pintu ke bandar.",
                 "Finish the tutorial and walk through the door to the town.") },
@@ -494,6 +448,21 @@ namespace Recreo.EditorTools
             { "tutorial.scoring.title", ("Mata", "Points") },
             { "tutorial.scoring.body", ("Betul pada cubaan pertama: +10. Cubaan kedua: +5. Selepas itu: +2. Dalam tahap sebenar, masa yang berbaki memberi bonus, dan bintang datang daripada isihan betul kali pertama. Mata latihan ini tidak disimpan.",
                 "Right first time: +10. Second try: +5. After that: +2. In a real level, time left over gives a bonus, and stars come from first-try sorts. Practice points here aren't saved.") },
+            { "tutorial.bag.title", ("Beg sampah berikat", "The tied bag") },
+            { "tutorial.bag.body", ("Ada yang tinggalkan beg sampah tanpa mengasingkannya! Ketik beg itu tiga kali untuk membukanya, kemudian asingkan semua barang di dalamnya.",
+                "Someone left their rubbish unsorted! Tap the bag three times to open it, then sort everything inside.") },
+            { "tutorial.passer.title", ("Orang lalu-lalang", "The careless passer-by") },
+            { "tutorial.passer.body", ("Ada orang yang lalu dan membaling sampah tanpa berfikir! Tunggu barang itu jatuh, kemudian asingkannya.",
+                "Someone walks past and throws their rubbish without a thought! Wait until it lands, then sort it.") },
+            { "tutorial.rush.title", ("Pecutan akhir", "The final rush") },
+            { "tutorial.rush.body", ("Di hujung Tahap 3, barang datang bertalu-talu dan setiap isihan mendapat mata berganda. Asingkan keempat-empat barang ini!",
+                "At the end of Level 3, items pour out and every sort earns double points. Sort all four of these!") },
+            { TextKeys.FinalRush, ("Pecutan akhir! Mata berganda", "Final rush! Double points") },
+            { "tutorial.cat.title", ("Kucing jalanan", "The stray cat") },
+            { "tutorial.cat.body", ("Kucing ini suka mencuri! Ketik dia sebelum dia lari keluar dari skrin, dan dia akan melepaskan barang itu. Kemudian asingkan barang itu.",
+                "This cat loves to steal! Tap him before he runs off the screen and he drops the item. Then sort it.") },
+            { "tutorial.cat.retry", ("Dia terlepas! Dia akan datang lagi: ketik dia semasa dia berlari.",
+                "He got away! He'll be back: tap him while he runs.") },
             { "tutorial.skill.title", ("Token kemahiran", "Skill token") },
             { "tutorial.skill.body", ("Token emas! Ketik ia untuk ujian kemahiran: tekan Space atau ketik apabila penanda berada di zon hijau. Setiap kali kena, pengganda mata naik untuk 5 isihan seterusnya.",
                 "A gold token! Tap it for a skill check: press Space or tap when the marker is in the green zone. Each hit raises your points multiplier for the next 5 sorts.") },

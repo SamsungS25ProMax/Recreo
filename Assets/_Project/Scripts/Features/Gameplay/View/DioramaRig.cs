@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Recreo.Data;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -12,8 +13,8 @@ namespace Recreo.Gameplay
     /// its bloom and colour grading. A RawImage in the UI shows the texture through Recreo/UI/DioramaView (tilt-shift and
     /// softening). Made by Recreo → Tools → Rebuild diorama rigs (open scene).
     ///
-    /// The camera is switched off and drawn by hand: in Play, Refresh Per Second times a second (DioramaConfig, PC or
-    /// Web/Android preset), so between draws the background costs no more than a picture. In Edit Mode it is drawn once
+    /// The camera is switched off and drawn by hand: in Play, Refresh Per Second times a second (DioramaConfig, the
+    /// preset of the player's graphics quality), so between draws the background costs no more than a picture. In Edit Mode it is drawn once
     /// when the scene opens (as ModelRig does), so the menu shows its real background without pressing Play. A diorama
     /// that is switched off in the config hides its picture and shows the scene's fallback objects instead.
     ///
@@ -77,6 +78,10 @@ namespace Recreo.Gameplay
         static readonly int DioCloudParamsId = Shader.PropertyToID("_DioCloudParams");
         static readonly int DioStyleParamsId = Shader.PropertyToID("_DioStyleParams");
         static readonly int DioComicParamsId = Shader.PropertyToID("_DioComicParams");
+        // D113: the Painted Cartoon style's own values.
+        static readonly int DioPaintSunId = Shader.PropertyToID("_DioPaintSun");
+        static readonly int DioPaintShadowId = Shader.PropertyToID("_DioPaintShadow");
+        static readonly int DioPaintParamsId = Shader.PropertyToID("_DioPaintParams");
         static readonly int DioGroundYId = Shader.PropertyToID("_DioGroundY");
 
         float untilNext;
@@ -245,7 +250,7 @@ namespace Recreo.Gameplay
         void ApplyPreset(DioramaPreset preset)
         {
             if (!drawsToScreen) ApplyResolution(preset); // on screen, the screen sets the size
-            var key = (preset.Bloom ? 1 : 0) | (preset.Shadows ? 2 : 0) | (preset.Grass ? 4 : 0);
+            var key = (preset.Bloom ? 1 : 0) | (preset.Shadows ? 2 : 0) | (preset.Grass ? 4 : 0) | (preset.TiltShift ? 8 : 0);
             if (key == presetApplied) return;
             presetApplied = key;
 
@@ -255,6 +260,7 @@ namespace Recreo.Gameplay
             if (sun != null) sun.shadows = preset.Shadows ? LightShadows.Hard : LightShadows.None;
             // volume.profile makes this Volume's own copy in Play, so the saved profile asset is never changed.
             if (volume != null && volume.profile != null && volume.profile.TryGet(out Bloom bloom)) bloom.active = preset.Bloom;
+            if (volume != null && volume.profile != null && volume.profile.TryGet(out DepthOfField tilt)) tilt.active = preset.TiltShift;
             // The grass is its own mesh on the DIO_Grass material (Blender's export joins it into Static_Grass).
             foreach (var r in Renderers())
                 if (r != null && r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("DIO_Grass")) r.enabled = preset.Grass;
@@ -266,10 +272,12 @@ namespace Recreo.Gameplay
         {
             var current = liveTexture != null ? liveTexture : texture;
             if (current == null) return;
-            if (current.height == preset.Resolution && current.width == preset.Width && current.antiAliasing == preset.AntiAliasing) return;
+            var height = preset.HeightFor(Screen.height);
+            var width = DioramaPreset.WidthOf(height);
+            if (current.height == height && current.width == width && current.antiAliasing == preset.AntiAliasing) return;
             ReleaseLiveTexture();
-            if (texture.height == preset.Resolution && texture.width == preset.Width && texture.antiAliasing == preset.AntiAliasing) return;
-            liveTexture = new RenderTexture(preset.Width, preset.Resolution, 24, texture.format)
+            if (texture.height == height && texture.width == width && texture.antiAliasing == preset.AntiAliasing) return;
+            liveTexture = new RenderTexture(width, height, 24, texture.format)
             {
                 name = texture.name + " (live)",
                 antiAliasing = preset.AntiAliasing,
@@ -327,8 +335,14 @@ namespace Recreo.Gameplay
             Shader.SetGlobalVector(DioStyleParamsId, new Vector4(
                 config.PaperGrain,
                 config.ColoredInk,
-                config.OutlineBoost,
-                config.StylisedEnvironment ? 1f : 0f));
+                config.StyleIndex == 2 ? config.PaintedOutlineBoost : config.OutlineBoost,
+                config.StyleIndex));
+            // Colours are picked in sRGB and the project renders in linear, so they are converted here.
+            Shader.SetGlobalVector(DioPaintSunId, config.PaintedSunColour.linear * config.PaintedSunBrightness);
+            var shade = config.PaintedShadowColour.linear;
+            Shader.SetGlobalVector(DioPaintShadowId, new Vector4(shade.r, shade.g, shade.b, config.PaintedShadowStrengthFor(dioramaName)));
+            Shader.SetGlobalVector(DioPaintParamsId, new Vector4(
+                config.BrushStrength, config.BrushSize, config.ShadowWobble, config.DriftingShadeFor(dioramaName)));
             Shader.SetGlobalVector(DioComicParamsId, new Vector4(
                 config.HatchStrength,
                 config.HatchSpacing,
@@ -352,6 +366,13 @@ namespace Recreo.Gameplay
             foreach (var r in Renderers())
             {
                 if (r == null) continue;
+                // In Play every object shares one copy of its material per rig, so the SRP Batcher can draw them
+                // together (22 Dec 2026: a property block on each object made about 300 separate draws).
+                if (Application.isPlaying && !r.name.StartsWith("Photo_"))
+                {
+                    ShareLook(r, look);
+                    continue;
+                }
                 r.GetPropertyBlock(lookBlock);
                 lookBlock.SetColor(HazeColorId, look.FogColor);
                 lookBlock.SetFloat(HazeStartId, look.FogStart);
@@ -407,7 +428,7 @@ namespace Recreo.Gameplay
             viewMaterial.SetFloat(FocusCenterId, config.FocusCenter);
             viewMaterial.SetFloat(FocusBandId, config.FocusBand);
             viewMaterial.SetFloat(FocusFalloffId, config.FocusFalloff);
-            viewMaterial.SetFloat(BlurId, config.Blur);
+            viewMaterial.SetFloat(BlurId, config.Current.TiltShift ? config.Blur : 0f);
             viewMaterial.SetFloat(BlurMinId, config.ScreenBlur * Calm);
             viewMaterial.SetFloat(SaturationId, config.Saturation);
             viewMaterial.SetFloat(ContrastId, config.Contrast);
@@ -450,8 +471,38 @@ namespace Recreo.Gameplay
             if (stacked != null) data.cameraStack.AddRange(stacked);
         }
 
+        // The rig's own copies of the saved materials (Play only), so the assets keep their values. Whether an object has
+        // ink follows its first material, as with the property block. Made once; a changed look only updates the values.
+        readonly Dictionary<(Material source, bool ink), Material> lookMaterials = new();
+        readonly Dictionary<Renderer, Material[]> savedMaterials = new();
+
+        void ShareLook(Renderer r, DioramaLook look)
+        {
+            if (!savedMaterials.TryGetValue(r, out var saved)) savedMaterials[r] = saved = r.sharedMaterials;
+            if (saved.Length == 0) return;
+            var ink = saved[0] != null && saved[0].HasProperty(InkWidthId) && saved[0].GetFloat(InkWidthId) > 0f;
+            var shared = new Material[saved.Length];
+            for (var i = 0; i < saved.Length; i++)
+            {
+                if (saved[i] == null) continue;
+                if (!lookMaterials.TryGetValue((saved[i], ink), out var copy))
+                    lookMaterials[(saved[i], ink)] = copy = new Material(saved[i]) { name = saved[i].name };
+                copy.SetColor(HazeColorId, look.FogColor);
+                copy.SetFloat(HazeStartId, look.FogStart);
+                copy.SetFloat(HazeEndId, look.FogEnd);
+                copy.SetFloat(HazeStrengthId, look.FogStrength);
+                copy.SetFloat(ShadowStrengthId, look.ShadowStrength);
+                copy.SetFloat(InkWidthId, ink ? look.InkWidth : 0f);
+                shared[i] = copy;
+            }
+            r.sharedMaterials = shared;
+        }
+
         void OnDestroy()
         {
+            foreach (var copy in lookMaterials.Values)
+                if (copy != null) Destroy(copy);
+            lookMaterials.Clear();
             if (viewMaterial != null) Destroy(viewMaterial);
             ReleaseLiveTexture();
         }

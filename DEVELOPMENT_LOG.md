@@ -14,10 +14,14 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 ## Project at a glance (read this first)
 
-**Where things stand (19 Dec 2026 — last session in Antigravity).**
+**Where things stand (22 Dec 2026).**
+
+- **Version 0.9** (22 Dec 2026, committed and pushed on `renderer-universal`): Player Settings → Version `0.9`, Android Bundle Version Code `16`, saved `VersionLabel` = `v0.9`; 478/478 Edit Mode tests. It holds Iterations 90–103. The archive folder `2026-12-22_diorama_touchup` (226 MB) is not in Git.
+- **In v0.9 (22 Dec): Iterations 90–103.** D105 measured on a Galaxy S25 and its stutter fixed (Iteration 102), the same waste removed on PCs (Iteration 103); D123 (a slate blue cutting mat behind Challenge, 🧪); D122 (no "!" over the town's spots; a new, painted, grumpy cat on the fridge, 🧪); D121 (the playable boy, 🧪); D120 (the careless passer-by, and all three obstacles in Level 3 and Challenge, 🧪); D118 (longer levels that start easy, a gentler Challenge, 🧪); D119 (the final rush in Level 3, 🧪); D116 (the stray cat in Level 2, 🧪); D117 (the tied bag in Level 1, 🧪); D113 (Painted Cartoon style, accepted), D114 (calmer, lighter town), D115 (the minor fixes and the rebuilt How to Play, accepted: "it look good now") and D105 (Graphics quality, 60 fps, bins drawn only when they change; 🧪 the developer hasn't seen the Settings screen yet). 473/473 Edit Mode tests. **Not tried on an Android phone.**
+- **Scope (22 Dec, nearly week 13):** the developer cut D101–D104 ("Yes, cut the rest"); D105, the last item of the 9 Dec plan, is built. **Mock-up presentation: Monday 28 Dec 2026.** The lecturer suggested obstacles during play: the developer chose four (§C3), and all four are built: the stray cat (D116), the tied bag (D117), the final rush (D119) and the passer-by (D120), with the mix in Challenge.
 
 - **Version 0.8.4** (19 Dec 2026, committed and pushed on `renderer-universal` in Antigravity): Player Settings → Version `0.8.4`, Android Bundle Version Code `15`, saved `VersionLabel` = `"v0.8.4"` (subtle translucent-ink `Patrick Hand` `26 pt`), containing Iteration 89 (`D100 / F4` + 5 playtest UI/flow polish fixes). Before it: **Version 0.8.3** (`f5c72f5` + `5994597`, Iterations 86–88), **Version 0.8.2** (`338dfa5`, Iterations 83–85), **Version 0.8.1** (6 Dec, Iteration 72, committed in `5c31f78`; supervisor builds `Builds/Windows_v0.8.1/` and `Builds/Android_v0.8.1/`), and **Version 0.8**, the beta build (`8296440`, 4 Dec).
-- **Report v16.2 / v16.5:** `FYP Report v16.5 (Gemini).docx` is in the developer's CSP650 report folder (`C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\From Gemini\`), alongside `REPORT_HANDOFF.md` created on 19 Dec for starting a dedicated report-update chat session.
+- **Report v16.2 / v16.5:** `FYP Report v16.5 (Gemini).docx` is in the developer's CSP650 report folder (`C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\1 Old reports\From Gemini\`), alongside `REPORT_HANDOFF.md` created on 19 Dec for starting a dedicated report-update chat session.
 - **[Antigravity] Committed (v0.8.4, 19 Dec): Iteration 89, item 10 of the 9 Dec plan — D100 / F4 (glass, plastic and metal looks, Blender 5.2.5 LTS model polish, shader hatching cleanup & 5 playtest UI/flow fixes).**
   Upgraded `ToonCelInk.shader`, `ToonPixelCel.shader`, and `Toon.shader` plus 23 `.mat` files in `Art/Models/Materials/` so glossy emerald/aqua/amber glass (with Fresnel rim and twin white reflection slashes), frosty matte clear PET/PP plastic, and comic-chrome metal (with diagonal sheen bars and cool steel shadows) read distinctly at a glance; kept opaque items and bins free of diagonal hatching and softened diorama hatching (`Diorama.shader`, `DioramaConfig.cs`/`.asset`: `hatchStrength = 0.14`, `hatchSpacing = 11`). Replaced 3 paper print textures with readable Malaysian designs (`T_Newspaper_Front.png`, `T_Magazine_Cover.png`, `T_OfficePaper_Print.png`). In Blender `5.2.5 LTS` (all originals archived in `Archive/2026-12-19_d100_f4_originals/` and `Archive/2026-12-19_d100_f4_pilot_originals/`), polished/rebuilt 6 item FBXs (`Item_glass_bottle` snug metallic crown cap, `Item_plastic_water_bottle` PET squeeze ribs, `Item_detergent_bottle` connected handle, `Item_shampoo_bottle`, `Item_drink_can`, `Item_soy_sauce_bottle`, `Item_plastic_cutlery` sleek 3-tine fork + facing oval spoon) and extended the red stool legs into the seat underside in `Diorama_Kitchen.fbx`; re-rendered all 36 `Art/Items/Item_*.png`. Shipped 5 UI/flow fixes from the developer's playtest recording (`2026-12-19 12-49-52.mkv`): 3-star Town spot card copy/button (`town.maxStars`/`town.replay`), hidden top HUD while Results is open, suppressed bin full/contaminated tags & floating toasts during the Empty/Clean chalkboard, cycling `Did you know?` facts on level replays, and high-contrast gold/outlined streak callouts + enlarged `MistakesPanel` rows. **442 / 442** Edit Mode tests; 0 console errors. Details in Iteration 89.
 - **[Antigravity] Committed (`f5c72f5` + `5994597`, v0.8.3, 18 Dec): Iteration 88, item 9 of the 9 Dec plan — D99 (ElevenLabs gameplay audio overhaul + 5 per-level bespoke soundtracks + Score Fly + playtest video bug fixes).**
@@ -132,14 +136,36 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
   with a Graphics quality setting (D105). F7 was done on 6 Dec (Iteration 71), item 1 built on 9 Dec (Iteration 75), item 2 on 10 Dec (Iteration 76), item 3 the same day (Iteration 77), item 4 on 12 Dec (Iteration 78), item 5 the same day (Iteration 79), item 6 on 13 Dec (Iteration 80), item 7 the same day (Iteration 81), D108–D111 across Iterations 82–86 (16–18 Dec), item 8 (F6 / D98) + D112 on 18 Dec in Antigravity (Iteration 87), item 9 (D99 ElevenLabs audio overhaul) built & pushed in v0.8.3 on 18 Dec in Antigravity (Iteration 88), and **item 10 (D100 / F4 glass, plastic & metal looks + asset/shader/UI polish) built & pushed in v0.8.4 on 19 Dec in Antigravity (Iteration 89)**. Next: **item 11, D101 (the tutorial with less reading and picture demos)**. After the plan:
   - B3 live levels;
   - the beta's numbers for the report (`REPORT_CHANGES.md` U151).
-- **Edit Mode tests:** 442/442 (19 Dec, Iteration 89 in Antigravity; 0 console errors/warnings).
-- **Decisions:** D1–D100 and D106–D112 (D100: item 10 / F4 comic glass/plastic/metal shading, 3 Malaysian print textures, 6 polished/rebuilt item FBXs + fixed `Diorama_Kitchen.fbx` red stools in Blender 5.2.5 LTS, softened diorama hatching with zero item/bin hatching, and 5 playtest UI/flow polish fixes, 19 Dec in Antigravity; D99: item 9 full ElevenLabs gameplay audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish — Results tally slip, padded comic-ink stars & Challenge hearts, Town Spot Card, gold cardboard HUD multiplier badge, bin pill clearance, centered skill-check hint, Challenge pre-run rules pop-up, and Challenge-only multi-player nickname flow, 18 Dec in Antigravity, outside the plan; D98: item 8 / F6 larger item name bubble, short sorting reasons on tricky/first-wrong drops, and Malaysian SWCorp Act 672 source notes, 18 Dec in Antigravity; D111: Illustrated Comic Ink 3D environment shader + baked vertex AO + vertical height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity, outside the plan; D110: Batch 2 tactile game feel + Freeze button cardboard integration, 18 Dec in Antigravity, outside the plan; D109: Batch 1 UI scrapbook & visual polish, 18 Dec in Antigravity, outside the plan; D108: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity, outside the plan; D97: icon buttons and a hand-drawn icon set, with the button words in Permanent Marker, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107: the main menu's hover labels in Patrick Hand, 12 Dec, outside the plan; D94: the skill check's heads-up and a gentler pace, 12 Dec; D93: Play straight to the town, 10 Dec; D92: the bin names on paper, 10 Dec; D106:
-  the Configuration window and the calmer wobble, 10 Dec, outside the plan); D101–D105 reserved on 9 Dec for the plan's
-  other items (next free D113).
+- **Edit Mode tests:** 478/478 (22 Dec, Iteration 103).
+- **Decisions:** D1–D100 and D106–D114 (D113: the Painted Cartoon style and D114: the calmer, lighter town, 22 Dec, outside the plan; D100: item 10 / F4 comic glass/plastic/metal shading, 3 Malaysian print textures, 6 polished/rebuilt item FBXs + fixed `Diorama_Kitchen.fbx` red stools in Blender 5.2.5 LTS, softened diorama hatching with zero item/bin hatching, and 5 playtest UI/flow polish fixes, 19 Dec in Antigravity; D99: item 9 full ElevenLabs gameplay audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish — Results tally slip, padded comic-ink stars & Challenge hearts, Town Spot Card, gold cardboard HUD multiplier badge, bin pill clearance, centered skill-check hint, Challenge pre-run rules pop-up, and Challenge-only multi-player nickname flow, 18 Dec in Antigravity, outside the plan; D98: item 8 / F6 larger item name bubble, short sorting reasons on tricky/first-wrong drops, and Malaysian SWCorp Act 672 source notes, 18 Dec in Antigravity; D111: Illustrated Comic Ink 3D environment shader + baked vertex AO + vertical height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity, outside the plan; D110: Batch 2 tactile game feel + Freeze button cardboard integration, 18 Dec in Antigravity, outside the plan; D109: Batch 1 UI scrapbook & visual polish, 18 Dec in Antigravity, outside the plan; D108: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity, outside the plan; D97: icon buttons and a hand-drawn icon set, with the button words in Permanent Marker, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107: the main menu's hover labels in Patrick Hand, 12 Dec, outside the plan; D94: the skill check's heads-up and a gentler pace, 12 Dec; D93: Play straight to the town, 10 Dec; D92: the bin names on paper, 10 Dec; D106:
+  the Configuration window and the calmer wobble, 10 Dec, outside the plan); D115: the minor fixes and the rebuilt How to Play, and D105: Graphics quality and 60 fps, both 22 Dec; D116: the stray cat, and D117: the tied bag, 22 Dec; D118: longer levels and a gentler Challenge, and D119: the final rush, 22 Dec; D120: the careless passer-by and the obstacle mix, 22 Dec; D121: the playable boy, 22 Dec; D122: no "!" over the spots and the new fridge cat, 22 Dec; D123: Challenge's cutting mat, 22 Dec; D101–D104 cut on
+  22 Dec (next free D124).
 - **Blender:** **5.2.5 LTS only** (`D:\BLENDER 5.2.5\blender.exe`) from 6 Dec 2026; never 4.4.3, not even for old files.
   All 29 `.blend` files made in 4.4 open in 5.2.5 (checked 6 Dec). See §A1 and `NextUpdate.md` Start here → Tools.
 - **A new agent** starts with `NextUpdate.md`'s **Start here** block (`AGENTS.md` at the project root points there).
 - The notes in italics below are the session-by-session history, newest first.
+
+*Updated 2026-12-22 (last): Iteration 103 (D105: the levels' 3D room no larger than the screen on PCs); then version 0.9, committed and pushed, 478/478.*
+
+*Updated 2026-12-22 (last): Iteration 102 (D105 measured on the Galaxy S25, the levels' stutter fixed). Uncommitted, 473/473.*
+
+*Updated 2026-12-22 (last): Iteration 101 (D123: a calm cutting mat behind Challenge). Uncommitted, 473/473.*
+
+*Updated 2026-12-22 (last): Iteration 100 (D122: the town's "!" removed, the fridge cat rebuilt with painted fur). Uncommitted, 473/473.*
+
+*Updated 2026-12-22 (last): Iteration 99 (D121, the playable character rebuilt as a boy in the passer-by's style, with real bones). Uncommitted, 473/473.*
+
+*Updated 2026-12-22 (end of day): Iteration 98 (D120, the careless passer-by; all three obstacles in Level 3 and Challenge). Uncommitted, 473/473.*
+
+*Updated 2026-12-22 (late night): Iterations 96–97 (D118, longer levels; D119, the final rush). Uncommitted, 468/468.*
+
+*Updated 2026-12-22 (night): Iteration 95 (D117, the tied bag in Level 1). Uncommitted, 462/462.*
+
+*Updated 2026-12-22 (evening): Iteration 94 (D116, the stray cat in Level 2; flagship phones start at High and 60 fps). Uncommitted, 460/460.*
+
+*Updated 2026-12-22 (later): Iterations 92–93 (D115, minor fixes and the rebuilt How to Play; D105, Graphics quality, 60 fps and bins drawn only when they change). Uncommitted, 450/450.*
+
+*Updated 2026-12-22: Iterations 90–91 (D113, the Painted Cartoon environment style; D114, the calmer and lighter town). Uncommitted, 443/443.*
 
 *Updated 2026-12-19 (Antigravity, end of session): **Iteration 89: Item 10 — D100 / F4 (glass, plastic & metal looks, Blender 5.2.5 LTS asset fixes, shader hatching cleanup & 5 playtest UI/flow fixes).** Upgraded `ToonCelInk`, `ToonPixelCel`, and `Toon` shaders + 23 `.mat` files for distinct glossy glass, frosty clear plastic, and comic-chrome metal; removed diagonal hatching from items/bins and dialed diorama hatching down to `0.14` (`DioramaConfig` + `Diorama.shader`); replaced 3 paper textures with readable Malaysian print art; polished/rebuilt 6 item FBXs (`Item_glass_bottle` snug cap, `Item_plastic_water_bottle` ribs, `Item_detergent_bottle` connected handle, `Item_shampoo_bottle`, `Item_drink_can`, `Item_soy_sauce_bottle`, `Item_plastic_cutlery` sleek 3-tine fork + facing spoon) + connected red kitchen stools in `Diorama_Kitchen.fbx` (Blender 5.2.5 LTS, originals archived); re-rendered all 36 item PNGs; fixed 5 UI/flow items from developer playtest video (`2026-12-19 12-49-52.mkv`). 442/442 Edit Mode tests; 0 console errors. Committed and pushed as v0.8.4 (Android code 15) on `renderer-universal`. Next: item 11, D101 (tutorial with less reading).*
 
@@ -204,8 +230,9 @@ bins no longer carry over between levels, only sorted items fill them (misses do
 - **Main menu:** Play opens a mode choice, *Kembara* (Journey) or *Cabaran* (Challenge); How to Play; icons for the
   Recycling Guide, Achievements, Leaderboard and Settings; Quit; the version number.
 - **Journey:** three levels in real-life settings (university campus, home kitchen, gotong-royong) with 2 / 3 / 4 bins,
-  6 / 12 / 18 items and 45 / 60 / 80 s. After a 3-2-1, items appear at random spots (2 / 3 / 4 at once, lasting
-  10 / 8 / 6 s). Each item is a slowly spinning 3D model with a white outline that drains like a clock and turns
+  12 / 20 / 28 items and 90 / 120 / 160 s (D118). After a 3-2-1, items appear at random spots; each level starts slow
+  (1 / 2 / 2 at once, lasting 16 / 14 / 12 s) and ends faster (2 / 3 / 4 at once, 13 / 11 / 9 s). Level 3 ends with a
+  final rush: its last 8 items come fast for double points (D119). Each item is a slowly spinning 3D model with a white outline that drains like a clock and turns
   yellow, orange and red before it vanishes; a bin's lid opens while an item is dragged over it. Points: +10 first
   try, +5 second, +2 later, plus a time bonus; a wrong drop sends the item back, and the guide explains the right bin
   after repeated mistakes; a missed item flies into its bin. Results: score, time bonus, total, personal best, missed
@@ -217,8 +244,8 @@ bins no longer carry over between levels, only sorted items fill them (misses do
   sorts (×1.2 to ×2; in Challenge also +1 s per hit); **Mystery items** drawn as a dark silhouette until pointed at (from Level 2; +5 or
   +1 s on a first try); **Freeze**, earned by 5 first-try sorts in a row (a ring around its button fills as you go),
   stops every item's countdown for 3 s (button or F); a missed item can be **rescued** with a tap while it flies to its bin (it comes back for 3 s and earns half).
-- **Challenge:** all four bins and 36 items; 60 s, +10 points and +2 s per first-try sort, 3 lives, faster every 5
-  sorts; a combo (+15) after 5 first-try sorts in a row; rare golden items (double points, +3 s, 60 % of the time); a
+- **Challenge:** all four bins and 36 items; 90 s, +10 points and +2 s per first-try sort, 3 lives, faster every 8
+  sorts (D118); a combo (+15) after 5 first-try sorts in a row; rare golden items (double points, +3 s, 60 % of the time); a
   best score and a
   device-only top-10 leaderboard for players who finished Journey and chose a nickname (a player with no nickname is
   asked on the end card; the Leaderboard screen has no Change nickname since v1.6).
@@ -504,6 +531,22 @@ Version numbers, shown bottom-left on the main menu (read from Player Settings �
 Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
+
+**As of 2026-12-22, very last (Iterations 90–100, not committed; Edit Mode tests 473/473):** **D122.** The green "!" over the town's next spot is gone (the dotted path and the name chips lead the way). The cat on the kopitiam's fridge is new: painted fur, heavy lids, a frown. **Waiting for the developer:** the cat's look, the look of Challenge's new cutting mat (D123, Iteration 101), a cheaper phone to measure Medium and Low on (the S25 is done, Iteration 102), and the points of the entries below.
+
+**As of 2026-12-22, last (Iterations 90–99, not committed; Edit Mode tests 473/473):** **D121, the playable character is a boy in the passer-by's style**: black hair with full bangs, an unbothered face, a plain dark green hoodie, plain brown trousers; he stands with his arms down and puts his hands in the hoodie's pocket after 6.5 s without walking. Used in the town and on the sky island. The developer: "great job. He looks good now", then two last fixes (no side pockets, joined shoulders), done. **Waiting for the developer:** the points of the entry below.
+
+**As of 2026-12-22, end of day (Iterations 90–98, not committed; Edit Mode tests 473/473):** **D120, the careless passer-by, the last obstacle.** A low-poly girl with headphones walks past behind the bins and throws one item at the screen. Level 3 now has the bag, the cat and her, then the final rush; Challenge has all three at random. **Waiting for the developer:** playing Level 3 and Challenge by hand, her three sounds, the Malay drafts, whether the playable character is rebuilt in her style, and the points of the entries below.
+
+**As of 2026-12-22, late night (Iterations 90–97, not committed; Edit Mode tests 468/468):** **D118, longer levels that start easy and slowly get harder, a gentler Challenge, and D119, the final rush in Level 3.** **Waiting for the developer:** playing Levels 1–3 and Challenge by hand, the rush's sound, the Malay drafts, and the points of the entries below. The developer clears the old Challenge scores (they were made with the harder start).
+
+**As of 2026-12-22, night (Iterations 90–95, not committed; Edit Mode tests 462/462):** **D117, the tied bag, the second obstacle.** It lands in Level 1 with three of the level's items inside; three taps open it. **Waiting for the developer:** its look and feel in play, and the points of the entry below.
+
+**As of 2026-12-22, evening (Iterations 90–94, not committed; Edit Mode tests 460/460):** **D116, the stray cat, the first gameplay obstacle.** He runs into Level 2 twice, takes an item and runs off; a tap makes him drop it, an escape counts as a miss. **Waiting for the developer:** the cat's look and feel in play, the Settings screen, an Android phone, the Malay drafts, Challenge's background, and the go-ahead to commit. **Next:** the tied bag (Level 1), the final rush and the passer-by (Level 3), then the mix in Challenge (§C3).
+
+**As of 2026-12-22, later (Iterations 90–93, not committed; Edit Mode tests 450/450):** **D115, the minor fixes and How to Play rebuilt as a menu screen (accepted), and D105, Graphics quality, a 60 fps switch and bins drawn only when they change.** On the laptop's built-in graphics chip the menu and town run at about 69 fps at High and 135 fps at Low. **Waiting for the developer:** a look at the new Settings screen, an Android phone check, the Malay drafts, which gameplay obstacle to build (§C3), Challenge's background, and the go-ahead to commit.
+
+**As of 2026-12-22 (Iterations 90–91, not committed; Edit Mode tests 443/443):** **D113, the Painted Cartoon environment style (accepted), and D114, the calmer and lighter town.** The main menu went from 1.53 M to 0.64 M drawn triangles and from 594 to 194 batches; the town from about 1.69 M to 0.79 M and 620 to 201. Seen in Play on the PC: menu, town, sky island, Levels 1–3. **Waiting for the developer:** the "minor problems" they will name later, an Android phone check, the Malay on the kopitiam menu, and the go-ahead to commit. Originals: `Archive/2026-12-22_diorama_touchup/` (the versions from before this pass in `before_optimise/`).
 
 **As of 2026-12-19 (Antigravity — Iteration 89; v0.8.4 pushed on `renderer-universal`; Edit Mode tests 442/442):** **Item 10 of the 9 Dec plan — D100 / F4 (glass, plastic & metal looks, Blender 5.2.5 LTS asset polish, shader hatching cleanup & 5 playtest UI/flow fixes).** New: `BlenderSource/Recreo3DAssets/Scripts/polish_f4_bottles.py`, `BlenderSource/Recreo3DAssets/Scripts/build_f4_pilot.py`, 3 Malaysian 360° label textures (`Art/Models/Items/Textures/T_{Shampoo_Body,DrinkCan_Paint,SoySauce_Label}.png`), `C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\REPORT_HANDOFF.md`. Archived: `Archive/2026-12-19_d100_f4_originals/` (`Item_glass_bottle`, `Item_plastic_water_bottle`, `Item_detergent_bottle`, `Diorama_Kitchen.fbx`/`.blend`, `T_{Newspaper_Front,Magazine_Cover,OfficePaper_Print}.png`), `Archive/2026-12-19_d100_f4_pilot_originals/`. Changed: `Art/Shaders/ToonCelInk.shader`, `ToonPixelCel.shader`, `Toon.shader`, `Diorama.shader`; 23 `.mat` files in `Art/Models/Materials/`; `Data/Config/DioramaConfig.asset` (`hatchStrength=0.14`, `hatchSpacing=11`) & `DioramaConfig.cs`; 3 print textures (`T_Newspaper_Front`, `T_Magazine_Cover`, `T_OfficePaper_Print`); 6 item FBXs (`Item_glass_bottle`, `Item_plastic_water_bottle`, `Item_detergent_bottle`, `Item_shampoo_bottle`, `Item_drink_can`, `Item_soy_sauce_bottle`, `Item_plastic_cutlery`) + all 36 re-rendered `Art/Items/Item_*.png`; `BlenderSource/Dioramas/kitchen_props.py` → `Diorama_Kitchen.blend` / `Diorama_Kitchen.fbx`; `TextKeys.cs` (`TownMaxStars`, `TownReplay`), `StringTable_en.asset` & `StringTable_ms.asset`, `TownController.cs`, `HudView.cs` (`SetVisible`), `LevelFlowController.cs` (`PickFact` + HUD hide), `ChallengeController.cs` (HUD hide), `BinView.cs` (`SetPromptsSuppressed`), `BinFillController.cs`, `StreakView.cs`, `UI_ResultsPanel.prefab` (6 mistake rows `20–29 pt`). Console: 0 errors/warnings. Verified visually on rendered PNGs + Blender stool close-up + 442/442 Edit Mode tests; not yet committed. Next: **item 11 of the 9 Dec plan, D101 (tutorial with less reading and picture demos)**.
 
@@ -4084,6 +4127,350 @@ phone, the Windows build, the Recreo Toon and Recreo Pixel Cel styles.
 
 **Report.** `REPORT_CHANGES.md` §10.10 (U133–U135): retake bin screenshots, 410 tests and defect 50, a sentence in §4.4.
 
+#### Iteration 103: D105, the same saving on laptops and PCs (2026-12-22)
+
+**Why.** The developer: "even if my laptop can handle it, we should optimize it for the sake of good practice". A PC at High drew the levels' 3D room at 1440 lines even on a 1080-line screen.
+
+**What changed.** The room is drawn at the screen's height, between 1080 and 1440 lines. A PC at High keeps the edge smoothing (4 samples).
+
+**Measured** on the developer's laptop at High, 1920 × 1080, no frame limit, one copy of the game at a time: on the built-in chip Level 3's slowest 5 % of frames went from 27.0 to 8.8 ms (average 150 to 232 fps) and Level 2's from 15.9 to 11.2 ms; on the RTX 2050 Level 3's from 6.9 to 3.5 ms. The older build was made earlier the same day, before the last obstacles and the new character, so the two differ in more than this change.
+
+**A false alarm.** The first run on the RTX 2050 showed 20 fps in Level 3: another game was open and used the same card. Two later runs overlapped. All were repeated alone and the first numbers are not used.
+
+**Tested.** 478/478 Edit Mode tests (+5: the height for screens from 768 to 2160 lines). ⚠️ Not seen: a screen larger than 1080 lines; the look at High on a PC was not compared side by side.
+
+**Files.** `DioramaConfig.cs`, `DioramaRig.cs`, `DioramaConfigTests.cs`. No scene, prefab or asset.
+
+**Report.** `REPORT_CHANGES.md` §10.46 (U300, and U256 updated).
+
+#### Iteration 102: D105 on a real phone, the stutter found and fixed (2026-12-22)
+
+**Why.** The first measurements on Android, on the developer's Samsung Galaxy S25 (1080 × 2340 screen, 120 Hz), with a development build over USB.
+
+**First run, no frame limit.** The main menu and the town reached the screen's limit (about 120 fps) at every graphics level. Level 3 averaged 92 fps at High, but its slowest frames took 33 ms.
+
+**Finding the cause.** Level 3 at High and 60 fps, 5 seconds a try, one thing changed at a time:
+
+| What was changed | Late frames |
+|---|---|
+| Nothing (1440 lines, 4 samples) | 46 of 249 |
+| The 3D room not redrawn | 0 of 301 |
+| 1080 lines | 45 of 255 |
+| 2 samples | 45 of 255 |
+| No bloom / no tilt-shift / no shadows | 46 of 255 / 43 of 250 / 43 of 256 |
+| 1080 lines, 2 samples (Medium until now) | 44 of 256, and 12 of 289 in a later run |
+| 900 lines, 2 samples | 2 of 299 |
+| **1080 lines, no edge smoothing (chosen)** | **0 of 300** |
+| 720 lines, 2 samples | 0 of 301, and 1 of 299 |
+| 1080 lines, 2 samples, 30 redraws a second | 1 of 300, and 0 of 300 |
+
+So the stutter was the room's redraw, ten times a second. Thirty redraws a second also ran smoothly, probably because the phone raises its graphics chip's speed for steady work; not chosen, because it is three times the drawing, heat and battery.
+
+**The fix.** `DioramaConfig.PresetFor`: a phone at High uses Medium's picture for the 3D rooms; Medium has no edge smoothing now (was 2 samples). Bloom, shadows and tilt-shift stay. Compared on the phone's screen, the versions look almost the same, because the room is softly blurred. A PC at High is unchanged.
+
+**After the fix.** Level 3: 3 of 299 and 2 of 300 late; Level 2, whose kitchen is redrawn 20 times a second for its fan: 1 of 300, twice.
+
+**The tool.** `FrameBench` now also runs on a phone and can try changes one by one without a new build.
+
+**Tested.** 473/473 Edit Mode tests (one now also checks a phone's preset). ⚠️ Not measured: any other phone, Level 1, Challenge, the sky island, a long session (heat), the shipping build.
+
+**Files.** Changed: `DioramaConfig.cs` and `.asset` (Medium's edge smoothing), `FrameBench.cs`, `DioramaConfigTests.cs`. No scene or prefab. The test build and the raw numbers are in `Builds/Bench_Android/` (not in Git).
+
+**Report.** `REPORT_CHANGES.md` §10.46 (U296–U299).
+
+#### Iteration 101: D123, a calm background for Challenge (2026-12-22)
+
+**Why.** The developer: "let's make something that doesn't distract the player since player need focus to achieve higher score", and chose the plain cutting mat from the four mock-ups. Challenge had a flat cream colour until now (2D-25).
+
+**What the player sees.** A slate blue cutting mat with faint grid lines. Nothing on it moves or changes colour.
+
+**Why blue and not green.** The mock-up was green. All 36 item pictures were laid over it: the green glass bottle almost disappeared, and the jars, the can and the leftover rice were weak. A darker green, slate blue and grey were compared with the twelve hardest items; slate blue kept all of them clear.
+
+**How.** One 640 px square, repeated by the Image component (Tiled), so it fits every screen shape. Drawn by a short script; no code in the game changed.
+
+**Tested & look check.** 473/473 Edit Mode tests. Seen in Play: bins, HUD, items, the timer outline and the messages all read clearly. ⚠️ Not seen: a phone, and the golden and Mystery items on it.
+
+**Files.** New: `Art/Textures/Challenge/TX_CuttingMat.png`, `ArtSource/draw_cutting_mat.py`. Changed: `ChallengeCanvas/Background` in `Challenge.unity`.
+
+**Report.** `REPORT_CHANGES.md` §10.45 (U294–U295).
+
+#### Iteration 100: D122, no "!" in the town and a grumpier cat (2026-12-22)
+
+**Why.** The developer: "remove the green mark around the level, please, since it doesn't serve any purpose now", and "make sure the cat at the environment sitting on the fridge looks a bit detailed? Right now, I think it's in a low poly style. Make it look grumpy like usual."
+
+**The "!".** Removed from all four spots with its tap area and its code (`marker`, the bob, the `isNext` parameter, More Tap Areas). The next spot is still shown by the dotted path, and every open spot by its name chip. Amends D91.
+
+**The cat, three versions.**
+1. The cat of Iteration 92: simple balls and tubes, "low poly".
+2. A smooth body with stripes and eyes laid on as thin shapes: turned down ("how horrendous here"). It looked like shiny plastic.
+3. Painted, by the same method as the stray cat (D116): one smooth skin made from overlapping balls, unwrapped and painted by a script with single hairs, tabby bands across the back, rings on the legs and tail, cream paws with toes, pink ears and soft shade in the folds. Heavy slanted lids over yellow-green eyes, a flat brow and a turned-down mouth make him grumpy. He lies with his chin at the fridge's edge, one paw and a thick tail hanging down.
+
+**Problem found and fixed.** A white patch on the tail: 80 faces shared their place in the picture with another part of him. A tighter unwrap angle (40°, was 66°) leaves four, too small to see; the script now stops if it happens again.
+
+**Cost.** 9,295 triangles, one picture (1,024 px in the game), one draw more in the town.
+
+**Tested & look check.** 473/473 Edit Mode tests (the tap area test now also fails if a "!" is left). Seen in Play: no "!" in the town; each visible pile answers for its own tap area (checked with rays from the town camera); a tap on The House's name walks the player there and opens its card; the main menu with the cat. ⚠️ Not seen: a real click on a pile after the change (Unity was in the background), a phone.
+
+**Also.** Four mock-ups of a background for Challenge, for the developer to choose from (a cutting mat, the same mat turning red as the pace rises, a cardboard wall, a night city). Nothing built.
+
+**Files.** New: `BlenderSource/Dioramas/fridge_cat.py`, `FridgeCat.blend`, `Art/Textures/Town/TX_FridgeCat.png`, `Art/Materials/Dioramas/Menu/DIO_CatFur.mat`. Changed: `TownSpotView`, `TownController`, `TownTool`, `TownTapAreaTool`, `ContentTests`, `optimise_dioramas.py`, `menu_props.py` (the first cat removed), `Diorama_Menu.blend` / `.fbx`. Scene objects (`MainMenu.unity`): `Spots/Spot_*/Marker` deleted; `Static_CatFur` in `Diorama_Menu`.
+
+**Report.** `REPORT_CHANGES.md` §10.43 (U290–U293), and §10.44, everything of 22 Dec by Chapter 4 topic.
+
+#### Iteration 99: D121, the playable boy (2026-12-22)
+
+**Why.** The developer liked the passer-by girl and asked for the playable character in the same style: "let's rebuild the playable character to look like her, but we're not a girl though, we're a boy. Give him a nice looking hair." The old figure (v3.2) was a placeholder without bones.
+
+**What the player sees.** A boy with black hair, bangs down to his brows, half-closed eyes and a flat mouth, in a plain dark green hoodie, plain brown trousers and white trainers. He jogs with real knees and elbows. When he stops he stands with his arms down; after 6.5 s without walking he puts both hands in the hoodie's pocket and now and then looks to the side. Walking takes the hands out again.
+
+**What the developer turned down, and what changed.**
+1. The first boy had brown hair, a grin, a high forehead, stripes, jeans with knee patches, a watch and a red backpack: "too ugly", "Don't make him smile. Make him nonchalant", "his forehead is too visible", "make his clothes more simpler. Maybe a green hoodie and brown cargo pants". They named the YouTuber Dream as the mood; no mask, logo or name of his is used. The backpack, watch, stripes and patches are gone.
+2. The hair and the ears: "I think Z fighting with his hair". The hair was first cut clear of the ears, which left a bare gap ("it looked too ugly"). Now locks lie over the tops of the ears from outside.
+3. The bright green hoodie ("too bright. I hate it") is dark green, and the recycling sign on its back is removed ("Keep it simple").
+4. The hands were in the pocket all the time; now only "around 6 7 second AFK".
+5. After "great job. He looks good now": the cargo pockets standing out from the trousers are removed, and the sleeves, which "looks too separated", run into the hoodie: wider shoulders on the body, a sleeve that starts inside it and bends half with the arm.
+
+**How.** `build_player.py` was rewritten on the passer-by's script: one painted sheet (`Player.png`, 1,024 px in the game), hard flat faces, bones and three clips: `Stand` (4 s loop), `Idle` (0.67 s of reaching for the pocket, then a 4 s loop) and `Run` (one cycle of 2.16 m). `CharacterWalkMotion` now plays the clips instead of swinging separate arms and legs; it runs the clip at the walking speed, so the feet do not slide.
+
+**Problems found and fixed.** (a) Hair and ears (defect 75): the build now stops if any lock or the cap cuts through an ear. (b) The hair's shadow broke up into streaks on his cheeks: the hair is its own mesh, `Player_Hair`, and casts no shadow. (c) The ink outline was pale on painted models: `Diorama.shader`'s Ink pass now multiplies by the picture, which also darkened the pale edges of the sky island's stone.
+
+**Lighter.** 5,132 triangles with the hidden copy for the outline, instead of 23,000.
+
+**Tested & look check.** 473/473 Edit Mode tests. Seen in Play in the town: he jogs, stops, stands (arms down at 0.4, 3 and 6.2 s), reaches into the pocket at 6.5 s, loops, and jogs off again. The island was filmed in Play with the version before the last corrections (same bones and jog). His head was looked at close up from four sides in the Scene, on the island. ⚠️ Not seen: a phone.
+
+**Files.** New: `Player.fbx`, `Player.png`, `DIO_Player.mat` (one for the menu town, one for the sky island). Rewritten: `BlenderSource/Characters/build_player.py`, `Character_Player.blend`, `CharacterWalkMotion`. Changed: `TownTool` (Recreo → Tools → Town → Refresh the player figure), `SkyIslandTool`, `TownConfig` (three unused walk values removed), `Diorama.shader` (Ink pass). Scene objects: `Player/Model` in `Dioramas/Diorama_Menu/Town` and `Dioramas/SkyIsland` (`MainMenu.unity`). Archived: `Archive/2026-12-22_player_v3_2/`.
+
+**Report.** `REPORT_CHANGES.md` §10.42 (U285–U289).
+
+#### Iteration 98: D120, the careless passer-by and the obstacle mix (2026-12-22)
+
+**Why.** The fourth obstacle the developer chose (§C3): someone who walks past "and just throw the stuff at the screen instead of dropping it". While she was being built the developer also asked for the cat, the girl and the bag together in Level 3 and in Challenge.
+
+**What the player sees.** A girl with headphones, too deep in her music to care, walks past behind the bins, from the left or the right at random. Once each time she takes out an item and throws it: it flies at the screen, grows, hits it, and drops to its place, where it is sorted like any other. She can't be stopped and never puts anything in a bin.
+
+**Where the obstacles come.**
+
+| | Bag | Cat | Passer-by | Final rush |
+|---|---|---|---|---|
+| Level 1 | 1 (3 items) | — | — | — |
+| Level 2 | — | 3 | — | — |
+| Level 3 | 1 (3 items) | 2 | 2 | last 8 items |
+| Challenge | at random (2 items) | at random | at random | — |
+
+In Challenge the first comes after 15 s without one; the gap gets 1.5 s shorter every 8 sorts, down to 6 s. Never two at once, never the same twice in a row, never with a skill check. A cat that gets away costs a heart.
+
+**The model.** Our own, built and painted by a script in Blender: 2,524 visible triangles, hard flat faces, and the face and clothes drawn on one texture. The developer's three pictures of late-1990s console and anime characters were a reference for the style only.
+
+**What the developer turned down, and what changed.**
+1. The first figure, smooth and blank-faced with a rubbish bag, was "ugly as hell" and "too low poly, man". Scrapped (`Archive/2026-12-22_passer_by_v1/`); no bag.
+2. The girl filled the screen, hid the bins and threw twice. She is 700 px tall now (was 1,080), slower (430 px a second, was 620), behind the bins and the items, and throws once.
+3. "Her forehead looks so long": the crown, hair and headphones came down by a third, so the eyes sit near the middle of the head.
+4. The eyes looked past the player: the irises moved inward. The thick upper lid read as an angry eyebrow and the lower line floated under the eye: now slim upper lashes with three flicks and lower lashes on the eye's edge.
+
+The developer liked the model ("you're a genius at modeling") before asking for points 3 and 4; the last face has not been judged yet.
+
+**Problems found and fixed.** Her legs did not move in play (the walking clip had no weight). The pixel look drew blocks about four times too big on her, because its block size is a share of the picture, so her picture is drawn without it. The leg's drawing lay over half of her shirt hem on the texture.
+
+**Tutorial and How to Play.** Lesson 16, "The careless passer-by"; the rush is lesson 17 and the door 18, so the tutorial has 20 steps. How to Play has a fifth note.
+
+**Sound.** Three made with ElevenLabs: humming as she comes, a short "hup" as she throws, and the hit on the screen.
+
+**Tested & look check.** 473/473 Edit Mode tests. Seen in Play: she crosses in both directions, legs moving, one throw; Level 3 with a script sorting one item every 2.2 s (bag, girl, cat, cat, girl, rush; 26 sorted, 2 missed); a Challenge run of 76 s until the script ran out of hearts (girl, bag, cat, girl); lesson 16 and the step to 17; How to Play in English and Malay. No console errors. ⚠️ Not seen: played by hand, the sounds by ear, a phone, the end of a Challenge run with an obstacle on screen.
+
+**Files.** New: `PasserByWalk`, `PasserByController`, `PasserByView`, `PasserByTool`, `PasserByTests`, `Lesson_16_PasserBy.asset`, `PasserBy.fbx`, `PasserBy.png`, `PasserBy_Paint.mat`, `RT_PasserBy.renderTexture`, `PasserBy_Throwing.png`, three sounds, `BlenderSource/Characters/build_passer_by.py` and `PasserBy.blend`; scene objects `ModelStage/PasserByRig` and `PlayArea/PasserBy` (Gameplay and Challenge), `ModelStage/CatRig`, `ItemLayer/StrayCat` and `ItemLayer/TiedBag` (new in Challenge). Changed: `ChallengeController`, `ChallengeModel`, `ChallengeConfig`, `ChallengeInstaller`, `SortingController`, `ItemFieldPresenter`, `DraggableItemView`, `LevelData`, `PlayFieldConfig`, `GameplayInstaller`, `GameplayEvents`, `GameAudio`, `AudioConfig`, `TutorialController`, `TutorialLesson`, `TutorialTool`, `HowToPlayTool`, `CatTool`, `BagTool`, `TextKeys`, Level 3, both string tables, the Gameplay, Challenge and MainMenu scenes. Lessons 16 and 17 were renamed to 17 and 18.
+
+**Report.** `REPORT_CHANGES.md` §10.41 (U278–U284).
+
+#### Iteration 97: D119, the final rush in Level 3 (2026-12-22)
+
+**Why.** The third of the obstacles the developer chose (§C3): "it covers the last 8 items. That should do it. Let's go." The first idea, the last 15 seconds, was dropped: a level ends with its last item, so most players would never have seen it.
+
+**What the player sees.** When Level 3 reaches its last 8 items, a paper strip under the clock says "Final rush! Double points" and a whistle blows. Items come 0.6 s apart, up to 5 at once, each lasting 12 s, and every sort earns double.
+
+**Rules.** Points are doubled first; the skill check's multiplier comes on top. No skill check token and no obstacle come during the rush. A full bin still has to be emptied. Challenge has no rush.
+
+**A problem found while looking.** The message first used the streak's small label under the score, where nobody would notice it. It has its own paper strip now, `HUD/RushBanner`, up for 2.2 s.
+
+**Tutorial and How to Play.** Lesson 16, "The final rush"; the door is lesson 17, so the tutorial has 19 steps with the sky island's two. How to Play has a fourth note, and its notes and bins now share the same columns.
+
+**Sound.** `SFX_FinalRush`, made with ElevenLabs. The whistle came out without the xylophone the prompt asked for.
+
+**Tested & look check.** 468/468 Edit Mode tests. Seen in Play, with a script sorting one item every 2.2 s: the rush began at the 21st item, held 5 items, and Level 3 ended (27 sorted, 1 missed, twice; both times the script had to empty a full bin as the rush began). The rush lesson, its four items and the step to the door; How to Play in English. No console errors. The Malay texts were measured and fit. ⚠️ Not seen: played by hand, the sound by ear, Malay on screen, a phone.
+
+**Files.** New: `HUD/RushBanner` (Gameplay scene), `Lesson_16_Rush.asset`, `SFX_FinalRush.mp3`. Changed: `LevelData`, `LevelModel`, `SortingController`, `GameplayInstaller`, `GameplayEvents`, `GameAudio`, `AudioConfig`, `StreakView` (Own Look), `TutorialMechanic`, `TutorialScoring`, `TutorialController`, `TutorialTool`, `HowToPlayTool`, `TextKeys`, Level 3, both string tables, the Gameplay and MainMenu scenes. Lesson 16 (the door) was renamed to 17.
+
+**Report.** `REPORT_CHANGES.md` §10.40 (U273–U277).
+
+#### Iteration 96: D118, longer levels and a gentler Challenge (2026-12-22)
+
+**Why.** The developer: "I want to make level 1, 2, and 3 a bit longer because right now it's too short. It should be easy and then slowly getting harder. Same with challenge mode."
+
+**What changed.**
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Items | 6 → 12 | 12 → 20 | 18 → 28 |
+| Clock | 60 → 90 s | 75 → 120 s | 95 → 160 s |
+| At once, start → end | 1 → 2 | 2 → 3 | 2 → 4 |
+| An item stays, start → end | 16 → 13 s | 14 → 11 s | 12 → 9 s |
+| Also | — | cat 3 visits (was 2), bins hold 6 (was 4) | 2 skill checks, then the rush |
+
+Before, the pace was the same from the first item to the last. The end values are the old ones, so no level ends harder than before, apart from the rush. Look-alike items (the tricky ones) come after the first third of a level. No item appears twice in one level, and no new art was needed.
+
+**Challenge.** 90 s (was 60), items start at 13 s (was 11), a step every 8 sorts (was 5) that takes 0.75 s off (was 0.5).
+
+**How long they are.** The script above finished Level 1 in 26 s, Level 2 in 47 s and Level 3 in 66–68 s without wrong drops or skill checks. A person needs longer; not measured.
+
+**Tested & look check.** `LevelPaceTests` (6 new); `ContentTests` updated to the new numbers. Seen in Play: all three levels from the first item to the last, the number at once and the seconds changing as planned; the bag in Level 1. ⚠️ Challenge's new numbers were not played.
+
+**Files.** New: `LevelPaceTests`. Changed: `LevelData`, `LevelModel`, `SortingController`, `CatTool`, `ContentTests`, Levels 1–3, `ChallengeConfig.asset`.
+
+**Report.** `REPORT_CHANGES.md` §10.39 (U269–U272).
+
+#### Iteration 95: D117, the tied bag in Level 1 (2026-12-22)
+
+**Why.** The second of the obstacles the developer chose (§C3): "Yes, tied bag next".
+
+**What the player sees.** After Level 1's first item a tied rubbish bag drops onto the field. Each tap shakes and swells it; the third opens it and three items fly out to their own places at once.
+
+**Rules.** The three items are the level's own next ones, so Level 1 still has 6 items and its stars and time stay fair. Their countdown starts when the bag opens. The bag never opens by itself: items still inside when the time runs out are missed like any other unsorted item. Other items keep coming beside it. It never lands while a skill check, its token or the cat is up, and none of those come while it is there.
+
+**The model.** Our own, built in Blender 5.2.5 (`build_tied_bag.py`): a tied bag and an open one with the same painted folds. The first render had hard rings round its belly (the outline curve stopped at each point) and the toon style flattened the folds, so the curve is smooth now and the folds are painted on. The game shows two saved pictures of it (`Bag_Tied.png`, `Bag_Open.png`), so it costs no extra 3D drawing.
+
+**Tutorial and How to Play.** Lesson 14, "The tied bag"; the cat is lesson 15 and the door 16, so the tutorial has 18 steps with the sky island's two. How to Play's third note shows the bag and the cat.
+
+**Sounds.** `SFX_BagLanded`, `SFX_BagTapped`, `SFX_BagOpened`, made with ElevenLabs.
+
+**Tested & look check.** 462/462 Edit Mode tests (+2). Seen in Play: in Level 1 the bag landed by its own schedule after one item, three taps opened it, its three items spilled, and the level ended at 6 of 6; in the tutorial the hand points at it, its items were sorted and the next lesson (the cat) began; How to Play in English. The taps and drops were made from code. ⚠️ Not seen: a full Level 1 by hand, the sounds by ear, Malay, Reduce animations, a phone.
+
+**Files.** New: `BagController`, `BagView`, `BagTool`, `TiedBagTests`, `Lesson_14_Bag.asset`, `Bag_Tied.fbx`, `Bag_Open.fbx`, `Bag_Plastic.png`, `Bag_Plastic.mat`, `Bag_Tied.png`, `Bag_Open.png`, three sounds, `BlenderSource/Obstacles/build_tied_bag.py` and `TiedBag.blend`. Changed: `ItemField`, `ItemFieldPresenter`, `SortingController`, `TutorialController`, `GameplayInstaller`, `GameplayEvents`, `GameAudio`, `AudioConfig`, `LevelData`, `PlayFieldConfig`, `TutorialLesson`, `TutorialTool`, `HowToPlayTool`, `CatTool` (its picture code is shared), Level 1, both string tables, the Gameplay scene (`PlayArea/ItemLayer/TiedBag`) and the MainMenu scene. Lessons 14 and 15 were renamed to 15 and 16.
+
+**Report.** `REPORT_CHANGES.md` §10.38 (U264–U268).
+
+#### Iteration 94: D116, the stray cat in Level 2 (2026-12-22)
+
+**Why.** The lecturer suggested obstacles during play. The developer chose one or two per level (§C3) and said "Yes, cat first".
+
+**What the player sees.** Twice in Level 2 a ginger cat meows and gallops in from the side nearer his item, takes it in his mouth and runs to the other side. A tap makes him drop it (it goes back to its place) and flee. If he gets off the screen with it, it counts as missed.
+
+**Rules.** The visits come between 15 % and 85 % of the level's items. He never comes while a skill check or its token is up, and no token appears while he is out. He takes only an item nobody holds that will still be there when he arrives; if the player picks it up first, he leaves with nothing. The item's countdown waits while he carries it.
+
+**The model.** The first one, built from balls, was turned down ("genuinely look horrible... low polygon"). The second is one smooth skin with a painted tabby coat, eyes, whiskers and a 20-bone skeleton (31,068 triangles, `build_stray_cat.py`, Blender 5.2.5). `CatView` moves the bones by the distance he covers, so there is no animation clip.
+
+**Found on the way.** Unity's rig setting "None" drops a model's bones, so his legs stood still; it is Generic now, without the Animator. Undoing a prefab override in `CatTool` also put the model back at the world's origin, out of his camera's sight. Whiskers turned into black bars under the toon ink, so they have a see-through material, which is drawn without an outline.
+
+**Tutorial and How to Play.** Lesson 14, "The stray cat"; the door is lesson 15, so the tutorial has 17 steps with the sky island's two. How to Play has a third note.
+
+**Sounds.** `SFX_CatAppear` and `SFX_CatStopped`, made with ElevenLabs.
+
+**Also: flagship phones.** The developer: "For flagship phone, set it to 60 FPS and high mode." `GraphicsSetting.Flagship` (about 8 GB of memory and a top graphics chip: Adreno 730 and up in the 700–900 series whose number ends in 30 to 90, Xclipse 900 series, or Immortalis) starts at High and 60 fps. Other phones as before.
+
+**Tested & look check.** 460/460 Edit Mode tests (+10). Seen in Play: he arrives and takes an item; a tap returns it with no miss; an escape adds a miss; the tutorial lesson with the hand on him and its second try; How to Play's three notes in English. The visits were started from code, not waited for. ⚠️ Not seen: a whole Level 2 with his own two visits, the sounds by ear, Malay, Reduce animations, a phone.
+
+**Files.** New: `CatRun`, `CatController`, `CatView`, `CatTool`, `CatRunTests`, `Lesson_14_Cat.asset`, `StrayCat.fbx`, `StrayCat_Fur.png`, `Cat_Whisker.mat`, `RT_StrayCat.renderTexture`, `Cat_Running.png`, two sounds, `BlenderSource/Characters/build_stray_cat.py` and `StrayCat.blend`. Changed: `SortingController`, `ItemFieldPresenter`, `DraggableItemView`, `ModelStage`, `GameplayInstaller`, `GameplayEvents`, `GameAudio`, `AudioConfig`, `PlayFieldConfig`, `LevelData`, `TutorialLesson`, `TutorialController`, `TutorialTool`, `HowToPlayTool`, `GraphicsSetting`, `Level_2.asset`, both string tables, `Gameplay.unity` (`ModelStage/CatRig`, `ItemLayer/StrayCat`), `MainMenu.unity` (`Note_Cat`).
+
+**Third version of the cat (22 Dec, night).** The developer: "The cat should not have that kind of animation. It should move like a real cat... You don't have to make the cat look at us", then "make a chong version... he looked like a rat right now. Eyes also pop out". So:
+- He looks where he runs, in profile. His eyes are painted on the skin instead of being balls.
+- He is fat: a round hanging belly, short legs, a short muzzle, big cheeks and a thick raised tail. `FAT = 0` in `build_stray_cat.py` gives the slim cat back; that version is also kept in `Archive/2026-12-22_slim_cat/`.
+- Two real gaits replace the swinging bones (`animate_stray_cat.py`): a trot with the diagonal legs together when he comes in and carries, and a gallop when he flees, with a spine that stretches and folds. A paw on the ground moves back as fast as he moves forward, so it does not slide; the leg joints follow from the paws (inverse kinematics). He has 27 bones now, with shoulder blades and a four-part spine.
+- `CatView` plays the clips by the distance he covers and blends from one to the other in 0.15 s. The item hangs from his mouth, so his face shows.
+- Seen in Play in Level 2, filmed frame by frame (`Screenshot/D116_StrayCat_Run.mp4`); 462/462 tests. ⚠️ Not yet judged by the developer.
+
+**Report.** `REPORT_CHANGES.md` §10.37 (U258–U263).
+
+#### Iteration 93: D105, Graphics quality, 60 fps and lighter levels (2026-12-22)
+
+**Why.** The beta's F1 and the 9 Dec plan's last item: "so low-range phone can still enjoy it", and on 22 Dec: "People with no graphic card should be able to play too".
+
+**What changed.**
+- **Bins are drawn only when they change** (`ModelStage.LateUpdate`): each bin had a camera drawing it every frame, even standing still. It now draws when a part moves (the lid), the model is swapped or its look changes, and once a second for anything missed. Level 1 went from 386 batches a frame to 36 on most frames and 137 on the frames where the background is redrawn (Editor, the same screen). It looks the same.
+- **Settings → Graphics: Low, Medium, High**, and **Smoother motion (60 fps)** (`GraphicsSetting`; off = 30 fps). Applied at once and saved; Reset progress keeps them. First start: a phone gets Medium (Low under about 6 GB of memory) at 30 fps; a PC gets High, or Medium with a built-in graphics chip, at 60 fps.
+- **What a level changes:** its own URP asset (picture size 70 % / 85 % / 100 %, Low without HDR and with a smaller shadow map) and its own diorama preset (Low: 5 background draws a second at 720 lines, no bloom, shadows or tilt-shift; Medium: 10 at 1080; High: 10 at 1440). This replaces the PC and Web/Android presets and their switch (14 Nov).
+- **The Settings screen is in two columns:** language and sound on the left, graphics and the three checkboxes on the right.
+- **`FrameBench`**, in development builds only: the frame time in the corner, and with `-bench` a run through four screens at each level.
+
+| Screen (1920 × 1080, no frame limit) | High | Medium | Low |
+|---|---|---|---|
+| Main menu | 14.6 ms (69 fps) | 11.6 ms (86 fps) | 7.4 ms (135 fps) |
+| Walkable town | 14.6 ms (69 fps) | 12.1 ms (83 fps) | 7.4 ms (135 fps) |
+| Level 3 | 5.9 ms (168 fps) | 4.7 ms (213 fps) | 5.2 ms (192 fps) |
+| Level 2 | 5.4 ms (185 fps) | 4.6 ms (216 fps) | 4.9 ms (204 fps) |
+| Level 3, the slowest 5 % of frames | 21.8 ms | 10.3 ms | 9.0 ms |
+
+Measured on 22 Dec 2026 with a Windows development build on the built-in graphics of the developer's laptop (AMD Radeon Graphics in a Ryzen 5 7535HS, its RTX 2050 not used), 5 seconds a screen. The levels' average is a mix: most frames only draw the items, and the slow ones redraw the background.
+
+**Found while measuring.** Windows reports the computer's own memory as the built-in chip's (16 GB here), so the first start reads the chip's name instead.
+
+**Tested & look check.** 450/450 Edit Mode tests (+6). Seen in Play: Settings in Malay and English, the menu and Level 1 at Low, Level 1 at Medium; a moved bin part switches its camera on for that frame only. ⚠️ Not tried: an Android phone, the 30 fps setting by eye, the first start on a computer without a saved choice.
+
+**Files.** New: `Core/Settings/GraphicsSetting.cs`, `Features/Systems/FrameBench.cs`, `Editor/GraphicsQualityTool.cs`, `Assets/Settings/UniversalRP_Low.asset`, `UniversalRP_Medium.asset`. Changed: `ModelStage`, `DioramaRig`, `DioramaConfig` (.cs, .asset), `Bootstrap`, `SettingsView`, `SettingsController`, `ConfigurationWindow`, `QualitySettings.asset`, both string tables, `MainMenu.unity` (`SettingsCanvas`: `GraphicsLabel`, `GraphicsLow/Medium/High`, `SixtyFpsToggle` new, the others moved), `DioramaConfigTests`, `ContentTests`.
+
+**Report.** `REPORT_CHANGES.md` §10.36 (U255–U257).
+
+#### Iteration 92: D115, minor fixes and How to Play rebuilt (2026-12-22)
+
+**Why.** The developer's "minor problems" with screenshots: shophouse windows and doors not joined to their frames, the Level 1 building ("style look awful"), Level 3's sign ("too AI"), an unappealing How to Play, and dots between words ("AI slop"). Later the same day: the house front with the grille on the menu, the clock and board on the café wall, the bushes behind Level 1's lawn, and something funny on the fridge.
+
+**What changed.**
+- **How to Play** is now a screen of the main menu over the town (`MenuScreens` → HowToPlay), like Settings: the four bins with their pictures, two notes, and Tutorial. The draggable example, the numbered steps and the note on first-try points are gone, and so is the scene `HowToPlay` (archived). The tutorial's Skip still returns here.
+- **Main menu town:** roller shutters and a joined kopitiam frame; the café's clock and wall board removed; an orange cat asleep on the fridge (kept: "He kinda does look cute"; he doesn't move). The house front with the grille belongs to the walkable town, so `TownInstaller` shows it only there. The rubbish stays.
+- **Level 1:** a more detailed faculty building without the wall sign; the bushes are leafy crowns of different heights with real flowers.
+- **Level 2:** the picture frame. **Level 3:** a more detailed banner.
+- **Texts:** no "·" between words anywhere; five texts reworded.
+
+**Tested & look check.** Seen in Play: main menu, How to Play, town, Level 1; Level 3's banner in Edit Mode. Accepted ("it look good now"). ⚠️ Not seen: the house front appearing during the camera flight from the menu to the town; whether the tutorial still explains first-try points.
+
+**Files.** New: `HowToPlayTool.cs`, `touchup_shophouses.py`, `touchup_details.py`, `Bin_Paper_Dirty.png`. Changed: `MenuScreens`, `JourneyRoute` (`EnterSkyIsland(bool fromHowToPlay)`, `ReturnToHowToPlay`, `TakeOpenHowToPlay`), `HowToPlayController`, `HowToPlayInstaller`, `TownInstaller` (`homeFront`), `TownTool`, `dio_kit.py`, `menu_props.py`, `optimise_dioramas.py`, the diorama models, `MainMenu.unity`, both string tables, `ContentTests` (`Texts_HaveNoMiddleDots`). Archived: `Archive/2026-12-22_howtoplay_scene/`, `Archive/2026-12-22_minor_fixes/`.
+
+**Report.** `REPORT_CHANGES.md` §10.36 (U252–U254).
+
+#### Iteration 91: D114, a calmer town and lighter 3D scenes (2026-12-22)
+
+**Why.** Iteration 90's touch-up gave every shophouse its own colour, crown, tiles and sign. The developer: "make the building a bit simpler. We are not making a circus here", one motorcycle instead of three, a real menu on the kopitiam's board, no signs, names or awnings, a gap in the street lamps closed, and "we need to optimize this game … so we can run it flawlessly". Then: remove the red lanterns ("genuinely awful"), and the level marker showed on the main menu.
+
+**What changed.**
+- **Shophouses** (`touchup_shophouses.py`, rewritten; the same script does the row's two ends in `Town_Walk.blend`): one cream wall, green shutters, a stepped crown, plain pilasters, one cornice. Signs, names, awnings, tiles and window goods removed.
+- **Town** (`optimise_dioramas.py`): scooters 0 and 2 and the 22 lanterns removed. The A-frame carries a picture of a real menu (`TX_KopitiamMenu.png`, drawn by `ArtSource/draw_kopitiam_menu.ps1`; dishes and RM prices, a draft) on a new material, `DIO_MenuBoard`.
+- **Street lamps:** the pole stopped 6 cm below its arm. `dio_kit.lamp()` is fixed and `mend_lamp()` joins the existing lamps in the town, Level 1 and Level 3.
+- **Kept on purpose:** the wavy edge of the cast shadows (part of D113's painted look; the developer: keep it).
+- **The "!" marker** over the next spot was already hidden in Play but saved visible, so it showed on the main menu in the Editor. It is now saved switched off (`TownTool` too).
+
+**Lighter scenes.**
+- Models: bevels use one step instead of three, heavy props carry a Decimate modifier named `Lite` (the full shape stays in the .blend), a grass blade is one triangle a side, the island trees have 45 % of their leaves at 1.42 times the size and 35 % of their bark, and each litter pile is 14,000 triangles instead of 45,000.
+- Levels: `dio.export(seen_only=True)` leaves out small props and floor faces the fixed camera cannot see. They stay in the .blend, so **export again after moving a level's camera**.
+- Town: its solid mesh goes out in five stretches along the street, so Unity skips those out of view.
+- Code: `DioramaRig` gives its objects one shared copy of each material in Play instead of a property block each (a block stops the SRP Batcher). `MenuBinView` switches its rig's camera off while its bin is hidden; the four hidden menu bins were being drawn every frame.
+
+| Screen (PC, Play, 1600 × 900) | Triangles before | after | Batches before | after |
+|---|---|---|---|---|
+| Main menu | 1,526,806 | 638,725 | 594 | 194 |
+| Walkable town | about 1,693,000 | 789,537 | 620 | 201 |
+| Sky island | 1,284,314 | 831,392 | 487 | 137 |
+| Level 1 (a frame without a diorama redraw) | 77,395 | 77,395 | 390 | 390 |
+
+Level 2 (423 batches) and Level 3 (403) were not compared with a matching earlier frame. The levels' own cost is mostly the bins and items, which this pass did not touch: a job for D105.
+
+**Tested & look check.** 443/443 Edit Mode tests, 0 console errors. Seen in Play: main menu, town, sky island, Levels 1–3; close views of the board and the lamps in Edit Mode. The numbers are from the Editor on the PC; frame rate and Android were not measured.
+
+**Files.** Changed: `Diorama_*.blend` / `.fbx` (all six), `Town_Walk` and `Props_Town` (.fbx; `Town_Walk.blend`), `dio_kit.py`, `menu_clutter.py`, `touchup_*.py`, `DioramaRig.cs`, `MenuBinView.cs`, `TownSpotView.cs` (comment), `TownTool.cs`, `MenuLookTool.cs`, `MainMenu.unity`, `Gameplay.unity`. New: `optimise_dioramas.py`, `Town/optimise_town.py`, `DIO_MenuBoard.mat`, `TX_KopitiamMenu.png`.
+
+**Report.** `REPORT_CHANGES.md` §10.35 (U249–U251).
+
+#### Iteration 90: D113, the Painted Cartoon environment style, and a diorama touch-up (2026-12-22)
+
+**Why.** The developer sent a picture of a top-down driving game as the look to aim for, and asked for something that could be switched back.
+
+**What changed.**
+- **Style** (`Diorama.shader`, `DioramaConfig` → Environment Style, `DioramaRig`): shade is one blue-violet colour, cast shadows are crisp with a slightly wavy painted edge, sunlight is warm, with brush patches and clean ink and no hatching. *Comic Ink* (D111) keeps its values and is one setting away. Items and play-field bins keep their own shaders.
+- **Grass in Levels 1 and 3** (`touchup_grass_trees.py`): the old tufts were lit like small walls and read as dark specks; the new ones take the lawn's colour and their normals point up.
+- **Trees in Level 1:** two stood in the building's corners and one touched its roof; moved clear.
+- **Closer cameras** (`dio_kit.aim_camera`, 40°): Levels 1 and 3, and the main menu, which no longer shows the town before the player reaches it.
+- **Trap:** `_MainLightShadowmapSize` reads 1 × 1 while soft shadows are off, so the shader asks the shadow map for its size.
+
+**Tested & look check.** 443/443 (+1 `DioramaConfigTests`). The style was accepted ("it looks good"); the touch-up's colourful shophouses were not (Iteration 91).
+
+**Report.** `REPORT_CHANGES.md` §10.35 (U248, U250).
+
 #### Iteration 89: Item 10 — D100 / F4 (Glass, plastic & metal looks, Blender 5.2.5 LTS model polish, shader hatching cleanup & 5 playtest UI/flow fixes) (2026-12-19 — Antigravity)
 
 **Why.** Item 10 of the 9 Dec plan addressed beta feedback F4: clear glass bottles, frosted clear plastic containers/bottles, and metal cans/foil looked too similar under toon shading, and several placeholder paper print textures and waste item models read as flat or generic. Following developer playtesting (`2026-12-19 12-49-52.mkv` + 4 screenshots), we also fixed 4 specific 3D geometry defects (oversized glass bottle cap, detached detergent bottle handle, clunky clogged fork tines, disconnected red kitchen stool legs), removed heavy diagonal hatching from items/bins while softening diorama hatching, and cleaned up 5 small UI/flow rough edges.
@@ -5633,7 +6020,7 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `Water.shader` ➕ (Iteration 69) | Shader | MainMenu | (D86) Recreo/3D/Water: gradient-noise ripples, shallow-to-deep colour, sky reflection (Fresnel), sun glint, rim foam from the pond's vertex colours, the Diorama shader's haze | — | ✅ 2026-12-03 (the pond in Play) |
 | `Diorama.shader` ✏️ (Iteration 69) | Shader | every diorama | (D86) A normal map (`_BumpMap`, `_NORMALMAP`) and a Cull setting (`_Cull`, Off = two-sided) | — | ✅ 2026-12-03 |
 | `build_sky_island.py`, `sky_island_assets.py`, `run_sky_island.py` ➕ (Iteration 69) | Blender scripts | — | (D86) The island's layout, islands, bridge, tower, pond, pots and crate; the Poly Haven models thinned and placed, the trail, grass and lanterns; the headless build with attribute checks, QA, review shots and the FBX export | `dio_kit.py`, blender-asset-qa | ✅ 2026-12-04 |
-| `build_player.py` ✏️ (Iteration 69; Iteration 71) | Blender script | — | (D86) The player figure v3: lofts for the torso, limbs, straps and zips; superellipsoids for the shoes and backpack; one hair shell; exports `PH_Character_Player.fbx`. **v3.1** (6 Dec 2026, defect 59): no seat or crotch balls, the pelvis's lathe profile rounded down to 0.615 m (a flat seat); three seat review views; first run in Blender 5.2.5. **v3.2** (6 Dec 2026, the developer's reference pictures and briefs made with Gemini): the hair a separate object, `Hair_Spiky_V2`, a child of `Player_Body` with its origin at the head's centre (`hair()`): `hair_shell()` builds a closed base cap (a crown point and four rings of `CAP_SEGMENTS` corners down to `HAIRLINE`, the faces 1.03 head radii out, the hairline's ring on the skin at the front and sides with extra points every `RIM_STEP` degrees, a rim and a lining) whose faces are grouped into 40 clumps, each poked out into a closed 4- to 6-sided pyramid (six crown pairs with three hero peaks, six pairs below, twelve middle faces, sixteen hairline pieces: five bangs, the temples, sideburns, over and behind the ears, the nape); asserts a closed mesh and no clump folding through itself, prints the closest the hair comes to the head and the ears; flat-shaded, per-face colours (`#2A1D17`), smart UVs (`hair_uvs()`, `box_uvs()` as a fallback); `hairline()`, `head_scale()`, `clear_of_head()`, `scaled_head_point()`; its settings at the top of the script; `--no-export` builds and renders without writing the FBX; five hair review views | `dio_kit.py` | ✅ 2026-12-04 (renders, Scene view; ⚠️ walking in Play); v3.1 ✅ 2026-12-06 (live viewport and renders; ⚠️ not in Play); v3.2 ✅ 2026-12-06 (live viewport, the island's Scene view; approved by the developer; ⚠️ not in Play) |
+| `build_player.py` ✏️ (Iteration 69; Iteration 71) | Blender script | — | (D86) The player figure v3: lofts for the torso, limbs, straps and zips; superellipsoids for the shoes and backpack; one hair shell; exports `PH_Character_Player.fbx`. **v3.1** (6 Dec 2026, defect 59): no seat or crotch balls, the pelvis's lathe profile rounded down to 0.615 m (a flat seat); three seat review views; first run in Blender 5.2.5. **v3.2** (6 Dec 2026, the developer's reference pictures and briefs made with Gemini): the hair a separate object, `Hair_Spiky_V2`, a child of `Player_Body` with its origin at the head's centre (`hair()`): `hair_shell()` builds a closed base cap (a crown point and four rings of `CAP_SEGMENTS` corners down to `HAIRLINE`, the faces 1.03 head radii out, the hairline's ring on the skin at the front and sides with extra points every `RIM_STEP` degrees, a rim and a lining) whose faces are grouped into 40 clumps, each poked out into a closed 4- to 6-sided pyramid (six crown pairs with three hero peaks, six pairs below, twelve middle faces, sixteen hairline pieces: five bangs, the temples, sideburns, over and behind the ears, the nape); asserts a closed mesh and no clump folding through itself, prints the closest the hair comes to the head and the ears; flat-shaded, per-face colours (`#2A1D17`), smart UVs (`hair_uvs()`, `box_uvs()` as a fallback); `hairline()`, `head_scale()`, `clear_of_head()`, `scaled_head_point()`; its settings at the top of the script; `--no-export` builds and renders without writing the FBX; five hair review views **Replaced on 22 Dec 2026 (D121, see below); this version is in `Archive/2026-12-22_player_v3_2/`.** | `dio_kit.py` | ✅ 2026-12-04 (renders, Scene view; ⚠️ walking in Play); v3.1 ✅ 2026-12-06 (live viewport and renders; ⚠️ not in Play); v3.2 ✅ 2026-12-06 (live viewport, the island's Scene view; approved by the developer; ⚠️ not in Play) |
 | Changed for the sky island (D86) ✏️ | — | — | `TutorialConfig` (Sky Island Lessons, island camera, walk speed, arrive distance, door seconds, wind); `TutorialLesson` (`TutorialMechanic` Walk, SpotCard; goal Walked; pointers Floor, Door); `JourneyRoute` (`EnterSkyIsland`, `TakeOpenSkyIsland`, `SkyIslandFromHowToPlay`, `TutorialStepsBefore`); `MenuScreens` (`MenuScreen.SkyIsland`); `MainMenuController`/`Installer` (the first Journey and How to Play open the island); `HowToPlayController`; `TutorialController` (counts on from the island); `TutorialOverlayView` (works on a camera-drawn canvas); `TownInstaller` (the wobble); `DioramaConfig` (Handheld camera); `SceneLoader.FadeThrough`; `TextKeys` (Island*); `TutorialTool` (the island's lessons, How to Play step 6); `CreditsTool` (Poly Haven authors) | — | 🧪 2026-12-03 |
 | `HoldProgress` ➕ (Iteration 71) | Model | Common (tutorial) | (D90) A press-and-hold's progress from 0 to 1: rises over Hold Seconds while held, drains over Drain Seconds when let go, `Tick` true once on completion and again only after a release; `Reset` | — | 🧪 2026-12-06 (`TutorialTests`, 2) |
 | `HoldButtonView` ➕ (Iteration 71) | View | Common (tutorial) | (D90) A button that acts only when held: `IPointerDown/Up/ExitHandler`, fills its ring (`fill`, Image Filled Radial 360) in unscaled time, raises `Held` once; `SetVisible` fades it in (PrimeTween, at once with Reduce animations); `SetHoldSeconds`; the button cursor (`ICursorHint`) | PrimeTween, `HoldProgress` | ⚠️ not seen in Play |
@@ -5662,6 +6049,34 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `ChallengeRulesView` ➕ (Iteration 87 — Antigravity) | Challenge (View) | `Challenge.unity` (`ChallengeRulesPanel`) | (D112) Pre-run Challenge rules modal shown once on entering Challenge (`Show(onDismissed)`); closes on green `OK` button click so `ChallengeInstaller` starts the 3-2-1 countdown with an uncluttered play field (skipped on Play Again / Restart) | `PopupPanel`, `ChallengeInstaller` | ✅ 2026-12-18 (Play by Antigravity) |
 | Changed for item names, sorting reasons & SWCorp sources (D98) + UI polish & Challenge-only nickname flow (D112) ✏️ (Iteration 87 — Antigravity) | — | — | `GuideMessage` (`WithReason`), `SortingController`, `ChallengeController` (tricky reasons + Challenge-only multi-player nickname prompt on qualifying runs), `TutorialController`, `BinView` (`floatGroup`, widened `FloatPill`, `+155 px` lift above `FullTag` when `Holdable`), `DraggableItemView` (`tapBubbleSeconds = 2.2f`), `HudView` (`multiplierChip`), `LevelFlowController` (removed Level 3 nickname prompt), `LeaderboardModel` (`CanEnter`), `ResultsView` (2-column tally slip + `starOnSprite`/`starOffSprite`), `TownHudView` + `TownController` (`SpotStars`, subtitle, taped paper body, green CTA), `GuideMessageTests` (+2), `LeaderboardTests` (+1) | — | ✅ 2026-12-18 (442/442 tests; Play by Antigravity) |
 | `DioramaVertexAoPostprocessor` ➕ (Iteration 86 — Antigravity) | Editor `AssetPostprocessor` | `Art/Models/Dioramas/*.fbx` (6 models) | (D111) Import-time `O(N)` 3D occupancy-grid + ground-seam vertex AO baker multiplying subtle corner/contact shading (up to 30% darkening) into diorama FBX vertex colours at 0.00 ms runtime cost; skips sky, clouds, photos, glow and transparent vertices | — | ✅ 2026-12-18 (reimported 6 FBXs; Play by Antigravity) |
+| Changed for the Painted Cartoon style and the lighter town (D113, D114) ✏️ (Iterations 90–91) | — | — | `Diorama.shader` (the painted branch, read while `_DioStyleParams.w` is 2); `DioramaConfig` (`environmentStyle` and its values); `DioramaRig.ShareLook` (one material copy per rig in Play, destroyed with it); `MenuBinView.DrawRig` (the rig's camera follows the bin); `TownTool` / `TownSpotView` (the "!" saved off); `MenuLookTool` (`DIO_MenuBoard` casts no shadow) | `DioramaConfig`, `ModelRig` | ✅ 2026-12-22 (PC) |
+| `GraphicsSetting` (+ `GraphicsLevel`) ➕ | Core (static) | — | (D105, Iteration 93) The saved graphics quality and 60 fps choice; `DefaultLevel` picks the first start's level; `Apply` sets the Unity quality level, no vSync and 60 or 30 fps; in the Editor it puts the Editor's own level back after Play | `Bootstrap`, `SettingsController`, `DioramaConfig` | ✅ 2026-12-22 (PC) |
+| `FrameBench` ➕ | Development builds only | — | (D105) The frame time in the corner; `-bench` measures four screens at each level and writes them to the log. Iteration 102: also on Android (`--ez bench true`), and `--es tries` measures one level at 60 fps with changes laid over `DioramaConfig` | `MenuScreens`, `JourneyRoute`, `DioramaConfig`, `DioramaRig` | ✅ 2026-12-22 (Windows, Galaxy S25) |
+| `DioramaConfig` ✏️ (Iteration 102) | Data | MainMenu, Gameplay | (D105) `PresetFor(level, phone)`: a phone at High gets Medium's preset | — | ✅ 2026-12-22 (`DioramaConfigTests`, Galaxy S25) |
+| `DioramaConfig`, `DioramaRig` ✏️ (Iteration 103) | Data, View | Gameplay | (D105) `DioramaPreset.HeightFor(screenHeight)`: the picture no larger than the screen, at least 1080; `ApplyResolution` uses it | — | ✅ 2026-12-22 (`DioramaConfigTests`, two test builds) |
+| `GraphicsQualityTool`, `HowToPlayTool` ➕ | Editor tools | — | Build the quality levels and their Settings controls; build the How to Play screen | — | ✅ 2026-12-22 |
+| Changed for D105 and D115 ✏️ (Iterations 92–93) | — | — | `ModelStage` (bins drawn on change); `DioramaConfig` (a preset per graphics level); `DioramaRig` (tilt-shift by preset); `SettingsView` / `SettingsController`; `Bootstrap`; `MenuScreens`, `JourneyRoute`, `HowToPlayController` / `HowToPlayInstaller` (a menu screen); `TownInstaller` (`homeFront`) | — | ✅ 2026-12-22 (PC) |
+| `CatRun` ➕ | Model | Gameplay | (D116, Iteration 94) One visit as a position along the screen: arriving, carrying, leaving; which item he takes | `FieldItem` | ✅ 2026-12-22 (tests) |
+| `CatController` ➕ | Controller | Gameplay, Tutorial | (D116) Sends him, moves him on game time, holds and returns the item; `Escaped`, `Stopped`, `Left` | `CatRun`, `CatView`, `ItemFieldPresenter`, `PlayFieldConfig` | ✅ 2026-12-22 (Play) |
+| `CatView` ➕ | View | Gameplay (`ItemLayer/StrayCat`) | (D116) His picture and tap area; swings his bones with the distance he covers | `ModelStage`, `ModelRig` | ✅ 2026-12-22 (Play) |
+| `CatTool` ➕, `build_stray_cat.py` ➕ | Editor, Blender | — | (D116) Build his rig, button, sounds and How to Play picture; build the model | — | ✅ 2026-12-22 |
+| `PasserByWalk` ➕, `PasserByTests` ➕ | Model, Tests | Gameplay | (D120, Iteration 98) Where she is, which way she walks and the moment of each throw | — | ✅ 2026-12-22 |
+| `PasserByController` ➕ | Controller | Gameplay, Tutorial, Challenge | (D120) Reserves the next item, walks her across, puts it in her hand, throws it at the screen | `ItemField`, `PasserByView`, `ItemFieldPresenter`, `PlayFieldConfig` | ✅ 2026-12-22 (Play) |
+| `PasserByView` ➕ | View | Gameplay, Challenge (`PlayArea/PasserBy`) | (D120) Her picture, her walk by distance, the throw on the upper body, where her hand is | `ModelStage`, `ModelRig` | ✅ 2026-12-22 (Play) |
+| `PasserByTool` ➕, `build_passer_by.py` ➕ | Editor, Blender | — | (D120) Build her rig, picture and sounds in Gameplay or Challenge; paint, model, rig and animate her | `CatTool`, `MenuLookTool` | ✅ 2026-12-22 |
+| Changed for D120 ✏️ | Data, Model, Controller, Editor | Challenge, Gameplay | `ChallengeController.SendObstacle` (one of three at random), `ChallengeModel.ObstacleGapSeconds`, `ChallengeConfig` (four Obstacle fields); `ItemFieldPresenter.ThrowAtScreen`; `CatTool`, `BagTool` and `PasserByTool` also build into Challenge | — | ✅ 2026-12-22 (`ChallengeModelTests`, Play) |
+| `CharacterWalkMotion` ✏️ (rewritten, Iteration 99) | View | MainMenu (both `Player` objects) | (D121) Plays Run at `speed / stride`, Stand when he stops, Idle after `idleAfterSeconds` (6.5); blends over `blendSeconds` (0.15); Idle's first 0.67 s plays once, the rest loops | `NavMeshAgent`, `Animation` | ✅ 2026-12-22 (Play) |
+| `build_player.py` ✏️ (rewritten, Iteration 99) | Blender script | — | (D121) Paints `Player.png`, models, rigs and animates the boy, exports `Player.fbx`; stops if hair cuts an ear; `-- sheet.png` renders the review sheets instead | — | ✅ 2026-12-22 |
+| Changed for D121 ✏️ | Editor, Data, Shader | MainMenu | `TownTool.RefreshPlayer` / `DressPlayer` (puts the figure, its painted material and its clips on both players; the hair casts no shadow); `SkyIslandTool` uses the same FBX; `TownConfig` without `swingDegrees`, `stepsPerMetre`, `bob`; `Diorama.shader` Ink pass tinted by the picture | — | ✅ 2026-12-22 |
+| Changed for D122 ✏️ (Iteration 100) | View, Controller, Editor, Tests | MainMenu | `TownSpotView`: `marker`, its bob and `moreTapAreas` removed; `Show(state)`; `Owns` is the pile only. `TownController`: `Show(state)`. `TownTool`: builds no marker, *Add finding aids (path, hint chip)* deletes one that is left. `TownTapAreaTool`: the pile only. `ContentTests`: `Town_SpotTapAreas_HugThePile_AndNoMarker` | — | ✅ 2026-12-22 (Play, tests) |
+| `fridge_cat.py` ➕ (Iteration 100) | Blender script | — | (D122) Models, unwraps and paints the cat on the fridge; writes `FridgeCat.blend` and `TX_FridgeCat.png`; `-- sheet.png` renders four views | `optimise_dioramas.py` places him | ✅ 2026-12-22 |
+| `draw_cutting_mat.py` ➕ (Iteration 101) | Python script (`ArtSource/`) | — | (D123) Draws Challenge's background square; colours at the top | Pillow | ✅ 2026-12-22 |
+| Changed for D118 and D119 ✏️ (Iterations 96–97) | Data, Model, View, Controller | Gameplay, Tutorial | `LevelData`: Start Max On Screen, Start Lifetime Seconds, Rush Items, Rush Max On Screen, Rush Spawn Delay. `LevelModel`: `Progress`, `MaxOnScreen`, `LifetimeSeconds`, `SpawnDelaySeconds`, `InRush`, double points, look-alikes later. `SortingController`: sets the field's pace each frame, starts the rush. `StreakView`: Own Look. `TutorialScoring.Sort` takes `rush` | `ItemField`, `GameplayEvents` (`FinalRushStarted`) | ✅ 2026-12-22 (`LevelPaceTests`, Play) |
+| `BagController` ➕ | Controller | Gameplay, Tutorial | (D117, Iteration 95) Reserves the next items, drops the bag, counts taps, spills them; `Opened` | `ItemField`, `BagView`, `ItemFieldPresenter`, `PlayFieldConfig` | ✅ 2026-12-22 (Play) |
+| `BagView` ➕ | View | Gameplay (`ItemLayer/TiedBag`) | (D117) The bag's picture and tap area: drops, shakes, slumps and fades | `UiTween` | ✅ 2026-12-22 (Play) |
+| `BagTool` ➕, `build_tied_bag.py` ➕ | Editor, Blender | — | (D117) Draw its two pictures, build its button and sounds; build the models | `CatTool`, `MenuLookTool` | ✅ 2026-12-22 |
+| Changed for D117 ✏️ | Model, Controller | Gameplay | `ItemField.Reserve` and `Spill`; `ItemFieldPresenter.FreeSpotFor`, `KeepClear`, `FlyFrom`; `SortingController.SendObstacle` (one obstacle at a time) | — | ✅ 2026-12-22 (`TiedBagTests`, Play) |
+| `optimise_dioramas.py`, `Town/optimise_town.py`, `touchup_shophouses.py`, `touchup_grass_trees.py` ➕ (Iterations 90–91) | Blender scripts | — | The lighter scenes, the plain shophouses and the grass; each is safe to run again. `dio_kit.py` gained `aim_camera`, `mend_lamp`, `lighten`, `in_view`, `drop_unseen` and `export(seen_only, cuts)` | `dio_kit.py` | ✅ 2026-12-22 |
 | Changed for Illustrated Comic Ink 3D shader & Volume grading (D111) ✏️ (Iteration 86 — Antigravity) | — | — | `Art/Shaders/Diorama.shader` (SRP-Batcher-safe globals: unified crisp cutout cool-tinted cast shadows, single-direction `-42°` anti-aliased ink hatching + optional `Halftone Mix` Ben-Day dots in cast/core shadows, `1.65×` bold surface-tinted ink outlines, crisp rim, sketchbook paper tooth, vertical height gradient `_DioGroundY`, warmed emission, outdoor-only cloud wash), `DioramaConfig` + `.asset` (live sliders, `IsIndoorDiorama`, `CloudShadowFor`, `StylisedKey`), `DioramaRig` (`ApplyStylisedGlobals`, `_DioGroundY`, Reduce animations cloud pause), `DioramaConfigTests` (+1), 5 `DioramaPost_*.asset` Volume profiles (`SplitToning` + light `Vignette`) | — | ✅ 2026-12-18 (439/439 tests; Play by Antigravity) |
 | `TactileMotion` ➕ (Iteration 85 — Antigravity) | Gameplay (Model / static helper) | Gameplay, Challenge | (D110) Pure math curves for Batch 2 tactile game feel: `DragTiltAngle`, `UrgentWiggleAngle`, `UrgentPulseScale`, `SquashScale` (grounded bin catch/stretch/settle), and `StampSlam` (Collection Report rubber-stamp slam) | — | ✅ 2026-12-18 (4 unit tests; Play by Antigravity) |
 | Changed for Batch 2 tactile feel & Freeze button integration (D110) ✏️ (Iteration 85 — Antigravity) | — | — | `DraggableItemView` (drag velocity tilt ±16°, urgent 2 s shiver/pulse), `ItemFieldPresenter` (`SetUrgent`), `BinView` (grounded squash-and-stretch + colour-matched `UIParticle` sparkle bursts via `Stop` + `Play(true)`), `ResultsView` (Collection Report rubber-stamp slam + card thud), `Art/Shaders/LiquidFill.shader` (multiplies icy gradient/wave/sheen by `Cb_Button_Square` creases/outline), `ScrapbookPolishTool` (Freeze button liquid, outlined frost snowflake, countdown ink, tight 1.13× `Cb_Button_Square` frost rim), `CrumpledCardboardTool` (excludes `FreezeButton` children + `FreezeGlow`), `TactileMotionTests` (+4) | — | ✅ 2026-12-18 (438/438 tests; Play by Antigravity) |
@@ -6253,6 +6668,18 @@ Decided where Chapter 3 is silent:
 | D98 | **F6: bigger hover/tap item name bubble, short sorting reasons on tricky correct sorts and first wrong drop, and Malaysian SWCorp / KPKT (Act 672) source notes** (item 8 of the 9 Dec plan, beta feedback F6; 18 Dec 2026 in Antigravity, Iteration 87). Enlarged `UI_ItemCard/Bubble` (`360 × 74`, `22–34 pt`, `2.2 s` tap hold) keeping hover/tap/drag only; added `GuideMessage.WithReason` displaying a short one-line sorting reason inside dark charcoal `FloatPill` (`2.2 s` hold) on tricky correct sorts (Levels, Challenge, Tutorial) and on the first wrong drop; kept `plastic_cutlery` → General Waste and `aluminium_tray` → Plastic & Metal per developer decision and added concise Malaysian SWCorp / KPKT Act 672 source notes to `aluminium_tray`, `plastic_cutlery`, `styrofoam_box`, and `paper_coffee_cup` in both string tables (3D model work deferred to item 10 / F4). Accepted by the developer on 18 Dec; ARCS: Confidence & Relevance (`REPORT_CHANGES.md` §10.32, U237–U238) | 2026-12-18 |
 | D99 | **Full ElevenLabs gameplay audio overhaul: 33 SFX, Town daytime ambience, 5 per-level bespoke indie soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly star animation, Credits update & playtest video polish** (item 9 of the 9 Dec plan; 18 Dec 2026 in Antigravity, Iteration 88). Upgraded ElevenLabs to Starter paid plan and replaced Kenney SFX and MintoDog loops (archived) with 33 gameplay/UI/footstep SFX (`SFX_*.mp3`), Town daytime ambience (`AMB_TownDay.mp3`), and 5 bespoke 60 s per-level `music_v2` soundtracks (`MUS_MenuTown`, `MUS_Level1_Campus`, `MUS_Level2_Kitchen`, `MUS_Level3_GotongRoyong`, `MUS_Challenge`, `composition_plan` gradual beat-drop intros, `-15 LUFS`, Streaming/Vorbis 0.7). Routed per-level tracks via `LevelStarted` + `AudioConfig.MusicForLevel`; added Valorant-style rising Do–Re–Mi–Fa–Sol skill-check hit pitch (`PitchedSfxSource`), smooth Pause low-pass muffle (`MusicSource` + `AudioLowPassFilter`), quiet loading cards & Sky Island (`ISceneLoader.IsTransitioning`), `3-2-1-GO!` music drop, `ScoreFlyView` star-to-score flight + synchronized larger Score text, updated Credits (`ElevenLabs`, `Nano Banana 3`), 4 PhysX convex hull proxies, and 8 playtest video fixes. Developer audio preferences & reusable prompt recipe saved in `Audio/SFX/ElevenLabs/SOURCE.md`. Accepted by the developer on 18 Dec; ARCS: Attention & Satisfaction (`REPORT_CHANGES.md` §10.33, U241–U244) | 2026-12-18 |
 | D100 | **F4: distinct glass, clear plastic & metal comic material shading, Malaysian print textures, targeted Blender 5.2.5 LTS item/stool polish, clean item/bin shading & 5 playtest UI/flow fixes** (item 10 of the 9 Dec plan, beta feedback F4; 19 Dec 2026 in Antigravity, Iteration 89). Upgraded `ToonCelInk`, `ToonPixelCel`, and `Toon` shaders + 23 `.mat` files so glossy glass (emerald/aqua/amber walls, Fresnel rim, twin reflection slashes), frosty clear PET/PP plastic, and comic-chrome metal (diagonal sheen bars + cool steel shadows) read unmistakably apart; removed diagonal hatching from opaque items/bins and dialed `DioramaConfig.hatchStrength` down to `0.14` (`hatchSpacing = 11`); replaced 3 placeholder paper textures with readable Malaysian print art (*WARTA HIJAU*, *HIJAU*, *LAPORAN KITAR SEMULA*); polished/rebuilt 6 item FBXs (`Item_glass_bottle` snug crown cap, `Item_plastic_water_bottle` PET ribs, `Item_detergent_bottle` connected handle, `Item_shampoo_bottle`, `Item_drink_can`, `Item_soy_sauce_bottle`, `Item_plastic_cutlery` sleek 3-tine fork + facing oval spoon) and extended the red stool legs into the seat underside in `Diorama_Kitchen.fbx` (originals archived); re-rendered all 36 item PNGs; and fixed 5 UI/flow items from playtest footage (3-star Town spot card copy/button, hidden HUD on Results, suppressed bin prompts during Empty/Clean chalkboard, cycling `Did you know?` facts on replays, high-contrast streak callouts + larger mistake rows). ARCS: Confidence & Attention (`REPORT_CHANGES.md` §10.34, U245–U247) | 2026-12-19 |
+| D115 | **Minor fixes and How to Play as a menu screen** (outside the plan; 22 Dec 2026, the developer's list; accepted): How to Play has the four bins, two notes and Tutorial over the town, without the draggable example and the numbered steps; no "·" in texts; shophouse shutters, Level 1's building and bushes, Level 3's banner; no clock or board in the café, a cat on its fridge | Chapter 4 design change |
+| D105 | **Graphics quality (Low, Medium, High), a 60 fps switch and bins drawn only when they change** (the 9 Dec plan's item 15, the beta's F1; 22 Dec 2026, 🧪): so the game runs on low-range phones and computers without a graphics card. Replaces the PC and Web/Android presets of D66. **Iteration 102:** measured on a Galaxy S25; a phone at High draws the levels' rooms at Medium's size, which ended a stutter. **Iteration 103:** no PC draws them larger than its screen | Chapter 4 design change |
+| D116 | **A stray cat steals items in Level 2** (the lecturer's suggestion of obstacles; the developer, 22 Dec 2026: "Yes, cat first"; 🧪): two visits; a tap makes him drop the item, an escape is a miss; tutorial lesson 14 and a How to Play note. Also a note on D105: a flagship phone starts at High and 60 fps ("For flagship phone, set it to 60 FPS and high mode") | 2026-12-22 |
+| D117 | **A tied rubbish bag in Level 1** (the developer, 22 Dec 2026: "Yes, tied bag next"; 🧪): it holds three of the level's own six items, three taps open it and they spill out at once; it has no time limit of its own; tutorial lesson 14 and How to Play's third note. Built in Iteration 95 | Chapter 3 has no obstacles; Level 1 only taught sorting |
+| D118 | **Longer levels that start easy and slowly get harder, and a gentler Challenge** (the developer, 22 Dec 2026: "It should be easy and then slowly getting harder. Same with challenge mode"; 🧪): 12 / 20 / 28 items, 90 / 120 / 160 s; items at once 1→2 / 2→3 / 2→4 and lasting 16→13 / 14→11 / 12→9 s; Challenge 90 s, 13 s, a step every 8 sorts (−0.75 s). Before: Table 3.2: 8 / 12 / 16 items in the first design; 6 / 12 / 18 items, 60 / 75 / 95 s since D94 | Built 22 Dec, Iteration 96 |
+| D119 | **A final rush in Level 3** (the developer, 22 Dec 2026: "it covers the last 8 items"; 🧪): items 0.6 s apart, up to 5 at once, 12 s each, double points, no skill check or obstacle; tutorial lesson 16 and How to Play's fourth note; not in Challenge. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 97 |
+| D120 | **A careless passer-by who throws rubbish at the screen, and all three obstacles in Level 3 and Challenge** (the developer, 22 Dec 2026: "just throw the stuff at the screen instead of dropping it"; "combine three of it. For the challenge, yeah, we should have three of them"; 🧪): she walks past behind the bins from either side and throws one item, twice in Level 3; Level 3 also has the bag and two cat visits; Challenge brings one of the three at random, more often as the run speeds up; tutorial lesson 16 and How to Play's fifth note. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 98 |
+| D123 | **A plain slate blue cutting mat behind Challenge** (the developer, 22 Dec 2026: "something that doesn't distract the player since player need focus to achieve higher score"; 🧪): faint lines, no motion, no colour change; blue instead of the mock-up's green so that green items stay visible. Replaces the flat cream colour and the idea of a night rooftop diorama | Chapter 4 design change; `REPORT_CHANGES.md` §10.45 |
+| D122 | **No "!" over the town's spots, and a detailed, grumpy cat on the kopitiam's fridge** (the developer, 22 Dec 2026: "remove the green mark around the level, please, since it doesn't serve any purpose now"; "Make it look grumpy like usual"; 🧪): the dotted path and the name chips are enough to find the next place. Amends D78 and D91 (the "!") and D115 (the cat) | Chapter 4 design change; `REPORT_CHANGES.md` §10.43 |
+| D121 | **The playable character is a boy in the passer-by's geometric style, with bones and clips** (the developer, 22 Dec 2026: "rebuild the playable character to look like her, but we're not a girl though, we're a boy"; 🧪): black hair with full bangs over the tops of his ears, an unbothered face, a plain dark green hoodie, plain brown trousers; hands in the pocket only after 6.5 s without walking. Replaces the player figure v3.2 (D76, D86, D90) in the town and on the sky island | Built 22 Dec, Iteration 99 |
+| D114 | **A calmer town and lighter 3D scenes** (outside the plan; 22 Dec 2026, the developer's requests): one wall colour for every shophouse, no signs, names, awnings or red lanterns, one motorcycle, a real menu on the kopitiam's board, lamp poles joined, the "!" marker off the main menu (removed altogether in D122); fewer triangles and draws. Replaces the striped awnings and shop signs of 8–14 Nov (D66) | Chapter 4 design change |
+| D113 | **The Painted Cartoon environment style** (outside the plan; 22 Dec 2026, from the developer's reference picture; accepted): one blue-violet shade colour, crisp painted shadows, warm sunlight, no hatching; switchable with D111's Comic Ink. With it, closer cameras on the main menu and Levels 1 and 3 | Chapter 4 design change |
 | D112 | **UI polish (Nano Banana 3 Results tally slip & unclipped comic-ink stars, Town Spot Card redesign, gold cardboard HUD multiplier badge, bin pill clearance, centered skill-check hint) & Challenge-only multi-player nickname flow** (outside the 9 Dec plan; 18 Dec 2026 in Antigravity, Iteration 87). Added 2 Nano Banana 3 images (`Cb_ResultsSlip.png` 2-column score breakdown on `UI_ResultsPanel`, plus padded comic-ink `Cb_StarFilled.png` / `Cb_StarEmpty.png` removing `UI.Outline` tip clipping; 18 Nano Banana images total); redesigned Town `SpotCard` (`SpotStars` + taped paper note + green CTA + clear `×`); moved HUD multiplier (`×{0} ({1})`) onto a warm-gold cardboard `MultiplierChip` right of `ScoreLabelChip`; widened/lifted `FloatPill` above `FullTag` when `Holdable`; centered `[Space] or tap` via `HorizontalLayoutGroup` + `ContentSizeFitter` in `UI_SkillCheckPanel`; removed rules clutter on `UI_NicknamePanel` with `"Enter nickname"` / `"Masukkan nama samaran"` placeholder; and removed the nickname prompt from Level 3 so it opens exclusively at the end of qualifying Challenge runs (`LeaderboardModel.CanEnter`), pre-filled with the last nickname so returning players save in 1 tap while other players on a shared device enter separate top-10 rows. Accepted by the developer on 18 Dec (`REPORT_CHANGES.md` §10.32, U239–U240) | 2026-12-18 |
 | D111 | **Illustrated Comic / Sketchbook Ink 3D environment shader + 3 zero-cost indie tricks (baked vertex AO, vertical height gradient, and URP Volume Split Toning + Vignette)** (outside the 9 Dec plan; 18 Dec 2026 in Antigravity, Iteration 86). Upgrades `Diorama.shader` with SRP-Batcher-safe global uniforms controlled live in Configuration → Visual Effects (`DioramaConfig` + `DioramaRig`): unified crisp cool-tinted cutout cast shadows, resolution-independent single-direction (`-42°`) anti-aliased sketchbook ink hatching (plus optional `Halftone Mix` comic Ben-Day dots) inside cast/core shadows, bold `1.65×` surface-tinted ink outlines, crisp sunlit rim highlights, subtle sketchbook paper tooth, vertical height gradient (`_DioGroundY`), warmed shop-window glow, and outdoor-only cloud wash (`0` indoors on `Kitchen`/`Practice`, paused on *Reduce animations*). Paired with `Editor/DioramaVertexAoPostprocessor.cs` (import-time contact/crevice vertex AO across all 6 diorama FBXs at 0.00 ms runtime) and `SplitToning` + `0.16` `Vignette` on the 5 existing `DioramaPost_*.asset` Volume profiles. Accepted by the developer on 18 Dec; ARCS: Attention (perceptual arousal) & Confidence (clean sunlit readability). Not a mechanic, so no tutorial lesson (`REPORT_CHANGES.md` §10.31, U235–U236) | 2026-12-18 |
 | D110 | **Batch 2 tactile game feel (drag velocity tilt, last-2-seconds urgent item shiver, grounded bin squash-and-stretch + colour-matched sparkle bursts, Collection Report rubber-stamp slam) and Freeze button cardboard integration** (outside the 9 Dec plan; 18 Dec 2026 in Antigravity, Iteration 85). Pure curves in `TactileMotion` (+4 unit tests); every motion respects *Reduce animations* (`UiTween.Reduced`); tactile animations accepted by the developer (*"Damn the animation look good"*). Upgraded `LiquidFill.shader` and `ScrapbookPolishTool` so the HUD Freeze button's icy fill hugs `Cb_Button_Square`'s wavy silhouette while keeping cardboard creases, dark ink border, and bottom lip visible, adds a vertical frost gradient, smooth wave crest, and subtle ready sheen, pairs a frost-white outlined snowflake when ready, and replaces blurry `Px_FreezeGlow` with a tight 1.13× `Cb_Button_Square` frost rim (`Gameplay.unity`, `Challenge.unity`, `PlayFieldConfig.asset`). Not a new mechanic, so no tutorial lesson (`REPORT_CHANGES.md` §10.30, U232–U234) | 2026-12-18 |
@@ -6262,7 +6689,7 @@ Decided where Chapter 3 is silent:
 | D106 | **The tuning window is called Configuration, and the walking cameras' handheld wobble is calmer** (outside the 9 Dec plan; the developer, 10 Dec 2026: "How to tone down the camera wobbly effect in sandbox mode? It's making me sick, (replace the name sandbox to configuration instead.)"; Iteration 76). Recreo → Sandbox (tuning) is now Recreo → Configuration (tuning), with every tooltip and guide; `DioramaConfig` → Handheld camera from amplitude 0.8 and frequency 0.6 to **0.3 and 0.5** (changes D86's wobble; still off with Reduce animations). Editor only and a default, so nothing for the player to learn | 2026-12-10 |
 | D36 | The Level 2 results fact is now "an estimated 38,427 tonnes of solid waste a day, about 1.17 kg per person" (MIDA, 2021), to match Chapter 2 §2.1.2 of the refined report. It replaces the 11 October "about 39,000 tonnes" (Zainal, 2024). The Levels 1 and 3 facts already match the report | 2026-10-22 |
 
-D101–D105 are reserved (9 Dec 2026) for the agreed plan's other items, one per item (`NextUpdate.md` 0.0000000); each gets its row here when it is built (D91–D100 are above; D106–D112, outside the plan, are above too). No other open design decisions. The item counts and time limits (6 / 12 / 18; 60 / 75 / 95 s since D94, were 45 / 60 / 80 s), and the items at once
+**D101–D104 were cut by the developer on 22 Dec 2026 (time); D105 is the only one left.** D101–D105 were reserved (9 Dec 2026) for the agreed plan's other items, one per item (`NextUpdate.md` 0.0000000); each gets its row here when it is built (D91–D100 are above; D106–D112, outside the plan, are above too). No other open design decisions. The item counts and time limits (6 / 12 / 18; 60 / 75 / 95 s since D94, were 45 / 60 / 80 s), and the items at once
 and lifetimes (2 / 3 / 4; 13 / 11 / 9 s since D94, were 10 / 8 / 6 s; Challenge 2 → 5, 11 → 4 s), are starting values, to be confirmed or
 adjusted after playtesting with adults.
 
@@ -6286,7 +6713,7 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | Scene | Code | Element (Table 3.1) | Implemented as | Status |
 |---|---|---|---|---|
 | 1 Main Menu | T1 | Game title | `MainMenuCanvas/TitlePlate/Title`: since D83 (2 Dec 2026) the logo "Recreo" in Permanent Marker on a tilted kraft plate with two tapes (`TapeLeft`, `TapeRight`) and "this side up" arrows (`Arrows`), at 80 %; before it Saira Stencil "RECREO" on a cardboard plate (D72) | ✅ (Play, 2 Dec 2026) |
-| | G1 | Background | `Background`, `Ground`, 4 decorative bins: since v1.5 still pictures of the developer's 3D bins (`Art/Bins/`, 240 × 240); since D59 the live 3D bins (`MenuBinView`), a `Backdrop` (vignette, gradient) and post-processing; since 8 Nov 2026 (D66) a 3D diorama of a town recycling corner behind it all (`Dioramas/Diorama_Menu`, shown by `MainMenuCanvas/Diorama`), `Ground` only as the fallback | ✅ |
+| | G1 | Background | `Background`, `Ground`, 4 decorative bins: since v1.5 still pictures of the developer's 3D bins (`Art/Bins/`, 240 × 240); since D59 the live 3D bins (`MenuBinView`), a `Backdrop` (vignette, gradient) and post-processing; since 8 Nov 2026 (D66) a 3D diorama of a town recycling corner behind it all (`Dioramas/Diorama_Menu`, shown by `MainMenuCanvas/Diorama`), `Ground` only as the fallback Since D114 (22 Dec) the menu shows one plain shophouse street and the four bins close up. | ✅ |
 | | B1 | Play button (opened the mode choice, D24; since D93 goes straight to the walkable town) | `MenuButtons/PlayButton`: since D93 a green button with only the play triangle (`Icon`, `Px_IconPlay`), its name ("Main" / "Play") in a hover `Tooltip` to its right; centre; hidden once Level 3 is finished | ✅ (Play, 10 Dec 2026) |
 | | ➕ B10 | Journey tile (D93) | `MenuButtons/JourneyButton` (a `UI_Button` copy, 270 × 150, green, the triangle over "KEMBARA" / "JOURNEY"), the left half of Play's place, shown once Level 3 is finished → as Play | ✅ (Play, switched on from code, 10 Dec 2026) |
 | | ➕ B11 | Challenge tile (D93) | `MenuButtons/ChallengeButton` (kraft, the trophy over "CABARAN" / "CHALLENGE"), the right half → Challenge | ✅ (Play, switched on from code, 10 Dec 2026; ⚠️ its click not tried) |
@@ -6315,8 +6742,8 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | ➕ 1c Loading card (D95) | T1 | Place's name | `Systems/Overlay/SceneFade/LoadingCard/Paper/Name`: the place's name in Permanent Marker on the torn paper strip (the town spot's name, "Sudut Kitar Semula", "Bilik Latihan", "Bandar" / "Town", "Tutorial") | ✅ (Play, 12 Dec 2026) |
 | | G1 | Progress | `PencilLine`: a cream pencil line that fills from the left (at least 2 s): the developer's stroke made with Nano Banana 3 in Google Flow (the second of four variations), its graphite grain kept (`Art/UI/Pencil_Scribble.png`) | ✅ (Play, 12 Dec 2026) |
 | | B1 | Tap to start | the whole screen (`LoadingCard`'s button; Space or Enter too) once `TapHint` ("Ketik untuk mula" / "Tap to start") blinks; the 3-2-1 follows | ✅ (Play, 12 Dec 2026) |
-| 2 How to Play | T1 | Instruction text | `Title` + `Instructions` (4 steps: items appear and vanish, drag to the right bin, point or tap for the name, first try and time bonus) + the bin cards' sentences | ✅ |
-| | G1 | Example bins and items | 4 `UI_CategoryCard`s (Paper, Plastic & Metal, Glass, General Waste) with the 3D bins' still pictures (v1.5) + draggable `ExampleItem` with the newspaper's Blender render, caption under it (A6 #9) | ✅ |
+| 2 How to Play (🔁 D115, a menu screen over the town) | T1 | Instruction text | Title, the bin cards' sentences and two notes; the numbered steps removed | ✅ 22 Dec 2026 |
+| | G1 | Example bins and items | 4 `UI_CategoryCard`s with the 3D bins' still pictures; the draggable example item removed (D115) | ✅ 22 Dec 2026 |
 | | B1 | Back button | `BackButton` | ✅ |
 | | S1 | Background music | `GameAudio` → `AudioConfig.MenuMusic` (slot ready, no clip yet) | 🟨 |
 | | ➕ B2 | Play the tutorial (D81) | `TutorialButton` (green, top right, "Main Tutorial" / "Play the Tutorial"; since D97 the triangle and "Tutorial") → the tutorial; its Skip returns here | ✅ (⚠️ D97's look not seen in Play) |
@@ -6642,6 +7069,28 @@ Slot: `AudioConfig` → Skill Warning. The other sounds are still Kenney's (CC0)
 update) makes more with ElevenLabs. ⚠️ Not heard by Claude; the developer accepted the heads-up after trying it
 ("Feels right").
 
+**The kopitiam's menu picture (D114, 22 Dec 2026).** `Art/Textures/Town/TX_KopitiamMenu.png` (512 × 768), our own, drawn by `ArtSource/draw_kopitiam_menu.ps1` with the Segoe Print font; the dishes and prices are a draft for the developer to check. The town's signs, awnings and lanterns are no longer in the model (kept in `Archive/2026-12-22_diorama_touchup/`).
+
+**Models changed for D115 (22 Dec 2026).** Made by Claude in Blender's background mode (`touchup_shophouses.py`, `touchup_details.py`, `menu_props.py`): the roller shutters, the faculty's details, bushes and flowers, Level 3's banner and the cat on the fridge. `Bin_Paper_Dirty.png` is a still of the game's own dirty bin.
+
+**The obstacles (D116, D117, D119, D120, 22 Dec 2026, Iterations 94–98).** The stray cat, the tied bag and the careless
+passer-by are our own models, built, painted and (the cat and the passer-by) rigged and animated by scripts in Blender
+5.2.5 (`BlenderSource/Characters/build_stray_cat.py`, `animate_stray_cat.py`, `build_passer_by.py`,
+`BlenderSource/Obstacles/build_tied_bag.py`); nothing was downloaded. Their sounds and the final rush's whistle
+were made with ElevenLabs; the prompts are in `Audio/SFX/ElevenLabs/SOURCE.md`. Status 🧪: the developer liked the passer-by's model and the fat cat; the
+passer-by's last face and the sounds are not judged yet.
+
+**Challenge's cutting mat (D123, 22 Dec 2026, Iteration 101).** The project's own picture, drawn by
+`ArtSource/draw_cutting_mat.py`: `Art/Textures/Challenge/TX_CuttingMat.png`, 640 px, repeated. Status 🧪.
+
+**The cat on the fridge (D122, 22 Dec 2026, Iteration 100).** Our own model, built and painted by
+`BlenderSource/Dioramas/fridge_cat.py` in Blender 5.2.5; nothing was downloaded. It replaces the simple cat of D115 inside
+`Diorama_Menu.fbx`. 9,295 triangles, one 1,024 px picture (`TX_FridgeCat.png`). Status 🧪.
+
+**The playable boy (D121, 22 Dec 2026, Iteration 99).** Our own model, built, painted, rigged and animated by
+`BlenderSource/Characters/build_player.py` in Blender 5.2.5; nothing was downloaded. It replaces the placeholder
+`PH_Character_Player.fbx` (`Archive/2026-12-22_player_v3_2/`). 5,132 triangles, one 1,024 px picture. Status 🧪.
+
 **The sky island (D86, 3–4 Dec 2026, Iteration 69).** Modelled by Claude in Blender's background mode (`BlenderSource/Dioramas/build_sky_island.py`, `sky_island_assets.py`, `run_sky_island.py`, with the shared `dio_kit.py`), checked with the blender-asset-qa report and by the developer from screenshots, exported as `Art/Models/Dioramas/Diorama_SkyIsland.fbx` (18.8 MB, 400,659 triangles in Unity): the islands, the bridge and its parapets, the tower and its door, the pond and its rocks, the trails, the bench and sign, three pots and a slat crate, the floating rocks and clouds. Imported, CC0, from Poly Haven (`Assets/ThirdParty/PolyHaven/SOURCE.md`): eight models (Island Tree 02, Flower Gazania, Periwinkle Plant, Celandine 01, Dandelion 01, Fern 02, Wooden Lantern 01, Rock Moss Set 01), thinned in Blender and baked into the island's FBX, and seven surface textures (Castle Wall Slates, Aerial Rocks 02, Leafy Grass, Red Slate Roof Tiles 01, Old Planks 02, Stone Pathway, Rocky Trail); every author is named in the credits. Our own: the water shader (`Art/Shaders/Water.shader`) and its streak picture (`Art/Models/Dioramas/SkyIsland/T_SKY_WaterStreaks.png`), and the wind (`Audio/Ambience/amb_wind_sky_island.wav`, made by `ArtSource/Audio/make_wind_ambience.py`). The player figure (`PH_Character_Player.fbx`, still a placeholder) is v3.2 since 6 Dec 2026 (Iteration 71: the round seat balls removed at the developer's request and the pelvis rounded down, a flat seat; then the smooth hair replaced by `Hair_Spiky_V2`, 40 chunky, faceted low-poly clumps as a separate child of `Player_Body`, after the developer's reference pictures and briefs made with Gemini (references only), modelled by Claude in a script, not generated; v3 archived in `Archive/2026-12-06_player_v3_round_seat/`, v3.1 in `Archive/2026-12-06_player_v3_1_smooth_hair/`; rebuilt in Blender 5.2.5), 23,000 triangles (v3: 26,560; the hair 344), 1.66 m to the hair's top. Removed at the developer's request: the waterfall (archived in `Archive/2026-12-03_sky_island_waterfall/`) and the leaf bushes (generated, nothing to archive). `ASSET_TRACKER.md` DIO-08 to DIO-11, AU-07, ENC-10.
 
 **Contamination sounds (D89, 3 Dec 2026, Iteration 67).** No new file: `AudioConfig` → Bin Contaminated uses
@@ -6930,6 +7379,24 @@ Sorting accuracy (stars) and the guide's explanations are built in but not forma
 present them as design features, not as results.
 
 Screenshots stay ⬜ until the real art is in; placeholder screenshots are not suitable for the report.
+
+**22 Dec 2026 (D113, D114).** *Attention*: a cleaner painted look with one shade colour, and a main menu that no longer gives away the town. No change to Relevance, Confidence or Satisfaction.
+
+**22 Dec 2026 (D115, D105).** *Relevance*: How to Play leads with the four bins and has less to read. *Confidence*: the player chooses the graphics quality, so a slow device is less of a barrier. No change to Attention or Satisfaction.
+
+**22 Dec 2026 (D116).** *Attention*: a cat that steals an item breaks up the routine of dragging. *Confidence*: a tutorial lesson teaches him first, and a tap always gets the item back.
+
+**22 Dec 2026 (D117).** *Attention*: a bag to open is a surprise in the first level. *Relevance*: rubbish left tied and unsorted is a common sight, and the player sorts what is inside.
+
+**22 Dec 2026 (D118, D119).** *Confidence*: each level starts slow, so the player succeeds before it gets harder. *Attention*: the final rush changes the pace at the end. *Satisfaction*: double points for the last items.
+
+**22 Dec 2026 (D120).** *Attention*: an item flying at the screen is a surprise, and in Challenge nobody knows which obstacle comes next. *Relevance*: someone who throws rubbish without a thought is a familiar sight.
+
+**22 Dec 2026 (D123).** *Confidence*: in the hardest mode nothing behind the items competes with them, so a good score depends on the player.
+
+**22 Dec 2026 (D122).** *Attention*: a grumpy cat on the coffee shop's fridge is a small joke to find on the main menu. *Confidence*: the next place is shown in one way, the dotted path, instead of two.
+
+**22 Dec 2026 (D121).** *Attention*: a character with a clear look and small habits (hands in the pocket when left alone). *Relevance*: a young person in everyday clothes, close to the players' own age.
 
 ### A10. Alpha testing (black-box) → Report 4.6 (or 5.x, confirm with supervisor)
 
@@ -7468,8 +7935,28 @@ Defects found during alpha testing:
 | 67 | — (pause card, D97) | After the kit was run again the pause card's icons stood after their words: an `Icon` added inside a `UI_Button` copy has no fixed place among the prefab's children, and Unity puts it last whenever `UI_Button` is saved again (`ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`, 13 Dec 2026, 431/432) | `IconButtonTool` keeps the icon last and sets the row's `HorizontalLayoutGroup.reverseArrangement`, so it is drawn first; the test checks the order with that switch | Pass: 432/432; icons on the left in Play (13 Dec 2026) |
 | 68 | — (main menu logo, D108 part 2 — Antigravity) | After swapping `MainMenuCanvas/TitlePlate` to `Cb_Plate_863x253` (1294 × 380 px at 1.5× scale), the logo plate enlarged 1.5× in Play Mode, overlapping the top-right book button and crowding Play (developer's look check, 18 Dec 2026): `ContentSizeFitter` (`PreferredSize`) took `Max(HorizontalLayoutGroup, Image.preferredSize)` so the 1.5× sprite overrode the 863 × 253 layout | `CrumpledCardboardTool` sets `MainMenuCanvas/TitlePlate`'s `ContentSizeFitter` to `Unconstrained` and locks `sizeDelta` to `863 × 253` | Pass: exact original size and position restored in Play (`Screenshot/D108_Part2_MainMenu_Play.png`, 18 Dec 2026) |
 | 69 | — (Recycling Guide cards & tabs, D109 — Antigravity) | Alternate Recycling Guide cards (e.g. *Yoghurt cup*, *Plastic milk bottle*) had upside-down cardboard with the thick dark bottom bevel flipped onto the top edge (developer's look check with screenshot, 18 Dec 2026): `CardboardFaceVariant`'s initial pattern table included `flipY = true` | Removed `flipY` from `CardboardFaceVariant.Patterns` (horizontal `flipX` flips only), enforced `flipY == false` in `UiLookTests`, and re-applied `ScrapbookPolishTool` to clear saved `flipY` on the guide tabs | Pass: 434/434 tests; every card and tab right-side up in Play (`Screenshot/D109_Batch1_RecyclingGuide_Play.png`, 18 Dec 2026; developer accepted) |
+| 70 | — (dioramas) | The street lamps' poles stopped 6 cm below their arms, so the heads looked detached (the developer, 22 Dec 2026) | Poles joined with a collar; `dio_kit.lamp()` fixed | Fixed 22 Dec 2026, Iteration 91 |
+| 71 | — (town) | The "!" of the next spot showed on the main menu in the Editor's Game view (the developer, 22 Dec 2026): it was saved visible and hidden only in Play | Saved switched off in `MainMenu.unity` | Fixed 22 Dec 2026, Iteration 91 |
+| 72 | — (main menu) | Four hidden 3D menu bins were drawn every frame (found while measuring, 22 Dec 2026) | `MenuBinView` switches the rig's camera off while its bin is hidden | Fixed 22 Dec 2026, Iteration 91 |
+| 73 | — (Level 1) | Every bin was drawn again on every frame while standing still (found while measuring, 22 Dec 2026) | `ModelStage` draws a bin only when it changes | Fixed 22 Dec 2026, Iteration 93 |
+| 74 | — (town) | Shophouse windows and doors not joined to their frames; the walkable town's house front visible behind the main menu (the developer, 22 Dec 2026) | Rebuilt with roller shutters; the house front is shown only in the town | Fixed 22 Dec 2026, Iteration 92 |
+| 75 | — (player, D121) | The new boy's hair cut through his ears ("I think Z fighting with his hair", the developer, 22 Dec 2026) | Locks lie over the tops of the ears from outside; the build script stops if hair cuts an ear | Fixed 22 Dec 2026, Iteration 99 |
+| 76 | — (player, D121) | The sleeves' square ends stood up beside the neck, so the shoulders looked separate from the body (the developer, 22 Dec 2026) | Wider shoulders, sleeves that start inside the hoodie | Fixed 22 Dec 2026, Iteration 99 |
+| 77 | — (Levels 2–3 on a phone) | At High and 60 fps about 10 frames a second came late on a Galaxy S25 (46 of 249), seen as a small stutter (measured 22 Dec 2026) | A phone draws the 3D room at 1080 lines without edge smoothing: 2–3 of 300 late in Level 3, 1 of 300 in Level 2 | Fixed 22 Dec 2026, Iteration 102 |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
+**478 / 478 passed**, 0 failed, on 2026-12-22 (after Iteration 103: +5 in `DioramaConfigTests`).
+
+**473 / 473 passed**, 0 failed, on 2026-12-22 (after Iterations 101 and 102, no new tests, one checks more, after Iteration 100, one test changed, and after Iteration 99, no new tests; and after Iteration 98: `PasserByTests`, 4 new; `ChallengeModelTests`, 1 new; one test counted the model rigs of each play scene and was updated for the two obstacles).
+
+**468 / 468 passed**, 0 failed, on 2026-12-22 (after Iteration 97: `LevelPaceTests`, 6 new; one test still expected Challenge's old 11 s start and was updated).
+
+**462 / 462 passed**, 0 failed, on 2026-12-22 (after Iteration 95: the tied bag's items).
+
+**460 / 460 passed**, 0 failed, on 2026-12-22 (after Iteration 94: the stray cat's rules and the flagship phones).
+
+**450 / 450 passed**, 0 failed, on 2026-12-22 (after Iteration 93: +1 `Texts_HaveNoMiddleDots`, +6 for the graphics quality); 443 / 443 earlier that day (after Iteration 91: +1 in `DioramaConfigTests` in Iteration 90, the Painted Cartoon style); 442 / 442 on 2026-12-19 (Iteration 89).
+
 **439 / 439 passed**, 0 failed, 0 skipped, on 2026-12-18 (after Iteration 86 in Antigravity: +1 in `DioramaConfigTests`: `StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 2026-12-18 (after Iteration 85 in Antigravity: +4 in `TactileMotionTests`: drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, Collection Report stamp slam); 434 earlier on 2026-12-18 (after Iteration 84 in Antigravity: +1, `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 2026-12-18 (after Iteration 83 in Antigravity: +1, `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 2026-12-16 (after Iteration 82, no new test: the crumpled cardboard buttons); 432 on 2026-12-13 (after Iteration 81: +1, `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`: an icon beside one short word in each group, one width per group, the words in both tables, the button words in Permanent Marker without capitals, no Archivo ExtraBold in any scene or prefab, the town chips without the ink pill; one failure on the way, defect 67); 431 on 2026-12-13 (after Iteration 80: +1, `ContentTests.BodyText_IsPatrickHand`: no Archivo Medium or Bold in any scene or prefab, Patrick Hand without a fallback, the credits' headings in Permanent Marker, no "→" in the mistake row, `EvenDigits`); 430 on 2026-12-12 (after Iteration 79: +4 for the loading card and the hover labels, among them `TownTests.LoadingCards_SayThePlacesName` and two content checks, the card saved off and wired on the Systems prefab, the hover labels in Patrick Hand and no label on Play);
 426 / 426 earlier on 2026-12-12 (after Iteration 78: +3 `SkillCheckSeriesTests` for the
 heads-up, +1 content check, the heads-up, the slower needle and Challenge's slower start saved; `Levels_MatchTheDesign`
@@ -7764,6 +8251,7 @@ Record these as they are discovered. Do not wait until the end.
 - No level select; every session starts at Level 1.
 - Items disappear on a timer (D27), which may be hard for players who drag slowly or have limited hand
   movement; there is no slower setting.
+- (D118) The level lengths and the pace are the developer's and Claude's estimates; the beta testers of 4 Dec played the shorter levels.
 - A fixed set of 36 items; the order is shuffled, but the items are the same on every play.
 - Progress (achievements, Recycling Guide cards, Challenge best score) is saved per device and browser; there
   are no accounts, so it doesn't follow the player to another device.
@@ -7823,15 +8311,18 @@ Record these as they are discovered. Do not wait until the end.
 - (Iteration 65, D85) The cursors are Windows only (Android has no mouse pointer; the Web build was dropped, D77).
   They are hardware cursors at a fixed 48 px: Windows does not scale them for a high-DPI screen or its large-cursor
   setting, so they may look small on a 4K screen (not looked at). The pile's tap area is the heap's convex hull, so a
-  tap into a hollow of the heap or at the very edge of its outline, or on the "!" above it, still counts as the spot;
+  tap into a hollow of the heap or at the very edge of its outline, still counts as the spot;
   behind the Kitchen spot (the town's edge) there is no walkable ground, so a tap there does nothing. Claude's checks
   queued the mouse input and read the chosen cursor from code; the cursors themselves were not seen on screen.
 - (Iteration 69, D86) The sky island is about 400k triangles, drawn live like the town (about 440k): its frame time on Android is not measured. The Poly Haven source files take about 63 MB outside Assets. The tutorial's island is seen in Play only in its first build (English) and with the pond; the later polish (rocks, pots, crate, trees, lanterns) only in Blender renders and the Scene view; Go inside → the practice room at "3 / 16" and both Skips were not seen. The Malay lesson text is a draft. The handheld wobble is on by default; only Reduce animations or `DioramaConfig` → Handheld camera turn it off (there is no setting of its own in the game). The player figure is still a placeholder (26,560 triangles): one hair shell, a slight crease where the sleeve meets the torso, no rig (the walk swings its parts on their pivots); v3 was not seen walking in Play.
 - (Iteration 71, D90) The tutorial's Skip needs a one-second hold, and on the first Journey it appears only after the
   first lesson: a player who wants out at once must walk twice first. Whether a hold is clear on a phone, and whether
   "Tahan untuk langkau" reads well, is not yet known (not seen in Play or on a phone). The player figure v3.2 (the
-  flat seat, the spiky hair `Hair_Spiky_V2`) was checked in Blender and the island's Scene view only, not walking in
-  Play; the hair has no motion of its own (it moves with the body).
+  flat seat, the spiky hair `Hair_Spiky_V2`) was replaced on 22 Dec (D121).
+- (Iteration 102, D105) The game was measured on one phone, a flagship (Galaxy S25). How Medium and Low run on a mid-range or cheap phone is not known.
+- (Iteration 100, D122) The cat on the fridge does not move.
+- (Iteration 99, D121) The boy's hair, hood and drawstrings have no motion of their own, his face does not change (one
+  painted expression), and there is no choice of character.
 - (Iteration 70, the v0.8 builds) The Android build is signed with Unity's debug key (installable by hand, not for the Play Store) and was not tried on a phone; the Windows build was only started. Both builds report a shader error in the third-party NiloCat Toon Lit style (`LODFadeCrossFade` undeclared on gles3, Vulkan, D3D11): that style can only be picked in the Editor's Sandbox and the game uses Recreo Cel + Ink, so players don't see it, but it would draw wrongly if ever selected in a build. At start-up the builds log NavMesh agent warnings that the Editor doesn't; walking in a build was not tried.
 - (Iteration 75, D91) The town's name chips show only while their spot is on screen: no arrow at the screen's edge
   points to an off-screen spot (the developer's choice, 9 Dec 2026). They move clear of the HUD but not of each
@@ -7872,7 +8363,20 @@ Record these as they are discovered. Do not wait until the end.
   because image generation hit HTTP 429 quota on the cleanup retry (replaceable anytime). Not seen in Play after Part 2:
   Challenge HUD, How to Play, Pause card, Nickname card, Confirm card, SpotCard, Feedback popup, Malay on pickers, phone.
 
+- **Frame rates are measured on one laptop only** (D105, 22 Dec): its built-in graphics chip, in a Windows build. No Android phone was measured, so the phone defaults (Medium, 30 fps) are an estimate.
+- **"Flagship" is a guess from the memory size and the graphics chip's name** (22 Dec), not a measured speed, and was not tried on a phone. A new chip family counts as ordinary until it is added; the player can change it in Settings.
+- **A level's model holds only what its fixed camera sees** (D114): moving the camera needs a new export from Blender.
+
 ### C3. Future work → Report 6.3
+
+**Obstacles during play (chosen by the developer, 22 Dec 2026, after the lecturer's suggestion).** Each needs a tutorial lesson and a How to Play mention. One obstacle at a time, none during a skill check.
+- ✅ **Stray cat, Level 2:** built (D116).
+- ✅ **Tied bag, Level 1:** built (D117). The student who leaves it is not shown.
+- ✅ **Final rush, Level 3:** built (D119) for the last 8 items, not the last 15 seconds.
+- ✅ **Careless passer-by, Level 3:** built (D120); she walks behind the bins, not in front of them, so the bins stay in view.
+- ✅ **Challenge:** built (D120): the bag, the cat and the passer-by at random, more often as the run speeds up; no final rush.
+- ✅ **The playable character in the passer-by's style:** built (D121), as a boy.
+- Turned down: wind, a conveyor belt.
 
 Ideas deferred during development, with the reason they were deferred.
 
@@ -7969,6 +8473,9 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 
 **Raised on 4 Dec 2026 (the developer: "I think gameplay audio need a bit of an update since most use plain 8-bit audio"):** a gameplay audio update, proposed as a list with effort in the reply of 4 Dec (natural, foley-style sounds in place of the 8-bit ones for picking up and dropping items, a right and a wrong sort, the bins' lids, items appearing and vanishing, the timer's last seconds, the skill check, Freeze, the results and the stars; footsteps in the town and on the island; livelier music). Waiting for the developer's choice; any download needs their OK and its licence in `ASSET_TRACKER.md`. It covers the audio items deferred on 1 Dec above. **Agreed on 9 Dec 2026:** item 9 of the plan (D99, `NextUpdate.md` 0.0000000): the sounds and music made with ElevenLabs (connected 9 Dec, free plan, credited), the list and its prompts shown to the developer before anything is generated.
 
+- **Cut from the project on 22 Dec 2026 for time (possible future work):** the tutorial with less reading and picture demos (D101), the town redesign (D102), animals, townsfolk and the campus bus (D103), and the main menu close-up with the player figure rigged (D104).
+- **After 22 Dec (still open, for D105):** measure and lighten the bins and items in the levels; a 60 fps and graphics quality setting.
+
 ## Appendix: Screenshot and figure checklist
 
 | For report section | Figure | File | Captured |
@@ -8045,3 +8552,23 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 | 4.4 | Asset design process (Blender modelling and rendering of the items and bins; AI prompts and outputs for the rest, clean-up, Audacity) | | ⬜ |
 | 4.6 | The game running on each platform (Windows, Web in a browser, Android phone) | | ⬜ |
 | 4.5 | ARCS screenshots: one per subcategory or feature group (A9), e.g. the spinning items and lids (A1), a mystery item (A2), the skill check token and overlay (A1, A2), the Freeze button and its meter and icy outlines (C3), a rescue note (C2), the results badges (S2) | | ⬜ |
+
+**22 Dec 2026 (D113, D114):** `Screenshot/D114_MainMenu.png`, `D114_Town.png`, `D114_SkyIsland.png`, `D114_Level1.png`, `D114_Level2.png`, `D114_Level3.png` (Play), `D114_Shophouses_EditMode.png` and `D114_MenuBoard_EditMode.png` (Edit Mode). Earlier the same day, with the colourful shophouses that were turned down: `D113_Painted_*.png` and `D113_Touchup_*_Play.png` (a before/after pair for the design process).
+
+**22 Dec 2026 (D115, D105):** `Screenshot/D115_HowToPlay_Play.png`, `D115_Menu_FridgeCat_Play.png`, `D115_Level1_Bushes_Play.png`, `D115_Cafe_Bushes_Closeup.png`, `D115_Level3_Banner_Editor.png`; Level 1 before: `D115_Level1_Before_Editor.png`. Graphics quality: `D105_Settings_Graphics_Play.png`, `D105_Menu_Low_Play.png`, `D105_Level1_Low_Play.png`, `D105_Level1_Medium_Play.png`.
+
+**22 Dec 2026 (D116):** `Screenshot/D116_StrayCat_Level2_Play.png`, `D116_StrayCat_Gallop.png` (twelve moments of one stride, from Blender), `D116_StrayCat_Trot.png`, `D116_StrayCat_Flees_Play.png`, `D116_StrayCat_Run.mp4`, `D116_StrayCat_Tutorial_Play.png` (the notepad behind him is a test leftover: retake), `D116_HowToPlay_Play.png`.
+
+**22 Dec 2026 (D117):** `Screenshot/D117_TiedBag_Level1_Play.png`, `D117_TiedBag_Spilled_Play.png`, `D117_TiedBag_Tutorial_Play.png` (the newspaper is a test leftover: retake), `D117_HowToPlay_Play.png` (replaces D116's).
+
+**22 Dec 2026 (D118, D119):** `Screenshot/D118_Level1_Start_Play.png`, `D119_FinalRush_Banner_Play.png`, `D119_FinalRush_Level3_Play.png`, `D119_FinalRush_Tutorial_Play.png`, `D119_HowToPlay_Play.png` (replaces D117's).
+
+**22 Dec 2026 (D120):** `Screenshot/D120_PasserBy_Model.png` (the model from four sides and her face), `D120_PasserBy_Throw_Play.png`, `D120_PasserBy_Hit_Play.png`, `D120_Challenge_PasserBy_Play.png`, `D120_Tutorial_Lesson16_Play.png` (the newspaper is a test leftover: retake), `D120_HowToPlay_Play.png` (replaces D119's).
+
+**22 Dec 2026 (D105, Iteration 102):** `Screenshot/D105_S25_Level2_TestBuild.png` (Level 2 on the Galaxy S25; it shows the test build's frame counter: retake from the final build). The two tables of Iteration 102 can be a table in the testing section.
+
+**22 Dec 2026 (D123):** `Screenshot/D123_Challenge_Mat_Play.png` (Challenge on the cutting mat; replaces every earlier picture of Challenge, D120's too).
+
+**22 Dec 2026 (D122):** `Screenshot/D122_Fridge_Cat_Model.png` (four sides), `D122_Fridge_Cat_Unity.png` (in the café), `D122_Menu_FridgeCat_Play.png` (the main menu; replaces D115's), `D122_Town_No_Marker_Play.png` (the town without the "!"; replaces D91's and D92's town shots). `Challenge_Background_Mockups.png` is a mock-up, not a figure.
+
+**22 Dec 2026 (D121):** `Screenshot/D121_Player_Boy_Model.png` (four sides and close-ups), `D121_Player_Boy_Run.png` (the jog and the hands going into the pocket), `D121_Player_Boy_Stand_Idle_Run_Play.png` (in Play). Every earlier picture of the town and the sky island shows the old figure: retake.

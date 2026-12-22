@@ -26,6 +26,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d970ffb82d1bdb94a84a6e52da1ca707, type: 2}
   - {fileID: 11400000, guid: 5a9c2fd907109aa4b8bc16207f55e26f, type: 2}
   - {fileID: 11400000, guid: 293727be5fd9d074c848a85ff0b400bc, type: 2}
+  - {fileID: 11400000, guid: 1f97543b1458f9a46af951ccf91aab7d, type: 2}
+  - {fileID: 11400000, guid: 4b9d256fbe4186e4c9d7a21341db6ca2, type: 2}
+  - {fileID: 11400000, guid: 2b6aa02a6835ee4459724e764a186dfa, type: 2}
+  - {fileID: 11400000, guid: abdfe2492cef7654595c064be07dbea2, type: 2}
   - {fileID: 11400000, guid: be4c6fb88a6d5714f9dd30f9bea56909, type: 2}
   skyIslandLessons:
   - {fileID: 11400000, guid: d00302a977438bf4d8f1035ef4c10532, type: 2}
@@ -41,6 +45,7 @@ MonoBehaviour:
   contaminateAfter: 3
   doorOpenSeconds: 1.1
   doorOpenDegrees: 95
+  skipHoldSeconds: 1
   islandCameraOffset: {x: -0.7754012, y: 7.5, z: 9.304799}
   islandAimOffset: {x: 0.17956662, y: 0.6, z: -2.154796}
   islandFieldOfView: 40

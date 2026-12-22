@@ -86,6 +86,15 @@ MonoBehaviour:
   maxGrime: 0.6
   contaminatedGlowColor: {r: 0.55, g: 0.6, b: 0.12, a: 1}
   contaminatedGlowStrength: 0.8
+  catSize: 390
+  catRunSpeed: 520
+  catCarrySpeed: 430
+  catFleeSpeed: 1200
+  bagSize: 290
+  bagTaps: 3
+  passerBySize: 700
+  passerBySpeed: 430
+  thrownItemScale: 2.4
   binLabelStyle: 0
   crispBinLabels: 1
   rescueWindowSeconds: 1.1

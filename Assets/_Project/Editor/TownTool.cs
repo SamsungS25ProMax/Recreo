@@ -23,7 +23,8 @@ namespace Recreo.EditorTools
     public static class TownTool
     {
         const string PropsFbx = "Assets/_Project/Art/Models/Town/Props_Town.fbx";
-        const string PlayerFbx = "Assets/_Project/Art/Models/Characters/PH_Character_Player.fbx";   // placeholder (ASSET_TRACKER)
+        internal const string PlayerFbx = "Assets/_Project/Art/Models/Characters/Player.fbx";
+        const string PlayerPaint = "Assets/_Project/Art/Models/Characters/Player.png";
         const string MatDir = "Assets/_Project/Art/Materials/Dioramas/Menu/";
         const string ConfigPath = "Assets/_Project/Data/Config/TownConfig.asset";
         const string NavMeshPath = "Assets/_Project/Scenes/MainMenu/NavMesh_Town.asset";
@@ -77,7 +78,7 @@ namespace Recreo.EditorTools
             var props = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFbx);
             var playerModel = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerFbx);
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-            if (solid == null || props == null || playerModel == null) return "Missing DIO_Solid, Props_Town.fbx or Character_Player.fbx.";
+            if (solid == null || props == null || playerModel == null) return "Missing DIO_Solid, Props_Town.fbx or Player.fbx.";
 
             // ---- the 3D side, under the town rig
             var old = rig.transform.Find("Town");
@@ -88,7 +89,7 @@ namespace Recreo.EditorTools
             var player = BuildPlayer(town.transform, start.transform.localPosition, playerModel, solid, config, layer);
 
             var spotsRoot = New("Spots", town.transform, Vector3.zero, layer);
-            var spotViews = Spots.Select(d => BuildSpot(spotsRoot.transform, d, props, solid, clear, leaves, font, layer)).ToArray();
+            var spotViews = Spots.Select(d => BuildSpot(spotsRoot.transform, d, props, solid, clear, leaves, layer)).ToArray();
 
             var floor = New("TapFloor", town.transform, Vector3.zero, layer);
             var box = floor.AddComponent<BoxCollider>();
@@ -148,7 +149,7 @@ namespace Recreo.EditorTools
             if (menuInstaller != null)
                 Set(menuInstaller, "dioramas", AssetDatabase.LoadAssetAtPath<DioramaConfig>("Assets/_Project/Data/Config/DioramaConfig.asset"));
             screenRoot.SetActive(false);
-            AddFindingAids(false);   // the bigger marker, the path, the hint chip (Iteration 51)
+            AddFindingAids(false);   // the path, the hint chip (Iteration 51)
             PlaceWalkModels(false);  // the row's ends, the back edge, the locked spots' tape; rebakes the walking area
             TownChipTool.Build(false); // D91: the spots' name chips on the town screen (and their anchors)
 
@@ -175,34 +176,72 @@ namespace Recreo.EditorTools
             var ignore = go.AddComponent<NavMeshModifier>();
             ignore.ignoreFromBuild = true;
 
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, go.transform);
-            inst.name = "Model";
-            inst.transform.localPosition = Vector3.zero;
-            inst.transform.localRotation = Quaternion.identity;
-            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = Enumerable.Repeat(solid, r.sharedMaterials.Length).ToArray();
-            SetLayer(inst, layer);
-            // The figure must face the root's forward (the way the agent walks): its backpack is behind it, so the body's
-            // bounds centre sits a little behind the root. If it sits in front, the model was imported facing backwards.
-            var body = inst.transform.Find("Player_Body");
-            if (body != null)
-            {
-                var c = body.GetComponent<Renderer>().bounds.center - go.transform.position;
-                if (Vector3.Dot(c, go.transform.forward) > 0f) inst.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            }
-            var walk = go.AddComponent<CharacterWalkMotion>();
-            Set(walk, "agent", agent);
-            Set(walk, "body", inst.transform);
-            Set(walk, "armLeft", inst.transform.Find("Player_ArmL"));
-            Set(walk, "armRight", inst.transform.Find("Player_ArmR"));
-            Set(walk, "legLeft", inst.transform.Find("Player_LegL"));
-            Set(walk, "legRight", inst.transform.Find("Player_LegR"));
-            Set(walk, "config", config);
+            go.AddComponent<CharacterWalkMotion>();
+            DressPlayer(go, model, solid, layer);
             return go;
         }
 
+        /// Puts the figure (Player.fbx) into both players of the open MainMenu scene, the town's and the sky island's,
+        /// without rebuilding anything else (D121). Run it after build_player.py. Saves the scene.
+        [MenuItem("Recreo/Tools/Town/Refresh the player figure (MainMenu scene)")]
+        static void RefreshPlayerMenu() => Debug.Log("Player figure: " + RefreshPlayer());
+
+        public static string RefreshPlayer()
+        {
+            var players = Object.FindObjectsByType<TownPlayerView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (players.Length == 0) return "open MainMenu first";
+            var importer = (ModelImporter)AssetImporter.GetAtPath(PlayerFbx);
+            CatTool.ImportClips(importer);
+            importer.importTangents = ModelImporterTangents.None; // no normal map
+            importer.SaveAndReimport();
+            var paint = (TextureImporter)AssetImporter.GetAtPath(PlayerPaint);
+            paint.maxTextureSize = 1024;
+            paint.SaveAndReimport();
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerFbx);
+            foreach (var player in players)
+            {
+                var island = player.GetComponentInParent<Recreo.Tutorial.SkyIslandView>(true) != null;
+                var solid = AssetDatabase.LoadAssetAtPath<Material>(island ? MatDir.Replace("Menu", "SkyIsland") + "DIO_Solid.mat" : MatDir + "DIO_Solid.mat");
+                DressPlayer(player.gameObject, model, solid, player.gameObject.layer);
+            }
+            AssetDatabase.SaveAssets();
+            var scene = players[0].gameObject.scene;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return $"{players.Length} dressed";
+        }
+
+        // The figure under a player, its walk, and its paint: a copy of the place's DIO_Solid (same light and haze) with the
+        // painted sheet, saved beside it as DIO_Player.
+        static void DressPlayer(GameObject player, GameObject model, Material solid, int layer)
+        {
+            var old = player.transform.Find("Model");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var path = AssetDatabase.GetAssetPath(solid).Replace("DIO_Solid", "DIO_Player");
+            var paint = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (paint == null) AssetDatabase.CreateAsset(paint = new Material(solid), path);
+            paint.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PlayerPaint));
+
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, player.transform);
+            inst.name = "Model";
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * inst.transform.localRotation; // modelled facing sideways
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                r.sharedMaterial = paint;
+                if (r.name == "Player_Hair") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // it broke up into streaks on the cheeks
+            }
+            SetLayer(inst, layer);
+            var clips = inst.GetComponent<Animation>();
+            clips.playAutomatically = false;
+            clips.GetClip("Stand").SampleAnimation(inst, 0f); // the pose saved in the scene
+            var walk = player.GetComponent<CharacterWalkMotion>();
+            Set(walk, "agent", player.GetComponent<NavMeshAgent>());
+            Set(walk, "clips", clips);
+        }
+
         static TownSpotView BuildSpot(Transform parent, SpotDef d, GameObject props, Material solid, Material clear, Material leaves,
-            TMP_FontAsset font, int layer)
+            int layer)
         {
             var root = New(d.name, parent, d.pos, layer);
             var mess = CopyPart(props, d.mess, root.transform, solid, clear, leaves, layer);
@@ -210,9 +249,6 @@ namespace Recreo.EditorTools
             mess.transform.localPosition = Vector3.zero;
             mess.transform.localRotation = Quaternion.Euler(0f, d.yaw, 0f) * mess.transform.localRotation;
             // D91 (9 Dec 2026): no signpost (Props_Town.fbx still has Spot_Sign); the name is on a chip (TownChipTool)
-            var marker = Text3D("Marker", root.transform, root.transform.position + new Vector3(0f, 1.9f, 0f), font,
-                new Vector2(0.6f, 0.8f), 7f, new Color32(0x2f, 0x9a, 0x57, 0xff), layer);
-            marker.text = "!";
             var stand = New("StandPoint", root.transform, new Vector3(0f, 0f, 2f), layer);
 
             var view = root.AddComponent<TownSpotView>();
@@ -222,8 +258,7 @@ namespace Recreo.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             Set(view, "standPoint", stand.transform);
             Set(view, "mess", mess);
-            Set(view, "marker", marker.gameObject);
-            // the tap areas round the pile and the "!" (Iteration 65: one tall box caught taps on the paving behind the
+            // the tap area round the pile (Iteration 65: one tall box caught taps on the paving behind the
             // pile; the sign's board and pole had areas too until D91)
             TownTapAreaTool.Fit(view);
             return view;
@@ -245,29 +280,6 @@ namespace Recreo.EditorTools
             return go;
         }
 
-        static TextMeshPro Text3D(string name, Transform parent, Vector3 worldPos, TMP_FontAsset font, Vector2 size, float fontSize,
-            Color32 color, int layer)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = worldPos;
-            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);   // readable from the camera, which looks along -z
-            go.layer = layer;
-            var t = go.AddComponent<TextMeshPro>();
-            if (font != null) t.font = font;
-            t.rectTransform.sizeDelta = size;
-            t.enableAutoSizing = true;
-            t.fontSizeMin = 0.2f;
-            t.fontSizeMax = fontSize;
-            t.alignment = TextAlignmentOptions.Center;
-            t.color = color;
-            t.text = name;
-            var ignore = go.AddComponent<NavMeshModifier>();
-            ignore.ignoreFromBuild = true;
-            return t;
-        }
-
-        // ------------------------------------------------------------------ the interface
         static GameObject BuildScreen(MenuScreens screens, TMP_FontAsset font, out TownHudView hud, out CanvasGroup group)
         {
             var oldScreen = screens.transform.Find("Screen_Town");
@@ -386,11 +398,11 @@ namespace Recreo.EditorTools
         const string RingMeshPath = "Assets/_Project/Art/Models/Town/Mesh_SpotRing.asset";
         const string DotTexturePath = "Assets/_Project/Art/Models/Town/TOWN_PathDot.png";
         const string TownMatDir = "Assets/_Project/Art/Materials/Town/";
-        [MenuItem("Recreo/Tools/Town/Add finding aids (path, marker, hint chip)")]
+        [MenuItem("Recreo/Tools/Town/Add finding aids (path, hint chip)")]
         public static void AddFindingAidsFromMenu() => Debug.Log(AddFindingAids(true));
 
-        /// Adds (or updates, safe to run again) what makes the spots easy to find from the walking camera: a bigger "!"
-        /// marker (the dashed ring round each spot was removed on 28 Nov 2026) and the dotted path to the next spot
+        /// Adds (or updates, safe to run again) what makes the spots easy to find from the walking camera: the dotted
+        /// path to the next spot (the ring round each spot was removed on 28 Nov 2026, its "!" on 22 Dec 2026)
         /// (Town/NextPath, wired into TownInstaller). Until D91 (9 Dec 2026) it also enlarged each signpost and saved its
         /// Malay name; the signs are gone and the names are on the town screen's chips (TownChipTool).
         public static string AddFindingAids(bool save)
@@ -408,12 +420,9 @@ namespace Recreo.EditorTools
                 // the litter, it look ugly"); any left from before is removed
                 RemoveRing(view);
 
+                // no green "!" over it either (22 Dec 2026, the developer: "it doesn't serve any purpose now")
                 var marker = view.transform.Find("Marker");
-                if (marker != null)
-                {
-                    marker.localPosition = new Vector3(0f, 2.5f, 0f);
-                    marker.localScale = Vector3.one * 1.8f;
-                }
+                if (marker != null) Object.DestroyImmediate(marker.gameObject);
             }
 
             var pathGo = Child(town.transform, "NextPath", layer);
@@ -482,7 +491,7 @@ namespace Recreo.EditorTools
                 EditorSceneManager.MarkSceneDirty(town.scene);
                 EditorSceneManager.SaveScene(town.scene);
             }
-            return $"Finding aids: {spots.Length} markers, NextPath{(installer != null ? " (wired)" : " (no TownInstaller found)")}" +
+            return $"Finding aids: {spots.Length} spots, NextPath{(installer != null ? " (wired)" : " (no TownInstaller found)")}" +
                    (save ? "; scene saved." : ".");
         }
 
@@ -677,6 +686,7 @@ namespace Recreo.EditorTools
                 SaveNavMesh(surface);
                 triangles = NavMesh.CalculateTriangulation().indices.Length / 3;
             }
+            HideHomeFront(inst.transform);   // after the bake: the player still walks round it
 
             if (save)
             {
@@ -685,6 +695,26 @@ namespace Recreo.EditorTools
             }
             return $"Walk models placed: Town_Walk, {landmarks} landmarks, no tape on {views.Length} spots, rubbish bits under {tidy} spots, walking area rebaked ({triangles} triangles)" +
                    (save ? "; scene saved." : ".");
+        }
+
+        /// Level 2's house front is saved switched off (22 Dec 2026): TownInstaller shows it with the town screen only.
+        [MenuItem("Recreo/Tools/Town/Hide the house front on the menu")]
+        static void HideHomeFrontMenu()
+        {
+            var walk = Object.FindFirstObjectByType<TownInstaller>(FindObjectsInactive.Include) == null ? null : GameObject.Find("Town_Walk");
+            if (walk == null) { Debug.LogWarning("TownTool: open MainMenu first."); return; }
+            HideHomeFront(walk.transform);
+            EditorSceneManager.MarkSceneDirty(walk.scene);
+            EditorSceneManager.SaveScene(walk.scene);
+        }
+
+        static void HideHomeFront(Transform townWalk)
+        {
+            var front = townWalk.Find("Landmark_Home");
+            var installer = Object.FindFirstObjectByType<TownInstaller>(FindObjectsInactive.Include);
+            if (front == null || installer == null) return;
+            front.gameObject.SetActive(false);
+            Set(installer, "homeFront", front.gameObject);
         }
 
         /// Town_Tidy.fbx (BlenderSource/Dioramas/menu_clutter.py → export_tidy()) holds one object per spot (Tidy_Campus,

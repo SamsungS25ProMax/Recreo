@@ -39,6 +39,13 @@ namespace Recreo.Challenge
         [SerializeField] SkillTokenView skillToken;
         [Tooltip("The skill check overlay (switched off).")]
         [SerializeField] SkillCheckPanelView skillPanel;
+        [Header("Obstacles (D120)")]
+        [Tooltip("The stray cat on the field (under the item layer, switched off).")]
+        [SerializeField] CatView cat;
+        [Tooltip("The tied rubbish bag on the field (under the item layer, switched off).")]
+        [SerializeField] BagView bag;
+        [Tooltip("The careless passer-by behind the bins (first under PlayArea, switched off).")]
+        [SerializeField] PasserByView passerBy;
 
         readonly List<IDisposable> disposables = new();
         ChallengeController challenge;
@@ -53,7 +60,8 @@ namespace Recreo.Challenge
                 (nameof(hud), hud), (nameof(itemLayer), itemLayer), (nameof(hint), hint), (nameof(streak), streak),
                 (nameof(countdown), countdown), (nameof(results), results), (nameof(pause), pause),
                 (nameof(pauseAudioSettings), pauseAudioSettings), (nameof(nicknamePanel), nicknamePanel),
-                (nameof(skillToken), skillToken), (nameof(skillPanel), skillPanel));
+                (nameof(skillToken), skillToken), (nameof(skillPanel), skillPanel),
+                (nameof(cat), cat), (nameof(bag), bag), (nameof(passerBy), passerBy));
             assigned &= References.AllAssigned(this, nameof(bins), bins);
             if (!assigned) return;
 
@@ -68,9 +76,12 @@ namespace Recreo.Challenge
             var freeze = new FreezeController(playField, hud, presenter);
             skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random) { Multipliers = config.SkillMultipliers };
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
+            var catRun = new CatController(playField, cat, presenter, random);
+            var bagDrop = new BagController(playField, bag, presenter);
+            var passer = new PasserByController(playField, passerBy, presenter, random);
             challenge = new ChallengeController(items.Items, config, score, presenter, bins, categories, hud, timers,
                 streak, countdown, results, Services.Get<IChallengeBestStore>(), Services.Get<ILeaderboardStore>(),
-                profile, nickname, freeze, skill, binFill, text, scenes, random,
+                profile, nickname, freeze, skill, binFill, catRun, bagDrop, passer, text, scenes, random,
                 Services.TryGet<Recreo.Town.JourneyRoute>(out var route) ? route : null);
             var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
@@ -85,6 +96,8 @@ namespace Recreo.Challenge
             disposables.Add(skill);
             disposables.Add(binFill);
             disposables.Add(challenge);
+            disposables.Add(catRun);
+            disposables.Add(bagDrop);
             disposables.Add(pauseController);
             disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
 

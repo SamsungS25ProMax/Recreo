@@ -280,7 +280,6 @@ namespace Recreo.EditorTools
             { TextKeys.ResultsMistakeRow, ("{0} → {1}", "{0} → {1}") },
             { TextKeys.ResultsMistakesMore, ("+{0} lagi", "+{0} more") },
             { TextKeys.ResultsNoMistakes, ("Tiada kesilapan. Syabas!", "No mistakes. Well done!") },
-            { "howto.steps", (TutorialTool.HowToStepsMs, TutorialTool.HowToStepsEn) }, // D86: six steps (TutorialTool)
         };
     }
 }

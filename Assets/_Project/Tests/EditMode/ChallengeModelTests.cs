@@ -45,6 +45,18 @@ namespace Recreo.Tests
             return item;
         }
 
+        // D120: obstacles come more often as the run speeds up.
+        [Test]
+        public void TheGapBetweenObstacles_GetsShorter_DownToTheMinimum()
+        {
+            var run = NewRun();
+            Assert.AreEqual(15f, run.ObstacleGapSeconds);
+            for (var i = 0; i < 5; i++) { var item = Next(run); run.Sort(item, item.Data.Category); }
+            Assert.AreEqual(13.5f, run.ObstacleGapSeconds, 0.0001f);
+            for (var i = 0; i < 45; i++) { var item = Next(run); run.Sort(item, item.Data.Category); }
+            Assert.AreEqual(6f, run.ObstacleGapSeconds, 0.0001f);
+        }
+
         [Test]
         public void NewRun_StartsWithFullLivesAndNoScore()
         {

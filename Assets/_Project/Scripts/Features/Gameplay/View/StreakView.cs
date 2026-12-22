@@ -13,6 +13,8 @@ namespace Recreo.Gameplay
         [SerializeField] TMP_Text label;
         [Tooltip("Optional \"Combo!\" label beside the streak text (Challenge mode, D40).")]
         [SerializeField] GameObject comboLabel;
+        [Tooltip("On: the text keeps its saved look (the final rush's ink on paper, D119). Off: gold with a dark outline.")]
+        [SerializeField] bool ownLook;
         [SerializeField] float showSeconds = 1.1f;
         [SerializeField] float fadeSeconds = 0.3f;
 
@@ -26,7 +28,7 @@ namespace Recreo.Gameplay
             group.blocksRaycasts = false;
             group.interactable = false;
             if (comboLabel != null) comboLabel.SetActive(false);
-            if (label != null)
+            if (label != null && !ownLook)
             {
                 // High-contrast gold fill with warm dark outline so streak callouts pop cleanly over light skies.
                 label.color = new Color(1f, 0.86f, 0.28f, 1f);

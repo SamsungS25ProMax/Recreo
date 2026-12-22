@@ -27,6 +27,11 @@ namespace Recreo.Gameplay
         /// The model's renderers and their own (URP Lit) materials, so toon shading can be switched on and off (D58).
         internal Renderer[] Renderers { get; set; }
         internal Material[][] OwnMaterials { get; set; }
+        /// Bins only (D105): where the parts were when last drawn (empty = draw again), and when to draw anyway.
+        internal Matrix4x4[] DrawnPose { get; set; }
+        internal float NextDraw { get; set; }
+        /// Draws it again this frame: for a model whose bones moved (the cat, D116), which the pose check can't see.
+        public void Redraw() => DrawnPose = null;
 
         /// What the UI shows (a RawImage's texture).
         public RenderTexture Texture { get; }
@@ -158,6 +163,36 @@ namespace Recreo.Gameplay
             ApplyLook(false);
         }
 
+        // D105: a bin is one still picture until its lid moves, its model is swapped or its look changes, so its camera
+        // draws only then, and once a second for anything missed (a value changed in the Configuration window, a phone
+        // that lost its textures in the background). Before, every bin was drawn again every frame: about half the draws
+        // of a level.
+        void LateUpdate()
+        {
+            foreach (var slot in live)
+            {
+                if (!slot.IsBin || slot.Renderers == null) continue;
+                var moved = Moved(slot);
+                slot.Camera.enabled = moved || Time.unscaledTime >= slot.NextDraw;
+                if (slot.Camera.enabled) slot.NextDraw = Time.unscaledTime + 1f;
+            }
+        }
+
+        static bool Moved(ModelSlot slot)
+        {
+            var moved = slot.DrawnPose == null || slot.DrawnPose.Length != slot.Renderers.Length;
+            if (moved) slot.DrawnPose = new Matrix4x4[slot.Renderers.Length];
+            for (var i = 0; i < slot.Renderers.Length; i++)
+            {
+                if (slot.Renderers[i] == null) continue;
+                var pose = slot.Renderers[i].localToWorldMatrix;
+                if (pose == slot.DrawnPose[i]) continue;
+                slot.DrawnPose[i] = pose;
+                moved = true;
+            }
+            return moved;
+        }
+
         // The visual effects (D58), read every frame so the Configuration window changes them live.
         void ApplyLook(bool force)
         {
@@ -254,6 +289,7 @@ namespace Recreo.Gameplay
         void ApplyMaterials(ModelSlot slot)
         {
             if (slot.Renderers == null) return;
+            slot.DrawnPose = null; // drawn again
             for (var r = 0; r < slot.Renderers.Length; r++)
             {
                 var renderer = slot.Renderers[r];

@@ -12,8 +12,8 @@ namespace Recreo.Common
 {
     /// The screens of the menu scene (D70, v1.8): the main menu and the four screens over the same 3D town, and since
     /// 28 Nov 2026 the walkable town itself (Journey's way into the levels), and since 3 Dec 2026 the tutorial's sky
-    /// island (D86, its own 3D place far from the town). New values go at the end: the screen list stores the number.
-    public enum MenuScreen { MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings, Town, SkyIsland }
+    /// island (D86, its own 3D place far from the town), and since 22 Dec 2026 How to Play (D115). New values go at the end: the screen list stores the number.
+    public enum MenuScreen { MainMenu, RecyclingGuide, Achievements, Leaderboard, Settings, Town, SkyIsland, HowToPlay }
 
     /// Shows one menu screen at a time (MenuScreens is the real one; controllers only see this).
     public interface IMenuScreens

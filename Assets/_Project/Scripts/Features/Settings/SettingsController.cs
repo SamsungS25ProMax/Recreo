@@ -36,12 +36,16 @@ namespace Recreo.Settings
             view.ShowLanguage(text.Language);
             ShowReduceMotion();
             view.ShowBinNames(BinNamesSetting.On);
+            view.ShowGraphics((int)GraphicsSetting.Level);
+            view.ShowSixtyFps(GraphicsSetting.SixtyFps);
             view.HideConfirm();
             view.ShowStatus(null);
 
             view.LanguageChosen += OnLanguageChosen;
             view.ReduceMotionChanged += OnReduceMotionChanged;
             view.BinNamesChanged += OnBinNamesChanged;
+            view.GraphicsChosen += OnGraphicsChosen;
+            view.SixtyFpsChanged += OnSixtyFpsChanged;
             view.ResetClicked += OnResetClicked;
             view.ClearLeaderboardClicked += OnClearLeaderboardClicked;
             view.ConfirmClicked += OnConfirmClicked;
@@ -63,6 +67,15 @@ namespace Recreo.Settings
 
         // D92: the bins' paper name strips; Reset progress keeps the choice.
         void OnBinNamesChanged(bool on) => BinNamesSetting.On = on;
+
+        // D105: applied at once, so the town behind the screen shows the difference.
+        void OnGraphicsChosen(int chosen)
+        {
+            GraphicsSetting.Level = (GraphicsLevel)chosen;
+            view.ShowGraphics(chosen);
+        }
+
+        void OnSixtyFpsChanged(bool on) => GraphicsSetting.SixtyFps = on;
 
         void OnResetClicked() => OpenConfirm(false);
         void OnClearLeaderboardClicked() => OpenConfirm(true);
@@ -97,6 +110,8 @@ namespace Recreo.Settings
             view.LanguageChosen -= OnLanguageChosen;
             view.ReduceMotionChanged -= OnReduceMotionChanged;
             view.BinNamesChanged -= OnBinNamesChanged;
+            view.GraphicsChosen -= OnGraphicsChosen;
+            view.SixtyFpsChanged -= OnSixtyFpsChanged;
             view.ResetClicked -= OnResetClicked;
             view.ClearLeaderboardClicked -= OnClearLeaderboardClicked;
             view.ConfirmClicked -= OnConfirmClicked;

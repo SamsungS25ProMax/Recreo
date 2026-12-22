@@ -150,22 +150,24 @@ namespace Recreo.Tests
             Assert.That(route.TakeOpenTown(), Is.False);
         }
 
-        // D86: How to Play loads the menu scene, which opens the sky island once; its door then starts the practice
+        // D86, D115: How to Play opens the sky island in place; its door then starts the practice
         // room with the island's lessons already counted, and the room's Skip still goes back to How to Play.
         [Test]
-        public void SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons()
+        public void SkyIslandFromHowToPlayCountsItsLessons_AndSkipReopensHowToPlayOnce()
         {
             var route = new JourneyRoute();
-            route.EnterSkyIsland(true, true);
+            route.EnterSkyIsland(true);
             Assert.That(route.SkyIslandFromHowToPlay, Is.True);
             Assert.That(route.InTutorial, Is.False);
-            Assert.That(route.TakeOpenSkyIsland(), Is.True);
-            Assert.That(route.TakeOpenSkyIsland(), Is.False);
             route.EnterTutorial(route.SkyIslandFromHowToPlay, 2);
             Assert.That(route.InTutorial, Is.True);
             Assert.That(route.TutorialFromHowToPlay, Is.True);
             Assert.That(route.TutorialStepsBefore, Is.EqualTo(2));
             Assert.That(route.SkyIslandFromHowToPlay, Is.False);
+            route.ReturnToHowToPlay();
+            Assert.That(route.InTutorial, Is.False);
+            Assert.That(route.TakeOpenHowToPlay(), Is.True);
+            Assert.That(route.TakeOpenHowToPlay(), Is.False);
         }
 
         // D86: the first Journey opens the island in place (nothing to open after a scene load); a level, Challenge or
@@ -174,17 +176,16 @@ namespace Recreo.Tests
         public void SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater()
         {
             var route = new JourneyRoute();
-            route.EnterSkyIsland(false, false);
+            route.EnterSkyIsland(false);
             Assert.That(route.SkyIslandFromHowToPlay, Is.False);
-            Assert.That(route.TakeOpenSkyIsland(), Is.False);
             route.EnterTutorial(false, -3);
             Assert.That(route.TutorialStepsBefore, Is.EqualTo(0));
             route.EnterTutorial(false, 2);
             route.EnterLevel(1);
             Assert.That(route.TutorialStepsBefore, Is.EqualTo(0));
-            route.EnterSkyIsland(true, true);
+            route.EnterSkyIsland(true);
             route.Clear();
-            Assert.That(route.TakeOpenSkyIsland(), Is.False);
+            Assert.That(route.TakeOpenHowToPlay(), Is.False);
             Assert.That(route.SkyIslandFromHowToPlay, Is.False);
         }
 

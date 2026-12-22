@@ -59,6 +59,10 @@ namespace Recreo.Challenge
         public float LifetimeSeconds =>
             Math.Max(config.MinLifetimeSeconds, config.StartLifetimeSeconds - Steps * config.LifetimeStepSeconds);
 
+        /// Seconds without an obstacle before the next one comes (D120): shorter at each step, down to the minimum.
+        public float ObstacleGapSeconds =>
+            Math.Max(config.ObstacleMinGapSeconds, config.ObstacleGapSeconds - Steps * config.ObstacleGapStepSeconds);
+
         int Steps => config.ItemsPerStep > 0 ? SortedCount / config.ItemsPerStep : 0;
 
         /// The next item to show. The bag never runs out.

@@ -15,7 +15,7 @@ namespace Recreo.EditorTools
     ///    with the hollows filled), so a tap on paving that can be seen behind the heap misses it. A box round the
     ///    pile was tried first: its top corners stood above the heap's sloping edges and still hid about a metre of
     ///    paving behind it (TownSpotView → Tap Area; switched off once the spot is clean);
-    ///  - Marker/TapArea: the bobbing "!" (it moves with it), in TownSpotView → More Tap Areas.
+    /// The "!" over the pile had one more until it was removed on 22 Dec 2026.
     /// Until D91 (9 Dec 2026) the sign's board and pole had two more (TapArea_SignBoard, TapArea_SignPole); the signs
     /// were removed (the names are on the town screen's chips, which walk the player to the spot themselves), and Fit
     /// removes any left. All are triggers on the Diorama3D layer; the walking area is baked from render meshes, so they
@@ -24,12 +24,9 @@ namespace Recreo.EditorTools
     /// time, so run it after a pile model changes. TownTool's Build town calls Fit for each spot it builds.
     public static class TownTapAreaTool
     {
-        static readonly Vector3 MarkerSize = new(0.6f, 1.05f, 0.35f); // metres, round the "!"
-
         public const string PileName = "TapArea_Pile";
         public const string BoardName = "TapArea_SignBoard";
         public const string PoleName = "TapArea_SignPole";
-        public const string MarkerName = "TapArea";
 
         [MenuItem("Recreo/Tools/Town/Fit spot tap areas (MainMenu, open scene)")]
         static void Menu() => Debug.Log("Spot tap areas: " + FitAll(true));
@@ -68,7 +65,6 @@ namespace Recreo.EditorTools
             }
             else report.Add("NO pile mesh (Mess)");
 
-            var more = new List<Collider>();
             // D91 (9 Dec 2026): the signposts are gone, and with them the board's and pole's tap areas
             foreach (var gone in new[] { BoardName, PoleName })
             {
@@ -78,29 +74,8 @@ namespace Recreo.EditorTools
                 report.Add("removed " + gone);
             }
 
-            var marker = root.Find("Marker");
-            if (marker != null)
-            {
-                var old = marker.Find(MarkerName);
-                if (old != null) Object.DestroyImmediate(old.gameObject);
-                var go = new GameObject(MarkerName) { layer = layer };
-                go.transform.SetParent(marker, false);
-                var box = go.AddComponent<BoxCollider>();
-                box.isTrigger = true;
-                var scale = marker.lossyScale;
-                box.size = new Vector3(MarkerSize.x / Safe(scale.x), MarkerSize.y / Safe(scale.y), MarkerSize.z / Safe(scale.z));
-                // centred on the glyph (the text's mesh), so it covers the "!" whatever the text's alignment
-                if (marker.TryGetComponent<Renderer>(out var glyph) && glyph.bounds.size.sqrMagnitude > 0f)
-                    box.center = go.transform.InverseTransformPoint(glyph.bounds.center);
-                more.Add(box);
-                report.Add("marker");
-            }
-
             var so = new SerializedObject(view);
             so.FindProperty("tapArea").objectReferenceValue = pile;
-            var list = so.FindProperty("moreTapAreas");
-            list.arraySize = more.Count;
-            for (var i = 0; i < more.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = more[i];
             so.ApplyModifiedPropertiesWithoutUndo();
             return string.Join(", ", report);
         }

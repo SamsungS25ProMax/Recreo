@@ -20,15 +20,23 @@ MonoBehaviour:
     resolution: 1440
     antiAliasing: 4
     grass: 1
-  light:
-    refreshPerSecond: 5
+    tiltShift: 1
+  medium:
+    refreshPerSecond: 10
     bloom: 1
     shadows: 1
+    resolution: 1080
+    antiAliasing: 1
+    grass: 1
+    tiltShift: 1
+  light:
+    refreshPerSecond: 5
+    bloom: 0
+    shadows: 0
     resolution: 720
     antiAliasing: 2
     grass: 1
-  webAndAndroidUsePcLook: 1
-  previewLightPreset: 0
+    tiltShift: 0
   swayDegrees: 2.5
   swaySpeed: 0.35
   driftMetres: 4
@@ -61,6 +69,7 @@ MonoBehaviour:
   softTint: {r: 0.93, g: 0.96, b: 1, a: 1}
   softTintAmount: 0.04
   stylisedEnvironment: 1
+  environmentStyle: 1
   warmSunTint: {r: 1, g: 0.96, b: 0.86, a: 1}
   warmSunStrength: 0.38
   coolShadowTint: {r: 0.45, g: 0.54, b: 0.88, a: 1}
@@ -76,6 +85,16 @@ MonoBehaviour:
   cloudShadowSpeed: 0.14
   groundBounceAO: 0.24
   paperGrain: 0.022
+  paintedSunColour: {r: 1, g: 0.95, b: 0.84, a: 1}
+  paintedSunBrightness: 1.22
+  paintedShadowColour: {r: 0.46, g: 0.46, b: 0.74, a: 1}
+  paintedShadowStrength: 0.95
+  paintedShadowStrengthIndoors: 0.5
+  brushStrength: 0.09
+  brushSize: 1.4
+  shadowWobble: 0.035
+  driftingShade: 0.35
+  paintedOutlineBoost: 1.4
   looks:
   - diorama: Menu
     fog: 1

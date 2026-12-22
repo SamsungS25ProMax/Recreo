@@ -14,7 +14,7 @@ using UnityEngine.InputSystem;
 namespace Recreo.Town
 {
     /// The walkable town (28 Nov 2026): tap (or click) anywhere on the street and the player walks there; tap a spot's
-    /// name chip (D91), litter or "!" and the player walks to it and its card opens; Enter on the card loads that spot's level (or
+    /// name chip (D91), or litter and the player walks to it and its card opens; Enter on the card loads that spot's level (or
     /// Challenge at the recycling corner). Spots are dirty until their level's goal is reached (TownRules), so the town
     /// visibly gets cleaner as the player sorts well. Built by TownInstaller each time the town screen opens.
     public class TownController : IDisposable
@@ -104,14 +104,13 @@ namespace Recreo.Town
         void Refresh()
         {
             var total = 0;
-            var next = NextSpot();
             var challengeScore = challengeBest?.Best ?? 0;
             foreach (var spot in spots)
             {
                 if (spot == null) continue;
                 var state = StateOf(spot);
                 total += state.Stars;
-                spot.Show(state, spot == next);   // D91: the "!" over the next spot only
+                spot.Show(state);
                 if (spot.Chip != null)
                     spot.Chip.Show(text.Get(spot.NameKey), TownRules.ChipFor(state, spot.IsChallenge, challengeScore));
             }
@@ -204,7 +203,7 @@ namespace Recreo.Town
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
-        // The spot a tap area belongs to (its pile or "!"), or null for the street.
+        // The spot a tap area belongs to (its pile), or null for the street.
         TownSpotView SpotOf(Collider area)
         {
             foreach (var spot in spots)

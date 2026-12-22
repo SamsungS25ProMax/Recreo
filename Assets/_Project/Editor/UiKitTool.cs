@@ -410,7 +410,7 @@ namespace Recreo.EditorTools
                 { "skill.key", ("Space", "Space") },
                 // The multiplier is in the ring now, so the result line only says how long it lasts.
                 { "skill.result", ("untuk {3} isihan seterusnya", "for the next {3} sorts") },
-                { "skill.resultTime", ("untuk {3} isihan seterusnya · +{4} s", "for the next {3} sorts · +{4} s") },
+                { "skill.resultTime", ("untuk {3} isihan seterusnya, +{4} s", "for the next {3} sorts, +{4} s") },
             });
             if (strings != null) return strings;
 

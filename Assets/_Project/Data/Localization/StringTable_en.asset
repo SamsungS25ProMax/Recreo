@@ -30,25 +30,6 @@ MonoBehaviour:
     value: Menu
   - key: howto.title
     value: How to Play
-  - key: howto.steps
-    value: '1. Waste items pop up around the screen and vanish if left too long.
-
-      2.
-      Drag each one into the right bin.
-
-      3. Point at or tap an item to see
-      its name.
-
-      4. Right on the first try scores the most. Finish fast for
-      a time bonus!
-
-      5. Wrong items make a bin dirty. Too many and it''s contaminated:
-      hold it to clean it, but its points are lost.
-
-      6. On a Journey, tap the
-      ground to walk. Tap a place to open its card, then press its button.'
-  - key: howto.tryDragging
-    value: Try dragging me!
   - key: hud.score
     value: 'Score: {0}'
   - key: hud.level
@@ -320,7 +301,7 @@ MonoBehaviour:
 
       {0}'
   - key: achievements.rank
-    value: "{0} \xB7 {1} of {2} stars"
+    value: '{0}, {1} of {2} stars'
   - key: rank.rookie
     value: Recycling Rookie
   - key: rank.smartSorter
@@ -348,7 +329,7 @@ MonoBehaviour:
   - key: leaderboard.title
     value: Leaderboard
   - key: leaderboard.subtitle
-    value: "Challenge \xB7 scores on this device"
+    value: Challenge scores on this device
   - key: leaderboard.empty
     value: No scores yet. Finish all three Journey levels, then play Challenge. You'll
       choose a nickname when your run ends.
@@ -424,9 +405,9 @@ MonoBehaviour:
   - key: skill.result
     value: for the next {3} sorts
   - key: skill.resultTime
-    value: "for the next {3} sorts \xB7 +{4} s"
+    value: for the next {3} sorts, +{4} s
   - key: skill.none
-    value: "{0}/{1} \xB7 No bonus this time"
+    value: '{0}/{1}, no bonus this time'
   - key: hud.multiplier
     value: "\xD7{0} ({1})"
   - key: bin.fullTag
@@ -631,7 +612,7 @@ MonoBehaviour:
   - key: town.locked
     value: Clean up {0} first to open this spot.
   - key: town.levelBody
-    value: "Level {0} \xB7 Best stars: {1}/3"
+    value: 'Level {0}, best stars: {1}/3'
   - key: town.clean
     value: This spot is clean. Play again for more stars.
   - key: town.dirty
@@ -895,3 +876,55 @@ MonoBehaviour:
     value: All 3 stars earned! Play again to beat your best score.
   - key: town.replay
     value: Play again
+  - key: howto.step.drag
+    value: Drag it to the right bin
+  - key: howto.step.clean
+    value: Hold a contaminated bin to clean it
+  - key: howto.bin.paper
+    value: Clean, dry paper and cardboard
+  - key: howto.bin.plasticmetal
+    value: Rinsed plastic and metal cans
+  - key: howto.bin.glass
+    value: Empty glass bottles and jars
+  - key: howto.bin.general
+    value: Food waste and dirty items
+  - key: settings.graphics
+    value: Graphics
+  - key: settings.graphics.low
+    value: Low
+  - key: settings.graphics.medium
+    value: Medium
+  - key: settings.graphics.high
+    value: High
+  - key: settings.sixtyFps
+    value: Smoother motion (60 fps)
+  - key: tutorial.cat.title
+    value: The stray cat
+  - key: tutorial.cat.body
+    value: This cat loves to steal! Tap him before he runs off the screen and he
+      drops the item. Then sort it.
+  - key: tutorial.cat.retry
+    value: 'He got away! He''ll be back: tap him while he runs.'
+  - key: howto.step.cat
+    value: Tap the bag and the cat
+  - key: tutorial.bag.title
+    value: The tied bag
+  - key: tutorial.bag.body
+    value: Someone left their rubbish unsorted! Tap the bag three times to open it,
+      then sort everything inside.
+  - key: tutorial.rush.title
+    value: The final rush
+  - key: tutorial.rush.body
+    value: At the end of Level 3, items pour out and every sort earns double points.
+      Sort all four of these!
+  - key: rush.banner
+    value: Final rush! Double points
+  - key: howto.step.rush
+    value: 'Final rush: double points'
+  - key: tutorial.passer.title
+    value: The careless passer-by
+  - key: tutorial.passer.body
+    value: Someone walks past and throws their rubbish without a thought! Wait until
+      it lands, then sort it.
+  - key: howto.step.passer
+    value: Sort the rubbish thrown at you

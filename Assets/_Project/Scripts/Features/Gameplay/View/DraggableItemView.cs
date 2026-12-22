@@ -348,6 +348,52 @@ namespace Recreo.Gameplay
             motion = StartCoroutine(UiTween.Move(rect, rect.anchoredPosition, homePosition, returnSeconds));
         }
 
+        /// The stray cat has it in his mouth (D116): a little smaller, out of the player's reach, where he is. ReturnHome
+        /// and SetInteractable give it back.
+        public void CarryTo(Vector2 position)
+        {
+            if (interactable)
+            {
+                SetInteractable(false);
+                StopMotion();
+                transform.SetAsLastSibling();
+            }
+            rect.localScale = Vector3.one * 0.7f;
+            rect.anchoredPosition = position;
+        }
+
+        /// Thrown at the screen by the passer-by (D120): from their hand it grows towards the player, hits the screen flat
+        /// (hit), slides down a little and drops back to its own place, where it can be picked up (landed).
+        public void ThrowAtScreen(float size, Action hit, Action landed)
+        {
+            StopMotion();
+            motion = StartCoroutine(FlyAtScreen(size, hit, landed));
+        }
+
+        IEnumerator FlyAtScreen(float size, Action hit, Action landed)
+        {
+            var (from, start) = (rect.anchoredPosition, rect.localScale.x);
+            var glass = homePosition * 0.65f + Vector2.up * 50f; // towards the middle, so the big picture stays on screen
+            yield return UiTween.Run(0.34f, false, t => t * t, k =>
+            {
+                rect.anchoredPosition = Vector2.Lerp(from, glass, k) + Vector2.up * (70f * Mathf.Sin(k * Mathf.PI));
+                rect.localScale = Vector3.one * Mathf.Lerp(start, size, k);
+                rect.localEulerAngles = Vector3.forward * (300f * (1f - k));
+            });
+            hit?.Invoke();
+            var down = glass + Vector2.down * 60f;
+            yield return UiTween.Run(0.34f, false, null, k =>
+            {
+                var press = 0.28f * Mathf.Cos(k * Mathf.PI * 2.5f) * (1f - k);
+                rect.localScale = new Vector3(size * (1f + press), size * (1f - press), 1f);
+                rect.anchoredPosition = Vector2.Lerp(glass, down, k * k);
+            });
+            yield return UiTween.MoveAndScale(rect, homePosition, 1f, 0.26f);
+            rect.localEulerAngles = Vector3.zero;
+            SetInteractable(true);
+            landed?.Invoke();
+        }
+
         /// Correct bin: shrink into the bin, then hide and call done.
         public void AcceptInto(RectTransform bin, Action done = null)
         {

@@ -130,13 +130,14 @@ def tri_prism(name, x, y0, y1, h, th, color, z0=0.0):
 
 
 # ------------------------------------------------------------------------------------------- lived-in things
-def a_frame(name):
+def a_frame(name, picture=False):
     """The kopitiam's A-frame menu board (papan menu): two chalkboards in wooden frames hinged at the top, a red plate
     with the shop's name, chalk lines and prices, and a chain-like spreader bar each side. 0.93 m tall, faces +-y."""
     L, Wd, t = 0.95, 0.56, math.radians(12)
     wood, board, chalk, plate = '#8a5a3a', '#2d3a34', '#ece8dc', '#c8453b'
     top = Vector((0, 0, L * math.cos(t)))
     p = []
+    pictures = []
     stiles = {}
     for s, tag in ((-1, 'F'), (1, 'B')):
         a = s * t
@@ -158,6 +159,11 @@ def a_frame(name):
         p.append(dio.box(f'{name}_{tag}Board', (Wd - 0.062, 0.012, bz1 - bz0 + 0.006), P(0, (bz0 + bz1) / 2), board,
                          bevel=0, rot=rot))
         f = s * 0.006                                                    # the board's outer face (panel-local y)
+        if picture:       # 22 Dec 2026: a real menu, a picture on each board (Unity: DIO_MenuBoard), no chalk strokes
+            w2 = (Wd - 0.074) / 2
+            corners = [Vector(P(x, z, f + s * 0.002)) for x, z in ((-w2, bz0 + 0.01), (w2, bz0 + 0.01), (w2, bz1), (-w2, bz1))]
+            pictures.append(corners if s < 0 else [corners[1], corners[0], corners[3], corners[2]])
+            continue
         p.append(dio.box(f'{name}_{tag}Plate', (Wd - 0.13, 0.006, 0.11), P(0, L - 0.135, f + s * 0.0022), plate,
                          bevel=0.002, rot=rot, segments=1))
         p.append(dio.box(f'{name}_{tag}PlateText', (Wd - 0.26, 0.003, 0.032), P(0, L - 0.135, f + s * 0.0052), chalk,
@@ -179,7 +185,7 @@ def a_frame(name):
         mid = (a + b) / 2 - Vector((0, 0, 0.025))                        # the spreader sags a little
         p.append(dio.tube(f'{name}_Spread{sx}', [tuple(a), tuple(mid), tuple(b)], 0.0045, '#8a949c', smooth=True,
                           sides=6))
-    return dio.assemble(p, name)
+    return (dio.assemble(p, name), pictures) if picture else dio.assemble(p, name)
 
 
 def chair_stack(name, n=4):

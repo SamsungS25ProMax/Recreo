@@ -79,6 +79,28 @@ namespace Recreo.Gameplay
             Spawned?.Invoke(spawned);
         }
 
+        /// Takes up to count of the next items out of the source without showing them (the tied bag, D117).
+        public List<WasteItemData> Reserve(int count)
+        {
+            var items = new List<WasteItemData>();
+            while (items.Count < count && takeNext() is { } data) items.Add(data);
+            return items;
+        }
+
+        /// Shows items at once, past MaxOnScreen: the bag's. No new item appears until enough of them are gone.
+        public List<FieldItem> Spill(IEnumerable<WasteItemData> items)
+        {
+            var spilled = new List<FieldItem>();
+            foreach (var data in items) spilled.Add(new FieldItem(nextId++, data, LifetimeSeconds));
+            foreach (var item in spilled)
+            {
+                active.Add(item);
+                Spawned?.Invoke(item);
+            }
+            spawnCooldown = SpawnDelaySeconds;
+            return spilled;
+        }
+
         /// The item was sorted correctly and leaves the field.
         public void Remove(FieldItem item)
         {

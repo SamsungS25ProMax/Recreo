@@ -53,6 +53,15 @@ namespace Recreo.Audio
             EventBus<FreezeCharged>.Subscribe(OnFreezeCharged);
             EventBus<FreezeUsed>.Subscribe(OnFreezeUsed);
             EventBus<ItemRescued>.Subscribe(OnItemRescued);
+            EventBus<CatAppeared>.Subscribe(OnCatAppeared);
+            EventBus<CatStopped>.Subscribe(OnCatStopped);
+            EventBus<BagLanded>.Subscribe(OnBagLanded);
+            EventBus<BagTapped>.Subscribe(OnBagTapped);
+            EventBus<BagOpened>.Subscribe(OnBagOpened);
+            EventBus<FinalRushStarted>.Subscribe(OnFinalRushStarted);
+            EventBus<PasserByAppeared>.Subscribe(OnPasserByAppeared);
+            EventBus<ItemThrown>.Subscribe(OnItemThrown);
+            EventBus<ItemHitScreen>.Subscribe(OnItemHitScreen);
             EventBus<BinFilled>.Subscribe(OnBinFilled);
             EventBus<BinEmptied>.Subscribe(OnBinEmptied);
             EventBus<BinContaminated>.Subscribe(OnBinContaminated);
@@ -97,6 +106,15 @@ namespace Recreo.Audio
             EventBus<FreezeCharged>.Unsubscribe(OnFreezeCharged);
             EventBus<FreezeUsed>.Unsubscribe(OnFreezeUsed);
             EventBus<ItemRescued>.Unsubscribe(OnItemRescued);
+            EventBus<CatAppeared>.Unsubscribe(OnCatAppeared);
+            EventBus<CatStopped>.Unsubscribe(OnCatStopped);
+            EventBus<BagLanded>.Unsubscribe(OnBagLanded);
+            EventBus<BagTapped>.Unsubscribe(OnBagTapped);
+            EventBus<BagOpened>.Unsubscribe(OnBagOpened);
+            EventBus<FinalRushStarted>.Unsubscribe(OnFinalRushStarted);
+            EventBus<PasserByAppeared>.Unsubscribe(OnPasserByAppeared);
+            EventBus<ItemThrown>.Unsubscribe(OnItemThrown);
+            EventBus<ItemHitScreen>.Unsubscribe(OnItemHitScreen);
             EventBus<BinFilled>.Unsubscribe(OnBinFilled);
             EventBus<BinEmptied>.Unsubscribe(OnBinEmptied);
             EventBus<BinContaminated>.Unsubscribe(OnBinContaminated);
@@ -150,6 +168,15 @@ namespace Recreo.Audio
         void OnFreezeCharged(FreezeCharged evt) => audioService.PlaySfx(config.FreezeCharged);
         void OnFreezeUsed(FreezeUsed evt) => audioService.PlaySfx(config.FreezeUsed);
         void OnItemRescued(ItemRescued evt) => audioService.PlaySfx(config.ItemRescued);
+        void OnCatAppeared(CatAppeared evt) => audioService.PlaySfx(config.CatAppear);
+        void OnCatStopped(CatStopped evt) => audioService.PlaySfx(config.CatStopped);
+        void OnBagLanded(BagLanded evt) => audioService.PlaySfx(config.BagLanded);
+        void OnBagTapped(BagTapped evt) => audioService.PlaySfx(config.BagTapped);
+        void OnBagOpened(BagOpened evt) => audioService.PlaySfx(config.BagOpened);
+        void OnFinalRushStarted(FinalRushStarted evt) => audioService.PlaySfx(config.FinalRush);
+        void OnPasserByAppeared(PasserByAppeared evt) => audioService.PlaySfx(config.PasserBy);
+        void OnItemThrown(ItemThrown evt) => audioService.PlaySfx(config.ItemThrown);
+        void OnItemHitScreen(ItemHitScreen evt) => audioService.PlaySfx(config.HitScreen);
         void OnBinFilled(BinFilled evt) => audioService.PlaySfx(config.BinFull);
         void OnBinEmptied(BinEmptied evt) => audioService.PlaySfx(config.BinEmptied);
         void OnBinContaminated(BinContaminated evt) => audioService.PlaySfx(config.BinContaminated); // D89

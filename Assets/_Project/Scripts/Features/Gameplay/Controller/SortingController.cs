@@ -11,60 +11,85 @@ namespace Recreo.Gameplay
     /// moment later, once the last animation has played. Since v1.6 it also runs the play-field extras: a new item
     /// may be a mystery item (D52), sorts and misses charge the Freeze power-up (D53), a missed item can be rescued
     /// while it flies to its bin, so its miss only counts when it lands (D54), and the level's skill check tokens
-    /// appear when its schedule says so; the check's hits give a points multiplier (D56).
+    /// appear when its schedule says so; the check's hits give a points multiplier (D56). The level's obstacle, the stray
+    /// cat (D116), the tied bag (D117) or the passer-by (D120), comes on a schedule of the same kind, never together with a skill check.
     public class SortingController : IDisposable
     {
         readonly ItemFieldPresenter presenter;
         readonly StreakView streakView;
+        readonly StreakView rushBanner;
         readonly ILocalizationService text;
         readonly FreezeController freeze;
         readonly SkillCheckController skill;
         readonly BinFillController binFill;
+        readonly CatController cat;
+        readonly BagController bag;
+        readonly PasserByController passer;
         readonly Random random;
         readonly StreakCounter streak = new();
 
         LevelModel level;
         ItemField field;
         SkillTokenSchedule tokens;
+        SkillTokenSchedule catVisits;
+        SkillTokenSchedule bagDrops;
+        SkillTokenSchedule passerVisits;
         float finishDelay = -1f;
+        bool rushShown;
 
         public event Action AllItemsDone;
         public event Action<LevelModel> LevelFinished;
 
-        public SortingController(ItemFieldPresenter presenter, StreakView streakView, ILocalizationService text,
-            FreezeController freeze, SkillCheckController skill, BinFillController binFill, Random random)
+        public SortingController(ItemFieldPresenter presenter, StreakView streakView, StreakView rushBanner, ILocalizationService text,
+            FreezeController freeze, SkillCheckController skill, BinFillController binFill, CatController cat, BagController bag,
+            PasserByController passer, Random random)
         {
             this.presenter = presenter;
             this.streakView = streakView;
+            this.rushBanner = rushBanner;
             this.text = text;
             this.freeze = freeze;
             this.skill = skill;
             this.binFill = binFill;
+            this.cat = cat;
+            this.bag = bag;
+            this.passer = passer;
             this.random = random;
 
             presenter.Dropped += OnDropped;
             presenter.Missed += OnMissed;
             skill.Completed += OnSkillCompleted;
             binFill.Cleaned += OnBinCleaned;
+            cat.Escaped += OnCatEscaped;
         }
 
         public void Begin(LevelModel newLevel)
         {
             level = newLevel;
-            field = new ItemField(level.TakeNext, level.Data.MaxOnScreen, level.Data.ItemLifetimeSeconds,
-                level.Data.SpawnDelaySeconds);
+            field = new ItemField(level.TakeNext, level.MaxOnScreen, level.LifetimeSeconds, level.SpawnDelaySeconds);
+            rushShown = false;
             presenter.ClearGuide();
             presenter.Bind(field);
             // Subscribed after the presenter, so the item's card already exists when it may become a mystery.
             field.Spawned += OnItemSpawned;
             freeze.Reset(field);
             skill.Reset();
+            cat.Reset();
+            bag.Reset();
+            passer.Reset();
             binFill.Begin(level.Data.BinCapacity, level.Data.ContaminateAfter);
             tokens = SkillTokenSchedule.ForLevel(level.ItemCount, level.Data.SkillTokens, level.Data.SkillTokenFrom,
                 level.Data.SkillTokenTo, () => (float)random.NextDouble());
+            catVisits = SkillTokenSchedule.ForLevel(level.ItemCount, level.Data.CatVisits, level.Data.CatFrom,
+                level.Data.CatTo, () => (float)random.NextDouble());
+            bagDrops = SkillTokenSchedule.ForLevel(level.ItemCount, level.Data.BagItems > 0 ? 1 : 0, level.Data.BagAt,
+                level.Data.BagAt, () => 0f);
+            passerVisits = SkillTokenSchedule.ForLevel(level.ItemCount, level.Data.PasserVisits, level.Data.PasserFrom,
+                level.Data.PasserTo, () => (float)random.NextDouble());
             skill.ShowMultiplier(level.Multiplier);
             streak.Reset();
             streakView.Hide();
+            rushBanner.Hide();
             finishDelay = -1f;
         }
 
@@ -76,6 +101,9 @@ namespace Recreo.Gameplay
                 field.Stop();
                 field.Spawned -= OnItemSpawned;
             }
+            cat.Reset();
+            bag.Reset();
+            passer.Reset();
             presenter.Unbind();
             presenter.ClearAll();
             freeze.Reset(null);
@@ -84,6 +112,7 @@ namespace Recreo.Gameplay
             skill.ShowMultiplier(null);
             streak.Reset();
             streakView.Hide();
+            rushBanner.Hide();
             finishDelay = -1f;
             level = null;
             field = null;
@@ -105,7 +134,17 @@ namespace Recreo.Gameplay
         {
             freeze.Tick(deltaSeconds);
             skill.Tick(deltaSeconds);
-            field?.Tick(deltaSeconds);
+            if (field != null)
+            {
+                // D118: harder as the level goes on (and faster in the final rush, D119).
+                field.MaxOnScreen = level.MaxOnScreen;
+                field.LifetimeSeconds = level.LifetimeSeconds;
+                field.SpawnDelaySeconds = level.SpawnDelaySeconds;
+                field.Tick(deltaSeconds);
+            }
+            cat.Tick(deltaSeconds);
+            passer.Tick(deltaSeconds);
+            SendObstacle();
             presenter.Tick(deltaSeconds);
             if (finishDelay < 0f) return;
 
@@ -116,10 +155,42 @@ namespace Recreo.Gameplay
             LevelFinished?.Invoke(level);
         }
 
-        // A new item may be a mystery item (D52): the model decides, the presenter shows it.
+        // The cat (D116), the bag (D117) or the passer-by (D120), once the level's schedule says one is due: one at a time, and never together
+        // with a skill check. The cat also waits for an item he can reach.
+        void SendObstacle()
+        {
+            if (level == null || level.IsComplete || level.InRush || ObstacleOut || skill.TokenShown || skill.IsOpen) return;
+
+            var done = level.SortedCount + level.MissedCount;
+            if (bagDrops.IsDue(done) && bag.TryStart(field, level.Data.BagItems)) bagDrops.MarkOffered();
+            else if (catVisits.IsDue(done) && cat.TryStart(field)) catVisits.MarkOffered();
+            else if (passerVisits.IsDue(done) && passer.TryStart(field, level.Data.PasserItems)) passerVisits.MarkOffered();
+        }
+
+        bool ObstacleOut => cat.Busy || bag.Busy || passer.Busy;
+
+        // He got away: the item counts as missed.
+        void OnCatEscaped(FieldItem item)
+        {
+            if (level == null || level.IsComplete) return;
+
+            field.Remove(item);
+            presenter.Stolen(item, text.Get(TextKeys.FeedbackMissed));
+            CountMiss(item);
+        }
+
+        // The first item of the final rush brings its message (D119). A new item may be a mystery item (D52): the model
+        // decides, the presenter shows it.
         void OnItemSpawned(FieldItem item)
         {
-            if (level == null || !level.TryMakeMystery(item, random.NextDouble())) return;
+            if (level == null) return;
+            if (level.InRush && !rushShown)
+            {
+                rushShown = true;
+                rushBanner.Show(text.Get(TextKeys.FinalRush));
+                EventBus<FinalRushStarted>.Publish(new FinalRushStarted());
+            }
+            if (!level.TryMakeMystery(item, random.NextDouble())) return;
 
             presenter.MarkMystery(item);
             EventBus<MysteryItemAppeared>.Publish(new MysteryItemAppeared());
@@ -156,7 +227,7 @@ namespace Recreo.Gameplay
                 field.Remove(item);
                 binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
                 presenter.Accept(item, bin, GuideMessage.WithReason(Points(result), item.Data, text, item.Data.IsTricky),
-                    result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
+                    level.InRush || result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
                 ShowStreak(streak.Hit(result.Attempt == 1));
                 freeze.Record(result.Attempt == 1);
                 skill.ShowMultiplier(level.Multiplier);
@@ -199,10 +270,10 @@ namespace Recreo.Gameplay
                 : points;
         }
 
-        // A skill check token (D56) when the level's schedule says one is due (and none is up yet).
+        // A skill check token (D56) when the level's schedule says one is due (and none is up yet, nor an obstacle out).
         void OfferSkillCheck()
         {
-            if (level == null || level.IsComplete || tokens == null) return;
+            if (level == null || level.IsComplete || level.InRush || tokens == null || ObstacleOut) return;
             if (tokens.IsDue(level.SortedCount + level.MissedCount) && skill.Offer(level.Data.SkillTokenSeconds))
                 tokens.MarkOffered();
         }
@@ -265,8 +336,11 @@ namespace Recreo.Gameplay
             if (!level.IsComplete) return;
 
             field.Stop();
-            // No token or Freeze is left on screen over the results.
+            // No token, obstacle or Freeze is left on screen over the results.
             skill.Reset();
+            cat.Reset();
+            bag.Reset();
+            passer.Reset();
             ForfeitContaminated();
             binFill.Reset();
             freeze.Reset(null);
@@ -288,6 +362,7 @@ namespace Recreo.Gameplay
             presenter.Missed -= OnMissed;
             skill.Completed -= OnSkillCompleted;
             binFill.Cleaned -= OnBinCleaned;
+            cat.Escaped -= OnCatEscaped;
             if (field != null) field.Spawned -= OnItemSpawned;
         }
     }

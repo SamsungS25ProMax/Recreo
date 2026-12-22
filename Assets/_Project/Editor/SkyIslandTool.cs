@@ -46,7 +46,6 @@ namespace Recreo.EditorTools
         const string TutorialConfigPath = "Assets/_Project/Data/Tutorial/TutorialConfig.asset";
         const string DioramaConfigPath = "Assets/_Project/Data/Config/DioramaConfig.asset";
         const string TownConfigPath = "Assets/_Project/Data/Config/TownConfig.asset";
-        const string PlayerFbx = "Assets/_Project/Art/Models/Characters/PH_Character_Player.fbx";
         const string FontPath = UiKitTool.ButtonFont;   // Permanent Marker since D97 (was Archivo ExtraBold)
         const string RootName = "SkyIsland";
         const string ScreenName = "Screen_SkyIsland";
@@ -191,7 +190,7 @@ namespace Recreo.EditorTools
 
             // the player (built as the town's)
             var solid = materials["DIO_Solid"];
-            var playerModel = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerFbx);
+            var playerModel = AssetDatabase.LoadAssetAtPath<GameObject>(TownTool.PlayerFbx);
             var playerGo = TownTool.BuildPlayer(root.transform, root.transform.InverseTransformPoint(start.position), playerModel, solid,
                 townConfig, layer);
             playerGo.transform.rotation = Quaternion.LookRotation(Flat(tapHere.position - start.position, forward));

@@ -262,12 +262,79 @@ def palm(name, base, height=7.0, seed=1):
 
 def lamp(name, x, y, z0=0.2, height=5.2, arm=1.2, facing=1):
     """A street lamp with a glowing head."""
-    parts = [cyl(name + '_Pole', 0.09, height, (x, y, z0 + height / 2), '#4a5560', verts=12, bevel=0),
+    parts = [cyl(name + '_Pole', 0.09, height + 0.16, (x, y, z0 + (height + 0.16) / 2), '#4a5560', verts=12, bevel=0),
              box(name + '_Arm', (0.08, arm, 0.08), (x, y + facing * arm / 2, z0 + height + 0.1), '#4a5560', bevel=0),
              box(name + '_Head', (0.45, 0.7, 0.18), (x, y + facing * arm, z0 + height), '#4a5560', bevel=0.04),
              cyl(name + '_Base', 0.2, 0.4, (x, y, z0 + 0.2), '#3a434c', verts=12, bevel=0.03)]
     mark_standing(join(parts, name))
     return box(name + '_Bulb', (0.36, 0.58, 0.05), (x, y + facing * arm, z0 + height - 0.1), '#fff1c4', mat='DIO_Glow', bevel=0)
+
+
+def mend_lamp(o):
+    """A lamp made before 22 Dec 2026: its pole stopped 6 cm below the arm, so the head seemed to float. Adds the
+    missing piece and a collar where they meet (once only)."""
+    if o.get('mended'):
+        return False
+    pts = [o.matrix_world @ v.co for v in o.data.vertices]
+    low = min(p.z for p in pts)
+    foot = [p for p in pts if p.z < low + 0.02]
+    x, y = (min(p.x for p in foot) + max(p.x for p in foot)) / 2, (min(p.y for p in foot) + max(p.y for p in foot)) / 2
+    top = max(p.z for p in pts)
+    name = o.name
+    parts = [cyl(name + '_Joint', 0.09, 0.4, (x, y, top - 0.18), '#4a5560', verts=12, bevel=0),
+             cyl(name + '_Collar', 0.125, 0.16, (x, y, top - 0.06), '#3a434c', verts=12, bevel=0)]
+    for part in parts:
+        part.data.transform(o.matrix_world.inverted() @ part.matrix_world)
+        part.matrix_world = o.matrix_world.copy()
+    done = join([o] + parts, name)
+    done['mended'] = True
+    return True
+
+
+def lighten(rules):
+    """Fewer triangles where nobody can see the difference: every bevel gets one step instead of three, and the props
+    named in rules ({name prefix: share of triangles to keep}) get a Decimate modifier ('Lite', so the full model stays
+    in the .blend)."""
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.get('leafy'):
+            continue
+        for m in o.modifiers:
+            if m.type == 'BEVEL':
+                m.segments = 1
+        keep = next((v for k, v in rules.items() if o.name.startswith(k)), None)
+        if keep is not None:
+            lite = o.modifiers.get('Lite') or o.modifiers.new('Lite', 'DECIMATE')
+            lite.ratio = keep
+
+
+def in_view(points, margin=1.25):
+    """False when all the points lie past one side of DioramaCamera's picture (or behind it), with a margin for the
+    camera's gentle sway."""
+    cam = bpy.data.objects['DioramaCamera']
+    inv = cam.matrix_world.inverted()
+    tx = cam.data.sensor_width / 2 / cam.data.lens * margin
+    ty = tx * 9 / 16
+    ps = [inv @ p for p in points]
+    return not (all(p.z > 0 for p in ps) or all(p.x > -p.z * tx for p in ps) or all(p.x < p.z * tx for p in ps)
+                or all(p.y > -p.z * ty for p in ps) or all(p.y < p.z * ty for p in ps))
+
+
+def drop_unseen(obj, floors=('Plaza', 'Paving', 'Grass', 'FloorTiles', 'LawnSkin')):
+    """For a level (its camera never moves). Returns True when the export copy can be left out: a small prop outside the
+    picture. Of the big tiled floors and the grass it removes only the faces outside. Tall things stay (their shadows
+    can fall into the picture)."""
+    mw = obj.matrix_world
+    zs = [(mw @ Vector(c)).z for c in obj.bound_box]
+    if not in_view([mw @ Vector(c) for c in obj.bound_box]):
+        return max(zs) < 2.6
+    if obj.name.startswith(floors):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        gone = [f for f in bm.faces if not in_view([mw @ v.co for v in f.verts])]
+        bmesh.ops.delete(bm, geom=gone, context='FACES')
+        bm.to_mesh(obj.data)
+        bm.free()
+    return False
 
 
 def sky(stops, width=320, y_far=140, curve=25, z_min=-20, z_max=130):
@@ -331,6 +398,15 @@ def camera(location, target, lens=27):
     cam.rotation_euler = (Vector(target) - Vector(location)).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.camera = cam
     return cam
+
+
+def aim_camera(place, pitch, fov):
+    """Move DioramaCamera: it looks straight up the street (+y), pitch degrees downwards, with fov degrees of height
+    (Unity's vertical field of view for a 16:9 picture)."""
+    cam = bpy.data.objects['DioramaCamera']
+    cam.location = place
+    cam.rotation_euler = (math.radians(90 - pitch), 0, 0)
+    cam.data.lens = cam.data.sensor_width / 2 / (16 / 9) / math.tan(math.radians(fov) / 2)
 
 
 def preview_light(rotation_deg=(50, -12, -35), energy=3.5, sky_rgb=(0.55, 0.72, 0.9)):
@@ -584,9 +660,11 @@ def triangles():
     return t
 
 
-def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"):
+def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas", seen_only=False, cuts=()):
     """Export Diorama_<name>.fbx: copies with modifiers applied, still parts joined by material, moving parts apart,
-    plus the DioramaCamera. The .blend itself is left unchanged."""
+    plus the DioramaCamera. The .blend itself is left unchanged. seen_only (levels: a camera that never moves) leaves out
+    what the camera can't see; cuts ([(x, name suffix)...], the town) splits the still solid parts along the street, so
+    Unity skips the stretches the walking camera isn't looking at."""
     dg = bpy.context.evaluated_depsgraph_get()
     coll = bpy.data.collections.new("ExportTmp")
     bpy.context.scene.collection.children.link(coll)
@@ -599,6 +677,9 @@ def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"
         c = bpy.data.objects.new(o.name + "__x", me)
         c.matrix_world = o.matrix_world.copy()
         coll.objects.link(c)
+        if seen_only and drop_unseen(c):
+            bpy.data.objects.remove(c, do_unlink=True)
+            continue
         copies.append((o, c))
     groups, moving = {}, []
     for o, c in copies:
@@ -609,7 +690,11 @@ def export(name, out_dir=r"D:/Recreo/Recreo/Assets/_Project/Art/Models/Dioramas"
         if o.name.startswith(("Sway_", "Drift_", "Spin_", "Photo_", "Hinge_", "Mark_", "Bob_")):
             moving.append((o, c))
         else:
-            groups.setdefault(c.data.materials[0].name if c.data.materials else "DIO_Solid", []).append(c)
+            key = c.data.materials[0].name if c.data.materials else "DIO_Solid"
+            if cuts and key == "DIO_Solid":
+                mid = sum((c.matrix_world @ Vector(p)).x for p in c.bound_box) / 8
+                key += next((s for x, s in cuts if mid < x), "")
+            groups.setdefault(key, []).append(c)
     final = []
     for mat, objs in groups.items():
         final.append(join(objs, "Static_" + mat.replace("DIO_", "")))
@@ -1612,3 +1697,148 @@ def ground_blend(name, inner, margins, z_in, z_out, colors, far_color, seed=1, c
             g = fade(v.x, v.y)
             ca.data[li].color = tuple(lawn[c] + (far[c] - lawn[c]) * g for c in range(3)) + (1.0,)
     return o
+
+
+# ================================================================ cheap detail (22 Dec 2026)
+class Batch:
+    """Boxes gathered into one mesh, each face with its own colour."""
+    def __init__(self):
+        self.v, self.f, self.c = [], [], []
+
+    def add(self, pts, faces, color):
+        n = len(self.v)
+        self.v += pts
+        self.f += [[n + i for i in f] for f in faces]
+        self.c += [[col(color)] * len(f) for f in faces]
+
+    def box(self, x0, x1, y0, y1, z0, z1, color):
+        self.add([(x, y, z) for y in (y0, y1) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))],
+                 [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], color)
+
+    def quad(self, pts, *colors):
+        """One flat face, anticlockwise from the front; one colour, or one for each corner (a fade)."""
+        n = len(self.v)
+        self.v += pts
+        self.f.append(list(range(n, n + len(pts))))
+        self.c.append([col(c) for c in (colors if len(colors) == len(pts) else colors * len(pts))])
+
+    def face(self, x0, x1, z0, z1, y, low, high=None):
+        """An upright rectangle facing the camera (-y), with an optional fade from bottom to top."""
+        high = high or low
+        self.quad([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], low, low, high, high)
+
+    def side(self, pts, x0, x1, color):
+        """A shape drawn in y-z, x0 to x1 (the party walls)."""
+        k = len(pts)
+        self.add([(x0, y, z) for y, z in pts] + [(x1, y, z) for y, z in pts],
+                 [tuple(range(k - 1, -1, -1)), tuple(range(k, 2 * k))]
+                 + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], color)
+
+    def make(self, name):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(self.v, [], self.f)
+        me.materials.append(material('DIO_Solid'))
+        ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+        for poly, cs in zip(me.polygons, self.c):
+            for li, c in zip(poly.loop_indices, cs):
+                ca.data[li].color = c
+        me.color_attributes.active_color = ca
+        return bpy.data.objects.new(name, me)
+
+
+def text_mesh(name, words, height, loc, color, font, width=None):
+    """Real lettering as a flat mesh facing -y, centred on loc. height: of a capital; width: squeezed to fit if wider."""
+    cu = bpy.data.curves.new(name, 'FONT')
+    cu.body, cu.font, cu.resolution_u = words, bpy.data.fonts.load(font, check_existing=True), 2
+    cu.align_x, cu.align_y = 'CENTER', 'CENTER'
+    tmp = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(tmp)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp, do_unlink=True)
+    xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
+    k = height / (max(ys) - min(ys))
+    kx = min(k, width / (max(xs) - min(xs))) if width else k
+    mx, my = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    for v in me.vertices:
+        v.co = ((v.co.x - mx) * kx, 0, (v.co.y - my) * k)
+    if me.polygons and me.polygons[0].normal.y > 0:
+        me.flip_normals()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = loc
+    return finish(o, color, smooth=False)
+
+
+def leafy(obj, count, size, seed=1, up=-0.25, lift=0.03, green=False):
+    """Leaves on a plain crown or shrub: one-sided leaf shapes (2 triangles) laid over its surface, in lighter and darker
+    tones of what is under them. Applies the object's modifiers first; the 'leafy' mark keeps lighten() off it.
+    green: only on green faces (the shrubs of a planter box, not its box or flowers)."""
+    if obj.get('leafy'):
+        return
+    select_only(obj)
+    if obj.modifiers:
+        bpy.ops.object.convert(target='MESH')
+    rnd = random.Random(seed)
+    me = obj.data
+    ca = me.color_attributes['Col']
+    faces = [p for p in me.polygons if p.normal.z > up]
+    if green:
+        tone = lambda p: ca.data[p.loop_indices[0]].color
+        faces = [p for p in faces if tone(p)[1] > 1.3 * max(tone(p)[0], tone(p)[2])]
+    picks = rnd.choices(faces, weights=[p.area for p in faces], k=count)
+    vs, fs, cs = [], [], []
+    for p in picks:
+        pts = [me.vertices[i].co for i in p.vertices[:3]]
+        a, c = sorted((rnd.random(), rnd.random()))
+        at = pts[0] * a + pts[1] * (c - a) + pts[2] * (1 - c) + p.normal * lift
+        n = (p.normal + Vector([rnd.uniform(-0.35, 0.35) for _ in range(3)])).normalized()
+        t = n.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))).normalized()
+        w = n.cross(t)
+        s = size * rnd.uniform(0.7, 1.25)
+        i = len(vs)
+        vs += [at - t * s * 0.5, at + w * s * 0.24 - t * s * 0.05, at + t * s * 0.5, at - w * s * 0.24 - t * s * 0.05]
+        fs.append((i + 3, i + 2, i + 1, i) if (vs[i + 1] - vs[i]).cross(vs[i + 2] - vs[i]).dot(n) < 0 else (i, i + 1, i + 2, i + 3))
+        k = rnd.choice((0.72, 1.3, 1.45))
+        base = ca.data[p.loop_indices[0]].color
+        cs.append([min(1.0, x * k) for x in base[:3]] + [1.0])
+    lm = bpy.data.meshes.new(obj.name + '_leaves')
+    lm.from_pydata(vs, [], fs)
+    for m in me.materials:
+        lm.materials.append(m)
+    lc = lm.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    for poly, c in zip(lm.polygons, cs):
+        for li in poly.loop_indices:
+            lc.data[li].color = c
+    lo = bpy.data.objects.new(obj.name + '_leaves', lm)
+    bpy.context.scene.collection.objects.link(lo)
+    lo.matrix_world = obj.matrix_world.copy()
+    join([obj, lo], obj.name)
+    obj['leafy'] = True
+
+
+def round_bush(obj, leaves, size=0.2, seed=1, subdiv=3):
+    """A faceted boulder of a shrub becomes a round one with leaves, in the same place, size and colour."""
+    if obj.get('leafy'):
+        return
+    from mathutils import noise
+    lo = Vector([min(c[i] for c in obj.bound_box) for i in range(3)])
+    hi = Vector([max(c[i] for c in obj.bound_box) for i in range(3)])
+    color = tuple(obj.data.color_attributes['Col'].data[0].color)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
+    for v in bm.verts:
+        v.co *= 1.0 + 0.16 * noise.noise(v.co * 2.1 + Vector((seed * 3.7, 0, 0)))
+        v.co = Vector([(lo[i] + hi[i]) / 2 + v.co[i] * (hi[i] - lo[i]) / 2 for i in range(3)])
+    for f in bm.faces:
+        f.smooth = True
+    mats = list(obj.data.materials)
+    obj.modifiers.clear()
+    obj.data.clear_geometry()
+    bm.to_mesh(obj.data)
+    bm.free()
+    if not obj.data.materials:
+        for m in mats:
+            obj.data.materials.append(m)
+    paint(obj, color)
+    leafy(obj, leaves, size, seed)

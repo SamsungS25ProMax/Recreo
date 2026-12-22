@@ -358,7 +358,7 @@ namespace Recreo.EditorTools
             return changes;
         }
 
-        static int EnsureTape(RectTransform parent, string name, Vector2 corner, Vector2 centre, Vector2 size, float angle, bool dryRun)
+        internal static int EnsureTape(RectTransform parent, string name, Vector2 corner, Vector2 centre, Vector2 size, float angle, bool dryRun)
         {
             var existing = parent.Find(name) as RectTransform;
             var expectedColour = (Color)TapeColour;

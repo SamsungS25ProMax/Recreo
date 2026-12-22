@@ -622,7 +622,7 @@ namespace Recreo.EditorTools
                 // DIO_NoShadow (a room's walls and ceiling): seen and lit, but casting no shadow, so a ceiling doesn't
                 // shade the whole room.
                 foreach (var r in model.GetComponentsInChildren<Renderer>(true))
-                    if (r.sharedMaterial != null && (r.sharedMaterial.name == "DIO_NoShadow" || r.sharedMaterial.name == "DIO_Photo"))
+                    if (r.sharedMaterial != null && (r.sharedMaterial.name == "DIO_NoShadow" || r.sharedMaterial.name == "DIO_Photo" || r.sharedMaterial.name == "DIO_MenuBoard"))
                         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 // The FBX can hold more than one camera: since v1.8 (14 Nov 2026) the menu town also carries the four
                 // screen shots (DioramaCamera_RecyclingGuide, _Achievements, _Leaderboard, _Settings). The main framing is
@@ -791,22 +791,31 @@ namespace Recreo.EditorTools
             foreach (var fbxCamera in fbxCameras)
             {
                 if (!ScreenOfCamera(fbxCamera.name, out var screen)) continue;
-                var old = fbxCamera.transform.Find("Shot");
-                if (old != null) Object.DestroyImmediate(old.gameObject);
-                var shotObject = new GameObject("Shot");
-                shotObject.layer = rigObject.layer;
-                shotObject.transform.SetParent(fbxCamera.transform, false);
-                var shot = shotObject.AddComponent<CinemachineCamera>();
-                var lens = LensSettings.Default;
-                lens.FieldOfView = cam.fieldOfView;
-                lens.NearClipPlane = cam.nearClipPlane;
-                lens.FarClipPlane = cam.farClipPlane;
-                shot.Lens = lens;
-                shot.Priority = screen == MenuScreen.MainMenu ? 10 : 0;
-                shots[screen] = shot;
+                shots[screen] = AddShot(fbxCamera.transform, "Shot", rigObject.layer, cam, screen == MenuScreen.MainMenu ? 10 : 0);
+                if (screen == HowToPlaySpot)
+                    shots[MenuScreen.HowToPlay] = AddShot(fbxCamera.transform, "Shot_HowToPlay", rigObject.layer, cam, 0);
             }
             SetUpMenuScreens(scene, rigObject.GetComponent<DioramaRig>(), brain, shots, config, done);
             return brain;
+        }
+
+        /// D115: How to Play has no camera of its own in Blender; its shot stands at this screen's spot.
+        internal const MenuScreen HowToPlaySpot = MenuScreen.Leaderboard;
+
+        internal static CinemachineCamera AddShot(Transform at, string name, int layer, Camera cam, int priority)
+        {
+            var old = at.Find(name);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var shotObject = new GameObject(name) { layer = layer };
+            shotObject.transform.SetParent(at, false);
+            var shot = shotObject.AddComponent<CinemachineCamera>();
+            var lens = LensSettings.Default;
+            lens.FieldOfView = cam.fieldOfView;
+            lens.NearClipPlane = cam.nearClipPlane;
+            lens.FarClipPlane = cam.farClipPlane;
+            shot.Lens = lens;
+            shot.Priority = priority;
+            return shot;
         }
 
         /// D70: the menu scene's five screens. A root `MenuScreens` object (the MenuScreens component) holds one
@@ -936,8 +945,9 @@ namespace Recreo.EditorTools
         [MenuItem("Recreo/Tools/Menu screens/Preview: Achievements")] static void PreviewAchievements() => PreviewScreen(MenuScreen.Achievements);
         [MenuItem("Recreo/Tools/Menu screens/Preview: Leaderboard")] static void PreviewLeaderboard() => PreviewScreen(MenuScreen.Leaderboard);
         [MenuItem("Recreo/Tools/Menu screens/Preview: Settings")] static void PreviewSettings() => PreviewScreen(MenuScreen.Settings);
+        [MenuItem("Recreo/Tools/Menu screens/Preview: How to Play")] static void PreviewHowToPlay() => PreviewScreen(MenuScreen.HowToPlay);
 
-        static void PreviewScreen(MenuScreen target)
+        internal static void PreviewScreen(MenuScreen target)
         {
             var screens = Object.FindAnyObjectByType<MenuScreens>(FindObjectsInactive.Include);
             if (screens == null) { Debug.LogWarning("Open MainMenu first (it has the menu screens)."); return; }
@@ -1415,7 +1425,7 @@ namespace Recreo.EditorTools
 
         // A bin camera's settings (shared by the permanent rigs and the still pictures): orthographic, a transparent
         // background, only the Models3D layer, the 3D renderer, no post-processing or shadows.
-        static void ConfigureBinCamera(Camera cam, int layer, PlayFieldConfig playField, RenderTexture texture)
+        internal static void ConfigureBinCamera(Camera cam, int layer, PlayFieldConfig playField, RenderTexture texture)
         {
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
@@ -1432,6 +1442,7 @@ namespace Recreo.EditorTools
             data.antialiasing = AntialiasingMode.None;
         }
 
+        internal const string DirtyBinPicture = "Assets/_Project/Art/Bins/Bin_Paper_Dirty.png";
         const int BinStillSize = 512;
         const float BinStillMargin = 1.04f; // a little air round the bin, so nothing touches the picture's edge
 
@@ -1481,11 +1492,15 @@ namespace Recreo.EditorTools
             var copies = new List<Material>();
             try
             {
-                foreach (var entry in catalog.Entries)
+                // each bin's picture, and one dirty bin for How to Play's note (D115)
+                var stills = catalog.Entries.Where(e => e != null)
+                    .Select(e => (e.Category, model: e.BinModel, path: e.BinPicture != null ? AssetDatabase.GetAssetPath(e.BinPicture) : null)).ToList();
+                var paper = catalog.Get(WasteCategory.Paper);
+                stills.Add((paper.Category, paper.BinModelDirty, DirtyBinPicture));
+                foreach (var entry in stills)
                 {
-                    if (entry == null) continue;
-                    var path = entry.BinPicture != null ? AssetDatabase.GetAssetPath(entry.BinPicture) : null;
-                    if (entry.BinModel == null || string.IsNullOrEmpty(path) || !path.EndsWith(".png"))
+                    var path = entry.path;
+                    if (entry.model == null || string.IsNullOrEmpty(path) || !path.EndsWith(".png"))
                     {
                         done.Add($"{entry.Category}: skipped (no bin model, or its Bin Picture is not a PNG)");
                         continue;
@@ -1494,7 +1509,7 @@ namespace Recreo.EditorTools
                     var pivot = new GameObject("Pivot") { hideFlags = HideFlags.HideAndDontSave }.transform;
                     pivot.SetParent(root.transform, false);
                     pivot.localRotation = Quaternion.Euler(0f, playField.BinYaw, 0f);
-                    var model = Object.Instantiate(entry.BinModel, pivot);
+                    var model = Object.Instantiate(entry.model, pivot);
                     foreach (var t in model.GetComponentsInChildren<Transform>(true))
                     {
                         t.gameObject.layer = layer;
@@ -1752,7 +1767,7 @@ namespace Recreo.EditorTools
 
         // The camera draws on transparent black, so a half-covered edge pixel holds its colour times its coverage; a
         // sprite wants the plain colour with the coverage as alpha. Returns the share of pixels that are not empty.
-        static float Unpremultiply(Texture2D image)
+        internal static float Unpremultiply(Texture2D image)
         {
             var linear = PlayerSettings.colorSpace == ColorSpace.Linear; // the blend happened in linear light
             var pixels = image.GetPixels();
@@ -1801,7 +1816,7 @@ namespace Recreo.EditorTools
             return texture;
         }
 
-        static void ConfigureTexture(RenderTexture texture, int samples, bool mipmaps)
+        internal static void ConfigureTexture(RenderTexture texture, int samples, bool mipmaps)
         {
             texture.antiAliasing = samples;
             texture.useMipMap = mipmaps;

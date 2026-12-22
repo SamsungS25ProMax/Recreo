@@ -68,3 +68,32 @@ Keep these preferences whenever generating music or SFX for Recreo or any future
   1. Call `create_composition_plan` first (0 credits) with 2–3 timed sections (clean intro → beat drop → bright lift) and explicit `negative_styles`: `["four-on-the-floor disco kick", "EDM", "house", "techno", "gym music", "ukulele", "corporate stock music", "vocals", "singing", "speech"]`.
   2. Call `compose_music` passing `composition_plan` — **do NOT pass `force_instrumental: true` together with `composition_plan`** (the API rejects that combination with HTTP 422); instead enforce instrumental-only via `[Instrumental ...]` section text + `"instrumental only"` in `positive_styles` + vocal exclusions in `negative_styles`.
   3. Normalize all tracks with `ffmpeg loudnorm` to `-15 LUFS` with short edge fades (`0.05 s`), audition every file before wiring, and import in Unity as `Streaming` + `Vorbis` quality `0.7` (`loadInBackground = true`).
+
+## The stray cat (D116, 22 Dec 2026)
+
+ElevenLabs text to sound (`eleven_text_to_sound_v3`), 8 credits each.
+
+- `SFX_CatAppear.mp3` (0.80 s): "One short cheeky cat meow, a cartoon stray cat arriving to steal something, playful and mischievous, close and dry, no background noise, 0.8 seconds"
+- `SFX_CatStopped.mp3` (0.68 s): "A startled cartoon cat: one very short surprised squeaky mrrow, then a light quick pop as he drops what he carried, funny and friendly, not in pain, dry, no background noise, 0.7 seconds"
+
+## The tied bag (D117, 22 Dec 2026)
+
+ElevenLabs text to sound (`eleven_text_to_sound_v3`), 8 credits each; silence trimmed and levels evened with ffmpeg.
+
+- `SFX_BagLanded.mp3` (0.42 s): "A full plastic rubbish bag dropped on the ground: one soft heavy thump with a short plastic crinkle and a muffled clink inside, cartoon game sound, close and dry, no background noise, 0.6 seconds"
+- `SFX_BagTapped.mp3` (0.27 s): "One very short crisp tug on a tied plastic bag, a quick crinkly rustle, tactile game interface sound, close and dry, no background noise, 0.5 seconds"
+- `SFX_BagOpened.mp3` (0.80 s): "A tied plastic bag pops open: a light satisfying pop, then a quick plastic rustle and a few small light objects tumbling out, playful cartoon game sound, close and dry, no background noise, 1 second"
+
+## The final rush (D119, 22 Dec 2026)
+
+ElevenLabs text to sound (`eleven_text_to_sound_v3`), 4 takes at 8 credits each, the first one used; trimmed and lowered 4 dB with ffmpeg. The xylophone in the prompt did not come out.
+
+- `SFX_FinalRush.mp3` (0.74 s): "Final rush signal in a playful cartoon game: two quick bright referee whistle chirps followed at once by a short rising wooden xylophone run, energetic and friendly, not harsh, close and dry, no voices, no background noise, 1.2 seconds"
+
+## The careless passer-by (D120, 22 Dec 2026)
+
+ElevenLabs text to sound (`eleven_text_to_sound_v3`), 8 credits a take; trimmed, faded and levelled with ffmpeg.
+
+- `SFX_PasserBy.mp3` (1.35 s): "A careless person strolling past very close, humming two or three happy off-key notes to the music in their headphones, light flip-flop footsteps, playful cartoon game sound, close and dry, no words, no background noise, 1.5 seconds"
+- `SFX_ItemThrown.mp3` (0.32 s): "A young woman tosses something away without looking: one short casual "hup" breath together with a quick light cartoon whoosh, playful game sound, close and dry, no words, no background noise, 0.6 seconds" (4 takes, the first used)
+- `SFX_HitScreen.mp3` (0.46 s): "A piece of rubbish hits a glass window right in front of you: one short hollow plastic thunk against glass with a tiny squeak as it slides, funny cartoon game sound, glass does not break, close and dry, no background noise, 0.6 seconds"

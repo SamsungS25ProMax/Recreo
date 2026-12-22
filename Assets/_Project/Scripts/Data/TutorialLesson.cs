@@ -10,7 +10,7 @@ namespace Recreo.Data
         // New values go at the end: the lesson assets store the number (D89 added Contamination after Finish; D86 added
         // Walk, tapping the ground to walk there, and SpotCard, a place's card and its Enter button, both on the sky island).
         Drag, ItemName, WrongBin, Outline, Rescue, Scoring, SkillCheck, Freeze, Mystery, FullBin, Finish, Contamination,
-        Walk, SpotCard
+        Walk, SpotCard, Cat, Bag, FinalRush, PasserBy
     }
 
     /// What the player must do to finish a lesson.
@@ -39,7 +39,11 @@ namespace Recreo.Data
         /// Clean a contaminated bin (hold it, then hit the check; D89).
         BinCleaned,
         /// Tap the ground and walk there (the sky island, D86).
-        Walked
+        Walked,
+        /// Tap the stray cat before he is off the screen (D116).
+        CatStopped,
+        /// Tap the tied bag until it opens (D117). The lesson's items are inside.
+        BagOpened
     }
 
     /// What the tutorial's hand points at during a lesson.
@@ -61,7 +65,11 @@ namespace Recreo.Data
         /// The practice room's door, or the sky island's tower door (D86).
         Door,
         /// A spot on the ground to tap (the sky island's first lesson, D86).
-        Floor
+        Floor,
+        /// The stray cat, while he is out (D116).
+        Cat,
+        /// The tied bag (D117).
+        Bag
     }
 
     /// One step of the tutorial (D81): its bubble text, which bins arrive, which items appear and how, any extra it

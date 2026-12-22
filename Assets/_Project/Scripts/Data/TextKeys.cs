@@ -23,6 +23,7 @@ namespace Recreo.Data
         public const string GuideMissedNoteRescue = "guide.missedNoteRescue";
         /// The points over a bin for a mystery item sorted right first time (D52): "{0} Mystery!".
         public const string FeedbackMystery = "feedback.mystery";
+        public const string FinalRush = "rush.banner";              // D119
         public const string StreakLabel = "streak.label";            // {0} = first-try sorts in a row
         public const string CountdownGo = "countdown.go";            // last step of the 3-2-1
         public const string GuideGoesIn = "guide.goesIn";         // {0} = bin name
@@ -110,6 +111,12 @@ namespace Recreo.Data
         public const string TutorialSkip = "tutorial.skip";           // hold to skip (D90; the Skip button until then)
         public const string TutorialDoor = "tutorial.door";           // the sign over the open door
         public const string HowToTutorial = "howto.tutorial";         // How to Play's "Play the tutorial" button
+        // How to Play's two notes (D115); its four bins' lines are HowToBin below
+        public const string HowToDrag = "howto.step.drag";
+        public const string HowToClean = "howto.step.clean";
+        public const string HowToCat = "howto.step.cat";            // D116
+        public const string HowToPasser = "howto.step.passer";     // D120
+        public const string HowToRush = "howto.step.rush";          // D119
         // The tutorial's sky island (D86): the tower door's card and the sign by the bridge
         public const string IslandCardTitle = "tutorial.island.cardTitle";  // the tower's name on its card
         public const string IslandCardBody = "tutorial.island.cardBody";    // what is inside
@@ -167,6 +174,8 @@ namespace Recreo.Data
         public static string ItemNote(WasteItemData item) => $"item.{item.Id}.note";
         public static string CategoryName(WasteCategory category) => $"category.{Stem(category)}";
         public static string CategoryReason(WasteCategory category) => $"category.{Stem(category)}.reason";
+        /// What goes in the bin, in a few words, on How to Play (D115).
+        public static string HowToBin(WasteCategory category) => $"howto.bin.{Stem(category)}";
         public static string AchievementName(string id) => $"achievement.{id}.name";
         public static string AchievementDescription(string id) => $"achievement.{id}.desc";
 

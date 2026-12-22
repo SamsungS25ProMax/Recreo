@@ -30,26 +30,6 @@ MonoBehaviour:
     value: Menu
   - key: howto.title
     value: Cara Bermain
-  - key: howto.steps
-    value: '1. Item sisa muncul di merata tempat dan hilang jika dibiarkan.
-
-      2.
-      Seret setiap item ke tong yang betul.
-
-      3. Halakan tetikus atau ketik
-      item untuk melihat namanya.
-
-      4. Betul pada cubaan pertama = mata paling
-      tinggi. Selesai cepat untuk bonus masa!
-
-      5. Barang yang salah mengotorkan
-      tong. Terlalu banyak, tong tercemar: tahan untuk bersihkan, tetapi matanya
-      hilang.
-
-      6. Dalam Perjalanan, ketik tanah untuk berjalan. Ketik sesuatu
-      tempat untuk membuka kadnya, kemudian tekan butangnya.'
-  - key: howto.tryDragging
-    value: Cuba seret saya!
   - key: hud.score
     value: 'Skor: {0}'
   - key: hud.level
@@ -325,7 +305,7 @@ MonoBehaviour:
 
       {0}'
   - key: achievements.rank
-    value: "{0} \xB7 {1} daripada {2} bintang"
+    value: '{0}, {1} daripada {2} bintang'
   - key: rank.rookie
     value: Perantis Kitar Semula
   - key: rank.smartSorter
@@ -353,7 +333,7 @@ MonoBehaviour:
   - key: leaderboard.title
     value: Papan Pendahulu
   - key: leaderboard.subtitle
-    value: "Cabaran \xB7 skor pada peranti ini"
+    value: Skor Cabaran pada peranti ini
   - key: leaderboard.empty
     value: Belum ada skor. Tamatkan ketiga-tiga tahap Kembara, kemudian main Cabaran.
       Anda akan memilih nama samaran apabila Cabaran tamat.
@@ -430,9 +410,9 @@ MonoBehaviour:
   - key: skill.result
     value: untuk {3} isihan seterusnya
   - key: skill.resultTime
-    value: "untuk {3} isihan seterusnya \xB7 +{4} s"
+    value: untuk {3} isihan seterusnya, +{4} s
   - key: skill.none
-    value: "{0}/{1} \xB7 Tiada bonus kali ini"
+    value: '{0}/{1}, tiada bonus kali ini'
   - key: hud.multiplier
     value: "\xD7{0} ({1})"
   - key: bin.fullTag
@@ -637,7 +617,7 @@ MonoBehaviour:
   - key: town.locked
     value: Bersihkan {0} dahulu untuk membuka tempat ini.
   - key: town.levelBody
-    value: "Tahap {0} \xB7 Bintang terbaik: {1}/3"
+    value: 'Tahap {0}, bintang terbaik: {1}/3'
   - key: town.clean
     value: Tempat ini sudah bersih. Main lagi untuk lebih banyak bintang.
   - key: town.dirty
@@ -904,3 +884,55 @@ MonoBehaviour:
     value: Semua 3 bintang diperoleh! Main lagi untuk pecahkan skor terbaik anda.
   - key: town.replay
     value: Main lagi
+  - key: howto.step.drag
+    value: Seret ke tong yang betul
+  - key: howto.step.clean
+    value: Tahan tong tercemar untuk bersihkan
+  - key: howto.bin.paper
+    value: Kertas dan kotak bersih, kering
+  - key: howto.bin.plasticmetal
+    value: Botol plastik dan tin yang dibilas
+  - key: howto.bin.glass
+    value: Botol dan balang kaca yang kosong
+  - key: howto.bin.general
+    value: Sisa makanan dan barang kotor
+  - key: settings.graphics
+    value: Grafik
+  - key: settings.graphics.low
+    value: Rendah
+  - key: settings.graphics.medium
+    value: Sederhana
+  - key: settings.graphics.high
+    value: Tinggi
+  - key: settings.sixtyFps
+    value: Gerakan lebih lancar (60 fps)
+  - key: tutorial.cat.title
+    value: Kucing jalanan
+  - key: tutorial.cat.body
+    value: Kucing ini suka mencuri! Ketik dia sebelum dia lari keluar dari skrin,
+      dan dia akan melepaskan barang itu. Kemudian asingkan barang itu.
+  - key: tutorial.cat.retry
+    value: 'Dia terlepas! Dia akan datang lagi: ketik dia semasa dia berlari.'
+  - key: howto.step.cat
+    value: Ketik beg dan kucing
+  - key: tutorial.bag.title
+    value: Beg sampah berikat
+  - key: tutorial.bag.body
+    value: Ada yang tinggalkan beg sampah tanpa mengasingkannya! Ketik beg itu tiga
+      kali untuk membukanya, kemudian asingkan semua barang di dalamnya.
+  - key: tutorial.rush.title
+    value: Pecutan akhir
+  - key: tutorial.rush.body
+    value: Di hujung Tahap 3, barang datang bertalu-talu dan setiap isihan mendapat
+      mata berganda. Asingkan keempat-empat barang ini!
+  - key: rush.banner
+    value: Pecutan akhir! Mata berganda
+  - key: howto.step.rush
+    value: 'Pecutan akhir: mata berganda'
+  - key: tutorial.passer.title
+    value: Orang lalu-lalang
+  - key: tutorial.passer.body
+    value: Ada orang yang lalu dan membaling sampah tanpa berfikir! Tunggu barang
+      itu jatuh, kemudian asingkannya.
+  - key: howto.step.passer
+    value: Asingkan sampah yang dilempar

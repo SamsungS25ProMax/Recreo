@@ -125,6 +125,23 @@ namespace Recreo.Gameplay
     /// Published when the player catches a missed item and gives it a second chance (D54), for its sound.
     public readonly struct ItemRescued { }
 
+    /// Published when the stray cat runs in for an item (D116), and when the player taps him in time, for their sounds.
+    public readonly struct CatAppeared { }
+    public readonly struct CatStopped { }
+
+    /// Published when the tied bag lands (D117), at a tap that doesn't open it yet, and when it opens, for their sounds.
+    public readonly struct BagLanded { }
+    public readonly struct BagTapped { }
+    public readonly struct BagOpened { }
+
+    /// Published when Level 3's final rush begins, in a level or in its tutorial lesson (D119), for its sound.
+    public readonly struct FinalRushStarted { }
+
+    /// Published when the careless passer-by walks in (D120), lets go of an item, and when it hits the screen, for their sounds.
+    public readonly struct PasserByAppeared { }
+    public readonly struct ItemThrown { }
+    public readonly struct ItemHitScreen { }
+
     /// Published when a bin becomes full (D64), for its sound.
     public readonly struct BinFilled
     {

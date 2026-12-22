@@ -16,12 +16,6 @@ namespace Recreo.Data
         [Header("Walking")]
         [Tooltip("Walking speed in metres per second.")]
         [Min(0.5f)] [SerializeField] float walkSpeed = 3.2f;
-        [Tooltip("How far a leg or arm swings while walking, in degrees.")]
-        [Range(0f, 60f)] [SerializeField] float swingDegrees = 30f;
-        [Tooltip("Steps per metre walked (a full stride is two steps).")]
-        [Min(0.1f)] [SerializeField] float stepsPerMetre = 1.5f;
-        [Tooltip("How far the body bobs up on each step, in metres.")]
-        [Range(0f, 0.1f)] [SerializeField] float bob = 0.035f;
 
         [Header("Camera")]
         [Tooltip("Where the camera sits relative to the player, in metres (the town is built to be seen from +z, so z stays positive). The camera looks down at the town from this offset at a fixed angle; it never turns.")]
@@ -66,9 +60,6 @@ namespace Recreo.Data
         public bool PreviewAllDirty => previewAllDirty;
         public float ArriveDistance => arriveDistance;
         public float WalkSpeed => walkSpeed;
-        public float SwingDegrees => swingDegrees;
-        public float StepsPerMetre => stepsPerMetre;
-        public float Bob => bob;
         public Vector3 CameraOffset => cameraOffset;
         public Vector3 AimOffset => aimOffset;
         public float FieldOfView => fieldOfView;

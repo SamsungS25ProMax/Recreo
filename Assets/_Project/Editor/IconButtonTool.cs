@@ -26,14 +26,13 @@ namespace Recreo.EditorTools
     /// (CardboardKitTool.LabelColourFor: a light tint of the box's colour on green, blue and red, dark kraft on kraft).
     ///
     /// The pictures: Art/UI/Px_Icon&lt;Name&gt;.png, cut from the developer's hand-drawn sheet (Nano Banana 3) by
-    /// ArtSource/UI/cut_icon_sheet.ps1. Safe to run again. It refuses while a scene has unsaved changes, opens MainMenu and HowToPlay itself, saves
+    /// ArtSource/UI/cut_icon_sheet.ps1. Safe to run again. It refuses while a scene has unsaved changes, opens MainMenu itself, saves
     /// what it changed and reopens the scene that was open. Recreo → Tools → UI kit → Icon buttons (D97).
     public static class IconButtonTool
     {
         const string PausePrefab = "Assets/_Project/Prefabs/UI/UI_PausePanel.prefab";
         const string ResultsPrefab = "Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab";
         const string MainMenuScene = "Assets/_Project/Scenes/MainMenu.unity";
-        const string HowToPlayScene = "Assets/_Project/Scenes/HowToPlay.unity";
 
         /// The short words (Malay drafts for the developer to review). The other buttons keep their words: Sambung /
         /// Resume, Tetapan / Settings, Kembali / Back, Menu, Selesai / Finish.
@@ -67,12 +66,9 @@ namespace Recreo.EditorTools
             runtimeKeys = new[] { "results.next", "results.finish", "results.backToTown", "challenge.playAgain" },
         };
         static readonly Group Settings = new() { name = "Settings", height = 110, fontSize = 50, minFontSize = 42, iconSize = 56, padding = 26, spacing = 14, maxWidth = 640 };
-        static readonly Group HowTo = new() { name = "How to Play's Tutorial", height = 100, fontSize = 46, minFontSize = 38, iconSize = 48, padding = 22, spacing = 12, maxWidth = 460 };
 
         /// Settings' two buttons sit under the language buttons' centres (x ±240).
         const float SettingsX = 240f;
-        /// How to Play's Tutorial button keeps its right edge 40 in from the screen's.
-        const float TutorialRightInset = 40f;
         /// The main menu's How to Play: the "?" as big as Play's triangle, a little above centre (the box's lip).
         const float MenuHelpIconSize = 104f;
 
@@ -144,16 +140,6 @@ namespace Recreo.EditorTools
                 log.Add(LanguageWords(settings));
                 log.Add(MenuHelp(scene));
                 return string.Join("; ", log);
-            }));
-
-            report.Add(EditScene(HowToPlayScene, scene =>
-            {
-                var canvas = scene.GetRootGameObjects().FirstOrDefault(r => r.name == "HowToPlayCanvas");
-                var tutorial = canvas != null ? Find(canvas.transform, "TutorialButton") : null;
-                var log = Shape(new[] { (tutorial, "Play", "howto.tutorial") }, HowTo);
-                if (tutorial != null)
-                    tutorial.anchoredPosition = new Vector2(-TutorialRightInset - tutorial.sizeDelta.x / 2f, tutorial.anchoredPosition.y);
-                return log;
             }));
 
             if (!string.IsNullOrEmpty(openScene) && EditorSceneManager.GetActiveScene().path != openScene)

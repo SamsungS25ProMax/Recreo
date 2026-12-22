@@ -117,6 +117,12 @@ Shader "Recreo/3D/Diorama"
         float4 _DioComicParams;  // x: hatchStrength, y: hatchSpacingPx, z: halftoneMix (0=hatch, 1=dots), w: shadowCrispness
         float _DioGroundY;       // active diorama's ground plane Y (for subtle vertical height gradient)
 
+        // D113 (22 Dec 2026): the Painted Cartoon style, a second look beside Comic Ink. _DioStyleParams.w is 2 while it
+        // is on, and only then are these read, so Comic Ink (1) and the original D66 look (0) are unchanged.
+        half4 _DioPaintSun;      // rgb: sunlight colour times its brightness (x albedo)
+        half4 _DioPaintShadow;   // rgb: the one shadow colour (x albedo), a: how strong it is
+        float4 _DioPaintParams;  // x: brush patches, y: patch size (m), z: shadow edge wobble (m), w: drifting shade (0 indoors)
+
         half BorderFog(float3 positionWS)
         {
             if (_TownFogParams.y <= 0.0) return 0.0;
@@ -198,6 +204,52 @@ Shader "Recreo/3D/Diorama"
             float2 sp = screenPos * (1080.0 / max(1.0, _ScreenParams.y));
             float n = ValueNoise2D(sp * 0.42) * 0.65 + ValueNoise2D(sp * 0.95 + float2(11.3, 5.7)) * 0.35;
             return (half)((n - 0.5) * 2.0 * _DioStyleParams.x);
+        }
+
+        // D113: brush patches on the surface itself (world space, on the plane the surface faces most), in a few flat
+        // steps like gouache. About -1..1.
+        half BrushPatches(float3 positionWS, half3 normalWS)
+        {
+            half3 n = abs(normalWS);
+            float2 p = n.y > 0.6 ? positionWS.xz : (n.x > n.z ? positionWS.zy : positionWS.xy);
+            p /= max(0.05, _DioPaintParams.y);
+            float broad = Fbm2D(p);
+            float dabs = ValueNoise2D(p * float2(5.3, 3.1) + broad * 2.0);
+            float patches = smoothstep(0.40, 0.46, broad) + smoothstep(0.58, 0.64, broad) - 1.0;
+            return (half)(patches * 0.6 + (smoothstep(0.62, 0.70, dabs) - smoothstep(0.38, 0.30, dabs)) * 0.4);
+        }
+
+        // D113: the sun's cast shadow with a clean, slightly hand-drawn edge: the lookup wobbles a few centimetres and is
+        // averaged over five taps, then cut to a crisp edge (the shadow map alone is hard and jagged). 1 = in the sun.
+        half PaintedShadow(float3 positionWS)
+        {
+            float3 q = positionWS;
+            float2 w = float2(ValueNoise2D(positionWS.xz * 2.3 + positionWS.y), ValueNoise2D(positionWS.zx * 2.3 + 17.0)) - 0.5;
+            q.xz += w * 2.0 * _DioPaintParams.z;
+            float4 c = TransformWorldToShadowCoord(q);
+            // The size comes from the map itself: URP only fills _MainLightShadowmapSize when soft shadows are on, and
+            // this project draws hard ones (it read 1 x 1 in Play, which threw the taps off the map: no shadows at all).
+            float2 t = 0.0;
+            #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+                float2 mapSize;
+                _MainLightShadowmapTexture.GetDimensions(mapSize.x, mapSize.y);
+                t = 1.25 / max(1.0, mapSize);
+            #endif
+            half s = MainLightRealtimeShadow(c);
+            s += MainLightRealtimeShadow(float4(c.xy + float2(t.x, t.y), c.zw));
+            s += MainLightRealtimeShadow(float4(c.xy + float2(-t.x, t.y), c.zw));
+            s += MainLightRealtimeShadow(float4(c.xy + float2(t.x, -t.y), c.zw));
+            s += MainLightRealtimeShadow(float4(c.xy - float2(t.x, t.y), c.zw));
+            return smoothstep(0.38, 0.62, s * 0.2);
+        }
+
+        // D113: large leafy patches of shade drifting over the ground, in the same colour as every other shadow. 1 = sun.
+        half DriftingShade(float3 positionWS)
+        {
+            if (_DioPaintParams.w <= 0.001) return 1.0;
+            float2 p = positionWS.xz * _DioCloudParams.y * 3.2 + _Time.y * _DioCloudParams.z * float2(1.0, 0.38);
+            float n = Fbm2D(p) * 0.72 + ValueNoise2D(p * 5.0) * 0.18 + ValueNoise2D(p * 11.0) * 0.10;
+            return 1.0 - smoothstep(0.62, 0.64, n) * _DioPaintParams.w;
         }
 
         // The wind: a slow sway of the whole plant plus a quicker flutter, more towards the top.
@@ -293,6 +345,34 @@ Shader "Recreo/3D/Diorama"
                 half nDotL = dot(normalWS, sun.direction);
                 bool stylised = _DioStyleParams.w > 0.5;
 
+                // D113 Painted Cartoon: two tones only. Cast shadows, faces turned from the sun and drifting shade share
+                // one mask and one blue-violet colour, so overlapping shadows never double up; brush patches vary the paint.
+                if (_DioStyleParams.w > 1.5)
+                {
+                    half facing = smoothstep(-0.02, 0.06, nDotL);
+                    half inSun = min(min(facing, PaintedShadow(input.positionWS)), DriftingShade(input.positionWS));
+                    half brush = BrushPatches(input.positionWS, normalWS) * _DioPaintParams.x;
+                    // greens (lawns, trees) take stronger patches, leaning yellow in the light ones
+                    half leafy = saturate((albedo.g - max(albedo.r, albedo.b)) * 6.0);
+                    half3 paint = albedo * (1.0 + brush * (1.0 + leafy));
+                    paint.r *= 1.0 + brush * leafy * 0.8;
+
+                    // a sunlit wall at a grazing angle is a little darker than the ground
+                    half3 sunTone = _DioPaintSun.rgb * lerp(0.86, 1.0, smoothstep(0.28, 0.34, nDotL));
+                    half3 shadeTone = lerp(half3(1, 1, 1), _DioPaintShadow.rgb, _DioPaintShadow.a)
+                        * lerp(0.86, 1.0, saturate(normalWS.y * 0.5 + 0.5));
+                    half3 painted = paint * lerp(shadeTone, sunTone, inSun);
+
+                    half paintEdge = 1.0 - saturate(dot(normalWS, viewWS));
+                    painted += _RimColor.rgb * paint * step(1.0 - _RimWidth, paintEdge) * _RimStrength * inSun;
+                    painted += albedo * half3(1.0, 0.94, 0.82) * (_Emission * 0.82);
+
+                    half paintHaze = saturate((camDist - _HazeStart) / max(1.0, _HazeEnd - _HazeStart)) * _HazeStrength;
+                    paintHaze = max(paintHaze, BorderFog(input.positionWS));
+                    painted = lerp(painted, _HazeColor.rgb, paintHaze);
+                    return half4(painted, _Clear > 0.5 ? input.color.a * _BaseColor.a : 1.0);
+                }
+
                 // D111 Illustrated Comic / Sketchbook Ink:
                 // 1) Crisp graphic cast shadow with one unified edge (no double/overlapping cutout shadow).
                 half rawAtten = sun.shadowAttenuation;
@@ -379,6 +459,7 @@ Shader "Recreo/3D/Diorama"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 half4 color       : COLOR;
+                float2 uv         : TEXCOORD0;
             };
 
             struct Varyings
@@ -410,7 +491,9 @@ Shader "Recreo/3D/Diorama"
                 o.positionCS = positionCS;
                 o.positionWS = positionWS;
                 // D111 Illustrated Comic Ink: rich dark espresso-sepia outline tinted subtly to each object's colour.
-                half3 surfAlbedo = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
+                // (D121) The picture counts too, or a painted model gets the pale ink of its white vertices.
+                half3 surfAlbedo = SRGBToLinear(input.color.rgb) * _BaseColor.rgb
+                    * SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, input.uv * _BaseMap_ST.xy + _BaseMap_ST.zw, 2).rgb;
                 half3 comicInk = lerp(half3(0.08, 0.06, 0.08), surfAlbedo * 0.20, _DioStyleParams.y);
                 o.inkColor = _DioStyleParams.w > 0.5 ? comicInk : _OutlineColor.rgb;
                 return o;

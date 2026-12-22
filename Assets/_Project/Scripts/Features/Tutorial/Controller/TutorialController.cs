@@ -20,6 +20,8 @@ namespace Recreo.Tutorial
     /// events carry Practice). There is no clock and no results screen.
     public class TutorialController : IDisposable
     {
+        // How long an item lies there before the cat lesson's cat comes for it (D116).
+        const float CatWaitSeconds = 1.5f;
         // An item with no countdown: its lifetime is long enough never to run out.
         const float NoCountdownSeconds = 100000f;
 
@@ -35,6 +37,9 @@ namespace Recreo.Tutorial
         readonly FreezeController freeze;
         readonly SkillCheckController skill;
         readonly BinFillController binFill;
+        readonly CatController cat;
+        readonly BagController bag;
+        readonly PasserByController passer;
         readonly SkillTokenView token;
         readonly TutorialOverlayView view;
         readonly PracticeRoomView room;
@@ -54,12 +59,13 @@ namespace Recreo.Tutorial
         bool skipShown; // D90: once Skip has appeared it stays (also after pause → Restart)
         bool slowMotion;
         float nextLessonIn = -1f;
+        float catIn;
         readonly int stepsBefore; // D86: the sky island's lessons, already played ("3 / 16" goes on from them)
 
         public TutorialController(TutorialConfig config, ScoringConfig scoringConfig, ScoreModel score, HudView hud,
             SceneryView scenery, CountdownView countdown, IReadOnlyList<BinView> bins, BinRowMotion binRow,
             CategoryCatalog catalog, ItemFieldPresenter presenter, ItemLayerView itemLayer, FreezeController freeze,
-            SkillCheckController skill, BinFillController binFill, SkillTokenView token, TutorialOverlayView view,
+            SkillCheckController skill, BinFillController binFill, CatController cat, BagController bag, PasserByController passer, SkillTokenView token, TutorialOverlayView view,
             PracticeRoomView room, ILocalizationService text, ISceneLoader scenes, JourneyRoute route,
             ITutorialProgressStore store)
         {
@@ -74,6 +80,9 @@ namespace Recreo.Tutorial
             this.freeze = freeze;
             this.skill = skill;
             this.binFill = binFill;
+            this.cat = cat;
+            this.bag = bag;
+            this.passer = passer;
             this.token = token;
             this.view = view;
             this.room = room;
@@ -101,6 +110,10 @@ namespace Recreo.Tutorial
             EventBus<BinEmptied>.Subscribe(OnBinEmptied);
             EventBus<BinContaminated>.Subscribe(OnBinContaminated);
             binFill.Cleaned += OnBinCleaned;
+            cat.Escaped += OnCatEscaped;
+            cat.Stopped += OnCatStopped;
+            cat.Left += Point;
+            bag.Opened += OnBagOpened;
         }
 
         TutorialLesson Lesson => sequence.IsFinished ? null : config.Lessons[sequence.Index];
@@ -126,6 +139,8 @@ namespace Recreo.Tutorial
             freeze.Tick(deltaSeconds);
             skill.Tick(deltaSeconds);
             field?.Tick(deltaSeconds);
+            cat.Tick(deltaSeconds);
+            passer.Tick(deltaSeconds);
             presenter.Tick(deltaSeconds);
 
             // The token lesson: a token that ran out comes back until it is tapped.
@@ -133,6 +148,17 @@ namespace Recreo.Tutorial
             if (lesson != null && lesson.OfferToken && !sequence.GoalMet && !skill.TokenShown && !skill.IsOpen)
             {
                 if (skill.Offer(config.TokenSeconds)) Point();
+            }
+
+            // The cat lesson (D116): he comes again until he is tapped.
+            if (lesson != null && lesson.Goal == TutorialGoal.CatStopped && !sequence.GoalMet && !cat.Busy && lessonItems.Count > 0)
+            {
+                catIn -= deltaSeconds;
+                if (catIn <= 0f && cat.TryStart(field))
+                {
+                    catIn = CatWaitSeconds;
+                    Point();
+                }
             }
 
             if (nextLessonIn < 0f) return;
@@ -167,6 +193,10 @@ namespace Recreo.Tutorial
             pendingMystery = false;
             nextLessonIn = -1f;
 
+            cat.Reset();
+            passer.Reset();
+            bag.Reset();
+            catIn = CatWaitSeconds;
             StopField();
             field = new ItemField(TakeNext, 1, NoCountdownSeconds, config.SpawnDelaySeconds) { WaitsForMore = true };
             presenter.ClearGuide();
@@ -184,6 +214,8 @@ namespace Recreo.Tutorial
             view.HidePointer();
             StartLesson();
         }
+
+        bool InRush => Lesson != null && Lesson.Mechanic == TutorialMechanic.FinalRush; // D119
 
         // D90: Skip (hold to skip, top left) appears once the tutorial's first lesson is done, counting the sky island's
         // lessons, or at once when the tutorial was replayed from How to Play.
@@ -220,6 +252,7 @@ namespace Recreo.Tutorial
                 text.Format(TextKeys.TutorialStep, stepsBefore + sequence.Index + 1, stepsBefore + sequence.Count),
                 lesson.Goal == TutorialGoal.Continue);
             ShowSkip();
+            if (InRush) EventBus<FinalRushStarted>.Publish(new FinalRushStarted());
 
             if (lesson.ChargeFreeze)
             {
@@ -247,11 +280,13 @@ namespace Recreo.Tutorial
             field.LifetimeSeconds = lesson.ItemSeconds > 0f ? lesson.ItemSeconds : NoCountdownSeconds;
             foreach (var item in items) if (item != null) pending.Enqueue(item);
             field.MaxOnScreen = Math.Max(1, field.Active.Count + pending.Count);
+            if (lesson.Goal == TutorialGoal.BagOpened) bag.TryStart(field, items.Count); // they come in the bag (D117)
+            if (lesson.Mechanic == TutorialMechanic.PasserBy) passer.TryStart(field, items.Count); // thrown (D120)
         }
 
         static bool NeedsItems(TutorialGoal goal) => goal is TutorialGoal.SortCorrect or TutorialGoal.WrongDrop
             or TutorialGoal.Missed or TutorialGoal.Rescued or TutorialGoal.FreezeUsed or TutorialGoal.BinEmptied
-            or TutorialGoal.BinContaminated or TutorialGoal.BinCleaned;
+            or TutorialGoal.BinContaminated or TutorialGoal.BinCleaned or TutorialGoal.CatStopped;
 
         void OnSpawned(FieldItem item)
         {
@@ -298,6 +333,12 @@ namespace Recreo.Tutorial
                     break;
                 case TutorialPointer.Token:
                     PointOrHide(skill.TokenShown && token != null ? (RectTransform)token.transform : null, new Vector2(40f, -40f));
+                    break;
+                case TutorialPointer.Cat:
+                    PointOrHide(cat.Target, new Vector2(30f, -40f));
+                    break;
+                case TutorialPointer.Bag:
+                    PointOrHide(bag.Target, new Vector2(40f, -40f));
                     break;
                 case TutorialPointer.Door:
                     PointOrHide(view.DoorButtonRect, new Vector2(0f, -30f));
@@ -346,7 +387,7 @@ namespace Recreo.Tutorial
                 return;
             }
 
-            var result = scoring.Sort(item, bin.Category);
+            var result = scoring.Sort(item, bin.Category, InRush);
             EventBus<ItemSorted>.Publish(new ItemSorted(result.Correct, result.Attempt, result.ShowGuide,
                 item.Data.IsTricky, item.Data.Id, practice: true));
 
@@ -355,7 +396,7 @@ namespace Recreo.Tutorial
                 field.Remove(item);
                 binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
                 presenter.Accept(item, bin, GuideMessage.WithReason(Points(result), item.Data, text, item.Data.IsTricky),
-                    result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
+                    InRush || result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
                 freeze.Record(result.Attempt == 1 && !item.Rescued);
                 skill.ShowMultiplier(scoring.Multiplier);
                 lessonItems.Remove(item);
@@ -447,6 +488,17 @@ namespace Recreo.Tutorial
             scoring.Forfeit(loss.Points);
             Report(TutorialGoal.BinCleaned);
         }
+        void OnCatStopped() => Report(TutorialGoal.CatStopped);
+        void OnBagOpened() => Report(TutorialGoal.BagOpened);
+
+        // He got away with the item: the lesson starts again with a new one.
+        void OnCatEscaped(FieldItem item)
+        {
+            if (!running) return;
+            field.Remove(item);
+            presenter.Stolen(item, text.Get(TextKeys.FeedbackMissed));
+            Landed(item);
+        }
         void OnNextClicked() => Report(TutorialGoal.Continue);
 
         // ---------------------------------------------------------------- lesson progress
@@ -527,13 +579,15 @@ namespace Recreo.Tutorial
             SetSlowMotion(false);
             Time.timeScale = 1f;
             skill.Reset();
+            cat.Reset();
+            passer.Reset();
             binFill.Reset();
             view.HidePointer();
 
             if (!finished && route != null && route.TutorialFromHowToPlay)
             {
-                route.Clear();
-                scenes.Load(SceneNames.HowToPlay);
+                route.ReturnToHowToPlay();
+                scenes.Load(SceneNames.MainMenu);
                 return;
             }
             route?.ReturnToTown(0);
@@ -584,6 +638,10 @@ namespace Recreo.Tutorial
             EventBus<BinEmptied>.Unsubscribe(OnBinEmptied);
             EventBus<BinContaminated>.Unsubscribe(OnBinContaminated);
             binFill.Cleaned -= OnBinCleaned;
+            cat.Escaped -= OnCatEscaped;
+            cat.Stopped -= OnCatStopped;
+            cat.Left -= Point;
+            bag.Opened -= OnBagOpened;
             if (field != null) field.Spawned -= OnSpawned;
         }
     }

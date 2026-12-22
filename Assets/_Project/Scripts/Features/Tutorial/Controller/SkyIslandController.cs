@@ -260,7 +260,7 @@ namespace Recreo.Tutorial
             if (FromHowToPlay)
             {
                 route.Clear();
-                scenes.Load(SceneNames.HowToPlay);
+                scenes.FadeThrough(() => screens.ShowNow(MenuScreen.HowToPlay));
                 return;
             }
             // From the first Journey: the tutorial counts as seen (as Skip in the practice room) and the town opens.

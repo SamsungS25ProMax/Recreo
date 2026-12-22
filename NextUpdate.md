@@ -1,14 +1,91 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **19 Dec 2026 (by Antigravity)** (**v0.8.4**, Android code 15, pushed on `renderer-universal` — Iteration 89 / item 10 — **D100 / F4**: glass/plastic/metal comic material shading, 3 Malaysian print textures, 6 polished/rebuilt item FBXs in Blender 5.2.5 LTS, connected red kitchen stools in `Diorama_Kitchen.fbx`, subtle `0.14` diorama hatching with zero item/bin hatching, and 5 playtest UI/flow polish fixes; next: **item 11 of the 9 Dec plan, D101 tutorial with less reading and picture demos**). The developer starts a fresh chat after each feature, so this file has to
+last updated **22 Dec 2026** (Iterations 90–103: D113–D123 and D105, committed and pushed as **v0.9**). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## Start here (19 Dec 2026 — last session in Antigravity)
+## Start here (22 Dec 2026)
+
+### Read this first: the state on 22 Dec 2026
+
+- **Committed and pushed as v0.9** (Android code 16, 22 Dec, at the developer's request): Iterations 90–103 (D113–D123 and
+  D105). Left out on purpose, besides the usual files: `Archive/2026-12-22_diorama_touchup/` (226 MB, only on the
+  developer's computer). Commit and push only when the developer says so. Leave
+  out, as always: `UniversalRP.asset`, the URP global settings, the font atlases and `Archive/PlayerPrefsBackups/`;
+  `Screenshot/Report_v16_7/` belongs to a report session. **Do commit** `UniversalRP_Low.asset`,
+  `UniversalRP_Medium.asset` and `QualitySettings.asset`: the graphics levels need them.
+  `Archive/2026-12-22_diorama_touchup/` is about 226 MB of old models: ask before committing it.
+- **D113 (painted style), D114 (calmer town), D115 (minor fixes, How to Play as a menu screen): accepted.**
+- **D105 (Graphics quality, 60 fps, bins drawn on change): built 🧪.** The developer hasn't seen the Settings screen.
+- **D116 (the stray cat in Level 2, the first obstacle): built 🧪**, with tutorial lesson 15, a How to Play note and two
+  ElevenLabs sounds. Rebuilt the same night after the developer's look: fat, facing where he runs, with a real trot and
+  gallop (`FAT = 0` in `build_stray_cat.py` gives the slim one back; copy in `Archive/2026-12-22_slim_cat/`). Flagship phones now start at High and 60 fps.
+- **D117 (the tied bag in Level 1, the second obstacle): built 🧪**, with tutorial lesson 14, How to Play's third note and
+  three ElevenLabs sounds. Not played by the developer yet.
+- **D118 (longer levels that start easy, a gentler Challenge) and D119 (the final rush in Level 3, the last 8 items):
+  built 🧪**, with tutorial lesson 16, How to Play's fourth note and one ElevenLabs sound. Not played by hand yet. The
+  developer clears the old Challenge scores.
+- **D120 (the careless passer-by, and the bag, the cat and her together in Level 3 and Challenge): built 🧪**, with
+  tutorial lesson 16, How to Play's fifth note and three ElevenLabs sounds. A low-poly geometric girl of our own (the
+  first figure was turned down, `Archive/2026-12-22_passer_by_v1/`). Not played by hand yet.
+- **D121 (the playable character is a boy in her style): built 🧪**, in the town and on the sky island. Black bangs, dark
+  green hoodie, plain brown trousers; hands in the pocket after 6.5 s without walking (`CharacterWalkMotion` → Idle After
+  Seconds). The developer: "He looks good now"; the side pockets were then removed and the
+  shoulders joined.
+- **D121 was accepted** ("this genuinely looks good now"). **D122 (no "!" over the town's spots; the cat on the fridge
+  rebuilt with painted fur, grumpy): built 🧪**, waiting for the developer's look at the cat.
+- **478/478** Edit Mode tests. **Measured on the developer's Galaxy S25** (Iteration 102): the menu and
+  town at 120 fps; the levels' stutter at High found and fixed. Cheaper phones are not measured.
+- Details: `DEVELOPMENT_LOG.md` Iterations 90–100; `GAME_SYSTEMS.md` §5.32, §10.14, §10.30–10.35 and §11; `REPORT_CHANGES.md`
+  §10.35–10.43 (U248–U293); §10.44 there sorts all of it by Chapter 4 topic.
+
+**The next task**
+
+1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`).
+2. **All the obstacles the developer chose are built, and so is the playable boy (D121).** Fix what they report after
+   playing.
+3. **Android:** done on the Galaxy S25. Medium and Low need a mid-range or cheap phone if the developer can borrow one
+   (how: `GAME_SYSTEMS.md` §10.31, *How to measure again*).
+4. Challenge's background: built 🧪 (D123, a slate blue cutting mat, `Screenshot/D123_Challenge_Mat_Play.png`), waiting for
+   the developer's look. The mock-ups were in green; green items disappeared on it.
+5. **D101–D104 are cut**: don't build them or offer them again.
+
+The next free decision number is **D124**.
+
+**Lessons from 22 Dec**
+
+- The developer prefers a plain, calm environment: one colour family, few props, no ornament for its own sake.
+- `UnityStats` refreshes only after `unity command capture game_view`. Check `unity command editor status` says
+  "playing" before trusting a number: the developer may stop Play meanwhile.
+- A `MaterialPropertyBlock` stops the SRP Batcher; share a material copy instead (`DioramaRig.ShareLook`).
+- A level's model holds only what its fixed camera sees: export again after moving the camera (`optimise_dioramas.py`).
+- After an Android build Unity stays on the Android target: switch back to Windows. `Application.runInBackground = true`
+  from a Play Mode script is saved into Player Settings: set it back to false.
+- Before measuring on the developer's laptop, ask them to close other games, and run one copy at a time.
+- An average frame rate hides a stutter: count the late frames at the real limit (60 or 30 fps).
+- Animals and people need painted fur or clothes on one smooth skin with a script-painted picture (`build_stray_cat.py`,
+  `fridge_cat.py`); plain vertex colours with stripes laid on top look like plastic and were turned down.
+- What is saved visible shows on the menu in Edit Mode, even if a script hides it in Play.
+- New parts of an FBX arrive on the Default layer; put them on Diorama3D. `Photo_*` objects are hidden without a picture.
+- Antigravity has no command line on this PC, so Claude can't hand it work.
+- The developer calls "·" between words AI slop: never use it in the game's texts.
+- Windows reports the computer's memory as a built-in graphics chip's memory; read the chip's name instead.
+- Characters: the developer likes low-poly geometric figures with a drawn texture (hard faces, a painted face), not
+  smooth blank ones. Eyes near the middle of the head, irises a little inward, lashes attached to the eye. Send the whole
+  model from four sides early. Nothing may cover the bins.
+- For the playable boy they wanted no smile, a forehead covered by bangs, black hair, plain clothes without logos, a dark
+  green (a bright one was "too bright"), hair that rests on the ears without cutting through them, no pockets standing out, sleeves joined to the shoulders, and a normal stance;
+  hands in pockets only after a few idle seconds.
+- To see a whole level quickly, let a script sort one item every couple of seconds in Play; a message in a small HUD label
+  goes unnoticed, so look at it in a Play screenshot.
+- Animals: animate real gaits from where the paws land (`animate_stray_cat.py`), never swinging bones; profile when
+  running; eyes painted on, not balls; short muzzle and thick tail, or a cat looks like a rat.
+- A player build takes longer than the CLI's 30 s limit, but goes on in Unity: wait for it, don't start it again.
+- Unity CLI 1.4.0 is out (1.3.0 installed); update only with the developer's yes.
 
 ### Progress made in Antigravity (hand-off for Claude / other agents)
 
@@ -18,11 +95,11 @@ If anything here disagrees with what you find in the project, **the project wins
 - **Project root & branch:** `D:\Recreo\Recreo` · Git branch `renderer-universal` · Unity `6000.3.25f1` (URP) · Blender `5.2.5 LTS` only (`D:\BLENDER 5.2.5\blender.exe`).
 - **Git state:** **v0.8.4** (Android code 15, 19 Dec — Iteration 89, Item 10 / D100 / F4 + 5 UI/flow polish fixes) committed & pushed on `origin/renderer-universal` on top of v0.8.3 (`f5c72f5` + `5994597`). Clean working tree except the 10 excluded URP/font/PlayerPrefs paths (always leave those unstaged).
 - **Health:** **442 / 442** Edit Mode tests passing (`Recreo.Tests.EditMode`); **0** console errors or warnings.
-- **Decisions used:** `D1–D100`, `D106–D112`. Reserved for remaining 9 Dec plan items: **`D101–D105`**. Next free outside-plan decision: **`D113`**.
-- **Next task:** **Item 11 of the 9 Dec plan — D101 (the tutorial with less reading and picture demos)** — read section `0.0000000` item 11 first and align with the developer before editing! (The developer is also opening a separate chat session for FYP report updates using `C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\REPORT_HANDOFF.md`.)
+- **Decisions used:** `D1–D100`, `D106–D112`. D101–D104 were cut on 22 Dec; D105 and D113–D123 were used on 22 Dec; next free: **`D124`**.
+- **Next task (as of 19 Dec; replaced on 22 Dec, see Read this first above):** **Item 11 of the 9 Dec plan — D101 (the tutorial with less reading and picture demos)** — read section `0.0000000` item 11 first and align with the developer before editing! (The developer is also opening a separate chat session for FYP report updates using `C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\REPORT_HANDOFF.md`.)
 - **Special guides & preferences:**
   - `MOCK_PRESENTATION_GUIDE.md`: open this when the developer asks to learn Recreo's architecture or practise CSP650 mock viva questions.
-  - `C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\REPORT_HANDOFF.md`: hand-off brief for a fresh report-writing chat session (latest report `From Gemini\FYP Report v16.5 (Gemini).docx`, supervisor feedback, `/nobullshitwriting`, `/report-writing-mine-v2`).
+  - `C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\REPORT_HANDOFF.md`: hand-off brief for a fresh report-writing chat session (latest report `1 Old reports\From Gemini\FYP Report v16.5 (Gemini).docx`, supervisor feedback, `/nobullshitwriting`, `/report-writing-mine-v2`).
   - **Audio taste & ElevenLabs recipe (`Assets/_Project/Audio/SFX/ElevenLabs/SOURCE.md`):** Keep for Recreo and any future indie game — catchy melodic indie-game grooves (Direction A: Persona/Splatoon jazzy-funk Rhodes + bass + crisp drums; Direction B: Celeste/Balatro crisp synth + tight breakbeat), clean ~13–15 s intro before the beat drops, distinct track per level/mode, NO cheesy ukulele/marimba stock vibes, NO four-on-the-floor disco/gym EDM kicks, NO vocals; clicky UI buttons, rising pitch on combos/skill checks, soft footsteps, quiet loading screens, and Pause low-pass muffle.
   - **FYP report tone rule (strict):** Write for a university examiner evaluating a finished system — final state only, no version/changelog history, no minor UI alignment chatter, and no AI-agent names in report prose. Keep `Antigravity` attribution in these private internal `.md` logs only so Claude and other agents stay in sync.
 
@@ -263,7 +340,7 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
 - **Decisions:** D1–D99 and D106–D112 are used (D99: item 9 full ElevenLabs audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish & Challenge-only multi-player nickname flow, 18 Dec in Antigravity; D98: item 8 / F6 item names, sorting reasons & SWCorp source check, 18 Dec in Antigravity; D111, outside the plan: Illustrated Comic Ink 3D environment shader + baked vertex AO + height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity; D110, outside the plan: Batch 2 tactile game feel — drag tilt, urgent wiggle, grounded bin squash + sparkle burst, Collection Report stamp slam — plus Freeze button cardboard integration, 18 Dec in Antigravity; D109, outside the plan: Batch 1 UI scrapbook & visual polish — un-stretched guide tabs, locked item silhouettes, horizontal-only `CardboardFaceVariant`, Results masking tape and outlined tilted stars, 18 Dec in Antigravity; D108, outside the plan: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity; D97: icon buttons and a hand-drawn icon set, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107, outside the plan: the main menu's hover labels in Patrick Hand, 12 Dec; D91: the town name chips, 9 Dec; D92: the bin names on paper, 10 Dec; D93:
   Play straight to the town, 10 Dec; D94: the skill check's heads-up and a gentler pace, 12 Dec; D106, outside the plan: the Configuration window and the calmer wobble, 10 Dec).
   **D100–D105 stay reserved** (9 Dec)
-  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D113**.
+  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D124** (D105 and D113–D123 used on 22 Dec).
 - **9 Dec: the plan for the next 15 items was agreed** with the developer (four rounds of questions; nothing built).
   It mixes the beta fixes F1–F6 with their new requests: name chips instead of the town's signposts, Play straight
   to the town, Patrick Hand as the text font, icon buttons with a hand-drawn icon set, the tutorial with less
@@ -274,7 +351,7 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
 
 ### The next task
 
-**Work through the plan agreed on 9 Dec 2026, one item per session, smallest first.** Section 0.0000000 has each
+**Since 22 Dec only D105 is left of this plan (D101–D104 are cut).** The plan as agreed on 9 Dec 2026: one item per session, smallest first. Section 0.0000000 has each
 item's agreed choices and the facts found while planning. The developer, 9 Dec: "add the five items to the list, and
 adjust the list so we make the smallest change first"; they then agreed the final order. Two items wait for another
 on purpose: the tutorial comes after F6 (F6 may change lesson 2), and F1 comes last, measured on the finished town.
@@ -295,12 +372,14 @@ on purpose: the tutorial comes after F6 (F6 may change lesson 2), and F1 comes l
 | 8 | D98 | **F6**, item names, reasons and the source check (✅ built 18 Dec in Antigravity, Iteration 87; accepted, paired with D112 UI polish & Challenge-only multi-player nickname flow) | 1.5 days |
 | — | D112 | **UI polish (Results tally slip, padded comic-ink stars, Town Spot Card, cardboard multiplier badge, centered skill-check hint, bin pill clearance) & Challenge-only multi-player nickname flow** (outside the plan, 18 Dec in Antigravity, Iteration 87, ✅ accepted) | half a day |
 | 9 | D99 | **The gameplay audio update**, made with ElevenLabs (✅ built 18 Dec in Antigravity, Iteration 88; accepted: 33 SFX, Town ambience, 5 per-level bespoke `music_v2` tracks, Pause muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes) | 1–2 days |
-| 10 | D100 | **F4**, the glass, plastic and metal looks | 1–2 days |
-| 11 | D101 | **The tutorial**: one-line text and picture demos | about 2 days |
-| 12 | D102 | **The town redesign** | 5–7 days |
-| 13 | D103 | **Animals, townsfolk and the campus bus** | 1.5–2 days |
-| 14 | D104 | **The main menu close-up**, its left column, and the player figure's rig and animations | 2–2.5 days |
-| 15 | D105 | **F1**, Android performance, a Graphics quality setting and 60 fps | about 2 days |
+| 10 | D100 | **F4**, the glass, plastic and metal looks (✅ built 19 Dec in Antigravity, Iteration 89) | 1–2 days |
+| — | D113 | **The Painted Cartoon environment style** (outside the plan, 22 Dec, Iteration 90, ✅ accepted) | half a day |
+| — | D114 | **A calmer town and lighter 3D scenes** (outside the plan, 22 Dec, Iteration 91, 🧪 built; minor problems to come from the developer) | half a day |
+| 11 | D101 | **The tutorial**: one-line text and picture demos (✂️ cut on 22 Dec 2026) | about 2 days |
+| 12 | D102 | **The town redesign** (✂️ cut on 22 Dec 2026) | 5–7 days |
+| 13 | D103 | **Animals, townsfolk and the campus bus** (✂️ cut on 22 Dec 2026) | 1.5–2 days |
+| 14 | D104 | **The main menu close-up**, its left column, and the player figure's rig and animations (✂️ cut on 22 Dec 2026) | 2–2.5 days |
+| 15 | D105 | **F1**, a Graphics quality setting, 60 fps and lighter levels (🧪 built 22 Dec, Iteration 93; a phone not tried) | about 2 days |
 
 After it: B3 live levels (section 8.5) and the beta's numbers for the report (`REPORT_CHANGES.md` U151): only what the
 developer and the form data give.
@@ -796,8 +875,8 @@ in their words:
 - **Fonts in the scenes and prefabs** (16 files): Archivo Medium about 100 texts, Bold about 18, ExtraBold (the button
   labels) about 30, Saira Stencil One about 15 (counted from font references, halved, since each text also references
   its material).
-- **The player figure has no rig:** `CharacterWalkMotion` swings its separate arms and legs (pivots at the shoulders and
-  hips) in code; the head is part of the body.
+- **The player figure has bones since 22 Dec (D121):** `CharacterWalkMotion` plays its clips Run, Stand and Idle; before
+  that it swung separate arms and legs in code.
 - **`DioramaConfig` → Dioramas** (on/off) is a developer switch from D66, when the old pictures were the fallback;
   players can't reach it. **Web And Android Use PC Look is on**, so Android draws the dioramas at the PC preset (1440
   px, 10 draws a second, bloom, shadows, 4× anti-aliasing): a lead for F1.
@@ -1006,7 +1085,7 @@ session starts. ⬜ = not built; 🧪 = built, waiting for the developer's test;
     replaces the code walk (`CharacterWalkMotion`). A detail pass on the figure's face and hands, which the close-up
     shows. This item also settles request 7: the figure idles from then on (the developer chose an idle animation over
     hiding the figure); no temporary fix before it.
-15. ⬜ **D105, F1: Android performance** (0.000000, F1). A **Graphics quality** setting (Low / Medium / High) "so
+15. 🧪 (built 22 Dec, Iteration 93) **D105, F1: Android performance** (0.000000, F1). A **Graphics quality** setting (Low / Medium / High) "so
     low-range phone can still enjoy it", the 60 fps switch, and optimisation. Target: a steady 30 fps on a mid-range
     phone (Poco F6 class) at Medium, 60 fps on the S25 at High. Last, measured on the finished town. Still to settle:
     whether the developer can borrow a mid-range phone.

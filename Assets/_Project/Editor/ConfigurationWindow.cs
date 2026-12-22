@@ -120,7 +120,7 @@ namespace Recreo.EditorTools
                         DrawStyleSettings(asset);
                         DrawAsset(asset, true);
                     }
-                    Help("3D backgrounds (dioramas, D66): how often they are drawn on PC and on Web/Android, bloom and " +
+                    Help("3D backgrounds (dioramas, D66): how often they are drawn at each graphics quality (Pc = High, Medium, Light = Low), bloom and " +
                          "shadows, their motion, and the tilt-shift blur and softening of the picture. Each scene's own " +
                          "colours, haze and lighting are on its materials (Art/Materials/Dioramas/<Name>/), its Sun and its " +
                          "Volume profile (Art/PostProcessing/DioramaPost_<Name>). Applies at once in Play Mode. " +

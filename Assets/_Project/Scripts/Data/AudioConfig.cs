@@ -72,6 +72,24 @@ namespace Recreo.Data
         [SerializeField] AudioClip freezeUsed;
         [Tooltip("The player catches a missed item for a second chance (D54).")]
         [SerializeField] AudioClip itemRescued;
+        [Tooltip("D116: the stray cat runs in for an item.")]
+        [SerializeField] AudioClip catAppear;
+        [Tooltip("D116: the player taps the cat in time.")]
+        [SerializeField] AudioClip catStopped;
+        [Tooltip("D117: the tied bag lands on the field.")]
+        [SerializeField] AudioClip bagLanded;
+        [Tooltip("D117: a tap on the bag that doesn't open it yet.")]
+        [SerializeField] AudioClip bagTapped;
+        [Tooltip("D117: the bag opens and its items spill out.")]
+        [SerializeField] AudioClip bagOpened;
+        [Tooltip("D119: the final rush begins.")]
+        [SerializeField] AudioClip finalRush;
+        [Tooltip("D120: the careless passer-by walks in.")]
+        [SerializeField] AudioClip passerBy;
+        [Tooltip("D120: they throw an item.")]
+        [SerializeField] AudioClip itemThrown;
+        [Tooltip("D120: an item they threw hits the screen.")]
+        [SerializeField] AudioClip hitScreen;
         [Tooltip("D64: a bin becomes full.")]
         [SerializeField] AudioClip binFull;
         [Tooltip("D64: a full bin is emptied.")]
@@ -147,6 +165,15 @@ namespace Recreo.Data
         public AudioClip FreezeCharged => freezeCharged;
         public AudioClip FreezeUsed => freezeUsed;
         public AudioClip ItemRescued => itemRescued;
+        public AudioClip CatAppear => catAppear;
+        public AudioClip CatStopped => catStopped;
+        public AudioClip BagLanded => bagLanded;
+        public AudioClip BagTapped => bagTapped;
+        public AudioClip BagOpened => bagOpened;
+        public AudioClip FinalRush => finalRush;
+        public AudioClip PasserBy => passerBy;
+        public AudioClip ItemThrown => itemThrown;
+        public AudioClip HitScreen => hitScreen;
         public AudioClip BinFull => binFull;
         public AudioClip BinEmptied => binEmptied;
         public AudioClip BinContaminated => binContaminated;

@@ -144,16 +144,18 @@ namespace Recreo.Tests
         }
 
         // Harder levels for adults (D18): a short Level 1, tighter times. D94 (12 Dec 2026, the beta's F2: "the game is
-        // too fast-paced"): every clock 15 s longer (was 45 / 60 / 80 s).
-        [TestCase(1, 2, 6, 60f)]
-        [TestCase(2, 3, 12, 75f)]
-        [TestCase(3, 4, 18, 95f)]
+        // too fast-paced"): every clock 15 s longer (was 45 / 60 / 80 s). D118 (22 Dec 2026, "right now it's too short"): more items (was
+        // 6 / 12 / 18) and longer clocks (was 60 / 75 / 95 s).
+        [TestCase(1, 2, 12, 90f)]
+        [TestCase(2, 3, 20, 120f)]
+        [TestCase(3, 4, 28, 160f)]
         public void Levels_MatchTheDesign(int number, int bins, int items, float seconds)
         {
             var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
 
             Assert.AreEqual(bins, level.Categories.Count, "bins");
             Assert.AreEqual(items, level.Items.Count, "items");
+            CollectionAssert.AllItemsAreUnique(level.Items, "An item comes twice in one level.");
             Assert.AreEqual(seconds, level.TimeLimitSeconds, "time limit");
             foreach (var item in level.Items)
                 CollectionAssert.Contains(level.Categories, item.Category, $"'{item.Id}' has no bin in Level {number}.");
@@ -180,15 +182,19 @@ namespace Recreo.Tests
 
         // Items on screen (D27): harder levels have more items at once and shorter lifetimes. D94 (12 Dec 2026, the
         // beta's F2): the gentle pace, items 3 s longer (was 10 / 8 / 6 s) and 1.5 s apart (was 0.8 / 0.7 / 0.6 s).
-        [TestCase(1, 2, 13f)]
-        [TestCase(2, 3, 11f)]
-        [TestCase(3, 4, 9f)]
-        public void Levels_SpawnSettingsGetHarder(int number, int maxOnScreen, float lifetime)
+        // D118: these are the values a level ends with; it starts with fewer items, each staying 3 s longer.
+        [TestCase(1, 2, 13f, 1)]
+        [TestCase(2, 3, 11f, 2)]
+        [TestCase(3, 4, 9f, 2)]
+        public void Levels_SpawnSettingsGetHarder(int number, int maxOnScreen, float lifetime, int startMaxOnScreen)
         {
             var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
 
             Assert.AreEqual(maxOnScreen, level.MaxOnScreen, "items on screen");
             Assert.AreEqual(lifetime, level.ItemLifetimeSeconds, "item lifetime");
+            Assert.AreEqual(startMaxOnScreen, level.StartMaxOnScreen, "items on screen at the start");
+            Assert.AreEqual(lifetime + 3f, level.StartLifetimeSeconds, "item lifetime at the start");
+            Assert.AreEqual(number == 3 ? 8 : 0, level.RushItems, "final rush (D119)");
             Assert.AreEqual(1.5f, level.SpawnDelaySeconds, 1e-4f, "gap between two items appearing (D94)");
             Assert.Greater(level.ItemLifetimeSeconds, PlayField().WarningSeconds,
                 "An item must live longer than its warning time (PlayFieldConfig).");
@@ -329,6 +335,17 @@ namespace Recreo.Tests
             AssertKeyInBothTables("settings.binNames");
         }
 
+        // D105 (22 Dec 2026): Settings' graphics quality and 60 fps.
+        [Test]
+        public void Settings_HasGraphicsQualityAndSixtyFps()
+        {
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            StringAssert.IsMatch(@"\n  graphicsButtons:(\n  - \{fileID: [1-9]\d*\}){3}\n  graphicsLabels:(\n  - \{fileID: [1-9]\d*\}){3}\n  sixtyFpsToggle: \{fileID: [1-9]\d*\}", yaml,
+                "Settings → Graphics isn't wired (Recreo → Tools → Graphics quality → Build the Settings controls).");
+            foreach (var key in new[] { "settings.graphics", "settings.graphics.low", "settings.graphics.medium", "settings.graphics.high", "settings.sixtyFps" })
+                AssertKeyInBothTables(key);
+        }
+
         // Fix of 3 Dec 2026 (the developer: the label text was too pixelated): the label pictures have mipmaps so
         // their thin strokes shrink cleanly, and with Crisp Bin Labels on the Recreo toon shaders mark the label so
         // PixelSample draws it smoothly while the rest of the bin keeps its blocks.
@@ -362,22 +379,21 @@ namespace Recreo.Tests
         }
 
         [Test]
-        public void EveryItem_IsInExactlyOneLevel()
+        public void EveryItem_IsInALevel()
         {
-            var inLevels = LoadAll<LevelData>(LevelsFolder).SelectMany(l => l.Items).ToList();
+            var inLevels = LoadAll<LevelData>(LevelsFolder).SelectMany(l => l.Items).Distinct().ToList();
             var items = LoadAll<WasteItemData>(ItemsFolder);
 
             CollectionAssert.AreEquivalent(items, inLevels);
         }
 
         [Test]
-        public void ItemCatalog_HasEveryItemOnce_InLevelOrder()
+        public void ItemCatalog_HasEveryItemOnce()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<WasteItemCatalog>($"{ConfigFolder}/WasteItemCatalog.asset");
             Assert.IsNotNull(catalog, "WasteItemCatalog.asset is missing.");
 
-            var inLevelOrder = LoadAll<LevelData>(LevelsFolder).OrderBy(l => l.LevelNumber).SelectMany(l => l.Items);
-            CollectionAssert.AreEqual(inLevelOrder, catalog.Items);
+            CollectionAssert.AreEquivalent(LoadAll<WasteItemData>(ItemsFolder), catalog.Items);
         }
 
         // The Configuration values (PlayFieldConfig) can be changed by hand; these catch a value that would break the game.
@@ -446,7 +462,7 @@ namespace Recreo.Tests
                     .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
             var post = Guid("MenuPostView");
             var backdrop = Guid("BackdropView");
-            foreach (var scene in new[] { "MainMenu", "HowToPlay" }) // the four icon screens are in MainMenu since D70
+            foreach (var scene in new[] { "MainMenu" }) // every menu screen is in MainMenu since D70 and D115
             {
                 var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
                 StringAssert.Contains(post, yaml, $"{scene} has no MenuPostView on its camera.");
@@ -504,7 +520,7 @@ namespace Recreo.Tests
 
         // D64: full bins in Levels 2–3 and Challenge only, and every bin prefab wired for them and for the glows (D63).
         [TestCase(1, 0)]
-        [TestCase(2, 4)]
+        [TestCase(2, 6)] // D118: 20 items instead of 12 (was 4)
         [TestCase(3, 6)]
         public void Levels_BinCapacity(int number, int capacity)
         {
@@ -553,7 +569,7 @@ namespace Recreo.Tests
             Assert.IsNotNull(audio.SkillWarning, "AudioConfig → Skill Warning is empty (Audio/SFX/SFX_SkillWarning).");
 
             var challenge = AssetDatabase.LoadAssetAtPath<ChallengeConfig>($"{ConfigFolder}/ChallengeConfig.asset");
-            Assert.AreEqual(11f, challenge.StartLifetimeSeconds, 1e-4f, "ChallengeConfig → Start Lifetime Seconds");
+            Assert.AreEqual(13f, challenge.StartLifetimeSeconds, 1e-4f, "ChallengeConfig → Start Lifetime Seconds (D118; 11 s in D94)");
             Assert.AreEqual(1.2f, challenge.SpawnDelaySeconds, 1e-4f, "ChallengeConfig → Spawn Delay Seconds");
             Assert.Greater(challenge.StartLifetimeSeconds, challenge.MinLifetimeSeconds, "Challenge still speeds up");
         }
@@ -597,8 +613,7 @@ namespace Recreo.Tests
                          TextKeys.ResultsVerdictMany, TextKeys.ResultsVerdictNoLoss, TextKeys.ResultsMistakesTitle, TextKeys.ResultsMistakeRow,
                          TextKeys.ResultsMistakesMore, TextKeys.ResultsNoMistakes })
                 AssertKeyInBothTables(key);
-            foreach (var language in Languages)
-                StringAssert.Contains("\n5. ", Table(language).ToDictionary()["howto.steps"], $"How to Play ({language}) has no step about contamination" + fix);
+            AssertKeyInBothTables(TextKeys.HowToClean); // How to Play's note about a contaminated bin
 
             // The tutorial: "A dirty bin" starts one wrong sort short of the limit, "Clean it" starts contaminated.
             var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
@@ -692,6 +707,15 @@ namespace Recreo.Tests
             StringAssert.Contains("m_Sun: {fileID: 0}", yaml, "Gameplay should leave RenderSettings.sun empty.");
         }
 
+        // 22 Dec 2026, the developer: "Don't make it have the dot in between text".
+        [Test]
+        public void Texts_HaveNoMiddleDots()
+        {
+            foreach (var language in Languages)
+                foreach (var entry in Table(language).ToDictionary())
+                    Assert.IsFalse(entry.Value.Contains("\u00B7"), $"{entry.Key} ({language}) joins its words with a middle dot: {entry.Value}");
+        }
+
         // D69/D70 (v1.8): the menu scene holds the five screens over one town, each with its shot; switching screens loads
         // nothing (Recreo → Tools → Menu screens → Merge, then Rebuild diorama rigs with MainMenu open).
         [Test]
@@ -708,21 +732,21 @@ namespace Recreo.Tests
             StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
             // five menu screens, the walkable town's follow shot (Town/TownShot, 28 Nov 2026) and the tutorial's sky island
             // (SkyIsland/Shot_SkyIsland, D86, 3 Dec 2026)
-            Assert.AreEqual(7, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the seven screens" + hint);
+            Assert.AreEqual(8, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the eight screens" + hint);
             Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
                 "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
             // The flat Background (shown only with dioramas off since D71 B2) must not be on a canvas that fades: at alpha 0
             // Unity stops drawing that whole canvas.
             StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The flat background needs its own canvas behind the screens" + hint);
-            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "Town" })
+            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "Town", "HowToPlay" })
             {
                 StringAssert.Contains($"m_Name: Screen_{id}", yaml, $"Screen_{id} is missing" + hint);
                 StringAssert.Contains($"m_Name: {id}Canvas", yaml, $"{id}Canvas is missing from the menu scene.");
                 StringAssert.Contains($"m_Name: {id}Installer", yaml, $"{id}Installer is missing from the menu scene.");
             }
-            Assert.AreEqual(7, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count, // the six above and SkyIslandInstaller
+            Assert.AreEqual(8, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count, // the seven above and SkyIslandInstaller
                 "Every screen's installer needs MenuScreens in its Screens slot" + hint);
-            foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "HowToPlay" })
             {
                 Assert.IsFalse(File.Exists($"Assets/_Project/Scenes/{gone}.unity"),
                     $"{gone}.unity is a panel of MainMenu since D70: archive the old scene (Archive/2026-11-14_menu_scenes/).");
@@ -739,8 +763,9 @@ namespace Recreo.Tests
             var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
             var rigScript = AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets("t:MonoScript ModelRig")
                 .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/ModelRig.cs")));
-            Assert.AreEqual(4, Regex.Matches(yaml, rigScript).Count,
-                $"{scene} needs its four bin rigs (Recreo → Tools → Rebuild play field bin rigs).");
+            Assert.AreEqual(6, // four bins, the stray cat (D116) and the passer-by (D120)
+                Regex.Matches(yaml, rigScript).Count,
+                $"{scene} needs its four bin rigs (Recreo → Tools → Rebuild play field bin rigs) and two obstacle rigs (Recreo → Tools → Obstacles).");
             Assert.AreEqual(4, Regex.Matches(yaml, @"propertyPath: rig\r?\n\s*value: \r?\n\s*objectReference: \{fileID: [1-9]").Count,
                 $"{scene}: every bin's BinView → Rig must point at its rig.");
             for (var i = 0; i < 4; i++)
@@ -794,7 +819,7 @@ namespace Recreo.Tests
 
             var backdrop = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Materials/M_Backdrop.mat");
             const string rawImageScript = "1344c3c82d62a2a41a3576d8abb8e3ea"; // UnityEngine.UI.RawImage
-            foreach (var scene in new[] { "MainMenu", "HowToPlay" }) // the four icon screens are in MainMenu since D70
+            foreach (var scene in new[] { "MainMenu" }) // every menu screen is in MainMenu since D70 and D115
             {
                 var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
                 StringAssert.Contains(backdrop, yaml, $"{scene}: the Backdrop has no saved M_Backdrop material (it would draw white).");
@@ -1029,17 +1054,17 @@ namespace Recreo.Tests
         // paving behind a pile walked the player to the front of it, through one tall box round the pile and sign).
         // D91 (9 Dec 2026): the signposts are gone, and their board and pole areas with them.
         [Test]
-        public void Town_SpotTapAreas_HugThePileAndMarker()
+        public void Town_SpotTapAreas_HugThePile_AndNoMarker()
         {
             const string hint = " (Recreo → Tools → Town → Fit spot tap areas with MainMenu open).";
             var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
             Assert.AreEqual(4, Regex.Matches(yaml, "m_Name: TapArea_Pile\n").Count, "Each of the four spots needs one TapArea_Pile" + hint);
             foreach (var name in new[] { "TapArea_SignBoard", "TapArea_SignPole" })
                 Assert.AreEqual(0, Regex.Matches(yaml, "m_Name: " + name + "\n").Count, $"{name} belongs to the removed signposts (D91)" + hint);
-            // every spot's TownSpotView: the pile area and one more (the "!")
             Assert.AreEqual(4, Regex.Matches(yaml, @"\n  tapArea: \{fileID: [1-9]\d*\}").Count, "A spot's Tap Area slot is empty" + hint);
-            Assert.AreEqual(4, Regex.Matches(yaml, @"\n  moreTapAreas:\n(  - \{fileID: [1-9]\d*\}\n){1}(?!  - )").Count,
-                "Each spot needs exactly one more tap area (the marker)" + hint);
+            // 22 Dec 2026: no green "!" over a spot
+            var spots = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None).Where(b => b.StartsWith("1 &") && b.Contains("m_Name: Marker\n")).ToArray();
+            Assert.IsEmpty(spots, "A spot still has its \"!\" (Recreo → Tools → Town → Add finding aids)");
             // the pile areas are convex mesh triggers made from the pile's mesh (class 64 is MeshCollider)
             var hulls = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None)
                 .Count(block => block.StartsWith("64 &") && block.Contains("m_IsTrigger: 1") && block.Contains("m_Convex: 1"));
@@ -1048,24 +1073,19 @@ namespace Recreo.Tests
             // Owns: a spot answers for its own areas only
             var spot = new UnityEngine.GameObject("Spot").AddComponent<Recreo.Town.TownSpotView>();
             var pile = new UnityEngine.GameObject("Pile").AddComponent<UnityEngine.BoxCollider>();
-            var board = new UnityEngine.GameObject("Board").AddComponent<UnityEngine.BoxCollider>();
             var street = new UnityEngine.GameObject("Street").AddComponent<UnityEngine.BoxCollider>();
             try
             {
                 var so = new SerializedObject(spot);
                 so.FindProperty("tapArea").objectReferenceValue = pile;
-                var more = so.FindProperty("moreTapAreas");
-                more.arraySize = 1;
-                more.GetArrayElementAtIndex(0).objectReferenceValue = board;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Assert.IsTrue(spot.Owns(pile), "A spot must answer for its pile's tap area");
-                Assert.IsTrue(spot.Owns(board), "A spot must answer for its other tap areas");
                 Assert.IsFalse(spot.Owns(street), "A spot must not answer for the street");
                 Assert.IsFalse(spot.Owns(null), "A spot must not answer for nothing");
             }
             finally
             {
-                foreach (var part in new UnityEngine.Component[] { spot, pile, board, street })
+                foreach (var part in new UnityEngine.Component[] { spot, pile, street })
                     UnityEngine.Object.DestroyImmediate(part.gameObject);
             }
         }
@@ -1463,8 +1483,6 @@ namespace Recreo.Tests
             Assert.That(config.SkyIslandLessons[0].GoalCount, Is.GreaterThanOrEqualTo(2), "The walking lesson asks for two walks" + hint);
             foreach (var key in new[] { TextKeys.IslandCardTitle, TextKeys.IslandCardBody, TextKeys.IslandSign, TextKeys.IslandCardEnter })
                 AssertKeyInBothTables(key);
-            foreach (var language in Languages)
-                StringAssert.Contains("\n6. ", Table(language).ToDictionary()["howto.steps"], $"How to Play ({language}) has no step about walking" + hint);
 
             var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
             foreach (var script in new[] { "SkyIslandView", "SkyIslandInstaller" })
@@ -1515,8 +1533,8 @@ namespace Recreo.Tests
             foreach (var script in new[] { "TutorialOverlayView", "PracticeRoomView", "BinRowMotion" })
                 StringAssert.Contains(TutorialScriptGuid(script), gameplay, $"Gameplay has no {script} (Recreo → Tools → Tutorial → Build tutorial).");
             StringAssert.Contains("Diorama_Practice", gameplay, "Gameplay has no practice room rig.");
-            var howTo = File.ReadAllText("Assets/_Project/Scenes/HowToPlay.unity");
-            StringAssert.Contains("TutorialButton", howTo, "How to Play has no tutorial button (Recreo → Tools → Tutorial → Add tutorial button).");
+            var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains("m_Name: TutorialButton", menu, "How to Play has no tutorial button (Recreo → Tools → Menu screens → Build How to Play).");
         }
 
         /// D90 (the beta's F7): the tutorial's Skip is a hold-to-skip button at the top left, saved in both tutorial

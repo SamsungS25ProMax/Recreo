@@ -33,14 +33,38 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aeaf1740f4d030941bcd912aed52aaeb, type: 2}
   - {fileID: 11400000, guid: 543544289bd0e66419adb8adbd6e6da7, type: 2}
   - {fileID: 11400000, guid: dc010710f52d71c4492c593fcebe7e05, type: 2}
-  timeLimitSeconds: 95
+  - {fileID: 11400000, guid: ce291d4350366544f91d4f1636e570a5, type: 2}
+  - {fileID: 11400000, guid: 3015da877bac8b44da2a6e583bb49824, type: 2}
+  - {fileID: 11400000, guid: 799852489ee4046449cc3df5e5da40c1, type: 2}
+  - {fileID: 11400000, guid: 339840986f42525428de44c5f4705d76, type: 2}
+  - {fileID: 11400000, guid: 4c62e919d1e54454fa650c186da74c5f, type: 2}
+  - {fileID: 11400000, guid: c7611449e2464144180c2aa6e4b0032a, type: 2}
+  - {fileID: 11400000, guid: d934799e2a3bf554788e943f0b6ffe30, type: 2}
+  - {fileID: 11400000, guid: 8beb8160626a16041a74bf5289b5888e, type: 2}
+  - {fileID: 11400000, guid: e6bf2afa20403644c97c4ad6b6fc0dff, type: 2}
+  - {fileID: 11400000, guid: 51c0061b2d81c3640bc6aa485f9f88fa, type: 2}
+  timeLimitSeconds: 160
   maxOnScreen: 4
   itemLifetimeSeconds: 9
   spawnDelaySeconds: 1.5
-  skillTokens: 1
-  skillTokenFrom: 0.3
-  skillTokenTo: 0.7
+  startMaxOnScreen: 2
+  startLifetimeSeconds: 12
+  rushItems: 8
+  rushMaxOnScreen: 5
+  rushSpawnDelaySeconds: 0.6
+  skillTokens: 2
+  skillTokenFrom: 0.15
+  skillTokenTo: 0.6
   skillTokenSeconds: 5
+  catVisits: 2
+  catFrom: 0.25
+  catTo: 0.65
+  bagItems: 3
+  bagAt: 0.1
+  passerVisits: 2
+  passerItems: 1
+  passerFrom: 0.12
+  passerTo: 0.65
   binCapacity: 6
   contaminateAfter: 3
   settingKey: setting.gotongRoyong

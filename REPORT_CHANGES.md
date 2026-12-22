@@ -791,3 +791,148 @@ Covers item 10 of the post-beta plan (beta feedback F4) and the accompanying int
 | U245 | Chapter 4 §4.2.4 / §4.4 (3D waste item shading and material readability) | glass, clear plastic, and metal waste items share uniform cel shading without distinct surface cues | Waste item shaders differentiate the three commonly confused material groups at a glance: glass items render tinted glossy walls with crisp dark silhouette rims and bright reflection highlights, clear plastic containers and bottles render as lighter frosted translucent surfaces with squeeze ribs on PET bottles, and aluminium/tin items display diagonal metallic sheen bands and cool steel shadows; opaque bins and matte waste items keep clean cel shading while background environments use subtle ink hatching restricted to deep cast shadows | D100 (F4) | ⬜ |
 | U246 | Chapter 4 §4.2.2 / §4.4 (Malaysian waste item models and printed textures) | paper items use generic placeholder graphics and bottle silhouettes look uniform | Printed paper items feature readable Malaysian-themed designs (*Warta Hijau* newspaper, *Hijau* eco magazine, and a *Laporan Kitar Semula* office memo), and key household items carry distinct real-world Malaysian silhouettes and labels (ribbed PET water bottle, crowned glass bottle, curved pump-dispenser *Syampu Herba* bottle, 325 ml ring-pull *Segar 100* drink can, flip-top *Cap Bintang* soy sauce bottle, moulded detergent jug handle, and clearly separated disposable fork and spoon) | D100 (F4) | ⬜ |
 | U247 | Chapter 4 §4.3.2 (Walkable Town spot card, gameplay HUD, and Results flow) | town spot cards always prompt players to replay for more stars; the top HUD remains visible behind Results; level replays repeat one fixed fact | Completed Walkable Town spots that already hold all three stars prompt the player to replay for a higher score rather than more stars; the top HUD hides cleanly while the Results panel is displayed; active bin prompts and floating toasts pause out of view while the bin-emptying or bin-cleaning mini-game is open; streak callouts use high-contrast outlined gold lettering; and level replays cycle through recycling facts across levels while displaying mistake entries in a larger readable layout | D100 | ⬜ |
+
+### 10.35 The painted environment style and the lighter town (D113, D114; Iterations 90–91, 22 Dec 2026)
+
+Chapter 4 describes v0.8.1 and is frozen there. Use these rows only if it is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U248 | Chapter 4 §4.2.4 / §4.4 (the look of the 3D environments) | toon shading with ink outlines | The environments use a painted cartoon style: all shade is one blue-violet colour, shadows have a crisp painted edge, and sunlight is warm | D113 | ⬜ |
+| U249 | Chapter 4 §4.4 and the asset list (the town) | shophouses in several colours with signs, striped awnings and red lanterns | The shophouse row has one cream wall colour with green shutters, without signs, awnings or lanterns; the coffee shop's board shows a menu picture drawn for the game | D114 | ⬜ |
+| U250 | Screenshots of the main menu, the town, the sky island and Levels 1–3 | earlier look and camera positions | Retake from the final build; `Screenshot/D114_*.png` show the present look | D113, D114 | ⬜ |
+| U251 | Chapter 4 (optimisation, if described) or Chapter 6 (limitations) | — | The main menu is drawn with about 0.64 million triangles instead of 1.53 million and the walkable town with about 0.79 million instead of 1.69 million, measured in the Unity Editor on a PC. These are triangle counts, not frame rates; for those see U256 and U296 | D114 | ⬜ |
+
+### 10.36 How to Play, minor fixes, graphics quality (D115, D105; Iterations 92–93, 22 Dec 2026)
+
+Chapter 4 describes v0.8.1 and is frozen there. Use these rows only if it is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U252 | Chapter 3 Table 3.1 / Chapter 4 (How to Play) | a separate screen with numbered steps and an item to try dragging | How to Play opens over the main menu's town and shows the four bins, two short notes and a button to the tutorial, where the player practises | D115 | ⬜ |
+| U253 | Screenshots of How to Play, Settings, the main menu and Levels 1 and 3 | earlier look | Retake from the final build; `Screenshot/D115_*.png` and `D105_*.png` show the present look | D115, D105 | ⬜ |
+| U254 | Chapter 4 §4.4 (asset list, the environments) | — | The coffee shop has roller-shuttered neighbours and a grumpy orange cat lying on its fridge (D122); the campus has flowering bushes of different heights | D115 | ⬜ |
+| U255 | Chapter 4 (Settings) | language, sound, Reduce animations, Bin names | Settings also has a graphics quality (Low, Medium, High) and a choice of 30 or 60 frames per second; the game picks a starting level for the device | D105 | ⬜ |
+| U256 | Chapter 4 (testing or optimisation) | — | On a laptop's built-in graphics chip (AMD Radeon Graphics) at 1920 × 1080, the main menu ran at 69 frames per second at High, 86 at Medium and 135 at Low; Level 3 averaged 168, 213 and 192. One laptop, a Windows development build. For Android see U296 | D105 | ⬜ |
+| U257 | Chapter 6 (limitations) | — | The frame rate was measured on one laptop and one flagship phone, not on mid-range or cheap phones (updated 22 Dec, U298) | D105 | ⬜ |
+
+### 10.37 The stray cat (D116; Iteration 94, 22 Dec 2026)
+
+Chapter 4 describes v0.8.1 and is frozen there. Use these rows only if it is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U258 | Chapter 3 Table 3.2 / Chapter 4 (Level 2) | sorting, full and contaminated bins | In Level 2 a stray cat runs in twice and takes an item. Tapping him returns it; if he escapes, the item counts as missed. Added after the lecturer suggested obstacles during play | D116 | ⬜ |
+| U259 | Chapter 4 (tutorial) and U128, U139, U140 | 16 steps | 17 steps: a lesson on the stray cat comes before the door | D116 | ⬜ |
+| U260 | Chapter 4 (How to Play) and U252 | two short notes | three short notes, the third on the cat | D116 | ⬜ |
+| U261 | Chapter 4 §4.4 (asset list) | — | The cat was modelled and animated (a trot and a gallop) in Blender with Claude's help. His two sounds were generated with ElevenLabs | D116 | ⬜ |
+| U262 | Chapter 4 (Settings) and U255 | the game picks a starting level for the device | A flagship phone starts at High and 60 frames per second, other phones at Medium or Low and 30. The game decides from the memory size and the graphics chip's name | D105, D116 | ⬜ |
+| U263 | Screenshots of Level 2, the tutorial and How to Play | without the cat | Retake from the final build; `Screenshot/D116_*.png` show the present look | D116 | ⬜ |
+
+### 10.38 The tied bag (D117; Iteration 95, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U264 | Chapter 3 Table 3.2 / Chapter 4 (Level 1) | sorting only | In Level 1 a tied rubbish bag lands with three of the level's six items inside. Three taps open it | D117 | ⬜ |
+| U265 | Chapter 4 (tutorial) and U259 | 17 steps | 18 steps: a lesson on the tied bag comes before the cat's | D117 | ⬜ |
+| U266 | Chapter 4 (How to Play) and U260 | the third note is on the cat | The third note shows the bag and the cat | D117 | ⬜ |
+| U267 | Chapter 4 §4.4 (asset list) | — | The bag was modelled in Blender with Claude's help. Its three sounds were generated with ElevenLabs | D117 | ⬜ |
+| U268 | Screenshots of Level 1, the tutorial and How to Play | without the bag | Retake from the final build; `Screenshot/D117_*.png` show the present look | D117 | ⬜ |
+
+### 10.39 Longer levels and a gentler Challenge (D118; Iteration 96, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version. The beta testers of 4 Dec played the shorter levels, so Chapter 5 keeps the old numbers.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U269 | Chapter 3 Table 3.2 / Chapter 4 (levels) | the earlier items, times and speeds | 12 / 20 / 28 items; 90 / 120 / 160 s; items at once 1→2, 2→3, 2→4; an item stays 16→13, 14→11, 12→9 s. Each level starts slow and gets faster | D118 | ⬜ |
+| U270 | Chapter 4 (Challenge) | 60 s, items start at 11 s, faster every 5 sorts | 90 s, items start at 13 s, 0.75 s less every 8 sorts | D118 | ⬜ |
+| U271 | Chapter 4 (Level 2) and U258 | the cat comes twice; bins hold 4 | The cat comes three times; bins hold 6 | D118 | ⬜ |
+| U272 | U264 (the tied bag) | three of the level's six items | Three of the level's twelve items | D118 | ⬜ |
+
+### 10.40 The final rush (D119; Iteration 97, 22 Dec 2026)
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U273 | Chapter 3 Table 3.2 / Chapter 4 (Level 3) | no rush | Level 3's last 8 items come fast, up to 5 at once, for double points | D119 | ⬜ |
+| U274 | Chapter 4 (tutorial) and U265 | 18 steps | 19 steps: a lesson on the final rush comes before the door | D119 | ⬜ |
+| U275 | Chapter 4 (How to Play) and U266 | three notes | Four notes; the fourth is the final rush | D119 | ⬜ |
+| U276 | Chapter 4 §4.4 (asset list) | — | The final rush's whistle was generated with ElevenLabs | D119 | ⬜ |
+| U277 | Screenshots of Levels 1 and 3, the tutorial and How to Play | without the rush | Retake from the final build; `Screenshot/D118_*.png` and `D119_*.png` show the present look | D118, D119 | ⬜ |
+
+### 10.41 The careless passer-by and the obstacle mix (D120; Iteration 98, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U278 | Chapter 3 Table 3.2 / Chapter 4 (Level 3) | no passer-by; the final rush only (U273) | Level 3 has the tied bag, two visits of the cat and two of a careless passer-by who throws an item at the screen, then the final rush | D120 | ⬜ |
+| U279 | Chapter 4 (Challenge) | no obstacles | One of the three obstacles comes at random, at first 15 s apart, later 6 s; a cat that escapes costs a heart | D120 | ⬜ |
+| U280 | Chapter 4 (tutorial) and U274 | 19 steps | 20 steps: a lesson on the passer-by comes before the final rush | D120 | ⬜ |
+| U281 | Chapter 4 (How to Play) and U275 | four notes | Five notes; the fourth is the passer-by | D120 | ⬜ |
+| U282 | Chapter 4 §4.4 (asset list) | — | The passer-by: modelled, painted, rigged and animated for this project in Blender 5.2.5 (2,524 triangles) | D120 | ⬜ |
+| U283 | Chapter 4 §4.4 (asset list) | — | Her three sounds were generated with ElevenLabs | D120 | ⬜ |
+| U284 | Screenshots of Level 3, Challenge, the tutorial and How to Play | without the passer-by | Retake from the final build; `Screenshot/D120_*.png` show the present look | D120 | ⬜ |
+
+### 10.42 The playable boy (D121; Iteration 99, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U285 | Chapter 4 (the player figure; U142, U161, U166) | the figure v3.2: a backpack, brown faceted hair, separate arms and legs swung in code | A boy with black hair, a plain dark green hoodie and plain brown trousers, rigged with bones, with three animations: jogging, standing, and hands in the pocket after 6.5 s without walking | D121 | ⬜ |
+| U286 | Chapter 4 §4.4 (asset list) and Table 3.5 | the player figure as a placeholder | Modelled, painted, rigged and animated for this project in Blender 5.2.5 (5,132 triangles); no longer a placeholder | D121 | ⬜ |
+| U287 | Chapter 6 limitations (U148) | "the player figure is still a placeholder" | Remove; the hair and clothes have no motion of their own | D121 | ⬜ |
+| U288 | Defects (alpha testing) | up to defect 74 | Defect 75: the hair cut through the ears; defect 76: the sleeves stood apart from the shoulders; both fixed | D121 | ⬜ |
+| U289 | Screenshots of the walkable town and the tutorial's sky island | the old figure | Retake from the final build; `Screenshot/D121_*.png` show the present look | D121 | ⬜ |
+
+### 10.43 The town without the "!" and the cat on the fridge (D122; Iteration 100, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U290 | Chapter 4 §4.4.7 (the walkable town), Chapter 3 Scene 6, and U170, U171, U173 | a "!" marks the next spot | No "!". A dotted path leads to the next place to clean, and each open place has its name on a paper chip | D122 | ⬜ |
+| U291 | Chapter 4 §4.4 (asset list) and U254 | — | The cat on the coffee shop's fridge was modelled and painted for this project in Blender 5.2.5 (9,295 triangles) | D122 | ⬜ |
+| U292 | Chapter 4 (testing) | — | The automated check of the town's tap areas now expects one area for each place, its litter pile; 473 tests in all. Report v16.3 leaves automated tests out: use this only if they come back | D122 | ⬜ |
+| U293 | Screenshots of the main menu and the walkable town | with the "!" or the earlier cat | Retake from the final build; `Screenshot/D122_*.png` show the present look | D122 | ⬜ |
+
+### 10.44 Everything of 22 Dec 2026, by Chapter 4 topic (D105, D113–D122; Iterations 90–100)
+
+A way in for whoever brings Chapter 4 from v0.8.1 to the final version. It adds nothing new: each line points to its rows above.
+**Later rows win:** the tutorial has 20 steps (U280), How to Play five notes (U281), and the levels the numbers of U269–U272.
+
+| Chapter 4 topic | What the final game has | Rows |
+|---|---|---|
+| Levels and difficulty | 12, 20 and 28 items in 90, 120 and 160 s; each level starts slow and gets faster. Challenge lasts 90 s and speeds up every 8 sorts | U269–U272 |
+| Obstacles during play (the lecturer's suggestion) | Level 1: a tied rubbish bag. Level 2: a stray cat, three times. Level 3: the bag, the cat, a careless passer-by, then a final rush for double points. Challenge: one of the first three at random | U258, U264, U273, U278, U279 |
+| Tutorial and How to Play | One lesson for each obstacle, 20 steps in all; How to Play is a screen over the town with the four bins, five short notes and a button to the tutorial | U252, U259, U260, U265, U266, U274, U275, U280, U281 |
+| Characters | The playable boy, the passer-by and the stray cat, each modelled, painted, rigged and animated in Blender for this project; the cat on the fridge is a still model | U261, U282, U285–U287, U291 |
+| Environments | The painted cartoon style, a plain row of cream shophouses, the detailed campus and kitchen, a town without the "!" | U248, U249, U254, U290 |
+| Settings and performance | Graphics quality (Low, Medium, High) and 30 or 60 frames per second, chosen for the device at the first start. Measured on one laptop and on a Galaxy S25 | U251, U255–U257, U262, U296–U300 |
+| Sounds made with ElevenLabs | The cat's two, the bag's three, the final rush's whistle, the passer-by's three | U261, U267, U276, U283 |
+| Defects found and fixed | 71 to 77 (`DEVELOPMENT_LOG.md` §A10) | U288, U297 |
+| Screenshots | Retake all of them from the final build | U250, U253, U263, U268, U277, U284, U289, U293 |
+
+### 10.45 Challenge's background (D123; Iteration 101, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U294 | Chapter 4 (Challenge) and §4.4 (asset list) | a flat cream background | A plain slate blue cutting mat with faint lines, drawn for this project. It has no motion, so that the player can concentrate on the items; blue was chosen because green items were hard to see on green | D123 | ⬜ |
+| U295 | Screenshots of Challenge | the cream background | Retake from the final build; `Screenshot/D123_Challenge_Mat_Play.png` shows the present look | D123 | ⬜ |
+
+### 10.46 Performance on an Android phone (D105; Iteration 102, 22 Dec 2026)
+
+As with §10.37: only if Chapter 4 is brought up to the final version.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U296 | Chapter 4 (testing or optimisation) | — | On a Samsung Galaxy S25 without a frame limit, the main menu and the town ran at the screen's maximum of about 120 frames per second at every graphics level. At High and 60 frames per second, Level 3 had 2 to 3 late frames in 300 and Level 2 had 1 in 300 (a late frame took longer than 25 ms). One phone, a development build, 5 seconds a measurement | D105 | ⬜ |
+| U297 | Chapter 4 (defects) | up to defect 76 (U288) | Defect 77: Level 3 stuttered on the phone at High (46 of 249 frames late). Changing one setting at a time showed that the redraw of the 3D background caused it. Phones now draw it at 1080 lines, the height of the phone's screen, instead of 1440 | D105 | ⬜ |
+| U298 | Chapter 6 (limitations) and U257 | — | Performance was measured on one laptop and one flagship phone; mid-range and cheap phones were not measured | D105 | ⬜ |
+| U299 | Chapter 4 (Settings) and U255 | — | High on a phone draws the level backgrounds at Medium's size; the rest of the picture is at High | D105 | ⬜ |
+| U300 | Chapter 4 (testing or optimisation) and U256 | — | The level backgrounds are drawn no larger than the screen. On a laptop's built-in graphics chip at High and 1920 × 1080, the slowest 5 % of Level 3's frames went from 27.0 to 8.8 milliseconds; on its RTX 2050 graphics card, from 6.9 to 3.5. U256's figures for Level 3 at High are from before this change: use 232 frames per second for the built-in chip | D105 | ⬜ |

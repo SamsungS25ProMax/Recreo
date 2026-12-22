@@ -31,6 +31,8 @@ namespace Recreo.Gameplay
         [SerializeField] BinView[] bins;
         [SerializeField] HintView hint;
         [SerializeField] StreakView streak;
+        [Tooltip("The final rush's message, in the middle under the clock (D119).")]
+        [SerializeField] StreakView rushBanner;
         [SerializeField] CountdownView countdown;
         [SerializeField] ResultsView results;
         [SerializeField] PauseView pause;
@@ -43,6 +45,14 @@ namespace Recreo.Gameplay
         [SerializeField] SkillTokenView skillToken;
         [Tooltip("The skill check overlay (switched off).")]
         [SerializeField] SkillCheckPanelView skillPanel;
+
+        [Header("Obstacles (D116, D117)")]
+        [Tooltip("The stray cat on the field (under the item layer, switched off).")]
+        [SerializeField] CatView cat;
+        [Tooltip("The tied rubbish bag on the field (under the item layer, switched off).")]
+        [SerializeField] BagView bag;
+        [Tooltip("The careless passer-by behind the bins (first under PlayArea, switched off).")]
+        [SerializeField] PasserByView passerBy;
 
         [Header("Tutorial (D81)")]
         [Tooltip("The tutorial's lessons and feel (Data/Tutorial/TutorialConfig).")]
@@ -66,10 +76,10 @@ namespace Recreo.Gameplay
                 (nameof(scoring), scoring), (nameof(categories), categories), (nameof(ranks), ranks),
                 (nameof(playField), playField), (nameof(hud), hud),
                 (nameof(scenery), scenery), (nameof(itemLayer), itemLayer), (nameof(hint), hint),
-                (nameof(streak), streak), (nameof(countdown), countdown), (nameof(results), results),
+                (nameof(streak), streak), (nameof(rushBanner), rushBanner), (nameof(countdown), countdown), (nameof(results), results),
                 (nameof(pause), pause), (nameof(pauseAudioSettings), pauseAudioSettings),
                 (nameof(nicknamePanel), nicknamePanel), (nameof(skillToken), skillToken),
-                (nameof(skillPanel), skillPanel));
+                (nameof(skillPanel), skillPanel), (nameof(cat), cat), (nameof(bag), bag), (nameof(passerBy), passerBy));
             assigned &= References.AllAssigned(this, nameof(levels), levels);
             assigned &= References.AllAssigned(this, nameof(bins), bins);
             if (!assigned) return;
@@ -88,6 +98,9 @@ namespace Recreo.Gameplay
             var freeze = new FreezeController(playField, hud, presenter);
             skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random) { Multipliers = scoring.SkillMultipliers };
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
+            var catRun = new CatController(playField, cat, presenter, random);
+            var bagDrop = new BagController(playField, bag, presenter);
+            var passer = new PasserByController(playField, passerBy, presenter, random);
             var pauseController = new PauseController(hud, pause);
             pauseController.PausedChanged += timers.SetPaused;
 
@@ -97,6 +110,8 @@ namespace Recreo.Gameplay
             disposables.Add(freeze);
             disposables.Add(skill);
             disposables.Add(binFill);
+            disposables.Add(catRun);
+            disposables.Add(bagDrop);
             disposables.Add(pauseController);
             disposables.Add(new AudioSettingsController(pauseAudioSettings, Services.Get<IAudioService>(), text));
 
@@ -104,7 +119,7 @@ namespace Recreo.Gameplay
             {
                 Services.TryGet<ITutorialProgressStore>(out var tutorialStore);
                 tutorialRun = new TutorialController(tutorial, scoring, score, hud, scenery, countdown, bins, binRow,
-                    categories, presenter, itemLayer, freeze, skill, binFill, skillToken, tutorialOverlay, practiceRoom,
+                    categories, presenter, itemLayer, freeze, skill, binFill, catRun, bagDrop, passer, skillToken, tutorialOverlay, practiceRoom,
                     text, scenes, route, tutorialStore ?? new PlayerPrefsTutorialProgressStore("tutorial.seen", "tutorial.finished"));
                 pauseController.RestartRequested += tutorialRun.Restart;
                 pauseController.EndRequested += tutorialRun.End;
@@ -114,7 +129,7 @@ namespace Recreo.Gameplay
                 return;
             }
 
-            var sorting = new SortingController(presenter, streak, text, freeze, skill, binFill, random);
+            var sorting = new SortingController(presenter, streak, rushBanner, text, freeze, skill, binFill, catRun, bagDrop, passer, random);
             var profile = Services.Get<IPlayerProfileStore>();
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,

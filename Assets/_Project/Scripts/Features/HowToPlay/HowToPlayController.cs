@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Recreo.Common;
 using Recreo.Core;
 using Recreo.Data;
 using Recreo.Town;
@@ -10,38 +11,48 @@ namespace Recreo.HowToPlay
     {
         readonly HowToPlayView view;
         readonly ISceneLoader scenes;
+        readonly IMenuScreens screens; // D115: a panel of the menu scene
         readonly JourneyRoute route;
+        readonly bool hasSkyIsland;
         readonly ILocalizationService text; // D95: the tutorial's loading card
 
         public HowToPlayController(HowToPlayView view, IReadOnlyList<CategoryCardView> cards,
-            CategoryCatalog catalog, ILocalizationService text, ISceneLoader scenes, JourneyRoute route = null)
+            CategoryCatalog catalog, ILocalizationService text, ISceneLoader scenes, IMenuScreens screens,
+            JourneyRoute route = null, bool hasSkyIsland = false)
         {
             this.view = view;
             this.text = text;
             this.scenes = scenes;
+            this.screens = screens;
             this.route = route;
+            this.hasSkyIsland = hasSkyIsland;
 
             foreach (var card in cards)
             {
                 var entry = catalog.Get(card.Category);
                 card.Setup(text.Get(TextKeys.CategoryName(card.Category)),
-                    text.Get(TextKeys.CategoryReason(card.Category)), entry.BinColor, entry.BinPicture);
+                    text.Get(TextKeys.HowToBin(card.Category)), entry.BinColor, entry.BinPicture);
             }
 
             view.BackClicked += OnBackClicked;
             view.TutorialClicked += OnTutorialClicked;
         }
 
-        void OnBackClicked() => scenes.Load(SceneNames.MainMenu);
+        void OnBackClicked() => screens.Show(MenuScreen.MainMenu);
 
         // D81: the tutorial again, whenever the player wants (its Skip comes back here; its door leads to the town).
-        // D86: it starts on the sky island, a screen of the menu scene (the menu opens it at once); without the island
-        // (dioramas off) the menu sends it straight on to the practice room.
+        // D86: it starts on the sky island, a screen of this scene; without the island (dioramas off) in the practice room.
         void OnTutorialClicked()
         {
             if (route == null) return;
-            route.EnterSkyIsland(true, true);
-            scenes.Load(SceneNames.MainMenu, LoadingCards.Tutorial(text)); // D95: the loading card into the island
+            if (hasSkyIsland)
+            {
+                route.EnterSkyIsland(true);
+                scenes.FadeThrough(() => screens.ShowNow(MenuScreen.SkyIsland), LoadingCards.Tutorial(text));
+                return;
+            }
+            route.EnterTutorial(true);
+            scenes.Load(SceneNames.Gameplay, LoadingCards.Practice(text));
         }
 
         public void Dispose()

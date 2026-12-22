@@ -60,22 +60,13 @@ namespace Recreo.MainMenu
             // Back from a level entered from the town: open the town at once (no flight from the main menu's shot, so
             // the player never sees the main menu in between).
             if (route != null && route.TakeOpenTown() && hasTown) screens.ShowNow(MenuScreen.Town);
-            // D86: How to Play → Play the Tutorial loads this scene to open the sky island at once. Without the island
-            // (dioramas switched off) the practice room opens instead.
-            if (route != null && route.TakeOpenSkyIsland())
-            {
-                if (hasSkyIsland) screens.ShowNow(MenuScreen.SkyIsland);
-                else
-                {
-                    route.EnterTutorial(route.SkyIslandFromHowToPlay);
-                    scenes.Load(SceneNames.Gameplay);
-                }
-            }
+            // D115: the practice room's Skip goes back to How to Play when the tutorial was opened from there.
+            if (route != null && route.TakeOpenHowToPlay()) screens.ShowNow(MenuScreen.HowToPlay);
         }
 
-        // The four icon screens are panels of this scene over the same town: the camera flies there (D69, D70). How
-        // to Play, the levels and Challenge are other scenes and keep the fade to black (the developer's choice, 14 Nov
-        // 2026). Since D93 (10 Dec 2026) there is no mode choice: Play goes straight to the town (the developer: "It
+        // The four icon screens and How to Play (since D115) are panels of this scene over the same town: the camera flies
+        // there (D69, D70). The levels and Challenge are other scenes and keep the fade to black (the developer's choice,
+        // 14 Nov 2026). Since D93 (10 Dec 2026) there is no mode choice: Play goes straight to the town (the developer: "It
         // would go straight to town, where challenge mode is accessible").
         void OnPlayClicked() => StartJourney();
 
@@ -106,7 +97,7 @@ namespace Recreo.MainMenu
                 // town and tutorial level too")
                 if (hasSkyIsland)
                 {
-                    route.EnterSkyIsland(false, false);
+                    route.EnterSkyIsland(false);
                     scenes.FadeThrough(() => screens.ShowNow(MenuScreen.SkyIsland), LoadingCards.Tutorial(text));
                     return;
                 }
@@ -129,7 +120,7 @@ namespace Recreo.MainMenu
             route?.Clear();
             scenes.Load(SceneNames.Challenge, LoadingCards.Challenge(text)); // D95: the loading card, as from the town
         }
-        void OnHowToPlayClicked() => scenes.Load(SceneNames.HowToPlay);
+        void OnHowToPlayClicked() => screens.Show(MenuScreen.HowToPlay);
         void OnRecyclingGuideClicked() => screens.Show(MenuScreen.RecyclingGuide);
         void OnAchievementsClicked() => screens.Show(MenuScreen.Achievements);
         void OnLeaderboardClicked() => screens.Show(MenuScreen.Leaderboard);

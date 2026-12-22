@@ -39,6 +39,9 @@ namespace Recreo.Town
         [Tooltip("D86: the shared diorama settings, for the camera's handheld wobble (Configuration → Visual Effects → Handheld camera). Optional: empty = steady.")]
         [SerializeField] DioramaConfig dioramas;
 
+        [Tooltip("The front of Level 2's house (Town_Walk/Landmark_Home). Only this screen shows it: on the main menu its grille stood behind the Play button. Optional.")]
+        [SerializeField] GameObject homeFront;
+
         TownController controller;
 
         void OnEnable()
@@ -53,6 +56,7 @@ namespace Recreo.Town
 
             ApplyCamera();
             if (borderFog != null) borderFog.SetVisible(true);
+            if (homeFront != null) homeFront.SetActive(true);
             controller = new TownController(hud, player, spots, townCamera, tapMask, screens, scenes, route, bests, challenge,
                 text, config, path, ripples, cursor);
             controller.Open(startPoint != null ? startPoint.position : player.transform.position);
@@ -94,6 +98,7 @@ namespace Recreo.Town
             if (path != null) path.Hide();
             if (ripples != null) ripples.HideAll();
             if (borderFog != null) borderFog.SetVisible(false);
+            if (homeFront != null) homeFront.SetActive(false);
             if (spots == null) return;
             foreach (var spot in spots)
                 if (spot != null) spot.HideAids();
