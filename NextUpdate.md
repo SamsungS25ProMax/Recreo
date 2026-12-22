@@ -45,7 +45,8 @@ If anything here disagrees with what you find in the project, **the project wins
 
 **The next task**
 
-1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`).
+1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`). The builds are made: `Builds/Windows_v0.9/`
+   and `Builds/Android_v0.9/Recreo_v0.9.apk` (installed on the S25). Both start; nobody has played them through yet.
 2. **All the obstacles the developer chose are built, and so is the playable boy (D121).** Fix what they report after
    playing.
 3. **Android:** done on the Galaxy S25. Medium and Low need a mid-range or cheap phone if the developer can borrow one
@@ -521,8 +522,9 @@ The two big logs are about 6,250 lines each. Read them by section: search the he
 
 The report itself is not in this project. It lives in the developer's CSP650 report folder on their Desktop ("CSP650
 Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
-beta test" is the developer's to-do list for the report. The current report is **`FYP Report v16.2.docx`** (its PDF
-of 7 Dec beside it). **Its grammar slips are deliberate** (about 270, since v16.1): never correct them when editing it.
+beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.10.docx`** (19 Dec; seen in
+the folder on 22 Dec). **For Chapter 4 start at `REPORT_CHANGES.md` §10.44, for Chapters 5 and 6 at §10.47**; the table at the
+top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **Its grammar slips are deliberate** (about 270, since v16.1): never correct them when editing it.
 
 ### Tools and traps
 

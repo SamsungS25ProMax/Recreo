@@ -9,7 +9,9 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **1 Dec 2026:** the current report file is `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
+> **22 Dec 2026, read this one:** the newest report file is `FYP Report v16.10.docx` (19 Dec) in the developer's report folder, and the game is at **v0.9**. To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+
+> **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
 Your supervisor approved a **full overhaul of Chapters 1–3** on 11 October 2026, due **within a week**.
 Chapters 1–3 should now describe the **final design** (not the original proposal), so this file lists, chapter
@@ -899,7 +901,7 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 | U292 | Chapter 4 (testing) | — | The automated check of the town's tap areas now expects one area for each place, its litter pile; 473 tests in all. Report v16.3 leaves automated tests out: use this only if they come back | D122 | ⬜ |
 | U293 | Screenshots of the main menu and the walkable town | with the "!" or the earlier cat | Retake from the final build; `Screenshot/D122_*.png` show the present look | D122 | ⬜ |
 
-### 10.44 Everything of 22 Dec 2026, by Chapter 4 topic (D105, D113–D122; Iterations 90–100)
+### 10.44 Everything of 22 Dec 2026, by Chapter 4 topic (D105, D113–D123; Iterations 90–103)
 
 A way in for whoever brings Chapter 4 from v0.8.1 to the final version. It adds nothing new: each line points to its rows above.
 **Later rows win:** the tutorial has 20 steps (U280), How to Play five notes (U281), and the levels the numbers of U269–U272.
@@ -912,6 +914,8 @@ A way in for whoever brings Chapter 4 from v0.8.1 to the final version. It adds 
 | Characters | The playable boy, the passer-by and the stray cat, each modelled, painted, rigged and animated in Blender for this project; the cat on the fridge is a still model | U261, U282, U285–U287, U291 |
 | Environments | The painted cartoon style, a plain row of cream shophouses, the detailed campus and kitchen, a town without the "!" | U248, U249, U254, U290 |
 | Settings and performance | Graphics quality (Low, Medium, High) and 30 or 60 frames per second, chosen for the device at the first start. Measured on one laptop and on a Galaxy S25 | U251, U255–U257, U262, U296–U300 |
+| Challenge's background | A plain slate blue cutting mat | U294, U295 |
+| Black-box tests of the final version | V9-01 to V9-13 (`DEVELOPMENT_LOG.md` §A10); two are not done yet | U301 |
 | Sounds made with ElevenLabs | The cat's two, the bag's three, the final rush's whistle, the passer-by's three | U261, U267, U276, U283 |
 | Defects found and fixed | 71 to 77 (`DEVELOPMENT_LOG.md` §A10) | U288, U297 |
 | Screenshots | Retake all of them from the final build | U250, U253, U263, U268, U277, U284, U289, U293 |
@@ -936,3 +940,19 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 | U298 | Chapter 6 (limitations) and U257 | — | Performance was measured on one laptop and one flagship phone; mid-range and cheap phones were not measured | D105 | ⬜ |
 | U299 | Chapter 4 (Settings) and U255 | — | High on a phone draws the level backgrounds at Medium's size; the rest of the picture is at High | D105 | ⬜ |
 | U300 | Chapter 4 (testing or optimisation) and U256 | — | The level backgrounds are drawn no larger than the screen. On a laptop's built-in graphics chip at High and 1920 × 1080, the slowest 5 % of Level 3's frames went from 27.0 to 8.8 milliseconds; on its RTX 2050 graphics card, from 6.9 to 3.5. U256's figures for Level 3 at High are from before this change: use 232 frames per second for the built-in chip | D105 | ⬜ |
+
+### 10.47 The final version v0.9, and what Chapters 5 and 6 need (22 Dec 2026)
+
+**Which chapter uses what:** `DEVELOPMENT_LOG.md`, the table at the top. In short: Chapter 4 describes the finished game; Chapter 5 only what the testers answered on 4 Dec 2026; Chapter 6 the conclusion, limits and recommendations. Version numbers, dates of builds, decision codes and AI chat tools stay out of the report's text (the report folder's `REPORT_HANDOFF.md`).
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U301 | Chapter 4 alpha testing | — | Black-box tests for the obstacles, the level pace, the Graphics settings and both builds: V9-01 to V9-11 passed. V9-12 (sounds) and V9-13 (a full play by hand) must be done before they are reported | §A10 | ⬜ |
+| U302 | Chapter 5, introduction and discussion | — | The participants played the version of 4 Dec 2026. Do not write that they tried the obstacles, the longer levels, the new character, the new look or the Graphics settings | §A11, §B4 | ⬜ |
+| U303 | Chapter 5, tables | — | Fill from the questionnaire's export only: §B1–§B3 are still empty | §B1–§B3 | ⬜ |
+| U304 | Chapter 6 §6.1 (the developer's draft) | "Version 0.8.1", "a tutorial of 16 short lessons" | If Chapter 4 is brought up to the final version: no version number, 20 short lessons, and the obstacles in one sentence. If Chapter 4 stays as it is, keep the draft's numbers | D116–D120 | ⬜ |
+| U305 | Chapter 6 §6.2 | — | New limitation: the improvements made after the beta (obstacles, longer levels, the seven fixes from the testers' comments) were not evaluated by players | §C2 | ⬜ |
+| U306 | Chapter 6 §6.2.5 Pace of Play | the timers only | Add that some obstacles need a quick tap and cannot be turned off | §C2 | ⬜ |
+| U307 | Chapter 6 §6.3 | — | Recommend evaluating the final version, measuring it on mid-range and cheap phones, and an easier setting | §C3 | ⬜ |
+
+**Citations.** The sample report has none in Chapters 4 and 6 and one in Chapter 5. Cite in Chapter 5 where a published method or an earlier study is named. The Chapter 6 draft already cites a few sources from Chapters 1 to 3; it may keep them.

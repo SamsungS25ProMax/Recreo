@@ -4,7 +4,7 @@ How every part of Recreo works, written for a developer who is still learning Un
 the game **as it is actually built**, not as it is planned. Planned work lives in `DEVELOPMENT_LOG.md`
 and the report checklist in `REPORT_CHANGES.md`.
 
-- **Version described:** v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
+- **Version described: v0.9** (22 Dec 2026, Iterations up to 103). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
   and four play-field extras: a Skill check quick-time event, Mystery items, Freeze with its meter, Rescue; the Skill
   check replaced the first Perfect drop on the same day, D56). v1.5 (29 Oct: the 3D items and bins, the
   timer outline, the six new items, no contamination rate) and v1.6 were committed on 3 Nov 2026 as "Recreo v1.6".
@@ -2330,7 +2330,7 @@ The bins' `category` must match their name; `Bins.Setup` gives them their text, 
 - **Feedback at the bin instead of a popup** (D30): with several items on screen, a popup would block play.
 - **The clock and bonus stay** (D28): the level ends when every item is done, so finishing faster still pays.
 - **Assumption:** each level's items only use that level's bins (checked by `ContentTests`).
-- **Limitation:** no level select; every play starts at Level 1. The score is per level.
+- **Limitation:** there is no level list; an open level is played again from its spot in the town (D76). The score is per level.
 - **Limitation:** on a very crowded screen (Level 3, 4 cards) a new card may appear closer than 230 px to another;
   `SpawnPositions` then picks the emptiest spot it found.
 - **Limitation:** the 3D items and bins cost one small camera each (section 5.9); not yet measured on a phone.
@@ -3711,7 +3711,7 @@ walkable town (§10.14). ARCS: Confidence (C1 learning requirements, C2 success 
   `MainMenuController` first opens the tutorial's **sky island**, a screen of the menu scene, behind a fade
   (`JourneyRoute.EnterSkyIsland(false, false)`; §5.32). Its tower door's Go inside calls
   `JourneyRoute.EnterTutorial(false, 2)` and loads Gameplay, so the practice room's steps go on from the island's two
-  ("3 / 16"). With the dioramas switched off there is no island: `EnterTutorial(false)` and Gameplay at once, as before
+  ("3 / 20"). With the dioramas switched off there is no island: `EnterTutorial(false)` and Gameplay at once, as before
   D86. Afterwards Journey opens the town as before.
 - **How to Play → "Main Tutorial / Play the Tutorial"** (`HowToPlayView.tutorialButton`): since D86
   `EnterSkyIsland(true)` and the MainMenu scene, which opens the island at once (`TakeOpenSkyIsland`); Go inside
@@ -4094,7 +4094,7 @@ drift, the water ripples, the plants sway, the wind blows, and the camera moves 
    island also closes it.
 6. *Go inside* (`OnEnter`): Door is reported, the pointer and path hide, the player stops, `island.OpenDoor(0.9 s)`
    swings `Hinge_Door` 95° into the tower (at once with Reduce animations); then `GoInside` calls
-   `route.EnterTutorial(FromHowToPlay, 2)` and loads Gameplay, where the practice room shows "3 / 16".
+   `route.EnterTutorial(FromHowToPlay, 2)` and loads Gameplay, where the practice room shows "3 / 20".
 7. *Skip* (`OnSkip`, on the overlay's `SkipHeld`. Since D90 it is a chip in the screen's top-left corner, hidden in
    lesson 1 on a first Journey, that acts after a 1 s hold; §5.30): from How to Play, back to How to Play; from the first Journey, `store.Mark(false)` (the tutorial
    counts as seen, no achievement, as a Skip in the practice room) and the walkable town through a fade.
@@ -4219,7 +4219,7 @@ and `Idle`); if he is grey or unlit, his material is not `DIO_Player`: run *Refr
 `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`
 (the lessons in order, their text in both languages, the saved objects and assets). In Play: Settings → Reset progress
 (back up PlayerPrefs first), Play → Journey: the island opens; tap the grass twice; follow the path to the door; Go
-inside → the practice room at "3 / 16". Also How to Play → Play the Tutorial → Skip, shown at once and held for a second (back to How to Play), and
+inside → the practice room at "3 / 20". Also How to Play → Play the Tutorial → Skip, shown at once and held for a second (back to How to Play), and
 Skip on the first Journey (hidden in lesson 1, then in the top-left corner; held, the town opens).
 
 **Status.** ✅ Seen in Play (3 Dec, English, the first island build): lesson 1 with the pointer and two walks, lesson 2

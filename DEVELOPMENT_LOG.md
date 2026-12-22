@@ -10,6 +10,17 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
   "Project at a glance" below up to date.
 - **Evidence rule:** test results, screenshots and beta data are recorded only when actually observed.
 
+**Which chapter uses what (22 Dec 2026).**
+
+| Chapter | About | Use from this log | Citations in the sample report |
+|---|---|---|---|
+| 4 Design and Development | The finished game: how it was designed, built and alpha tested | Part A: §A4–§A10, the decisions (§A6) and the rows in `REPORT_CHANGES.md` | 0 |
+| 5 Result and Analysis | What the testers answered on 4 Dec 2026. No design or development | Part B only: §B1–§B4, filled from the questionnaire | 1 |
+| 6 Conclusion and Recommendation | Were the objectives met, the limits, what next | Part C: §C1–§C3 | 0 |
+
+- **The testers played v0.8.** Nothing built after 4 Dec 2026 (the obstacles, the longer levels, the playable boy, the painted look, Graphics quality) may appear in Chapter 5 as something they tried or liked. Chapter 6 may name it as work done after the beta, not evaluated.
+- **Citations.** The counts are from a text search of `Sample Report I.pdf`. Chapter 5 needs one where it names a published method (RIMMS, Cronbach's alpha) or compares a result with an earlier study. Chapter 6 can do without; the developer's draft of it has some, which is also fine if each is in the reference list. The supervisor has the last word.
+
 ---
 
 ## Project at a glance (read this first)
@@ -17,6 +28,8 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 **Where things stand (22 Dec 2026).**
 
 - **Version 0.9** (22 Dec 2026, committed and pushed on `renderer-universal`): Player Settings → Version `0.9`, Android Bundle Version Code `16`, saved `VersionLabel` = `v0.9`; 478/478 Edit Mode tests. It holds Iterations 90–103. The archive folder `2026-12-22_diorama_touchup` (226 MB) is not in Git.
+- **The v0.9 builds** (22 Dec 2026, for the mock-up presentation on 28 Dec; not in Git): `Builds/Windows_v0.9/Recreo.exe` (345 MB folder, x64, Direct3D 12) and `Builds/Android_v0.9/Recreo_v0.9.apk` (113 MB, IL2CPP ARM64, version code 16, 7 min 28 s). The Windows build starts with no error in its log; the Android build is installed on the developer's Galaxy S25 and shows its main menu. ⚠️ Neither was played through. The only build errors are the old ones of the third-party NiloCat shader.
+
 - **In v0.9 (22 Dec): Iterations 90–103.** D105 measured on a Galaxy S25 and its stutter fixed (Iteration 102), the same waste removed on PCs (Iteration 103); D123 (a slate blue cutting mat behind Challenge, 🧪); D122 (no "!" over the town's spots; a new, painted, grumpy cat on the fridge, 🧪); D121 (the playable boy, 🧪); D120 (the careless passer-by, and all three obstacles in Level 3 and Challenge, 🧪); D118 (longer levels that start easy, a gentler Challenge, 🧪); D119 (the final rush in Level 3, 🧪); D116 (the stray cat in Level 2, 🧪); D117 (the tied bag in Level 1, 🧪); D113 (Painted Cartoon style, accepted), D114 (calmer, lighter town), D115 (the minor fixes and the rebuilt How to Play, accepted: "it look good now") and D105 (Graphics quality, 60 fps, bins drawn only when they change; 🧪 the developer hasn't seen the Settings screen yet). 473/473 Edit Mode tests. **Not tried on an Android phone.**
 - **Scope (22 Dec, nearly week 13):** the developer cut D101–D104 ("Yes, cut the rest"); D105, the last item of the 9 Dec plan, is built. **Mock-up presentation: Monday 28 Dec 2026.** The lecturer suggested obstacles during play: the developer chose four (§C3), and all four are built: the stray cat (D116), the tied bag (D117), the final rush (D119) and the passer-by (D120), with the mix in Challenge.
 
@@ -4273,7 +4286,7 @@ The developer liked the model ("you're a genius at modeling") before asking for 
 
 **Tutorial and How to Play.** Lesson 16, "The careless passer-by"; the rush is lesson 17 and the door 18, so the tutorial has 20 steps. How to Play has a fifth note.
 
-**Sound.** Three made with ElevenLabs: humming as she comes, a short "hup" as she throws, and the hit on the screen.
+**Sound.** Three made with ElevenLabs: humming as she comes (`SFX_PasserBy`), a short "hup" as she throws (`SFX_ItemThrown`), and the hit on the screen (`SFX_HitScreen`).
 
 **Tested & look check.** 473/473 Edit Mode tests. Seen in Play: she crosses in both directions, legs moving, one throw; Level 3 with a script sorting one item every 2.2 s (bag, girl, cat, cat, girl, rush; 26 sorted, 2 missed); a Challenge run of 76 s until the script ran out of hearts (girl, bag, cat, girl); lesson 16 and the step to 17; How to Play in English and Malay. No console errors. ⚠️ Not seen: played by hand, the sounds by ear, a phone, the end of a Challenge run with an obstacle on screen.
 
@@ -6757,12 +6770,16 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | | S1 | Wind | `SkyIslandView` → wind (`amb_wind_sky_island.wav`), fading in and out | ⚠️ not judged |
 | | A2 | Living island | Bobbing rocks, drifting clouds, flowing water (`Water.shader`), swaying plants; the handheld camera wobble | ✅ water; ⚠️ the wobble not judged |
 | ➕ 2a Tutorial (D81) | G1 | The practice room | `Dioramas/Diorama_Practice` (Blender room, Poly Haven cabinet and shelves) shown by `SceneryView.ShowPractice` | ✅ |
+| | ➕ L | The four obstacle lessons (D116, D117, D119, D120) | `Lesson_14_Bag`, `Lesson_15_Cat`, `Lesson_16_PasserBy`, `Lesson_17_Rush`; the door is `Lesson_18_Finish`. **The tutorial has 20 steps** with the island's two, so the counters read "1 / 20" to "20 / 20" | ✅ (Play, 22 Dec 2026) |
+
 | | T1 | Lesson bubble | `GameplayCanvas/Tutorial/Bubble` (title, text, "3 / 12"; "3 / 16" since D86, after the sky island's two lessons; Next) on the left; the guide banner keeps the right | ✅ |
 | | B1 | Skip (🔁 D90) | `GameplayCanvas/Tutorial/SkipHold`, top left under the score: "Hold to skip", a 1 s hold → the town (or How to Play); after the island it shows from the start | ✅ the developer's test, 6 Dec 2026 ("it's good"; the old `Bubble/SkipButton` ✅ 1 Dec) |
 | | G2 | Pointer | `Tutorial/Cursor` (`Px_Cursor`, Figma) and `Tutorial/TapRing`: the cursor taps the lesson's target, or demonstrates a drag; the ring pulses at its tip (Iteration 60; was the placeholder hand) | ✅ |
 | | A1 | Bins arriving | `BinRowMotion`: a bin pops up, the others slide aside | ✅ |
 | | B2 | The door to the town | `Hinge_Door` swings open; `Tutorial/DoorButton` over the doorway with the "Ke Bandar" sign | ✅ |
 | ➕ 2b Walkable town (D76) | A1 | Click ripple (D84) | `Dioramas/Diorama_Menu/Town/TapRipples` (`TapRipplePool`, four saved `Town_TapRipple` copies): a green ring and four closing chevrons where a tap sends the player (a spot's stand point for a spot), with the tap sound (`AudioConfig` → Town Tap); none with Reduce animations. The town's other elements are traced with the town's full write-up after the beta | ✅ (Play, street tap, 2 Dec 2026); ⚠️ spot tap, sound |
+| | ➕ G2 | The playable character (D121) | `Player_Body` (`Player.fbx`, `CharacterWalkMotion`): a boy in a dark green hoodie who jogs; after 6.5 s without walking he puts his hands in the hoodie's pocket. Also on the sky island | ✅ (Play in the town, 22 Dec 2026) |
+
 | | T1 | Spot name chips (🔁 D91, instead of the signposts) | `TownCanvas/SpotChips/Chip_*` (`TownSpotChipView` + `WorldPointFollower`), one over each spot's `ChipAnchor`: a kraft chip with the level badge (1, 2, 3, C), the place's name, a lock while locked, the stars once done (Challenge: a trophy and the best score), tilted about ±1.5°; a tap walks the player there; hidden while its spot is off screen; the "!" only over the next spot; **since D92 (10 Dec) torn paper with the name in Permanent Marker, no badge or lock, shown only once its level is open** | ✅ Play, Claude's check, 9 Dec 2026 (D92: 10 Dec, Campus Bus Stop's chip only, the locked ones hidden) (The House 2 stars, Community Yard 3 stars, Recycling Corner trophy 425, Campus hidden off screen; a tap on the Recycling Corner chip brought the player there and opened its card); ⚠️ the developer's test, Malay, a phone |
 | 3 Gameplay | T1 | Score | `HUD/ScoreLabel` ("Skor: 0"); since D96 in Patrick Hand with even-width digits | ✅ (D96: Play, 13 Dec 2026) |
 | | T2 | Level indicator | `HUD/LevelLabel` ("Tahap 1") | ✅ |
@@ -6834,6 +6851,9 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | | ➕ G2 | Background (D69) | The town at the bench and the orange bin (MainMenu's `BackgroundCanvas/Diorama`; D70: `MenuScreens/Screen_Settings`), blurred and washed light; camera move from the main menu | ✅ (Play, 14 Nov 2026) |
 | | ➕ B6 | Reduce animations (D37) | `ReduceMotionToggle`: a checkbox (`Box` with a teal `Checkmark`) and its label "Kurangkan animasi"; ticked = on | ✅ |
 | | ➕ B7 | Bin names (D92) | `BinNamesToggle`: a checkbox beside Reduce animations, "Nama tong" / "Bin names"; ticked = the paper names show under the bins' lids (on by default) | ✅ (Play, Claude, 10 Dec 2026, the screen; centred over Clear leaderboard after defect 62, English and Malay; ⚠️ off in a level not seen) |
+| | ➕ B8 | Graphics (D105) | `GraphicsLabel`, `GraphicsLow`, `GraphicsMedium`, `GraphicsHigh`: the first start picks one for the device | ✅ (Play, 22 Dec 2026, Malay and English) |
+| | ➕ B9 | Smoother motion (D105) | `SixtyFpsToggle`: 60 instead of 30 frames per second | ✅ (Play, 22 Dec 2026; ⚠️ 30 not judged by eye) |
+
 | | B3 | Reset progress | `ResetButton` → `ConfirmPanel` ("Ya, padam" / "Batal"; pops in, D37) → `StatusLabel`; since v1.4 also clears the nickname and keeps the leaderboard (D41); since D97 the bin and "Kemajuan" / "Progress" | ✅ (D97: Play, 13 Dec 2026, English) |
 | | ➕ B5 | Clear leaderboard (D41) | `ClearLeaderboardButton` ("Kosongkan papan pendahulu", beside Reset; since D97 the bin and "Skor" / "Scores") → the same `ConfirmPanel` with its own question → `StatusLabel` | ✅ (D97: Play, 13 Dec 2026, English) |
 | | B4 | Back button | `BackButton` | ✅ |
@@ -6843,6 +6863,12 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | | ➕ G4 | Camera move (D69) | Main menu ↔ Recycling Guide, Achievements, Leaderboard, Settings: the buttons fade, the town's camera flies (Cinemachine, 1.2 s), no black fade and, since D70, no loading: the screens are panels of one scene (`MenuScreens`) | ✅ (Play, 14 Nov 2026) |
 | 3 Gameplay | ➕ G3 | Real-life setting background (M4) | `Scenery` (`SceneryView`: photo from `LevelData.background`, filled without stretching, 45 % white tint) | ✅ |
 | | ➕ T5 | Setting name (M4) | `HUD/SettingLabel` ("Kampus universiti", "Dapur rumah", "Gotong-royong") | ✅ |
+| | ➕ O1 | Tied rubbish bag (D117; Levels 1 and 3) | `PlayArea/ItemLayer/TiedBag` (`BagController`, `BagView`): drops onto the field; three taps open it and its three items fly out | ✅ (Play, 22 Dec 2026, taps made from code) |
+| | ➕ O2 | Stray cat (D116; Levels 2 and 3) | `StrayCat` (`CatController`, `CatView`): runs in, takes an item, runs off; a tap makes him drop it, an escape counts as missed | ✅ (Play, 22 Dec 2026, visits started from code) |
+| | ➕ O3 | Careless passer-by (D120; Level 3) | `PlayArea/PasserBy` (`PasserByController`, `PasserByView`, her picture from `ModelStage/PasserByRig`): walks past behind the bins and throws one item at the screen | ✅ (Play, 22 Dec 2026) |
+| | ➕ O4 | Final rush (D119; Level 3) | `HUD/RushBanner` and a whistle: the last 8 items come faster, up to 5 at once, for double points | ✅ (Play, 22 Dec 2026, played by a script) |
+| | ➕ A17 | Difficulty curve (D118) | Each level starts slow and speeds up: 12 / 20 / 28 items in 90 / 120 / 160 s (`LevelData`) | ✅ (Play, 22 Dec 2026, played by a script) |
+
 | | ➕ G (D89) | Dirty and contaminated bins | Each `UI_Bin`'s 3D bin tinted towards grime per wrong sort; contaminated: a murky glow (`ModelGlowView`) and `FullTag` reading "Tercemar! Tahan untuk bersihkan"; "−N" over the bin when cleaned (Levels 2–3) | ✅ |
 | 6 Level Complete | ➕ T3 | Contamination rate (M1) | ❌ Removed in v1.5 (D47); the card closed up to 1100 × 940 | — |
 | 6 Level Complete | ➕ T4 | Collection report (D89) | `ResultsPanel/Card/Report` beside the card (the card moves left): `TitlePlate` ("Laporan Kutipan"), `Verdict` (Levels 2–3), `MistakesPanel` ("Kesilapan anda", `Row_1`–`Row_6` "Item → Bin", `More` "+N more"); hidden in Challenge | ✅ |
@@ -6854,12 +6880,15 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | | B1 | Back button | `BackButton` | ✅ |
 | ➕ 11 Challenge mode (M3) | T1 | Score | `HUD/ScoreLabel` | ✅ |
 | | T2 | Lives | `HUD/LevelLabel` ("Nyawa: 3") | ✅ |
-| | T3 | Countdown | `HUD/TimerLabel` (starts at 1:00; +2 s per first-try sort) | ✅ |
+| | T3 | Countdown | `HUD/TimerLabel` (starts at 1:30 since D118, 1:00 before; +2 s per first-try sort) | ✅ |
 | | T4 | Rules | `HUD/RulesLabel` | ✅ |
 | | G1 | Bins and items | As Scene 3 (items appear and vanish; more at once as the run goes on, D29), always all four bins; warmer background | ✅ |
 | | G2 | End-of-run screen | `ResultsPanel` reused: "Cabaran Tamat!" or "Rekod Baharu!", first-try count, best score, score, missed items, "Item emas: N daripada M" (D40), the leaderboard line (`Card/LeaderboardLabel`, D41), fact; no stars | ✅ |
 | | ➕ T5 | Combo (D40) | `HUD/StreakLabel/ComboLabel` ("Kombo!", under the streak message) and bigger points text over the bin | ✅ |
 | | ➕ G3 | Golden item (D40) | An orange glow behind the item (`Glow`, `PH_Glow`) and a sparkle (`Sparkle`, 4 stars); its timer outline drains faster (60 % of the time, v1.5); gold "+20" / "+30" over the bin. The gold card frame went with the card in v1.5 | ✅ |
+| | ➕ G5 | Background (D123) | `ChallengeCanvas/Background`: a plain slate blue cutting mat, tiled, so nothing distracts from the items | ✅ (Play, 22 Dec 2026) |
+| | ➕ O5 | Obstacles at random (D120) | The bag (two items), the cat or the passer-by, never two at once; the first after 15 s, then more often as the run speeds up; a cat that gets away costs a heart | ✅ (Play, 22 Dec 2026, played by a script) |
+
 | | B1 / B2 | Play Again / Menu | `NextButton` ("Main Lagi"), `MenuButton` | ✅ |
 | | B3 | Pause | As Scene 7 | ✅ |
 | | ➕ G4 | Nickname pop-up on the end card (D50) | The Challenge scene's `NicknamePanel` ("Sertai papan pendahulu"), for a player who finished Journey without a nickname | ✅ |
@@ -7416,6 +7445,24 @@ and fast-forwarding the Level 3 timer to 0:00 instead of waiting 2 minutes.
 | TC05 | Level progression | Sort all items in a level | Results screen shown; next level can be started | L1: 80 + 29 = 109, 3★; L2: 120 + 68 = 188, 3★; L3: 160 + 90 = 250, 3★, "Semua Tahap Selesai!" with only "Selesai" → main menu | Pass | 2026-10-11 |
 | TC06 | Audio feedback | Perform a correct and an incorrect sort | Correct and error sounds play as appropriate | Sort events fire and `GameAudio` receives them, but there are no sound files yet, so nothing is heard | Not yet testable | 2026-10-11 |
 | TC07 | Quit | Click Quit | Game returns to the menu or closes as expected | Windows build made and starts without errors; the Quit click itself still needs a manual check in the built game | Pending: manual check in `Builds/Windows/Recreo.exe` | 2026-10-11 |
+
+New checks for v0.9 (22 Dec 2026; candidate test cases for Chapter 4). Method: Unity Editor Play Mode; "script" means code sorted the items or tapped, not a hand. No person has played v0.9 from start to finish yet.
+
+| Test ID | Function | Input / action | Expected result | Actual result | Pass/Fail |
+|---|---|---|---|---|---|
+| V9-01 | Tied bag (Level 1) | Three taps on the bag (code) | It opens and its three items can be sorted | It landed after the first item, opened on the third tap, and the level ended with every item sorted | Pass |
+| V9-02 | Stray cat, stopped | Tap the cat while he carries an item (code) | The item goes back, no miss | The item went back, no miss | Pass |
+| V9-03 | Stray cat, escaped | Let him leave the screen | The item counts as missed | One miss added | Pass |
+| V9-04 | Passer-by | Wait for her in Level 3 | She walks past once and throws one item | She crossed in both directions and threw one item each time | Pass |
+| V9-05 | Final rush | Sort Level 3 down to its last 8 items (script) | Banner, faster items, double points | It began at the 21st item, up to 5 items at once, and the level ended | Pass |
+| V9-06 | Level pace | Sort Levels 1–3 to the end (script) | Slow start, faster end, 12 / 20 / 28 items | As planned in all three | Pass |
+| V9-07 | Obstacles in Challenge | A run of 76 s (script) | One obstacle at a time, at random | Girl, bag, cat, girl; the run ended when the hearts ran out | Pass |
+| V9-08 | Obstacle lessons | Play the tutorial's new lessons | Each lesson appears and leads to the next | Seen for the bag, the cat, the passer-by and the rush | Pass |
+| V9-09 | Graphics settings | Switch Low, Medium, High | The picture changes and the choice shows | Seen in Settings, the menu and Level 1 | Pass |
+| V9-10 | Android phone | Install v0.9 on a Galaxy S25 and start it | The main menu opens | It opens and shows "v0.9" | Pass |
+| V9-11 | Windows | Start `Recreo.exe` of v0.9 | It opens without an error in its log | It opened, no error | Pass |
+| V9-12 | The new sounds | Listen to the obstacles' nine sounds | Clear and not too loud | Not listened to yet | Not tested |
+| V9-13 | A full play by hand | Tutorial, Levels 1–3 and Challenge on both devices | Everything can be finished | Waiting for the developer | Not tested |
 
 New checks for the 11 October changes (candidate test cases for REPORT_CHANGES U28):
 
@@ -8052,17 +8099,19 @@ Matches Chapter 3 Table 3.9 of the refined report (19 Oct 2026).
 | Participants | 30, **aged 18 and above**, mainly university students (D9), recruited by **convenience sampling** |
 | Sample size | 30, from Cochran's formula: 95 % confidence (z = 1.96), p = 0.5, 18 % margin of error → 1.96² × 0.5 × 0.5 ÷ 0.18² = 29.64, rounded up to 30 |
 | Consent | **Informed consent only** (no parent consent or child assent needed); responses anonymised |
-| Location / date(s) | |
-| How they play | The **web version**, on the tester's own phone or laptop, or on the developer's laptop; Android users may install the APK instead (D16) |
+| Location / date(s) | 4 December 2026, UiTM Cawangan Melaka, Kampus Jasin (the place is from the developer's Chapter 6 draft) |
+| How they play | **On 4 Dec 2026: the Android APK or the Windows version** (the web version was dropped, D77). As first planned: the **web version**, on the tester's own phone or laptop, or on the developer's laptop; Android users may install the APK instead (D16) |
 | Procedure | An **in-person session run by the developer** (decided 19 Oct 2026): briefing and informed consent → play (How to Play, the three Journey levels and at least one Challenge run) → the questionnaire, on the same Google Form. **Since 4 Dec 2026: two Google Forms**, consent (the ERC 2 information sheet) before playing and the questionnaire after it (see Questionnaire) |
 | What is measured | **Motivation only** (D17, supervisor) |
 | Instrument | **RIMMS** (Loorbach et al., 2015; short form of Keller's IMMS): 12 items, 3 per ARCS dimension (Attention, Relevance, Confidence, Satisfaction), reworded for Recreo (final wording in B2, Chapter 3 Table 3.10) |
 | Questionnaire | One Google Form, in **BM and English**: consent, age group, student or not, platform used, then the 12 RIMMS items on a **5-point scale** (1 = Not true … 5 = Very true). **4 Dec 2026 (the developer): two forms.** Form 1, before playing: the full ERC 2 information sheet (BM or English) and the six consent statements. Form 2, after playing: RIMMS v2.1 as above, with its own consent section (neither form collects names, so they can't be matched); age group, student, platform and the 12 items are optional, since ERC 2 lets participants skip any question. Built by the scripts in the report folder's `ERC FORMS\MYERCFORM\`; report wording in `REPORT_CHANGES.md` U136–U138 |
-| Build version tested | |
+| Build version tested | **v0.8** (Android APK and Windows, Iteration 70). The game changed a lot afterwards (v0.8.1 to v0.9); none of that was tested by the participants |
 
 ---
 
 ## Part B: Chapter 5, Result and Analysis
+
+**Status (22 Dec 2026): the empty cells below wait for the questionnaire's export.** The developer fills them, or gives the file to whoever writes Chapter 5. Never estimate a number. Chapter 5 reports the beta of v0.8 only; it does not describe how the game was designed or built, and nothing made after 4 Dec 2026 belongs in it.
 
 The sample report presents one table per dimension (response frequencies, mean, standard deviation,
 total mean). Each table is followed by a paragraph citing the most common response as (n = x, y%), then
@@ -8075,7 +8124,7 @@ an overall table with a total average mean and an overall percentage (mean ÷ 5 
 | Total respondents (n) | |
 | Age groups (18–20 / 21–23 / 24–26 / 27+) | |
 | Students / non-students | |
-| Platform used (Web on computer / Web on phone or tablet / Android APK / Windows) | |
+| Platform used (Android / Windows; the web version was dropped, D77) | |
 | Gender breakdown (if collected) | |
 | Analysis tool | Microsoft Excel: frequency, percentage, mean, standard deviation, and Cronbach's alpha for each ARCS part |
 | Raw data file location | |
@@ -8165,15 +8214,15 @@ Difficulties, commonly mis-sorted items, comments. Useful for the discussion and
   (F1–F7).
   - **F1, performance on Android:** the game lagged on mid-range phones and a "flagship killer" (Poco F6), although it
     runs at Android's default 30 fps; it ran smoothly on the developer's Samsung S25. Testers asked for a 60 fps
-    option.
+    option. **Acted on 22 Dec 2026 (D105, D114, Iterations 91, 93, 102, 103):** Graphics quality chosen for the device, a 60 fps option, lighter 3D scenes, and a stutter on the S25 fixed. Not measured on a mid-range phone, so it is not shown that the testers' lag is gone.
   - **F2, pace:** the game felt too fast-paced; the skill check has no warning sound before it starts. **Acted on 12 Dec 2026 (D94, Iteration 78):** a heads-up before every skill check round (a warning sound, the zone blinks, the needle waits 0.3 s), a slightly slower needle, and a gentler pace in Levels 1–3 and at the start of Challenge.
   - **F3, transitions:** from the town into Levels 1–3, and from the sky island into the practice room, the game starts
-    too suddenly; testers suggested a loading screen to give them a moment to take in that a level is starting.
+    too suddenly; testers suggested a loading screen to give them a moment to take in that a level is starting. **Acted on 12 Dec 2026 (D95, Iteration 79):** a loading card with the place's name and "Tap to start".
   - **F4, telling materials apart (commonly confused items):** glass and plastic bottles look the same, and metal items
-    (for example the drink can) have no shine, so they are hard to recognise as metal.
+    (for example the drink can) have no shine, so they are hard to recognise as metal. **Acted on 19 Dec 2026 (D100, Iteration 89):** glass, clear plastic and metal each have their own look.
   - **F5, the bin labels:** hard to read on a PC and unreadable on Android, where they are very small. **Acted on 10 Dec 2026 (D92, Iteration 76):** each bin's name in the player's language on a torn paper strip under its lid; Settings → Bin names hides them.
   - **F6, the items:** the 3D items need more detail; some testers questioned whether disposable cutlery belongs in
-    General waste and the aluminium tray in Plastic & Metal; the items need clear names and explanations.
+    General waste and the aluminium tray in Plastic & Metal; the items need clear names and explanations. **Acted on 18 Dec 2026 (D98, Iteration 87):** larger item names, short reasons on tricky sorts, and official Malaysian sources for the questioned items; their bins stayed the same.
   - **F7, the tutorial's Skip button:** on the sky island it is big and eye-catching, and some testers pressed it as
     soon as they arrived, without thinking. **Acted on 6 Dec 2026 (D90, Iteration 71):** a small "Hold to skip" chip in
     a top-left corner, a one-second hold, hidden on the first Journey until the first lesson is done.
@@ -8193,27 +8242,32 @@ Wording from the overhaul (REPORT_CHANGES U30, U31). Update it to match the subm
 | Objective (§1.3) | Evidence | Where in report |
 |---|---|---|
 | Design game elements for a 2D educational game on recycling | Flowchart, storyboard, level/scoring design, asset list | Ch 3, Ch 4 |
-| Develop a **multi-platform** 2D educational game focusing on recycling | Windows, Web and Android builds (A1) | Ch 4 |
+| Develop a **multi-platform** 2D educational game focusing on recycling | Windows and Android builds (A1; the web version was dropped, D77). Final version: v0.9, 22 Dec 2026 | Ch 4 |
 | Evaluate the effectiveness of the game in enhancing **users'** motivation to learn about recycling | RIMMS results (Part B) | Ch 5 |
 
 | Problem statement (§1.2) | How Recreo addresses it | Evidence |
 |---|---|---|
-| Adults know recycling matters but still put items in the wrong bin, which contaminates recyclables | | |
-| Little practical knowledge of the four-bin system and of look-alike items | | |
-| Low motivation to keep recycling | | |
+| Adults know recycling matters but still put items in the wrong bin, which contaminates recyclables | Sorting practice with 36 everyday items; a bin that takes three wrong items in Levels 2–3 is contaminated and its points are lost (D89); the Results list each mistake with its right bin | §A4, §A9; Chapter 5's Relevance and Confidence scores |
+| Little practical knowledge of the four-bin system and of look-alike items | The four Malaysian bins, a guide that names the right bin and why, look-alike items in Level 3, and a Recycling Guide with a card for each item | §A7; Chapter 5's Confidence scores (what players feel, not a test of knowledge) |
+| Low motivation to keep recycling | Stars, rank titles, achievements, Challenge with a leaderboard, a town that turns clean as levels are finished, and short obstacles (added after the beta) | §A9; Chapter 5's overall RIMMS score |
 
 ### C2. Project limitations → Report 6.2
 
+- **(22 Dec 2026, the most important one for v0.9) What was built after the beta has not been evaluated by players:** the obstacles (D116, D117, D119, D120), the longer levels (D118), the playable boy (D121), the painted look (D113), the Graphics settings (D105) and the fixes for F1–F7. Chapter 5's scores are for v0.8.
+- **(22 Dec 2026) v0.9 has not been played through by hand yet,** and nobody has listened to the obstacles' nine sounds.
+- **(22 Dec 2026, D116, D117, D120) Obstacles need a quick tap** on something that moves or lands, on top of the timers. There is no setting to turn them off, which may be hard for players with slow or limited hand movement. In Challenge a cat that gets away costs a heart.
+- **(22 Dec 2026, D119) The final rush is in Level 3 only,** and its double points make Level 3's score hard to compare with the other levels'.
+- **(22 Dec 2026, D113, D123) The painted look and Challenge's cutting mat are the developer's choice by eye.** The mat's slate blue was checked against all 36 item pictures; golden and Mystery items were not seen on it.
+
 - **(4 Dec 2026, the beta)** The v0.8 build lagged on mid-range Android phones and on a Poco F6, though it runs at
   Android's default 30 fps; it was smooth on a Samsung S25. The cause is not measured yet (the developer's report,
-  §B4 F1; the fix is planned in `NextUpdate.md` 0.000000). Update or remove this when the fix is built.
+  §B4 F1). **Updated 22 Dec 2026:** Graphics quality, lighter scenes and a fixed stutter are in v0.9 (D105, D114). The remaining limitation: v0.9 was measured on a flagship phone only, so it is not known whether those testers' phones run it smoothly.
 - **(3 Dec 2026, Iteration 68)** The crisp bin labels need the Recreo toon shaders: with a third-party toon style and a
   Pixel Size above 1 the labels would be in blocks again (all three ship at Pixel Size 1). The Edit Mode picture of the
   play-field bins doesn't use it.
 - **(3 Dec 2026, D89)** Batch contamination is off in Level 1 and not in Challenge (the developer's choice, "for
   now"); the Results' report lists only wrong drops and items that ran out, not the items End Game counts as missed;
-  the contaminated glow is subtle (a murky olive beside the bins' own colours); the two contamination sounds are reused
-  placeholders. Noticed while testing it, there before: the guide's hint box text runs out of its box for the milk
+  the contaminated glow is subtle (a murky olive beside the bins' own colours). Noticed while testing it, there before: the guide's hint box text runs out of its box for the milk
   bottle's longer hint.
 - **(23 Nov 2026, found while building D72)** A dark, see-through layer over the menu screens barely darkens them
   since the renderer move (D71 B2); a red test layer did show. The Recycling Guide's pop-up uses a light cream wash
@@ -8248,7 +8302,7 @@ Record these as they are discovered. Do not wait until the end.
   still to be confirmed by playtesting.
 - The evaluation measures motivation only (D17), so it shows nothing about learning gains or a change in
   real recycling behaviour.
-- No level select; every session starts at Level 1.
+- There is no level list: a level that is open is played again by walking to its spot in the town (D76).
 - Items disappear on a timer (D27), which may be hard for players who drag slowly or have limited hand
   movement; there is no slower setting.
 - (D118) The level lengths and the pace are the developer's and Claude's estimates; the beta testers of 4 Dec played the shorter levels.
@@ -8268,7 +8322,7 @@ Record these as they are discovered. Do not wait until the end.
   can't skip a zone).
 - The rescue window (1.1 s, D54) is short; a player who drags slowly may not notice it in time.
 - The Freeze's F key needs a keyboard; on phones the button is the only way. Nothing in How to Play explains the
-  snowflake and its meter, the skill check token, the silhouettes or the rescue tap yet.
+  snowflake and its meter, the skill check token, the silhouettes or the rescue tap (the tutorial does since D81, one lesson each).
 - A mystery item reveals itself as soon as it is pointed at (D52), so with a mouse the "???" name is rarely seen; the
   curiosity comes from the silhouette alone.
 - Ending a level early (D49) still lets achievements earned by the sorts made before it unlock (first sort, a
@@ -8363,11 +8417,19 @@ Record these as they are discovered. Do not wait until the end.
   because image generation hit HTTP 429 quota on the cleanup retry (replaceable anytime). Not seen in Play after Part 2:
   Challenge HUD, How to Play, Pause card, Nickname card, Confirm card, SpotCard, Feedback popup, Malay on pickers, phone.
 
-- **Frame rates are measured on one laptop only** (D105, 22 Dec): its built-in graphics chip, in a Windows build. No Android phone was measured, so the phone defaults (Medium, 30 fps) are an estimate.
-- **"Flagship" is a guess from the memory size and the graphics chip's name** (22 Dec), not a measured speed, and was not tried on a phone. A new chip family counts as ordinary until it is added; the player can change it in Settings.
+- **Frame rates are measured on one laptop only** (D105, 22 Dec): its built-in graphics chip, in a Windows build. Since Iteration 102 a Galaxy S25 was measured too; the defaults for other phones (Medium, 30 fps) are still an estimate.
+- **"Flagship" is a guess from the memory size and the graphics chip's name** (22 Dec), not a measured speed. A new chip family counts as ordinary until it is added; the player can change it in Settings.
 - **A level's model holds only what its fixed camera sees** (D114): moving the camera needs a new export from Blender.
 
 ### C3. Future work → Report 6.3
+
+**Candidates for Chapter 6's recommendations (22 Dec 2026), each from a limitation in §C2.** Suggestions for the report; none is approved for building.
+- Repeat the motivation questionnaire with the final version, with more people and wider age groups.
+- A short sorting test before and after playing, to measure learning and not only motivation.
+- Measure the game on mid-range and cheap Android phones.
+- An easier setting: slower timers, and obstacles that can be turned off.
+- More items, and advice for hazardous and electronic waste.
+- A Google Play release (a proper signing key), an Apple version, and an online leaderboard.
 
 **Obstacles during play (chosen by the developer, 22 Dec 2026, after the lecturer's suggestion).** Each needs a tutorial lesson and a How to Play mention. One obstacle at a time, none during a skill check.
 - ✅ **Stray cat, Level 2:** built (D116).
@@ -8478,6 +8540,8 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 
 ## Appendix: Screenshot and figure checklist
 
+**Also taken on 22 Dec 2026 and not listed below until the check at the end of that day** (Iterations 90 and 92; older than the calm shophouse row of D114 where they show the town, so use them only as "before" pictures): `Screenshot/D113_Painted_Levels_Edit.png`, `D113_Painted_MainMenu_Play.png`, `D113_Painted_Town_Play.png`, `D113_Touchup_Level1_Play.png`, `D113_Touchup_Level3_Play.png`, `D113_Touchup_MainMenu_Play.png`, `D113_Touchup_Town_Play.png`, `D115_Level1_Faculty_Play.png`, `D115_Menu_Shutters_Play.png`.
+
 | For report section | Figure | File | Captured |
 |---|---|---|---|
 | 3.2.2 Fig 3.3 | Overall Game Flowchart v0.8.1 | `Screenshot/Report_v15/Figures/Figure 3.3 Overall Game Flowchart v0.8.1.png` | ✅ 6 Dec 2026 (in FYP Report v15) |
@@ -8564,6 +8628,8 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 **22 Dec 2026 (D118, D119):** `Screenshot/D118_Level1_Start_Play.png`, `D119_FinalRush_Banner_Play.png`, `D119_FinalRush_Level3_Play.png`, `D119_FinalRush_Tutorial_Play.png`, `D119_HowToPlay_Play.png` (replaces D117's).
 
 **22 Dec 2026 (D120):** `Screenshot/D120_PasserBy_Model.png` (the model from four sides and her face), `D120_PasserBy_Throw_Play.png`, `D120_PasserBy_Hit_Play.png`, `D120_Challenge_PasserBy_Play.png`, `D120_Tutorial_Lesson16_Play.png` (the newspaper is a test leftover: retake), `D120_HowToPlay_Play.png` (replaces D119's).
+
+**22 Dec 2026 (v0.9):** `Screenshot/V09_S25_MainMenu.png` (the main menu of the final v0.9 build on the Galaxy S25, 2340 × 1080, no frame counter).
 
 **22 Dec 2026 (D105, Iteration 102):** `Screenshot/D105_S25_Level2_TestBuild.png` (Level 2 on the Galaxy S25; it shows the test build's frame counter: retake from the final build). The two tables of Iteration 102 can be a table in the testing section.
 
