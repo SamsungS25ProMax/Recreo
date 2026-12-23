@@ -35,6 +35,7 @@ namespace Recreo.Town
         // Short guard after opening so a double-tap on a spot chip cannot click straight through onto Enter.
         const float CardInputGuardSeconds = 0.25f;
         float cardOpenedAt = -1f;
+        bool cardOpen;
 
         void OnEnable()
         {
@@ -105,14 +106,17 @@ namespace Recreo.Town
                 enterButton.interactable = canEnter;
             }
             cardOpenedAt = Time.unscaledTime;
+            cardOpen = true;
             PopupPanel.SetOpen(card, true);
         }
 
         public void HideCard()
         {
+            cardOpen = false;
             if (card != null) PopupPanel.SetOpen(card, false);
         }
 
-        public bool CardOpen => card != null && card.activeSelf;
+        // Not activeSelf: the card stays active while it closes, and the path must come back at once.
+        public bool CardOpen => cardOpen;
     }
 }

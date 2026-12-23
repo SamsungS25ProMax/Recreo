@@ -940,3 +940,7 @@ MonoBehaviour:
     value: Lazy Boy
   - key: achievement.lazy_boy.desc
     value: Get back to work >:(
+  - key: credits.claude
+    value: This game was developed with the assistance of Claude by Anthropic. Without
+      it, the game would not be as polished, and its development would not have gone
+      as smoothly.

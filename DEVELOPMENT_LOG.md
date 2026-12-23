@@ -27,9 +27,10 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 **Where things stand (23 Dec 2026).**
 
+- **Version 0.9.4** (23 Dec 2026, Iteration 110, D127, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.4`, Android Bundle Version Code `20`, saved `VersionLabel` = `v0.9.4`; 486/486 Edit Mode tests. Five bugs fixed (Recycling Champion could not unlock from the town), a third less picture memory in the levels, and Claude in the credits. Builds, not in Git: `Builds/Windows_v0.9.4/Recreo.exe` (349 MB folder; starts, no error in its log) and `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` (112 MB). ⚠️ The Android one is not installed on a phone yet, and neither was played by the developer.
 - **Version 0.9.3** (23 Dec 2026, Iteration 109, D126, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.3`, Android Bundle Version Code `19`, saved `VersionLabel` = `v0.9.3`; 484/484 Edit Mode tests. Fixes (the flickering gate, the invisible step, the tower that could be walked into, the silent door, the cut-off achievements list), a bench to sit on with the 12th achievement, and a more detailed town. Builds, not in Git: `Builds/Windows_v0.9.3/Recreo.exe` (347 MB folder; starts, no error in its log) and `Builds/Android_v0.9.3/Recreo_v0.9.3.apk` (113 MB, IL2CPP ARM64). ⚠️ The Android one is not installed on a phone yet, and neither was played.
 - **FYP Report v16.21** (23 Dec): twelve achievements instead of eleven, the new Achievements picture, two more defects, 44 sound effects and one sentence on the bench. Nothing else changed.
-- **FYP Report v16.24** (23 Dec): 60 cuts, about 1,800 words shorter, 127 pages (§10.56). v16.23: Recycle Game by Gnorb replaces Trash Invasion as the third compared game (§10.55). v16.22: seven passages in the developer's own words, and 44 sound effects in every table (`REPORT_CHANGES.md` §10.54).
+- **FYP Report v16.36** (23 Dec): 4.5.3 Confidence from the developer's three spoken answers. v16.35: 4.4.6 from the developer's three spoken answers; the device-only leaderboard is a Chapter 6 limitation. v16.34: 4.3.2 from the developer's three spoken answers. v16.33: 4.2.1 from the developer's three spoken answers. v16.32: 1.5 from the developer's three spoken answers. v16.31: the second problem in the developer's own rewrite, and six small mistakes fixed after a full read. v16.30: the problem statement (1.2) rebuilt from the developer's three spoken answers. v16.28: the developer's five dictated answers put in, Dead by Daylight cited, 125 pages. v16.27: all 155 paragraphs rewritten from the developer's own messages and dictation (§10.57). v16.26: the Abstract in the developer's exact words. v16.25: the Abstract and every paragraph of Chapters 1 to 4 in the developer's own voice, 124 pages (§10.57). v16.24: 60 cuts, about 1,800 words shorter, 127 pages (§10.56). v16.23: Recycle Game by Gnorb replaces Trash Invasion as the third compared game (§10.55). v16.22: seven passages in the developer's own words, and 44 sound effects in every table (`REPORT_CHANGES.md` §10.54).
 - **Version 0.9.2** (23 Dec 2026, Iteration 108, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.2`, Android Bundle Version Code `18`, saved `VersionLabel` = `v0.9.2`; 481/481 Edit Mode tests. It holds Iterations 105–107 (D124, D125). Builds, not in Git: `Builds/Windows_v0.9.2/Recreo.exe` (344 MB folder; starts, shows "v0.9.2", no error in its log) and `Builds/Android_v0.9.2/Recreo_v0.9.2.apk` (113 MB, IL2CPP ARM64). ⚠️ The Android one is not installed on a phone yet, and neither was played.
 - **FYP Report v16.20** (23 Dec): 67 sentences reworded into the developer's own voice, no fact changed.
 - **In v0.9.2: Iterations 106 and 107 (D125, 23 Dec).** The waste items look used: four first (accepted: "Yes, I like them"), then 29 more reshaped or redesigned, with real Malay words on the labels; three keep their models. Eight items have new names. FYP Report **v16.19** has the new names and pictures. 481/481 tests. 🧪 Not on a phone yet; the developer has not said yes to the look of the 29.
@@ -158,14 +159,16 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
   with a Graphics quality setting (D105). F7 was done on 6 Dec (Iteration 71), item 1 built on 9 Dec (Iteration 75), item 2 on 10 Dec (Iteration 76), item 3 the same day (Iteration 77), item 4 on 12 Dec (Iteration 78), item 5 the same day (Iteration 79), item 6 on 13 Dec (Iteration 80), item 7 the same day (Iteration 81), D108–D111 across Iterations 82–86 (16–18 Dec), item 8 (F6 / D98) + D112 on 18 Dec in Antigravity (Iteration 87), item 9 (D99 ElevenLabs audio overhaul) built & pushed in v0.8.3 on 18 Dec in Antigravity (Iteration 88), and **item 10 (D100 / F4 glass, plastic & metal looks + asset/shader/UI polish) built & pushed in v0.8.4 on 19 Dec in Antigravity (Iteration 89)**. Next: **item 11, D101 (the tutorial with less reading and picture demos)**. After the plan:
   - B3 live levels;
   - the beta's numbers for the report (`REPORT_CHANGES.md` U151).
-- **Edit Mode tests:** 484/484 (23 Dec, Iteration 109).
+- **Edit Mode tests:** 486/486 (23 Dec, Iteration 110).
 - **Decisions:** D1–D100 and D106–D114 (D113: the Painted Cartoon style and D114: the calmer, lighter town, 22 Dec, outside the plan; D100: item 10 / F4 comic glass/plastic/metal shading, 3 Malaysian print textures, 6 polished/rebuilt item FBXs + fixed `Diorama_Kitchen.fbx` red stools in Blender 5.2.5 LTS, softened diorama hatching with zero item/bin hatching, and 5 playtest UI/flow polish fixes, 19 Dec in Antigravity; D99: item 9 full ElevenLabs gameplay audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish — Results tally slip, padded comic-ink stars & Challenge hearts, Town Spot Card, gold cardboard HUD multiplier badge, bin pill clearance, centered skill-check hint, Challenge pre-run rules pop-up, and Challenge-only multi-player nickname flow, 18 Dec in Antigravity, outside the plan; D98: item 8 / F6 larger item name bubble, short sorting reasons on tricky/first-wrong drops, and Malaysian SWCorp Act 672 source notes, 18 Dec in Antigravity; D111: Illustrated Comic Ink 3D environment shader + baked vertex AO + vertical height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity, outside the plan; D110: Batch 2 tactile game feel + Freeze button cardboard integration, 18 Dec in Antigravity, outside the plan; D109: Batch 1 UI scrapbook & visual polish, 18 Dec in Antigravity, outside the plan; D108: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity, outside the plan; D97: icon buttons and a hand-drawn icon set, with the button words in Permanent Marker, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107: the main menu's hover labels in Patrick Hand, 12 Dec, outside the plan; D94: the skill check's heads-up and a gentler pace, 12 Dec; D93: Play straight to the town, 10 Dec; D92: the bin names on paper, 10 Dec; D106:
   the Configuration window and the calmer wobble, 10 Dec, outside the plan); D115: the minor fixes and the rebuilt How to Play, and D105: Graphics quality and 60 fps, both 22 Dec; D116: the stray cat, and D117: the tied bag, 22 Dec; D118: longer levels and a gentler Challenge, and D119: the final rush, 22 Dec; D120: the careless passer-by and the obstacle mix, 22 Dec; D121: the playable boy, 22 Dec; D122: no "!" over the spots and the new fridge cat, 22 Dec; D123: Challenge's cutting mat, 22 Dec; D101–D104 cut on
-  22 Dec; D124: a tougher cat and passer-by and the ending card, 23 Dec; D125: waste items that look used and eight new names, 23 Dec; D126: a bench to sit on, the Lazy Boy achievement and a more detailed town, 23 Dec (next free D127).
+  22 Dec; D124: a tougher cat and passer-by and the ending card, 23 Dec; D125: waste items that look used and eight new names, 23 Dec; D126: a bench to sit on, the Lazy Boy achievement and a more detailed town, 23 Dec ; D127: Claude in the credits, 23 Dec (next free D128).
 - **Blender:** **5.2.5 LTS only** (`D:\BLENDER 5.2.5\blender.exe`) from 6 Dec 2026; never 4.4.3, not even for old files.
   All 29 `.blend` files made in 4.4 open in 5.2.5 (checked 6 Dec). See §A1 and `NextUpdate.md` Start here → Tools.
 - **A new agent** starts with `NextUpdate.md`'s **Start here** block (`AGENTS.md` at the project root points there).
 - The notes in italics below are the session-by-session history, newest first.
+
+*Updated 2026-12-23 (night): Iteration 110 (five bugs fixed, a lighter game, D127 the Claude credit, version 0.9.4 and its builds, FYP Report v16.36). Committed and pushed, 486/486.*
 
 *Updated 2026-12-23 (evening): Iteration 109 (D126: fixes, the bench, the more detailed town, version 0.9.3 and its builds, FYP Report v16.21). Committed and pushed, 484/484.*
 
@@ -4167,6 +4170,60 @@ phone, the Windows build, the Recreo Toon and Recreo Pixel Cel styles.
 
 **Report.** `REPORT_CHANGES.md` §10.10 (U133–U135): retake bin screenshots, 410 tests and defect 50, a sentence in §4.4.
 
+#### Iteration 110: five bugs, a lighter game, and Claude in the credits (D127), version 0.9.4 (2026-12-23)
+
+**Why.** The developer, 23 Dec: "Check the Unity for bugs and glitches for the game"; then "optimize the game more, please ... as optimized as possible for my Windows desktop and Android version" and "It shouldn't have any problems such as memory leak"; then "add Claude at the credits".
+
+**How the bugs were found.** A test player written for the Editor played Challenge and Levels 1 to 3 to the end (no error in the console), and the newest scripts were read by reviewers and checked again by a second one. The fixes were then tested in Play.
+
+| Bug | Cause | Fix |
+|---|---|---|
+| *Recycling Champion* (three stars in every level) could never unlock from the town | Every spot loads the Gameplay scene, and each load published `PlayStarted`, which clears the "in one play" counters | `LevelFlowController.Begin` publishes it only when the play starts at Level 1 |
+| Retry, then End Game during the 3-2-1: "All Levels Complete!" and a full time bonus with nothing sorted | Retry did not stop the level that had just finished | `OnRetryClicked` goes through `Restart()` |
+| A missed item flying to its bin could be dropped again for full points | `BinView.OnDrop` also gets a card that was only pressed | It takes a card only while `DraggableItemView.Dragging` is true |
+| An item pressed just as the cat grabbed it counted twice, so the level ended one item early | The same | The same |
+| Closing a card in the town, or the tower's card on the sky island, removed the path to the next place | `TownHudView.CardOpen` read `activeSelf`, still true while the card closes | A `cardOpen` flag set by `ShowCard` and `HideCard` |
+
+**No memory leak was found.** Nine trips between the menu, the levels and Challenge: the same memory and the same number of textures, materials, meshes and objects from the third trip on. Seven levels in a row without leaving the scene: the counts rise while the four bins and the obstacles are first used, then stay flat.
+
+**Lighter.** Measured in the Editor at 1920 x 1080, High, 4 seconds each. "Picture" = the small pictures the items, bins, cat, passer-by and the 3D room are drawn into.
+
+| | Before | After |
+|---|---|---|
+| Menu and town: hidden bins drawn a second / picture memory | 4 / 101 MB | 0 / 0 MB |
+| Level 1: picture memory | 256 MB | 151 MB |
+| Level 3: picture memory | 269 MB | 164 MB |
+| Level 3 while the game is stopped (pause, skill check): pictures drawn a second | 134 | 7 |
+| Level 3: most pictures drawn in one frame | 7 | 4 |
+
+- `MenuBinView` switches the whole hidden rig off, not only its camera, which `ModelStage` switched on again once a second.
+- `ModelStage`: items are drawn only when they change too, and only one timed picture a frame. At Low, items and bins use 2 samples for smooth edges (4 before).
+- `DioramaRig`: one tenth as many redraws while the game is stopped.
+- `DioramaConfig`: *Pc* and *Light* without edge samples. URP ignored them, so they cost memory and smoothed nothing. A screenshot before and after looks the same. **This corrects Iteration 103**, which said a PC at High keeps the edge smoothing.
+- The 44 sound effects are loaded at the start (*Preload Audio Data*), so the first play of each one does not wait for the disk.
+- The 23 large cardboard pictures are compressed on Android (ASTC 4x4, best quality).
+
+**Phones.** The build works on any 64-bit ARM phone with Android 7.1 or newer: Unity uses Vulkan, or OpenGL ES where Vulkan is missing, and ASTC pictures work on the graphics chips of all the big makers. The first start picks the graphics level from the chip's name and the memory (D105): Snapdragon's Adreno 730 and up, Samsung's Xclipse 9xx and MediaTek's Immortalis (the big Dimensity chips) with about 8 GB get High; others Medium; under about 6 GB Low. Only a Snapdragon (the Galaxy S25) has been measured. ⚠️ No Dimensity or Exynos phone has been tried.
+
+**Left out on purpose:** vSync on Windows, a cap on the menu above 1080 lines, a shader warm-up, fonts filled in advance and the sky island in its own scene. They are guesses without a measurement or too large before 28 December. Android's LZ4HC compression: the CLI's `build run` does not accept it.
+
+**The credit (D127).** The last lines of the credits: "This game was developed with the assistance of Claude by Anthropic. Without it, the game would not be as polished, and its development would not have gone as smoothly." with the pixel mascot from the developer's picture (background removed, black eyes).
+
+**Version 0.9.4.** Player Settings `0.9.4`, Android Bundle Version Code `20`, saved `VersionLabel` = `v0.9.4`.
+
+| Build | File | Size | Checked |
+|---|---|---|---|
+| Windows | `Builds/Windows_v0.9.4/Recreo.exe` | 349 MB folder | Started and ran for 25 seconds, no error in its log. Its screen was not looked at |
+| Android | `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` | 112 MB | ⚠️ Not installed on a phone |
+
+**Tested.** 486/486 Edit Mode tests (+2: `BinDropTests`). In Play: the three levels entered one by one as from the town unlock *Recycling Champion*; Retry then End gives "Level Ended" and 0; the third wrong drop contaminates a bin, and one skill check round cleans it; the town's path comes back after its card; Levels 1 to 3 played to the end after the changes; the menu's old bins still draw when they are switched on. ⚠️ Not done: the speed on a phone, the Low level's edges and the compressed cardboard on a phone, the sky island's pointer after its card (the same fix as the town's, tested there only).
+
+**A question for the developer.** In Challenge every item sorted on the first try adds time, so a very good player's clock grows (3:10 left after 180 sorts by the test player). The report's 4.4.6 says a run should not go on indefinitely.
+
+**Files.** New: `BinDropTests.cs`, `Art/UI/Credits/Credits_ClaudeMascot.png` with `SOURCE.md`. Changed scripts: `LevelFlowController`, `BinView`, `DraggableItemView`, `TownHudView`, `MenuBinView`, `ModelStage`, `DioramaRig`, `CreditsTool`. Assets: `DioramaConfig.asset`, both string tables, the import settings of 44 sounds and 23 pictures. Scene `MainMenu`: `CreditsPanel` has `credits.claude` and `ClaudeMascot`; `VersionLabel`.
+
+**Report.** `REPORT_CHANGES.md` U357 to U359.
+
 #### Iteration 109: D126, fixes, a bench to sit on and a more detailed town, version 0.9.3 (2026-12-23)
 
 **Why.** The developer played v0.9.2's town and tutorial and reported: "for the house area in the screenshot, there's Z fighting, and for the recycling corner, when players stand around that area, he suddenly went up like there's a stair"; "there's no sound when opening the door"; "when I click the building in the Sky Island, player can enter the building like there's no collider"; and the air conditioner "doesn't look as detailed". They asked for small extras: a bench to sit on ("like chilling"), several ways to sit ("like a cool person"), an achievement ("lazy boy", "get back to work >:("), and "the bush, flowers, and scatter more trash everywhere. That get cleaner as we sort the three levels".
@@ -6248,6 +6305,8 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `CatController` ➕ | Controller | Gameplay, Tutorial | (D116) Sends him, moves him on game time, holds and returns the item; `Escaped`, `Stopped`, `Left` | `CatRun`, `CatView`, `ItemFieldPresenter`, `PlayFieldConfig` | ✅ 2026-12-22 (Play) |
 | `CatView` ➕ | View | Gameplay (`ItemLayer/StrayCat`) | (D116) His picture and tap area; swings his bones with the distance he covers | `ModelStage`, `ModelRig` | ✅ 2026-12-22 (Play) |
 | `JourneyEndView` ➕ | View | Gameplay (`GameplayCanvas/JourneyEndPanel`) | (D124, Iteration 105) The ending card after Level 3: Challenge or Town | `PopupPanel`, `LevelFlowController` | ✅ 2026-12-23 (Play) |
+| `BinDropTests` ➕ | Tests | — | (Iteration 110) A bin takes only a card that is really being dragged | `BinView`, `DraggableItemView` | ✅ 2026-12-23 |
+| Changed in Iteration 110 ✏️ | Controller, View, Editor | Gameplay, MainMenu | `LevelFlowController` (`PlayStarted` only from Level 1; Retry through `Restart`), `BinView.OnDrop`, `DraggableItemView.Dragging`, `TownHudView.CardOpen`, `MenuBinView.DrawRig`, `ModelStage` (items on change, one timed picture a frame, 2 samples at Low), `DioramaRig` (slower while stopped), `CreditsTool` (D127) | — | ✅ 2026-12-23 |
 | `TownSeatView` ➕ | View | MainMenu (`Town/BenchSeat`) | (D126, Iteration 109) The bench: its tap area; its position is where the feet go and its forward is the way he looks | `TownInstaller`, `TownController` | ✅ 2026-12-23 (Play) |
 | Changed for D126 ✏️ (Iteration 109) | View, Controller, Model, Editor, Tests | MainMenu | `TownPlayerView` (`SitOn`, `IsAt`, `Seated`, `GetUp`; the last half metre to the bench without the NavMesh agent), `CharacterWalkMotion` (three sitting clips), `TownController` (a tap on the bench; `BenchRested` after 5 s), `TownPathView` (a path that starts from the bench), `TownInstaller` (`seat`), `GameAudio` and `AudioConfig` (`doorOpened`), `SkyIslandController` and `TutorialController` (publish `TutorialDoorOpened`), `AchievementTracker` (`OnBenchRested`), `TownTool` (`PlaceSeat`, `KeepPileOffTheWalk`), `SkyIslandTool` (`TowerTap`, `KeepOutOfThings`) | — | ✅ 2026-12-23 |
 | `build_player.py`, `build_town_walk.py`, `menu_clutter.py`, `dio_kit.py` ✏️, `menu_aircons.py` ➕ (D126) | Blender scripts | — | The clips `Sit`, `SitCool`, `SitLean`; the gate, flowers and leaves; 19 more pieces of litter; blossoms; the air conditioners | — | ✅ 2026-12-23 |
@@ -6869,6 +6928,7 @@ Decided where Chapter 3 is silent:
 | D118 | **Longer levels that start easy and slowly get harder, and a gentler Challenge** (the developer, 22 Dec 2026: "It should be easy and then slowly getting harder. Same with challenge mode"; 🧪): 12 / 20 / 28 items, 90 / 120 / 160 s; items at once 1→2 / 2→3 / 2→4 and lasting 16→13 / 14→11 / 12→9 s; Challenge 90 s, 13 s, a step every 8 sorts (−0.75 s). Before: Table 3.2: 8 / 12 / 16 items in the first design; 6 / 12 / 18 items, 60 / 75 / 95 s since D94 | Built 22 Dec, Iteration 96 |
 | D119 | **A final rush in Level 3** (the developer, 22 Dec 2026: "it covers the last 8 items"; 🧪): items 0.6 s apart, up to 5 at once, 12 s each, double points, no skill check or obstacle; tutorial lesson 16 and How to Play's fourth note; not in Challenge. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 97 |
 | D120 | **A careless passer-by who throws rubbish at the screen, and all three obstacles in Level 3 and Challenge** (the developer, 22 Dec 2026: "just throw the stuff at the screen instead of dropping it"; "combine three of it. For the challenge, yeah, we should have three of them"; 🧪): she walks past behind the bins from either side and throws one item, twice in Level 3; Level 3 also has the bag and two cat visits; Challenge brings one of the three at random, more often as the run speeds up; tutorial lesson 16 and How to Play's fifth note. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 98 |
+| D127 | **Claude in the credits** (the developer, 23 Dec 2026: "add Claude at the credits ... put it at the end of the credits"; the picture: "Use this one since it look cute. Remove the white background", "The white eye should be black"): the last lines of the credits name Claude by Anthropic, with the pixel mascot under them. Anthropic's official logo is not used (reported to need permission) | — | Iteration 110 |
 | D126 | **A bench to sit on, the Lazy Boy achievement, and a more detailed town** (the developer, 23 Dec 2026: "have and player click the bench, they would sit"; "Give a multiple sitting position"; "An achievement where sitting in the bench for more than 5 seconds would trigger it"; "scatter more trash everywhere. That get cleaner as we sort the three levels"; 🧪): three ways to sit, the 12th achievement, new air conditioners, more flowers, leaves and litter. The level clock stays as it is. Adds to D12 (achievements), D76 and D80 (the town); the same iteration fixes the walking areas of D76 and D86 | Small Chapter 4 change; `REPORT_CHANGES.md` §10.53 |
 | D125 | **Waste items that look used, four first** (the developer, 23 Dec 2026: the items are bland, the diaper too stiff; "Yes, start with four"; look accepted the same day: "Yes, I like them"): the diaper, the used tissue, the toilet roll tube and the drink can remodelled in the same painted style, crumpled, open or squeezed but never stained. No new items. **Part 2 the same day** ("Rename all eight"; "You can overhaul the design"): 29 more items reshaped or redesigned with real words on their labels, three keep their models, and eight items have new names. Amends D46 and D100 | Chapter 4 design change; `REPORT_CHANGES.md` §10.50, §10.51 |
 | D124 | **A faster cat who can drop from above, a passer-by who throws several items, and an ending card after Level 3** (the developer, 23 Dec 2026: "it feels like it's too easy"; "after level 3, we should inform player that all levels are complete and they can play challenge mode"; 🧪): run 900, carry 650, fall 1700 pixels a second; three items a walk in Level 3, two in Challenge. The gliding legs were a bug and are fixed. Amends D116 and D120 | Chapter 4 design change; `REPORT_CHANGES.md` §10.49 |
@@ -7666,6 +7726,8 @@ New checks for v0.9 (22 Dec 2026; candidate test cases for Chapter 4). Method: U
 | V9-23 | The Recycling Corner's floor | Walk round the litter pile | The figure stays on the ground | No step anywhere in the town's walking area (checked by a test) | Pass |
 | V9-24 | The sky island's tower | Try to walk into it | The figure stops outside and goes to the door | None of 276 points inside can be reached | Pass |
 | V9-25 | Windows, v0.9.3 | Start `Recreo.exe` of v0.9.3 | It opens without an error in its log | It ran for 25 seconds, no error (its screen was not looked at) | Pass |
+| V9-27 | Memory over a session | Menu, level, menu, Challenge and back, nine times | The memory stays the same | The same from the third trip on (Editor) | Pass |
+| V9-28 | Android, v0.9.4 | Install the APK on a phone and start it | The main menu opens | Not installed yet | Not tested |
 | V9-26 | Android, v0.9.3 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.3, code 19) | Not tested |
 | V9-19 | Windows, v0.9.2 | Start `Recreo.exe` of v0.9.2 | It opens without an error in its log | It opened and shows "v0.9.2", no error | Pass |
 | V9-20 | Android, v0.9.2 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.2, code 18) | Not tested |
@@ -8203,8 +8265,15 @@ Defects found during alpha testing:
 | 82 | — (player, D86) | The figure could walk through the wall of the sky island's tower | The tower, its pots and step, the bench and the sign are closed off | Fixed 23 Dec 2026 (0 of 276 points inside) |
 | 83 | — (player, D81, D86) | The tutorial's two doors opened without a sound | `TutorialDoorOpened` plays a door sound | Fixed 23 Dec 2026 (the tower's door in Play; not listened to by anyone yet) |
 | 84 | — (check, D12) | The last achievement was cut off at the bottom of the screen | Lower rows (62 pixels) | Fixed 23 Dec 2026 (seen in Play) |
+| 85 | — (check, D12) | *Recycling Champion* could not unlock when the levels were played from the town | A new play is counted only from Level 1 | Fixed 23 Dec 2026 (unlocked in Play) |
+| 86 | — (check, D34) | Retry, then End Game during the 3-2-1, showed "All Levels Complete!" with a full time bonus | Retry stops the finished level first | Fixed 23 Dec 2026 (0 points in Play) |
+| 87 | — (check, D27) | A missed item flying to its bin could be dropped again for points | A bin takes only a card being dragged | Fixed 23 Dec 2026 (new test) |
+| 88 | — (check, D116) | An item pressed as the cat grabbed it was counted twice | The same fix | Fixed 23 Dec 2026 (new test) |
+| 89 | — (check, D78) | The path to the next spot disappeared after a card was closed | The card counts as closed at once | Fixed 23 Dec 2026 (seen in Play) |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
+**486 / 486 passed**, 0 failed, on 2026-12-23 (Iteration 110: `BinDropTests`, two cases).
+
 **484 / 484 passed**, 0 failed, on 2026-12-23 (Iteration 109: `TownBench_CanBeSatOn`, `TownWalk_HasNoStepsToClimb`, `BenchRested_UnlocksLazyBoy`). Before that 481 / 481 the same day (again after Iterations 106 and 107, no new tests; after Iteration 105: `CatRunTests` and `PasserByTests`, the drop from above and three throws).
 
 **478 / 478 passed**, 0 failed, on 2026-12-22 (again after Iteration 104, text only; after Iteration 103: +5 in `DioramaConfigTests`).
@@ -8470,6 +8539,8 @@ Wording from the overhaul (REPORT_CHANGES U30, U31). Update it to match the subm
 
 - **(22 Dec 2026, the most important one for v0.9) What was built after the beta has not been evaluated by players:** the obstacles (D116, D117, D119, D120), the longer levels (D118), the playable boy (D121), the painted look (D113), the Graphics settings (D105) and the fixes for F1–F7. Chapter 5's scores are for v0.8.
 - **(22 Dec 2026) Two Recycling Guide sources only partly match their item:** Zero Waste Malaysia writes about aluminium foil, not trays, and Teh (2020) about polystyrene cutlery only. Local collectors may still differ.
+- **(23 Dec 2026, Iteration 110) The speed gains were measured in the Unity Editor on the developer's PC**, not in the builds or on a phone.
+- **(23 Dec 2026) Challenge has no upper limit on time:** every first-try sort adds seconds, so a very good player can keep going for a long time.
 - **(23 Dec 2026, D126) The more detailed town has about 26,000 more triangles** and its speed was not measured, neither on the PC nor on the phone. The levels are not touched.
 - **(23 Dec 2026, D126) The figure has no sound when he sits**, and only the town's bench can be used; the one on the sky island is only for looks.
 - **(23 Dec 2026, D125) The 33 remodelled items have not been seen on a phone**, and no speed was measured. They are in the v0.9.2 builds. They have fewer triangles than before.
@@ -8758,6 +8829,8 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 - **After 22 Dec (still open, for D105):** measure and lighten the bins and items in the levels; a 60 fps and graphics quality setting.
 
 ## Appendix: Screenshot and figure checklist
+
+**23 Dec 2026 (D127):** `Screenshot/2026-12-23_credits_claude.png` (the end of the credits).
 
 **23 Dec 2026 (D126):** `Screenshot/D126_achievements_12.png` (all 12 achievements; now Figure 4.8 (b) of the report), `D126_bench_lazy_boy.png` (on the bench, with the pop-up), `D126_air_conditioner.png`, `D126_hedge_flowers.png`, `D126_more_rubbish.png` (the more detailed town), `D126_tower_closed.png` (the tower's closed walking area). The town's older pictures lack the new flowers and litter; that is not worth a retake.
 

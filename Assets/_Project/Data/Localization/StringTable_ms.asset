@@ -949,3 +949,7 @@ MonoBehaviour:
     value: Si Pemalas
   - key: achievement.lazy_boy.desc
     value: Pergi sambung kerja >:(
+  - key: credits.claude
+    value: Permainan ini dibangunkan dengan bantuan Claude oleh Anthropic. Tanpanya,
+      permainan ini tidak akan sekemas ini dan pembangunannya tidak akan selancar
+      ini.

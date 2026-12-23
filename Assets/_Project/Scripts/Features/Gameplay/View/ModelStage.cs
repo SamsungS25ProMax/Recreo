@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Recreo.Common;
+using Recreo.Core;
 using Recreo.Data;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -166,14 +167,18 @@ namespace Recreo.Gameplay
         // D105: a bin is one still picture until its lid moves, its model is swapped or its look changes, so its camera
         // draws only then, and once a second for anything missed (a value changed in the Configuration window, a phone
         // that lost its textures in the background). Before, every bin was drawn again every frame: about half the draws
-        // of a level.
+        // of a level. Items the same since 23 Dec 2026: they turn, but not in the pause menu or a skill check, while
+        // dragged, or with Reduce animations. One timed picture a frame, so the bins no longer all draw at once.
         void LateUpdate()
         {
+            var timedDone = false;
             foreach (var slot in live)
             {
-                if (!slot.IsBin || slot.Renderers == null) continue;
+                if (slot.Renderers == null) continue;
                 var moved = Moved(slot);
-                slot.Camera.enabled = moved || Time.unscaledTime >= slot.NextDraw;
+                var due = !moved && !timedDone && Time.unscaledTime >= slot.NextDraw;
+                timedDone |= due;
+                slot.Camera.enabled = moved || due;
                 if (slot.Camera.enabled) slot.NextDraw = Time.unscaledTime + 1f;
             }
         }
@@ -421,6 +426,13 @@ namespace Recreo.Gameplay
                 ? (float)rig.Texture.width / config.BinTextureSize.x
                 : 1f;
             cameraScales[rig.Camera] = pixelScale;
+#if !UNITY_EDITOR // the saved texture is an asset: never changed in the Editor
+            if (GraphicsSetting.Level == GraphicsLevel.Low && rig.Texture.antiAliasing > 2)
+            {
+                rig.Texture.Release();
+                rig.Texture.antiAliasing = 2;
+            }
+#endif
             var slot = new ModelSlot(rig.transform, rig.Pivot, rig.Camera, rig.Texture, true, pixelScale)
             {
                 Model = rig.Model
@@ -513,7 +525,7 @@ namespace Recreo.Gameplay
             var texture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32)
             {
                 // Render textures accept 1, 2, 4 or 8 samples.
-                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(config.AntiAliasing), 1, 8),
+                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(config.AntiAliasing), 1, GraphicsSetting.Level == GraphicsLevel.Low ? 2 : 8),
                 useMipMap = supersampled,
                 autoGenerateMips = supersampled,
                 filterMode = supersampled ? FilterMode.Trilinear : FilterMode.Bilinear,

@@ -232,6 +232,7 @@ the placeholder once nothing uses it. All placeholders are gone when `Art/Placeh
 
 | Date | Change |
 |---|---|
+| 2026-12-23 | Iteration 110 (D127): `Art/UI/Credits/Credits_ClaudeMascot.png`, the Claude mascot by Anthropic from the developer's picture, at the end of the credits. Not a placeholder |
 | 2026-12-23 | Iteration 109 (D126): AU-16 the door sound; new air conditioners, blossoms, hedge leaves and 19 pieces of litter in the town; three sitting clips for the player figure. No new placeholder |
 | 2026-12-23 | Iteration 108: no asset changed; the D125 items and pictures are now in the v0.9.2 builds |
 | 2026-12-22 | CH-CAT rebuilt: fat, in profile, with a trot and a gallop (`animate_stray_cat.py`) |

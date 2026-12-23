@@ -43,11 +43,11 @@ namespace Recreo.MainMenu
 
         void OnDisable() => DrawRig(false);
 
-        // The rig's camera draws only while its bin is on screen: over the 3D town these bins are switched off, and
-        // drawing them anyway cost about 350 draws a frame (22 Dec 2026).
+        // The rig is on only while its bin is on screen: over the 3D town these bins are switched off, and drawing them
+        // anyway cost about 350 draws. The whole rig, not only its camera, which ModelStage switches on again (23 Dec 2026).
         void DrawRig(bool on)
         {
-            if (Application.isPlaying && rig != null && rig.Camera != null) rig.Camera.enabled = on;
+            if (Application.isPlaying && rig != null) rig.gameObject.SetActive(on);
         }
 
         public WasteCategory Category => category;

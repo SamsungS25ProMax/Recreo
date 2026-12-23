@@ -111,6 +111,8 @@ namespace Recreo.Gameplay
         public event Action<DraggableItemView> DragEnded;
 
         public Vector2 Home => homePosition;
+        /// Really being dragged: false for a press on a card that can't be moved (missed, stolen or thrown).
+        public bool Dragging => dragging;
 
         void Awake()
         {

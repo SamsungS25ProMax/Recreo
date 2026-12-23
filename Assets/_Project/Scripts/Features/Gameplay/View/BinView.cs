@@ -289,7 +289,7 @@ namespace Recreo.Gameplay
         {
             transform.localScale = Vector3.one;
             var item = eventData.pointerDrag != null ? eventData.pointerDrag.GetComponent<DraggableItemView>() : null;
-            if (item == null) return;
+            if (item == null || !item.Dragging) return; // OnDrop comes before the card's OnEndDrag
 
             // The lid stays open while the item goes in, then closes.
             if (lidHinge != null && isActiveAndEnabled) StartCoroutine(HoldLidOpen());

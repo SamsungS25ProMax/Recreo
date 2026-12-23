@@ -18,7 +18,7 @@ MonoBehaviour:
     bloom: 1
     shadows: 1
     resolution: 1440
-    antiAliasing: 4
+    antiAliasing: 1
     grass: 1
     tiltShift: 1
   medium:
@@ -34,7 +34,7 @@ MonoBehaviour:
     bloom: 0
     shadows: 0
     resolution: 720
-    antiAliasing: 2
+    antiAliasing: 1
     grass: 1
     tiltShift: 0
   swayDegrees: 2.5

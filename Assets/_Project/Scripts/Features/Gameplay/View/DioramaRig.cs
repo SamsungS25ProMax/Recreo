@@ -190,9 +190,10 @@ namespace Recreo.Gameplay
             PlaceCamera();
             if (drawsToScreen) return; // the camera draws itself, every frame
 
-            // Real time, so the background keeps its gentle life while the game is paused. During a camera move it is
+            // While the game is stopped (pause menu, skill check) nothing in the room moves, so it is drawn a tenth as
+            // often: enough to catch a changed setting or a phone that lost its textures. During a camera move it is
             // drawn every frame, so the flight is smooth.
-            untilNext -= Time.unscaledDeltaTime;
+            untilNext -= Time.unscaledDeltaTime * (Time.timeScale > 0f ? 1f : 0.1f);
             if (untilNext > 0f && !Moving) return;
             untilNext = 1f / config.RefreshFor(dioramaName, config.Current);
             RenderNow();

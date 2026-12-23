@@ -93,8 +93,11 @@ namespace Recreo.Gameplay
 
         public void Begin()
         {
-            EventBus<PlayStarted>.Publish(new PlayStarted());
-            StartLevel(FromTown ? Math.Clamp(route.StartLevelIndex, 0, levels.Count - 1) : 0);
+            var first = FromTown ? Math.Clamp(route.StartLevelIndex, 0, levels.Count - 1) : 0;
+            // A play starts at Level 1. Each town spot loads this scene again, so Levels 2 and 3 carry the play on
+            // (otherwise "3 stars on all three levels in one play" could never unlock).
+            if (first == 0) EventBus<PlayStarted>.Publish(new PlayStarted());
+            StartLevel(first);
         }
 
         /// Every frame: the clock and the items move only while a level is being played (not during the 3-2-1).
@@ -289,7 +292,8 @@ namespace Recreo.Gameplay
         }
 
         // Play the same level again (D34). Not a new play: "in one play" achievement counts carry on.
-        void OnRetryClicked() => StartLevel(levelIndex);
+        // Through Restart, so End Game during the 3-2-1 can't finish the level that was just played again.
+        void OnRetryClicked() => Restart();
 
         void OnMenuClicked()
         {

@@ -39,7 +39,7 @@ The full list is in the Start here block.
 - **Never write test results, beta data or ✅ for anything that wasn't actually observed.**
 - **One feature per session.** Then update the markdown files (the checklist in the Start here block) and stop.
 - **The report must have no grammar errors** (the developer, 22 Dec 2026; this replaces the earlier rule to keep about
-  270 deliberate slips). FYP Report v16.24 is the newest and is corrected. Keep the developer's wording and voice: topic first, source last, plain and direct
+  270 deliberate slips). FYP Report v16.36 is the newest and is corrected. Keep the developer's wording and voice: topic first, source last, plain and direct
   words (`REPORT_CHANGES.md` §10.52).
 - **Report tone:** Describe the final state for a university examiner — no dev-log/version history, no minor UI bug-fix chatter, and no AI-agent names in report prose (keep agent attribution in internal `.md` logs only).
 

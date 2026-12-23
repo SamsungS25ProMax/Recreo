@@ -9,7 +9,7 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.24.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.36.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
 
 > **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
@@ -1045,3 +1045,30 @@ The developer said yes to the 60 safe cuts (`Cuts planned for v16.22.md`; the 13
 |---|---|---|---|---|---|
 | U338 | Chapters 1 to 4 and Table E.3 | Repeats, small numbers, button descriptions | 60 cuts, then small repairs after a check of every changed paragraph (Table 3.8, 4.3.4, 4.3.6, 4.4.5, 2.2) | The developer, 23 Dec | ✅ v16.24 |
 | U339 | The contents lists | Page numbers of v16.23 | 84 page numbers moved | U338 | ✅ v16.24 |
+
+### 10.57 The whole text in the developer's own voice (23 Dec 2026)
+
+The developer still found essay wording that is not theirs, dictated the first paragraph of 2.4 and the Abstract, and asked for every paragraph to be written that way. Both passages are theirs with only the grammar and misheard words corrected. The other paragraphs of the Acknowledgement and Chapters 1 to 4 were reworded in the same voice. No fact, number, citation, figure or table changed. Tables, captions, the objectives, the declaration and the appendices keep their wording.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U340 | Abstract, first paragraph of 2.4 | Earlier drafts | The developer's dictated versions | The developer, 23 Dec | ✅ v16.25 |
+| U341 | Acknowledgement, Chapters 1 to 4 (about 155 paragraphs) | Furthermore, whereas, in terms of, author names first | Plain words, point first, source last; 39 repairs after a check of every paragraph against the old text | The developer, 23 Dec | ✅ v16.25 |
+| U342 | The contents lists | Page numbers of v16.24 | Moved to the new pages (124 pages) | U341 | ✅ v16.25 |
+| U343 | Abstract | The developer's version, with some sentences joined and words swapped | Their own words put back; only grammar and misheard words corrected | The developer, 23 Dec | ✅ v16.26 |
+| U344 | Acknowledgement, Chapters 1 to 4 (155 paragraphs) | v16.25 wording, still partly the assistant's | Rewritten again from the developer's own messages and dictation; their own sentences kept word for word; repeated habits thinned out; every paragraph fact-checked twice | The developer, 23 Dec | ✅ v16.27 |
+| U345 | Everywhere, tables included | "rubbish bag" | "garbage bag" (the game's English text still says "rubbish") | The developer's word choice | ✅ v16.27 |
+| U346 | 1.1 (new second paragraph), 1.6, Game Concept (two paragraphs), Level and Scoring Design, Design Rationale | The assistant's wording | The developer's five dictated answers: why people do not sort (Juliana et al., 2022; Ang et al., 2023), why Recreo was made, how the game is described, what grabs attention, why 10, 5 and 2 points | The developer, 23 Dec | ✅ v16.28 |
+| U347 | References | None for Dead by Daylight | Behaviour Interactive (2016) added, since the skill check idea is from that game | The developer, 23 Dec | ✅ v16.28 |
+| U348 | The contents lists | Page numbers of v16.27 | Moved to the new pages (125 pages) | U346 | ✅ v16.28 |
+| U349 | 1.2 Problem Statement (all three problems) | The assistant's wording | Rebuilt from the developer's three spoken answers: people ignore posters and talks are passive learning (Razali et al., 2019), nobody tells people when they sort wrongly and the recyclers have to sort it again (Luo et al., 2019), and why knowing what adults think matters; two paragraphs became one, seven became six | The developer, 23 Dec | ✅ v16.30 |
+| U350 | 1.2, second problem (two paragraphs) | v16.30 wording | The developer's own rewrite, with six fixes they approved (tub with stains, not a full bin; the game explains the mistake) | The developer, 23 Dec | ✅ v16.31 |
+| U351 | Abstract, 1.1, Level and Scoring Design, Design Rationale, Table 3.8 (TC19) | "would follow", "would implement", "each waste", "the correct bin", "clean, polished, and", "End Game" | "followed", "implements", "each waste item", "which bin", "clean and polished, and", "End" (the button's real label) | Mistakes found in a full read | ✅ v16.31 |
+| U352 | 1.5 Project Significance (three paragraphs) | The assistant's wording | The developer's three spoken answers: who the game helps, how teachers and recycling campaigns can use it, and how it helps the environment | The developer, 23 Dec | ✅ v16.32 |
+| U353 | 4.2.1 Waste Items | The assistant's opening | The developer's three spoken answers: how the items were chosen, why they look used, and which were the hardest and easiest to make | The developer, 23 Dec | ✅ v16.33 |
+| U354 | 4.3.2 Walkable Town (two new paragraphs) | Only how the town works | The developer's three spoken answers: why the town was made, why the spots turn clean, and why the assets are arranged less neatly | The developer, 23 Dec | ✅ v16.34 |
+| U355 | 4.4.6 Challenge Mode (two new paragraphs) | Only how the mode works | The developer's three spoken answers: why the mode was added, why it opens after Level 3, and why three lives and 90 seconds | The developer, 23 Dec | ✅ v16.35 |
+| U356 | Chapter 6, limitations (6.2.6 in `Chapter6_draft.md`) | Not there | The leaderboard should be global, but it only works on one device because there is no server | The developer, 23 Dec | 🟡 in the draft; Chapter 6 is finished after Chapter 5 |
+| U357 | 4.5.3 Confidence (three new paragraphs) | Only the features | The developer's three spoken answers: what confidence means here, why a mistake does not end the game, and what was made easier or harder | The developer, 23 Dec | ✅ v16.36 |
+| U358 | 4.4.6 Challenge Mode, "the developer did not want a run to go on indefinitely" | The clock starts at 90 seconds | In the game every first-try sort adds time, so a very good player can go on for a long time. Change the game (less extra time, or a limit) or soften the sentence | Bug check, Iteration 110 | ⬜ the developer decides |
+| U359 | Table 4.9 Defects (optional) | Without them | Three bugs worth a row: Recycling Champion could not unlock from the town; Retry then End Game gave a full time bonus; the path disappeared after closing a card | Iteration 110 | ⬜ the developer decides |
