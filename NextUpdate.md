@@ -14,8 +14,7 @@ If anything here disagrees with what you find in the project, **the project wins
 
 - **v0.9.2 (Iteration 108, Android code 18): committed and pushed on 23 Dec** at the developer's request, with Iterations 105–107.
   Builds: `Builds/Windows_v0.9.2/Recreo.exe` (starts, no error in its log) and `Builds/Android_v0.9.2/Recreo_v0.9.2.apk`
-  (⚠️ not installed on a phone yet). Not committed on purpose: the usual files (below) and `Assets/Resources/` (two files the test
-  package writes by itself).
+  (⚠️ not installed on a phone yet). Not committed on purpose: the usual files (below).
 - **Iterations 106 and 107 (D125): built, in v0.9.2.** The waste items look used: the first four accepted ("Yes, I like them"),
   then 29 more reshaped or redesigned; the banana peel, the spoon and fork and the clean food container keep their models. Eight
   new names: Coffee jar, Empty toilet roll, Clean foil tray, Clean food container, Juice bottle, Fruit tray, Used diaper, Plastic spoon and fork. The Malay names and five rewritten guide notes are drafts for the developer.
