@@ -15,7 +15,7 @@ namespace Recreo.Tutorial
     ///
     /// Lesson 1 (Walk): tap the ground and the player walks there, as in the walkable town (the same player view,
     /// click ripple and tap sound); the pointer taps a spot on the grass; two walks finish it. Lesson 2 (SpotCard):
-    /// tap the tower's door (or follow the green path to it); the player walks there and the door's card opens, like a
+    /// tap the tower (or follow the green path to its door); the player walks there and the door's card opens, like a
     /// town spot's card; its Go inside button swings the door open and loads the practice room, whose step count goes on from these
     /// two lessons ("3 / 16"). Skip (held, D90; hidden on the first Journey until lesson 1 is done) leaves: back to How
     /// to Play when the island was opened from there, otherwise into the walkable town (the tutorial then counts as
@@ -240,6 +240,7 @@ namespace Recreo.Tutorial
             path?.Hide();
             player.Stop();
             island.OpenDoor(config.IslandDoorSeconds);
+            EventBus<TutorialDoorOpened>.Publish(new TutorialDoorOpened());
             enterIn = UiTween.Reduced ? 0f : config.IslandDoorSeconds;
         }
 

@@ -945,3 +945,7 @@ MonoBehaviour:
     value: Cabaran
   - key: ending.town
     value: Bandar
+  - key: achievement.lazy_boy.name
+    value: Si Pemalas
+  - key: achievement.lazy_boy.desc
+    value: Pergi sambung kerja >:(

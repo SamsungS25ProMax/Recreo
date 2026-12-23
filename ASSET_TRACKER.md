@@ -194,6 +194,7 @@ The game puts a 45 % white tint over level pictures and a vignette over menu bac
 | AU-13 | **The tied bag's sounds** (D117, 22 Dec 2026): `Audio/SFX/ElevenLabs/SFX_BagLanded.mp3`, `SFX_BagTapped.mp3`, `SFX_BagOpened.mp3`, generated with ElevenLabs; prompts in that folder's `SOURCE.md` | `AudioConfig` → Bag Landed, Bag Tapped, Bag Opened | — | ✅ final unless the developer wants others |
 | AU-14 | **The final rush's whistle** (D119, 22 Dec 2026): `Audio/SFX/ElevenLabs/SFX_FinalRush.mp3`, generated with ElevenLabs; prompt in that folder's `SOURCE.md` | `AudioConfig` → Final Rush | — | 🧪 waiting for the developer's ear |
 | AU-15 | **The passer-by's sounds** (D120, 22 Dec 2026): `Audio/SFX/ElevenLabs/SFX_PasserBy.mp3`, `SFX_ItemThrown.mp3`, `SFX_HitScreen.mp3`, generated with ElevenLabs; prompts in that folder's `SOURCE.md` | `AudioConfig` → Passer By, Item Thrown, Hit Screen | — | 🧪 waiting for the developer's ear |
+| AU-16 | **The tutorial's door sound** (D126, 23 Dec 2026): `Audio/SFX/ElevenLabs/SFX_DoorOpened.mp3`, generated with ElevenLabs; prompt in that folder's `SOURCE.md` | `AudioConfig` → Door Opened | ✅ In the game; the developer has not listened to it yet | A new clip in the same slot |
 
 ---
 
@@ -231,6 +232,7 @@ the placeholder once nothing uses it. All placeholders are gone when `Art/Placeh
 
 | Date | Change |
 |---|---|
+| 2026-12-23 | Iteration 109 (D126): AU-16 the door sound; new air conditioners, blossoms, hedge leaves and 19 pieces of litter in the town; three sitting clips for the player figure. No new placeholder |
 | 2026-12-23 | Iteration 108: no asset changed; the D125 items and pictures are now in the v0.9.2 builds |
 | 2026-12-22 | CH-CAT rebuilt: fat, in profile, with a trot and a gallop (`animate_stray_cat.py`) |
 | 2026-12-22 | Iteration 101 (D123): 2D-25 done, Challenge's cutting mat |

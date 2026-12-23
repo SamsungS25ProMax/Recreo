@@ -936,3 +936,7 @@ MonoBehaviour:
     value: Challenge
   - key: ending.town
     value: Town
+  - key: achievement.lazy_boy.name
+    value: Lazy Boy
+  - key: achievement.lazy_boy.desc
+    value: Get back to work >:(

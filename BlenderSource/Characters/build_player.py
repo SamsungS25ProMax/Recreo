@@ -319,7 +319,7 @@ def join(name, objs):
 is_hair = lambda o: o.name.startswith(('Lock', 'Cap'))                     # its own mesh: in the game it casts no shadow, which broke up into streaks on his cheeks
 skin, hair_ = [o for o, _ in pieces if not is_hair(o)], [o for o, _ in pieces if is_hair(o)]; join('Player_Mesh', skin); join('Player_Hair', hair_)
 
-# ---------------------------------------------------------------- the two clips
+# ---------------------------------------------------------------- the clips: Run, Stand, Idle, and three ways to sit on the town's bench (23 Dec 2026)
 def R(axis, deg): return Matrix.Rotation(math.radians(deg), 3, axis)
 def cyc(table, t):                                                         # smooth through (time, value) pairs, round and round
     p = sorted(table); n = len(p); t %= 1; i = max([k for k in range(n) if p[k][0] <= t], default=-1)
@@ -331,36 +331,74 @@ KNEEB = [(0, 17), (0.10, 31), (0.20, 27), (0.30, 12), (0.42, 58), (0.56, 102), (
 FOOTP = [(0, 4), (0.10, 0), (0.20, -4), (0.30, -34), (0.42, -50), (0.56, -34), (0.72, -10), (0.88, 6)]       # toes up
 def aim(n, d, roll=None):                                                  # turns a bone from its rest direction to d
     return (BT[n] - BH[n]).normalized().rotation_difference(Vector(d).normalized()).to_matrix()
+SEAT = dict(x=-.40, z=.572, sit=.55, reach=(.10, .80), let_go=(.60, 1.0))      # where the hips rest: the town's bench is .478 m high, its middle .40 m behind his feet
+def ease(a, b, v): u = min(1, max(0, (v - a) / (b - a))); return u * u * (3 - 2 * u)
+def leg(hip, ank, la, lb, out=(1, 0, 0)):                                                 # the knee in front: the directions of the thigh and the shin
+    to = ank - hip; d = min(to.length, la + lb - .001); to.normalize(); k = (la * la - lb * lb + d * d) / (2 * d); out = Vector(out); out = (out - to * out.dot(to)).normalized(); kn = to * k + out * math.sqrt(max(0, la * la - k * k)); return kn, to * d - kn
+# where the elbow and the wrist go in each seated clip: Sit has its hands in the pocket; SitCool one arm on the armrest and the other along
+# the back; SitLean the elbows on the knees. The bench's armrest is .44 m to his right;
+# in SitCool he slides SIDE towards it, so that his forearm lies on it with the palm down.
+SIDE = -.13
+ARMS = {'SitCool': {'R': ((-.47, -.43, .722), (-.20, -.440, .700), (1, 0, -.10)), 'L': ((-.71, .30, .925), (-.70, .68, .905), (.35, .45, -.80))},
+        'SitLean': {'R': ((-.17, -.15, .665), (.03, -.035, .60), (.70, .35, -.62)), 'L': ((-.17, .15, .665), (.03, .035, .565), (.70, -.35, -.62))}}
+def sit(f, clip):                                                                # frames 0 to 30: he sits down; 30 to 150: hands in the pocket, his feet swing (that part loops)
+    D = {}; v = min(1, f / 30); p = max(0, (f - 30) / 120); down = ease(0, SEAT['sit'], v); fwd = math.sin(math.pi * ease(0, .85, v)); back = ease(.45, 1, v); reach = ease(*SEAT['reach'], v); go = ease(*SEAT['let_go'], v); br = math.sin(2 * TAU * p)
+    look = float(cyc([(0, 0), (.20, 0), (.32, 24), (.50, 24), (.62, -14), (.78, -14), (.90, 0)], p)) if p > 0 else 0
+    a, b_, c, d, e = {'Sit': (9, 12, 15, 7, 3), 'SitCool': (12, 17, 20, 12, 8), 'SitLean': (-16, -36, -50, -30, -12)}[clip]; nod = 3 * math.sin(6 * TAU * p) if clip == 'SitCool' else 0      # leaning back, or forward; SitCool nods to his music
+    D['Hips'] = R('Y', 16 * fwd - a * back); D['Spine'] = R('Y', 26 * fwd - b_ * back); D['Chest'] = R('Z', look * .12) @ R('X', 6 * back * (clip == 'SitCool')) @ R('Y', 30 * fwd - c * back - 1.2 * br); D['Neck'] = R('Z', look * .5) @ R('Y', 14 * fwd - d * back); D['Head'] = R('Z', look) @ R('Y', 6 * fwd - e * back + 1.5 * br + nod)
+    hips = Vector(BH['Hips']) * (1 - down) + Vector((SEAT['x'], SIDE * (clip == 'SitCool'), SEAT['z'])) * down; hips.z += .02 * math.sin(math.pi * down)
+    for n, s in (('R', -1), ('L', 1)):
+        hip = hips + D['Hips'] @ (BH['Thigh' + n] - BH['Hips']); la, lb = (BT['Thigh' + n] - BH['Thigh' + n]).length, (BT['Shin' + n] - BH['Shin' + n]).length; swing = math.radians(11 * s * math.sin(3 * TAU * p) * (1 if f > 30 else 0) - 2)
+        rest = hip + Vector((la * math.cos(math.radians(6)), 0, -la * math.sin(math.radians(6)))) + Vector((math.sin(swing), 0, -math.cos(swing))) * lb; floor = Vector((BH['Foot' + n].x, hip.y, BH['Foot' + n].z)); 
+        if clip != 'Sit': rest, swing = Vector((hip.x + (.33 if clip == 'SitCool' else .28), hip.y + s * .02, floor.z)), 0                   # the foot stays on the ground
+        kn, sh_ = leg(hip, floor * (1 - go) + rest * go, la, lb); th = kn
+        if clip == 'SitCool' and n == 'L':                                 # this ankle rests on the other knee
+            up = ease(.55, 1, v); bob = math.sin(6 * TAU * p + 1); ank = Vector((other.x - .03, other.y - .01, other.z + .115)); mid = (floor + ank) / 2 + Vector((.16, .10, .05)); at = floor * (1 - up) ** 2 + mid * 2 * up * (1 - up) + ank * up * up
+            th, sh_ = leg(hip, at, la, lb, (1 - up, up, .35 * up)); D['Thigh' + n], D['Shin' + n] = aim('Thigh' + n, th), aim('Shin' + n, sh_); D['Foot' + n] = R('X', -66 * up) @ R('Y', -6 * bob * up); continue
+        other = hip + kn
+        out = Vector((0, s * .10, 0)); D['Thigh' + n] = aim('Thigh' + n, th.normalized() + out * go); D['Shin' + n] = aim('Shin' + n, sh_.normalized() + out * .3 * go); D['Foot' + n] = R('Z', s * 10) @ R('Y', (16 - math.degrees(swing) * .6) * go * (clip == 'Sit'))
+    return D, hips, reach
 def pose(clip, t):
-    D = {}; two = 2 * TAU * t; hop = 0
+    D = {}; two = 2 * TAU * t; hop = 0; seat = None
     if clip == 'Run':
         tw = math.cos(TAU * (t - .05)); D['Hips'] = R('Z', 9 * tw) @ R('X', 3 * math.sin(TAU * t)) @ R('Y', 8); D['Spine'] = R('Y', 10); D['Chest'] = R('Z', -13 * tw) @ R('Y', 12 + 2 * math.cos(two)); D['Neck'] = R('Y', 6); D['Head'] = R('Z', 2 * tw) @ R('Y', 3 + 2 * math.cos(two + 1))
         for n, ph in (('R', 0.0), ('L', 0.5)): u = t + ph; D['Thigh' + n] = R('Y', -float(cyc(THIGH, u))); D['Shin' + n] = D['Thigh' + n] @ R('Y', float(cyc(KNEEB, u))); D['Foot' + n] = R('Y', -float(cyc(FOOTP, u)))
         for n, s in (('R', -1), ('L', 1)):                                 # each arm goes with the other leg
             w = -tw * -s; a = math.radians(-8 + 40 * w); f = a + math.radians(84 + 12 * w); D['Clav' + n] = D['Chest']; D['Up' + n] = aim('Up' + n, (math.sin(a), s * .30, -math.cos(a))); D['Low' + n] = aim('Low' + n, (math.sin(f), -s * .22, -math.cos(f))); D['Hand' + n] = D['Low' + n]
         u = t % .5; hop = .05 * math.sin(math.pi * (u - .30) / .20) if u > .30 else 0
-    else:
+    if clip.startswith('Sit'): D, seat, reach = sit(t * 150, clip)
+    elif clip != 'Run':
         f = t * 140; p = t if clip == 'Stand' else max(0, (f - 20) / 120); reach = 0 if clip == 'Stand' else min(1, f / 20); reach = reach * reach * (3 - 2 * reach); two = 2 * TAU * p; br = math.sin(two); lean = math.sin(TAU * p)
         look = 0 if clip == 'Stand' else float(cyc([(0, 0), (.30, 0), (.42, 20), (.62, 20), (.76, 0), (.90, 0)], p))
         D['Hips'] = R('X', 1.6 * lean); D['Spine'] = R('X', -.8 * lean) @ R('Y', 1); D['Chest'] = R('Z', look * .16) @ R('Y', -1.5 * br); D['Neck'] = R('Z', look * .5); D['Head'] = R('Z', look) @ R('Y', -3 + 1.2 * (math.sin(two - .6) + math.sin(.6))) @ R('X', look * .08)
         for n, s in (('R', -1), ('L', 1)):
             D['Thigh' + n] = R('X', 1.6 * lean + s * 2.5) ; D['Shin' + n] = R('X', 1.6 * lean + s * 1.5) @ R('Y', 2); D['Foot' + n] = R('Z', s * 10)
+    if clip != 'Run':
+        for n, s in (('R', -1), ('L', 1)):
             D['Clav' + n] = D['Chest']; sh = BH['Up' + n]; side, via, pocket = (Vector(v) for v in ((.040, s * .243, .695), (.240, s * .200, .860), (.070, s * .096, .868))); to = side * (1 - reach) ** 2 + via * 2 * reach * (1 - reach) + pocket * reach * reach - sh      # where the wrist goes: from beside the leg, round the front, into the pocket
             la, lb = (BT['Up' + n] - sh).length, (BT['Low' + n] - BH['Low' + n]).length; d = min(to.length, la + lb - .002); k = (la * la - lb * lb + d * d) / (2 * d); to.normalize()
             out = Vector((-.75, s * (.35 + .65 * reach), -.15)); out = (out - to * out.dot(to)).normalized(); el = to * k + out * math.sqrt(max(0, la * la - k * k)); C = D['Chest']; low = (to * d - el).normalized(); turn = max(0, reach * 2 - 1)
+            if clip in ARMS:
+                E, W_, h = (Vector(q) for q in ARMS[clip][n]); u = ease(.35, 1, min(1, t * 5)); at = seat + D['Hips'] @ (BH['Spine'] - BH['Hips']) + D['Spine'] @ (BH['Chest'] - BH['Spine']) + C @ (sh - BH['Chest'])
+                goal = (E - at).normalized(); fore = (W_ - at - goal * la).normalized(); mids = (Vector((-.3, s * .9, -.35)), Vector((.7, s * .3, .5))) if clip == 'SitCool' else (Vector((.3, s * .5, -.8)), Vector((.9, 0, .2)))
+                bend = lambda x, m, y: (x * (1 - u) ** 2 + m * 2 * u * (1 - u) + y * u * u).normalized()
+                D['Up' + n], D['Low' + n], D['Hand' + n] = aim('Up' + n, bend(C @ el.normalized(), mids[0], goal)), aim('Low' + n, bend(C @ low, mids[1], fore)), aim('Hand' + n, bend(C @ low, mids[1], h.normalized()))
+                if clip == 'SitCool' and n == 'R': D['Low' + n], D['Hand' + n] = (Matrix.Rotation(-math.radians(a) * u, 3, ax) @ q for a, ax, q in ((45, fore, D['Low' + n]), (90, h.normalized(), D['Hand' + n])))      # palm down
+                continue
             D['Up' + n] = aim('Up' + n, C @ el); D['Low' + n] = aim('Low' + n, C @ low); D['Hand' + n] = aim('Hand' + n, C @ (low * (1 - turn) + Vector((-1.0, -s * .9, -.1)).normalized() * turn))
     P = {}
-    for n in ORDER: p = PARENT[n]; P[n] = P[p] + D[p] @ (BH[n] - BH[p]) if p else Vector(BH[n])
+    for n in ORDER: p = PARENT[n]; P[n] = P[p] + D[p] @ (BH[n] - BH[p]) if p else Vector(seat or BH[n])
     low = min(min((P['Foot' + n] + D['Foot' + n] @ (Vector((x, BH['Foot' + n].y, 0)) - BH['Foot' + n])).z for x in (-0.085, 0.165)) for n in 'RL')
-    for n in ORDER: P[n] = P[n] - Vector((0, 0, low - hop))
+    if seat is None:
+        for n in ORDER: P[n] = P[n] - Vector((0, 0, low - hop))
     return D, P
 ORDER = [b.name for b in arm.data.bones]; REST = {b.name: b.matrix_local.copy() for b in arm.data.bones}
-FPS = 30; sc.render.fps = FPS; LEN = {'Run': 20, 'Stand': 120, 'Idle': 140}; arm.animation_data_create(); actions = {}
+SITS = ('Sit', 'SitCool', 'SitLean'); FPS = 30; sc.render.fps = FPS; LEN = {'Run': 20, 'Stand': 120, 'Idle': 140, 'Sit': 150, 'SitCool': 150, 'SitLean': 150}; arm.animation_data_create(); actions = {}
 for b in arm.pose.bones: b.rotation_mode = 'QUATERNION'
 for clip, frames in LEN.items():
     act = bpy.data.actions.new(clip); act.use_fake_user = True; arm.animation_data.action = act; last = {}
     for f in range(frames + 1):
-        D, P = pose(clip, f / frames if clip == 'Idle' else (f / frames) % 1); W = {}
+        D, P = pose(clip, f / frames if clip == 'Idle' or clip in SITS else (f / frames) % 1); W = {}
         for n in ORDER:
             W[n] = Matrix.Translation(P[n]) @ D[n].to_4x4() @ Matrix.Translation(-BH[n]) @ REST[n]; p = PARENT[n]
             loc = (REST[p].inverted() @ REST[n]).inverted() @ (W[p].inverted() @ W[n]) if p else REST[n].inverted() @ W[n]

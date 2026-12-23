@@ -1050,6 +1050,66 @@ namespace Recreo.Tests
             Assert.That(audio.TownTapVolume, Is.InRange(0.05f, 1f), "The town tap's volume should be heard, and no louder than full");
         }
 
+        // 23 Dec 2026: the litter piles were baked into the town's walking area, so a clean spot kept an invisible step
+        // where its pile had been.
+        [Test]
+        public void TownWalk_HasNoStepsToClimb()
+        {
+            const string hint = " (Recreo → Tools → Town → Place walk models)";
+            var data = AssetDatabase.LoadAssetAtPath<UnityEngine.AI.NavMeshData>("Assets/_Project/Scenes/MainMenu/NavMesh_Town.asset");
+            Assert.IsNotNull(data, "The town has no baked walking area" + hint);
+            // far below the open scene, where a pile's obstacle would cut its hole into this copy too
+            var away = new UnityEngine.Vector3(0f, -5000f, 0f);
+            var walk = UnityEngine.AI.NavMesh.AddNavMeshData(data, away, UnityEngine.Quaternion.identity);
+            try
+            {
+                // the middle of each spot (TownTool.Spots)
+                foreach (var spot in new[] { new UnityEngine.Vector3(-11f, 0.185f, 8f), new UnityEngine.Vector3(4.5f, 0.22f, -5.6f),
+                             new UnityEngine.Vector3(11f, 0.185f, 9f), new UnityEngine.Vector3(-3.9f, 0.18f, 9.9f) })
+                    for (var x = -1f; x <= 1f; x += 0.5f)
+                        for (var z = -1f; z <= 1f; z += 0.5f)
+                        {
+                            var ground = away + spot + new UnityEngine.Vector3(x, 0f, z);
+                            Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(ground, out var hit, 0.3f, UnityEngine.AI.NavMesh.AllAreas),
+                                $"No flat ground to walk on at {spot} + ({x}, {z})" + hint);
+                            Assert.AreEqual(ground.y, hit.position.y, 0.1f, $"A step in the walking area at {spot} + ({x}, {z})" + hint);
+                        }
+                // nor up on the kopitiam's tables and stools (NavMeshAreas → Humanoid → Step Height 0.3; it was 0.75)
+                for (var x = 6.5f; x <= 11.5f; x += 0.25f)
+                    for (var z = -6.5f; z <= -4.5f; z += 0.25f)
+                        Assert.IsFalse(UnityEngine.AI.NavMesh.SamplePosition(away + new UnityEngine.Vector3(x, 0.9f, z), out _, 0.4f, UnityEngine.AI.NavMesh.AllAreas),
+                            $"The player can climb the kopitiam's furniture at ({x}, {z})" + hint);
+            }
+            finally { UnityEngine.AI.NavMesh.RemoveNavMeshData(walk); }
+        }
+
+        // D126: the bench can be reached (his feet stop beside the walking area) and the player model has every pose
+        [Test]
+        public void TownBench_CanBeSatOn()
+        {
+            var clips = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Models/Characters/Player.fbx")
+                .OfType<UnityEngine.AnimationClip>().Select(c => c.name).ToList();
+            CollectionAssert.IsSubsetOf(Town.CharacterWalkMotion.SitClips, clips);
+
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/MainMenu.unity");
+            var walk = default(UnityEngine.AI.NavMeshDataInstance);
+            try
+            {
+                var seat = scene.GetRootGameObjects()
+                    .SelectMany(r => r.GetComponentsInChildren<Town.TownSeatView>(true)).Single();
+                var away = new UnityEngine.Vector3(0f, -5000f, 0f);
+                walk = UnityEngine.AI.NavMesh.AddNavMeshData(AssetDatabase.LoadAssetAtPath<UnityEngine.AI.NavMeshData>(
+                    "Assets/_Project/Scenes/MainMenu/NavMesh_Town.asset"), away, UnityEngine.Quaternion.identity);
+                Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(away + seat.transform.localPosition, out _, 1f,
+                    UnityEngine.AI.NavMesh.AllAreas), "The bench's seat is too far from the walking area");
+            }
+            finally
+            {
+                walk.Remove();
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
         // Iteration 65 (2 Dec 2026): each town spot's tap areas hug what can be seen (the developer's bug: a click on the
         // paving behind a pile walked the player to the front of it, through one tall box round the pile and sign).
         // D91 (9 Dec 2026): the signposts are gone, and their board and pole areas with them.
@@ -1061,7 +1121,7 @@ namespace Recreo.Tests
             Assert.AreEqual(4, Regex.Matches(yaml, "m_Name: TapArea_Pile\n").Count, "Each of the four spots needs one TapArea_Pile" + hint);
             foreach (var name in new[] { "TapArea_SignBoard", "TapArea_SignPole" })
                 Assert.AreEqual(0, Regex.Matches(yaml, "m_Name: " + name + "\n").Count, $"{name} belongs to the removed signposts (D91)" + hint);
-            Assert.AreEqual(4, Regex.Matches(yaml, @"\n  tapArea: \{fileID: [1-9]\d*\}").Count, "A spot's Tap Area slot is empty" + hint);
+            Assert.AreEqual(5, Regex.Matches(yaml, @"\n  tapArea: \{fileID: [1-9]\d*\}").Count, "A spot's or the bench's Tap Area slot is empty" + hint);
             // 22 Dec 2026: no green "!" over a spot
             var spots = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None).Where(b => b.StartsWith("1 &") && b.Contains("m_Name: Marker\n")).ToArray();
             Assert.IsEmpty(spots, "A spot still has its \"!\" (Recreo → Tools → Town → Add finding aids)");

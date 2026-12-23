@@ -561,6 +561,31 @@ def flyer(name, seed=0, head='#3b7fc4', block='#e2b23a'):
     return o
 
 
+def paper_ball(name, r=0.045, seed=0, color='#ece7da'):
+    """A sheet of paper crumpled into a ball (80 triangles, flat faces)."""
+    rnd = random.Random(seed)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(0, 0, 0))
+    o = bpy.context.active_object
+    o.name = name
+    for v in o.data.vertices:
+        v.co *= rnd.uniform(0.74, 1.08)
+    dio.finish(o, color, bevel=0, smooth=False)
+    o.data.transform(Matrix.Translation((0, 0, -min(v.co.z for v in o.data.vertices))))
+    return o
+
+
+def drink_cup(name, color='#e8e2d4', band='#d0503c', seed=0):
+    """A takeaway iced-drink cup on its side, its lid on, the straw bent."""
+    b = dio.lathe(f'{name}_Body', [(0, 0), (0.028, 0), (0.031, 0.045), (0.036, 0.09), (0.04, 0.125), (0, 0.125)], color,
+                  segs=14, angle=50)
+    paint_faces(b, lambda f: 0.045 < f.center.z < 0.09, band)
+    p = [b, dio.cyl(f'{name}_Lid', 0.043, 0.009, (0, 0, 0.128), '#f4f1ea', verts=14, bevel=0),
+         dio.tube(f'{name}_Straw', [(0.008, 0, 0.12), (0.012, 0, 0.175), (0.036, 0, 0.196)], 0.0038, band, sides=5)]
+    o = dio.assemble(p, name)
+    W(o, 'paper', seed, 0.5, cuts=0.0)
+    return lay_down(o)
+
+
 # -------------------------------------------------------------------------------------------------- placement
 def put(o, x, y, rot, sink=0.003):
     """Turn o (built at the origin) by rot about z and set it down at (x, y) on the floor under its footprint."""
@@ -659,22 +684,42 @@ TIDY = [
     (flyer, 'Tidy_Campus_Flyer1', 12.2, -5.25, -50.0, None, dict(kw=dict(seed=2, head='#2f8a4f', block='#c8453b'))),
     (crushed_can, 'Tidy_Campus_Can', 13.35, -6.25, 70.0, None, dict(kw=dict(color='#c8453b', seed=3))),
     (pet_bottle, 'Tidy_Campus_Bottle', 10.45, -5.45, 120.0, None, dict(kw=dict(seed=4))),
+    (paper_ball, 'Tidy_Campus_Ball0', 8.35, -5.2, 0.0, None, dict(kw=dict(seed=21))),
+    (drink_cup, 'Tidy_Campus_Cup0', 8.8, -9.9, 15.0, None, dict(kw=dict(seed=22, band='#3b7fc4'))),
+    (paper_ball, 'Tidy_Campus_Ball1', 14.2, -8.1, 0.0, None, dict(kw=dict(seed=23, color='#e6d9a8'))),
+    (crushed_can, 'Tidy_Campus_Can1', 7.3, -7.4, 200.0, None, dict(kw=dict(color='#2f62b8', seed=24))),
+    (flyer, 'Tidy_Campus_Flyer2', 6.4, -4.7, 75.0, None, dict(kw=dict(seed=25, head='#e2b23a', block='#3b7fc4'))),
     # The house (pile x -6.1 to -2.7, y 4.0-7.2; the far pavement ends at y 6.4, where the arcade floor steps up)
     (newspaper_bundle, 'Tidy_Kitchen_Papers', -2.0, 6.0, 12.0, None, dict(kw=dict(seed=5))),
     (flat_cardboard, 'Tidy_Kitchen_Box', -6.95, 4.6, 20.0, None, dict(kw=dict(w=0.38, l=0.52, seed=6))),
     (pet_bottle, 'Tidy_Kitchen_Bottle', -2.3, 4.55, 40.0, None,
      dict(kw=dict(label='#c8453b', cap='#e2b23a', seed=7))),
+    (drink_cup, 'Tidy_Kitchen_Cup0', -7.9, 5.6, 100.0, None, dict(kw=dict(seed=31))),
+    (paper_ball, 'Tidy_Kitchen_Ball0', -1.1, 4.7, 0.0, None, dict(kw=dict(seed=32))),
+    (paper_ball, 'Tidy_Kitchen_Ball1', -7.7, 4.2, 0.0, None, dict(kw=dict(seed=33, color='#dfe6ea'))),
+    (glass_bottle, 'Tidy_Kitchen_Glass', -0.7, 5.8, 65.0, None, dict(kw=dict(seed=34))),
+    (crushed_can, 'Tidy_Kitchen_Can', 0.9, 4.5, 20.0, None, dict(kw=dict(color='#e2b23a', seed=35))),
     # Community yard (pile x -12.7 to -9.3, y -10.5 to -6.7; the khemah from y -6.95)
     (crushed_can, 'Tidy_GotongRoyong_Can0', -8.75, -7.4, 20.0, None, dict(kw=dict(color='#3f8f4a', seed=8))),
     (crushed_can, 'Tidy_GotongRoyong_Can1', -8.95, -9.7, 140.0, None, dict(kw=dict(color='#c8453b', seed=9))),
     (pet_bottle, 'Tidy_GotongRoyong_Bottle', -13.3, -8.6, 60.0, None, dict(kw=dict(seed=10))),
     (flat_cardboard, 'Tidy_GotongRoyong_Box', -13.45, -6.15, 10.0, None, dict(kw=dict(w=0.48, l=0.66, seed=11))),
+    (drink_cup, 'Tidy_GotongRoyong_Cup0', -7.7, -8.9, 200.0, None, dict(kw=dict(seed=41, band='#2f8a4f'))),
+    (paper_ball, 'Tidy_GotongRoyong_Ball0', -14.2, -9.9, 0.0, None, dict(kw=dict(seed=42))),
+    (paper_ball, 'Tidy_GotongRoyong_Ball1', -7.4, -6.0, 0.0, None, dict(kw=dict(seed=43, color='#e6d9a8'))),
+    (pet_bottle, 'Tidy_GotongRoyong_Bottle1', -10.4, -11.7, 170.0, None,
+     dict(kw=dict(label='#2f8a4f', cap='#2f8a4f', seed=44))),
+    (crushed_can, 'Tidy_GotongRoyong_Can2', -6.4, -4.6, 60.0, None, dict(kw=dict(color='#e08a2c', seed=45))),
     # Recycling corner at the hedge kerb (cage x -1.3 to 1.45, y -12.8 to -10.95; pile round (3.9, -9.9)):
     # recyclables left outside the cage
     (cardboard_pair, 'Tidy_Challenge_Boxes', -2.15, -11.35, 82.0, None, dict(kw=dict(seed=12))),
     (newspaper_bundle, 'Tidy_Challenge_Papers', -2.05, -12.4, -15.0, None, dict(kw=dict(seed=13))),
     (glass_bottle, 'Tidy_Challenge_Glass0', -1.75, -10.6, 30.0, None, dict(kw=dict(color='#6b4423', seed=14))),
     (glass_bottle, 'Tidy_Challenge_Glass1', -2.45, -10.35, 105.0, None, dict(kw=dict(color='#3f7a4a', seed=15))),
+    (drink_cup, 'Tidy_Challenge_Cup0', 6.0, -9.3, 40.0, None, dict(kw=dict(seed=51, band='#8a4a9a'))),
+    (paper_ball, 'Tidy_Challenge_Ball0', 2.1, -8.9, 0.0, None, dict(kw=dict(seed=52))),
+    (crushed_can, 'Tidy_Challenge_Can', 5.4, -11.5, 110.0, None, dict(kw=dict(color='#3f8f4a', seed=53))),
+    (pet_bottle, 'Tidy_Challenge_Bottle', 2.3, -5.3, 95.0, None, dict(kw=dict(seed=54))),
 ]
 
 
@@ -721,6 +766,20 @@ def build():
     r['tris'] = tris(o)
     out[o.name] = r
     out['total_tris'] = sum(tris(o) for o in bpy.data.objects if o.name.startswith(('Clutter_', 'Tidy_')))
+    return out
+
+
+def add_rubbish(ref=()):
+    """23 Dec 2026 (D126): lays down the rubbish bits of TIDY that aren't in the scene yet, the rest stays as it is.
+    ref: objects of the walkable town brought in only for the clash checks."""
+    rnd, out = random.Random(SEED + 1), {}
+    for fn, name, x, y, turn, _wx, extra in TIDY:
+        if name in bpy.data.objects:
+            continue
+        extra = dict(extra)
+        o = fn(name, **extra.pop('kw', {}))
+        to_collection(o, 'Tidy')
+        out[name] = dict(place(o, x, y, turn, rnd, **extra), tris=tris(o))
     return out
 
 

@@ -97,3 +97,9 @@ ElevenLabs text to sound (`eleven_text_to_sound_v3`), 8 credits a take; trimmed,
 - `SFX_PasserBy.mp3` (1.35 s): "A careless person strolling past very close, humming two or three happy off-key notes to the music in their headphones, light flip-flop footsteps, playful cartoon game sound, close and dry, no words, no background noise, 1.5 seconds"
 - `SFX_ItemThrown.mp3` (0.32 s): "A young woman tosses something away without looking: one short casual "hup" breath together with a quick light cartoon whoosh, playful game sound, close and dry, no words, no background noise, 0.6 seconds" (4 takes, the first used)
 - `SFX_HitScreen.mp3` (0.46 s): "A piece of rubbish hits a glass window right in front of you: one short hollow plastic thunk against glass with a tiny squeak as it slides, funny cartoon game sound, glass does not break, close and dry, no background noise, 0.6 seconds"
+
+## The tutorial's door (D126, 23 Dec 2026)
+
+ElevenLabs text to sound (`eleven_text_to_sound_v3`), 2 takes at 8 credits each, the first one used; silence trimmed, compressed and levelled with ffmpeg (peak −4.5 dB).
+
+- `SFX_DoorOpened.mp3` (0.78 s): "An old wooden door opens: a small iron latch clicks, then a short soft friendly wooden creak as it swings open, cartoon game sound, close and dry, no slam, no voices, no background noise, 1 second"

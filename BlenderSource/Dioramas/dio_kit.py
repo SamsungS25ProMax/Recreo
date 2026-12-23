@@ -1770,11 +1770,12 @@ def text_mesh(name, words, height, loc, color, font, width=None):
     return finish(o, color, smooth=False)
 
 
-def leafy(obj, count, size, seed=1, up=-0.25, lift=0.03, green=False):
+def leafy(obj, count, size, seed=1, up=-0.25, lift=0.03, green=False, tint=None):
     """Leaves on a plain crown or shrub: one-sided leaf shapes (2 triangles) laid over its surface, in lighter and darker
     tones of what is under them. Applies the object's modifiers first; the 'leafy' mark keeps lighten() off it.
-    green: only on green faces (the shrubs of a planter box, not its box or flowers)."""
-    if obj.get('leafy'):
+    green: only on green faces (the shrubs of a planter box, not its box or flowers).
+    tint: blossoms in this colour over the leaves already there."""
+    if obj.get('leafy') and not tint:
         return
     select_only(obj)
     if obj.modifiers:
@@ -1800,7 +1801,8 @@ def leafy(obj, count, size, seed=1, up=-0.25, lift=0.03, green=False):
         vs += [at - t * s * 0.5, at + w * s * 0.24 - t * s * 0.05, at + t * s * 0.5, at - w * s * 0.24 - t * s * 0.05]
         fs.append((i + 3, i + 2, i + 1, i) if (vs[i + 1] - vs[i]).cross(vs[i + 2] - vs[i]).dot(n) < 0 else (i, i + 1, i + 2, i + 3))
         k = rnd.choice((0.72, 1.3, 1.45))
-        base = ca.data[p.loop_indices[0]].color
+        base = col(tint) if tint else ca.data[p.loop_indices[0]].color
+        k = k if not tint else rnd.choice((0.8, 1.0, 1.15))
         cs.append([min(1.0, x * k) for x in base[:3]] + [1.0])
     lm = bpy.data.meshes.new(obj.name + '_leaves')
     lm.from_pydata(vs, [], fs)

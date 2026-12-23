@@ -19,6 +19,8 @@ namespace Recreo.Town
     /// visibly gets cleaner as the player sorts well. Built by TownInstaller each time the town screen opens.
     public class TownController : IDisposable
     {
+        const float RestSeconds = 5f;
+
         readonly TownHudView hud;
         readonly TownPlayerView player;
         readonly IReadOnlyList<TownSpotView> spots;
@@ -35,19 +37,23 @@ namespace Recreo.Town
         readonly TownPathView path;
         readonly TapRipplePool ripples;
         readonly ICursorService cursor;
+        readonly TownSeatView seat;
         readonly List<TownSpotView> playOrder;
         readonly List<SpotState> playStates = new();
         readonly List<RaycastResult> uiHits = new();
         readonly List<(TownSpotChipView chip, Action handler)> chipHandlers = new();
 
         TownSpotView target;
+        bool toSeat;
+        float seatedFor;
         TownSpotView cardSpot;
 
         public TownController(TownHudView hud, TownPlayerView player, IReadOnlyList<TownSpotView> spots, Camera townCamera,
             LayerMask tapMask, IMenuScreens screens, ISceneLoader scenes, JourneyRoute route, IPersonalBestStore bests,
             IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config, TownPathView path = null,
-            TapRipplePool ripples = null, ICursorService cursor = null)
+            TapRipplePool ripples = null, ICursorService cursor = null, TownSeatView seat = null)
         {
+            this.seat = seat;
             this.path = path;
             this.ripples = ripples;
             this.cursor = cursor;
@@ -159,6 +165,7 @@ namespace Recreo.Town
         {
             if (townCamera == null) return;
             UpdateHover();
+            Rest(Time.deltaTime);
             var pointer = Pointer.current;
             if (pointer == null || !pointer.press.wasPressedThisFrame) return;
             var screen = pointer.position.ReadValue();
@@ -168,8 +175,10 @@ namespace Recreo.Town
             if (!Physics.Raycast(ray, out var hit, 500f, tapMask, QueryTriggerInteraction.Collide)) return;
 
             CloseCardForWalk();
+            toSeat = false;
             var spot = SpotOf(hit.collider);
             if (spot != null) WalkToSpot(spot);
+            else if (IsSeat(hit.collider)) WalkToSeat();
             else
             {
                 target = null;
@@ -181,6 +190,7 @@ namespace Recreo.Town
         void OnChipClicked(TownSpotView spot)
         {
             if (spot == null) return;
+            toSeat = false;
             CloseCardForWalk();
             WalkToSpot(spot);
         }
@@ -201,6 +211,30 @@ namespace Recreo.Town
             else if (!player.WalkTo(spot.StandPoint)) target = null;
         }
 
+        bool IsSeat(Collider area) => seat != null && seat.Owns(area);
+
+        // More than 5 seconds on the bench earns an achievement, once each time they sit down.
+        void Rest(float deltaSeconds)
+        {
+            if (!player.Seated)
+            {
+                seatedFor = 0f;
+                return;
+            }
+            var before = seatedFor;
+            seatedFor += deltaSeconds;
+            if (before <= RestSeconds && seatedFor > RestSeconds) EventBus<BenchRested>.Publish(new BenchRested());
+        }
+
+        // D126: a tap on the bench: the player walks up to it and sits down until the next tap elsewhere; another tap
+        // on the bench changes how they sit.
+        void WalkToSeat()
+        {
+            target = null;
+            if (player.Seated) player.ChangeSitPose();
+            else if (!player.IsAt(seat.transform)) toSeat = player.WalkTo(seat.transform.position);
+        }
+
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
         // The spot a tap area belongs to (its pile), or null for the street.
@@ -211,7 +245,7 @@ namespace Recreo.Town
             return null;
         }
 
-        // D85: with a mouse, the green arrow over a spot (what a click there would walk to), the ink arrow over the
+        // D85: with a mouse, the green arrow over a spot or the bench (what a click there would walk to), the ink arrow over the
         // street. The interface under the pointer wins in CursorService, so this only casts into the town. A touch has
         // no hover, and on Android the service is not active, so nothing is cast there.
         void UpdateHover()
@@ -221,7 +255,7 @@ namespace Recreo.Town
             var overSpot = mouse != null &&
                 Physics.Raycast(townCamera.ScreenPointToRay(mouse.position.ReadValue()), out var hit, 500f, tapMask,
                     QueryTriggerInteraction.Collide) &&
-                SpotOf(hit.collider) != null;
+                (SpotOf(hit.collider) != null || IsSeat(hit.collider));
             cursor.SetWorldHover(overSpot ? CursorKind.Hover : (CursorKind?)null);
         }
 
@@ -245,6 +279,12 @@ namespace Recreo.Town
 
         void OnArrived()
         {
+            if (toSeat)
+            {
+                toSeat = false;
+                player.SitOn(seat.transform);
+                return;
+            }
             if (target == null) return;
             var spot = target;
             target = null;

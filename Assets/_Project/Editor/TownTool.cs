@@ -238,6 +238,7 @@ namespace Recreo.EditorTools
             var walk = player.GetComponent<CharacterWalkMotion>();
             Set(walk, "agent", player.GetComponent<NavMeshAgent>());
             Set(walk, "clips", clips);
+            Set(player.GetComponent<TownPlayerView>(), "motion", walk);
         }
 
         static TownSpotView BuildSpot(Transform parent, SpotDef d, GameObject props, Material solid, Material clear, Material leaves,
@@ -261,7 +262,49 @@ namespace Recreo.EditorTools
             // the tap area round the pile (Iteration 65: one tall box caught taps on the paving behind the
             // pile; the sign's board and pole had areas too until D91)
             TownTapAreaTool.Fit(view);
+            KeepPileOffTheWalk(view);
             return view;
+        }
+
+        /// The litter pile is not part of the baked walking area: baked in, its top stayed as an invisible step once the
+        /// spot was clean and the pile gone (23 Dec 2026, the developer: "he suddenly went up like there's a stair").
+        /// While the pile shows, an obstacle under it cuts it out of the area instead, so the player walks round it.
+        static void KeepPileOffTheWalk(TownSpotView view)
+        {
+            var mess = new SerializedObject(view).FindProperty("mess").objectReferenceValue as GameObject;
+            if (mess == null || view.TapArea is not MeshCollider area) return;
+            Comp<NavMeshModifier>(mess).ignoreFromBuild = true;   // its children (the rubbish bits) too
+
+            var old = mess.transform.Find("PileObstacle");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var go = New("PileObstacle", view.transform, Vector3.zero, view.gameObject.layer);
+            var pile = area.bounds;                               // the heap itself, without the loose bits round it
+            go.transform.position = pile.center;
+            go.transform.SetParent(mess.transform, true);         // on and off with the pile (TownSpotView hides Mess)
+            var obstacle = go.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Capsule;
+            obstacle.center = Vector3.zero;
+            obstacle.radius = (pile.extents.x + pile.extents.z) / 2f;
+            obstacle.height = 2f;
+            obstacle.carving = true;
+        }
+
+        /// The seat on the menu town's bench (D126): Park_Bench in Diorama_Menu.blend, x 3.65 to 5.35, z 2.87 to 3.48. The
+        /// feet go 0.4 m in front of its middle and 0.44 m from its armrest, as in the sitting clips (build_player.py, SEAT and ARMS).
+        static void PlaceSeat(Transform town, int layer)
+        {
+            var old = town.Find("BenchSeat");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var go = New("BenchSeat", town, Vector3.zero, layer);
+            go.transform.localPosition = new Vector3(4.85f, 0.18f, 3.6f);  // faces +z, as the bench does
+            var area = go.AddComponent<BoxCollider>();
+            area.isTrigger = true;
+            area.center = new Vector3(-0.35f, 0.5f, -0.4f);
+            area.size = new Vector3(1.8f, 1f, 0.75f);
+            var seat = go.AddComponent<TownSeatView>();
+            Set(seat, "tapArea", area);
+            var installer = Object.FindFirstObjectByType<TownInstaller>(FindObjectsInactive.Include);
+            if (installer != null) Set(installer, "seat", seat);
         }
 
         static GameObject CopyPart(GameObject fbx, string child, Transform parent, Material solid, Material clear, Material leaves, int layer)
@@ -665,6 +708,8 @@ namespace Recreo.EditorTools
             // clutter gets cleaner as levels are finished: "Rubbish bits tidy"): each spot's set goes under its Mess, so
             // it disappears with the litter pile once the spot is clean (TownSpotView hides Mess)
             var tidy = PlaceTidy(rig.transform, views, layer, solid);
+            foreach (var view in views) KeepPileOffTheWalk(view);
+            PlaceSeat(town, layer);
 
             // 4. the walking area stops at the kerb (z 13): the hedge and verge behind it are not walkable
             var walk = town.Find("TownWalk");

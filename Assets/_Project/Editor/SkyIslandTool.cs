@@ -174,11 +174,7 @@ namespace Recreo.EditorTools
             // tap areas: the whole ground, and the door
             var taps = TownTool.New("Taps", root.transform, Vector3.zero, layer);
             var ground = ColliderCopy("TapGround", taps.transform, model, "Mark_TapArea", layer);
-            var doorTapGo = TownTool.New("DoorTap", taps.transform, Vector3.zero, layer);
-            doorTapGo.transform.SetPositionAndRotation(doorTarget.position, Quaternion.LookRotation(outward));
-            var doorTap = doorTapGo.AddComponent<BoxCollider>();
-            doorTap.isTrigger = true;
-            doorTap.size = new Vector3(1.7f, 2.5f, 1.4f);
+            var doorTap = TowerTap(taps.transform, doorTarget, outward, layer);
 
             // the walking area: a NavMeshSurface over a copy of the walk mark's mesh
             var walk = TownTool.New("IslandWalk", root.transform, Vector3.zero, layer);
@@ -187,6 +183,7 @@ namespace Recreo.EditorTools
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = 1 << layer;
+            KeepOutOfThings(walk.transform, model.transform, layer);
 
             // the player (built as the town's)
             var solid = materials["DIO_Solid"];
@@ -530,6 +527,73 @@ namespace Recreo.EditorTools
             var c = go.AddComponent<MeshCollider>();
             c.sharedMesh = f.sharedMesh;
             return c;
+        }
+
+        /// The whole tower is the tap area for its door (23 Dec 2026): a tap on its wall went through to the ground behind.
+        static CapsuleCollider TowerTap(Transform taps, Transform doorTarget, Vector3 outward, int layer)
+        {
+            var go = TownTool.New("DoorTap", taps, Vector3.zero, layer);
+            go.transform.position = doorTarget.position - outward * TowerRadius;
+            var tap = go.AddComponent<CapsuleCollider>();
+            tap.isTrigger = true;
+            tap.radius = TowerRadius + 0.2f;
+            tap.height = 9f;
+            tap.center = Vector3.up * 2f;
+            return tap;
+        }
+
+        const float TowerRadius = 2f;
+
+        // What the player must not walk through: middle, size and turn, in Diorama_SkyIsland.blend's own frame.
+        static readonly (string name, Vector2 at, Vector2 size, float turn)[] Things =
+        {
+            ("Tower", new Vector2(13.9f, 1.9f), new Vector2(4.1f, 4.1f), 30f),
+            ("TowerDiagonal", new Vector2(13.9f, 1.9f), new Vector2(4.1f, 4.1f), 75f),
+            ("TowerStep", new Vector2(12f, 0.8f), new Vector2(1.4f, 1.5f), 30f),
+            ("TowerPots", new Vector2(12.4f, -0.65f), new Vector2(0.8f, 0.7f), 0f),
+            ("Bench", new Vector2(10.96f, 1.99f), new Vector2(1.3f, 0.45f), -60f),
+            ("Sign", new Vector2(8.3f, -1.95f), new Vector2(1.4f, 0.3f), -12f),
+        };
+
+        /// Cuts the tower, the bench and the sign out of the island's walking area, which was the bare ground: the player
+        /// walked through them (23 Dec 2026, the developer: "player can enter the building like there's no collider").
+        static void KeepOutOfThings(Transform walk, Transform model, int layer)
+        {
+            foreach (var (name, at, size, turn) in Things)
+            {
+                var old = walk.Find("KeepOut_" + name);
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+                var go = TownTool.New("KeepOut_" + name, walk, Vector3.zero, layer);
+                // Blender (x, y, z) is Unity (-x, z, -y) here, and its turns run the other way
+                go.transform.SetPositionAndRotation(model.TransformPoint(new Vector3(-at.x, 0.8f, -at.y)), model.rotation * Quaternion.Euler(0f, -turn, 0f));
+                var volume = go.AddComponent<NavMeshModifierVolume>();
+                volume.center = Vector3.zero;
+                volume.size = new Vector3(size.x, 3f, size.y);
+                volume.area = NavMesh.GetAreaFromName("Not Walkable");
+            }
+        }
+
+        /// The two fixes above on the island as it stands in the open MainMenu scene, without rebuilding it.
+        [MenuItem("Recreo/Tools/Tutorial/Close the sky island's tower (MainMenu, open scene)")]
+        static void CloseTowerMenu() => Debug.Log("Sky island: " + CloseTower());
+
+        public static string CloseTower()
+        {
+            var view = Object.FindFirstObjectByType<SkyIslandView>(FindObjectsInactive.Include);
+            var surface = view != null ? view.GetComponentInChildren<NavMeshSurface>(true) : null;
+            var model = view != null ? view.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Mark_Doorway")?.parent : null;
+            if (surface == null || model == null || view.DoorTap == null) return "open MainMenu first";
+            var outward = view.DoorStand.position - view.DoorTarget.position;
+            outward.y = 0f;
+            var taps = view.DoorTap.transform.parent;
+            Object.DestroyImmediate(view.DoorTap.gameObject);
+            TownTool.Set(view, "doorTap", TowerTap(taps, view.DoorTarget, outward.normalized, surface.gameObject.layer));
+            KeepOutOfThings(surface.transform, model, surface.gameObject.layer);
+            surface.BuildNavMesh();
+            SaveNavMesh(surface);
+            EditorSceneManager.MarkSceneDirty(view.gameObject.scene);
+            EditorSceneManager.SaveScene(view.gameObject.scene);
+            return "tower closed, " + Reach(view.StartPoint.position, view.DoorStand.position);
         }
 
         static void SaveNavMesh(NavMeshSurface surface)

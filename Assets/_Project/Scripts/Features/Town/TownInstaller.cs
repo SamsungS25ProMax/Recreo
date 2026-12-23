@@ -39,6 +39,9 @@ namespace Recreo.Town
         [Tooltip("D86: the shared diorama settings, for the camera's handheld wobble (Configuration → Visual Effects → Handheld camera). Optional: empty = steady.")]
         [SerializeField] DioramaConfig dioramas;
 
+        [Tooltip("D126: the bench the player can sit on (Town/BenchSeat). Optional.")]
+        [SerializeField] TownSeatView seat;
+
         [Tooltip("The front of Level 2's house (Town_Walk/Landmark_Home). Only this screen shows it: on the main menu its grille stood behind the Play button. Optional.")]
         [SerializeField] GameObject homeFront;
 
@@ -58,7 +61,7 @@ namespace Recreo.Town
             if (borderFog != null) borderFog.SetVisible(true);
             if (homeFront != null) homeFront.SetActive(true);
             controller = new TownController(hud, player, spots, townCamera, tapMask, screens, scenes, route, bests, challenge,
-                text, config, path, ripples, cursor);
+                text, config, path, ripples, cursor, seat);
             controller.Open(startPoint != null ? startPoint.position : player.transform.position);
         }
 

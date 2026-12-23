@@ -9,7 +9,7 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.20.docx` (23 Dec) in the developer's report folder; it covers v0.9.2 (D124 and D125, Iterations 105–108). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.21.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
 
 > **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
@@ -1002,3 +1002,15 @@ Wording only: no fact, number, citation, figure or table value changed. The v0.9
 |---|---|---|---|---|---|
 | U325 | Abstract to 4.5 and Table E.4 (67 sentences, most in Chapters 1 and 2) | Stiff or roundabout sentences, such as "DGBL implies the presence of an interactive component" | Direct ones, such as "It is interactive, which means that the learner gets involved" | The developer's own texts and corrections, 23 Dec | ✅ v16.20 |
 
+### 10.53 The bench, the 12th achievement and the fixes (v0.9.3, D126, Iteration 109, 23 Dec 2026)
+
+A small update: only what v0.9.3 made untrue, and two defects players could meet. The new air conditioners, flowers and litter are not mentioned, since they change nothing the report says. The flickering gate, the silent doors and the cut-off list stay in the project's log only.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U326 | Chapter 3 (scene overview, Pre-production, *Achievements*, summary), and the three tables that list the rewards (8 places) | Eleven achievements | Twelve | D126 | ✅ v16.21 |
+| U327 | Table 3.4 | 11 rows | Row 12: Lazy Boy, "The player figure sits on the bench in the town for more than 5 seconds" | D126 | ✅ v16.21 |
+| U328 | Figure 4.8 (b) | 11 achievements, the last one cut off | All 12, `Screenshot/D126_achievements_12.png` | D126 | ✅ v16.21 |
+| U329 | 4.4.7 | Tapping the street or a name walks the player figure to that spot | One sentence added: "The bench can be tapped as well, and the player figure sits down on it." | D126 | ✅ v16.21 |
+| U330 | Table 4.9 | 12 defects | 13: the invisible step at the recycling corner; 14: the tower that could be walked into | Defects 81, 82 | ✅ v16.21 |
+| U331 | Table 3.5 (sound effects) | 43 sound effects | 44: the door sound, made with ElevenLabs like the others | D126 | ✅ v16.21 |

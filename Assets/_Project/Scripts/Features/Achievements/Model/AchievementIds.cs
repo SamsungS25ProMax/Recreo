@@ -15,11 +15,12 @@ namespace Recreo.Achievements
         public const string ChallengeChampion = "challenge_champion";
         /// Walk through the practice room's door at the end of the tutorial (D81); Skip doesn't earn it.
         public const string TutorialDone = "tutorial_done";
+        public const string LazyBoy = "lazy_boy";
 
         public static readonly string[] All =
         {
             FirstSort, PerfectLevel, SpeedSorter, Streak5, TrickyMaster, NoHints, ThreeStarsAll, FinishAll,
-            GuideComplete, ChallengeChampion, TutorialDone
+            GuideComplete, ChallengeChampion, TutorialDone, LazyBoy
         };
     }
 }

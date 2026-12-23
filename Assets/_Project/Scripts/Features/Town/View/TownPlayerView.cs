@@ -13,6 +13,8 @@ namespace Recreo.Town
     {
         [Tooltip("The agent on this object (walks the baked town NavMesh).")]
         [SerializeField] NavMeshAgent agent;
+        [Tooltip("The figure's animation: told when to sit (D126).")]
+        [SerializeField] CharacterWalkMotion motion;
         [Header("Footsteps (D99)")]
         [Tooltip("Soft footstep clip played in rhythm while walking. Optional.")]
         [SerializeField] AudioClip footstepClip;
@@ -20,6 +22,8 @@ namespace Recreo.Town
         [SerializeField, Min(0.1f)] float stepInterval = 0.34f;
 
         bool moving;
+        Transform seat;  // the seat they sit on, or are about to; it lies outside the walking area
+        bool offWalk;    // on the seat or stepping back from it: this script moves the figure, not the agent
         float stepTimer;
         AudioSource stepSource;
         IAudioService audioService;
@@ -37,6 +41,18 @@ namespace Recreo.Town
         /// How fast the player is walking now (metres per second).
         public float Speed => agent != null ? agent.velocity.magnitude : 0f;
 
+        /// Whether the player sits on `place`, or is just sitting down there.
+        public bool IsAt(Transform place) => seat != null && seat == place;
+
+        /// Sitting now (not on the way to the seat).
+        public bool Seated => motion != null && motion.Sitting;
+
+        /// Another way to sit.
+        public void ChangeSitPose()
+        {
+            if (motion != null) motion.ChangeSitPose();
+        }
+
         public void Configure(float walkSpeed)
         {
             if (agent == null) return;
@@ -50,6 +66,9 @@ namespace Recreo.Town
         {
             if (agent == null) return;
             if (NavMesh.SamplePosition(point, out var hit, 3f, NavMesh.AllAreas)) point = hit.position;
+            GetUp();
+            offWalk = false;
+            agent.updatePosition = true;
             agent.Warp(point);
             moving = false;
             if (facing.HasValue)
@@ -66,9 +85,51 @@ namespace Recreo.Town
             if (agent == null || !agent.isOnNavMesh) return false;
             if (!NavMesh.SamplePosition(point, out var hit, 2.5f, NavMesh.AllAreas)) return false;
             if (!agent.SetDestination(hit.position)) return false;
+            GetUp();
             moving = true;
             WalkStarted?.Invoke(hit.position);
             return true;
+        }
+
+        /// Steps back to the seat, turns round and sits down (D126). Call it on arrival in front of the seat, whose
+        /// transform says where the feet go and which way to face. The next WalkTo or Place gets them up again.
+        public void SitOn(Transform place)
+        {
+            if (agent == null || place == null) return;
+            Stop();
+            seat = place;
+            offWalk = true;
+            agent.updatePosition = agent.updateRotation = false;
+        }
+
+        void GetUp()
+        {
+            if (Seated) ChangeSitPose(); // a different one next time
+            seat = null;
+            agent.updateRotation = true;
+            if (motion != null) motion.Sitting = false;
+        }
+
+        // The last half metre to the seat, and back: the seat is not part of the walking area.
+        void MoveOffWalk()
+        {
+            var to = seat != null ? seat.position : agent.nextPosition;
+            var way = to - transform.position;
+            // on the way back the agent is already walking on, so catch up with it
+            transform.position = Vector3.MoveTowards(transform.position, to, agent.speed * (seat != null ? 0.6f : 1.6f) * Time.deltaTime);
+            var there = way.magnitude < 0.02f;
+            if (seat == null)
+            {
+                offWalk = !there;
+                agent.updatePosition = there;
+                return;
+            }
+            way.y = 0f;
+            var look = there || way.sqrMagnitude < 0.0001f ? seat.rotation : Quaternion.LookRotation(way);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, look, 540f * Time.deltaTime);
+            if (motion == null) return;
+            motion.StepSpeed = there ? 0f : agent.speed * 0.6f;
+            motion.Sitting = there && Quaternion.Angle(transform.rotation, seat.rotation) < 1f;
         }
 
         public void Stop()
@@ -90,6 +151,7 @@ namespace Recreo.Town
             }
             else stepTimer = 0.08f;
 
+            if (offWalk) MoveOffWalk();
             if (!moving || agent == null || agent.pathPending) return;
             if (agent.remainingDistance > agent.stoppingDistance + 0.05f) return;
             moving = false;

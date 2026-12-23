@@ -161,7 +161,8 @@ BOLLARD_Y = EDGE_Y - 0.40        # y -13.40: kerb back at -13.22, planter front 
 BOLLARD_XS = [bx + d for bx in range(-44, 45, 7) for d in (-0.4, 0.4)]
 G = dict(dark='#2e5d31', mid='#417f42', light='#56964b', top='#72ad5a', crease='#1f4426', new='#a4b552',
          leaf='#2a6031', leaf_tip='#3c7c3e', rib='#5a9450')
-IXORA = ['#e23b2c', '#ea4b2f', '#f06030', '#dc3434']
+IXORA = ['#e23b2c', '#ea4b2f', '#f06030', '#dc3434', '#f2a63a']
+NEAR = 30.0                       # hedges closer than this to the middle get leaves and more flowers (the camera's stretch)
 PETAL_EYE = '#ffb35e'
 
 
@@ -468,7 +469,7 @@ def _flowers(name, hedge, L, seed, soil=None):
         return hit if hit is not None and (hit - point).length < 0.3 else point
 
     heads = []
-    target = int(L * 3.4)
+    target = int(L * (4.6 if abs(loc0.x) < NEAR else 3.4))
     tries = 0
     while len(heads) < target and tries < target * 30:
         tries += 1
@@ -539,6 +540,8 @@ def build_hedge():
         parts += [rim, soil]
         h = _hedge_body(f'Edge_Hedge{k}', cx, L, seed=k + 1)
         f, n = _flowers(f'Edge_Ixora{k}', h, L, seed=k + 1, soil=soil)
+        if abs(cx) < NEAR:
+            dio.leafy(h, int(L * 120), 0.13, seed=k + 1, up=-0.5, lift=0.012)
         leaves += [h, f]
         heads += n
     for i, x in enumerate(BOLLARD_XS):
@@ -591,6 +594,23 @@ def rebuild_hedge():
     return dict(removed=len(old), parts=len(parts), leaves=len(leaves), grass_moved=grass,
                 solid_tris=sum(tri(o) for o in parts), foliage_tris=sum(tri(o) for o in leaves),
                 heads=bpy.app.driver_namespace['hedge_v2']['heads'])
+
+
+def touch_up_hedge():
+    """23 Dec 2026 (D126): the hedges near the middle as they stand get leaves and more flowers. Save, export_walk()."""
+    for k, (cx, L) in enumerate(HEDGE_SEGS):
+        h, old = bpy.data.objects[f'Edge_Hedge{k}'], bpy.data.objects.get(f'Edge_Ixora{k}')
+        if abs(cx) > NEAR or h.get('leafy'):
+            continue
+        coll = old.users_collection[0]
+        me = old.data
+        bpy.data.objects.remove(old, do_unlink=True)
+        bpy.data.meshes.remove(me)
+        f, _ = _flowers(f'Edge_Ixora{k}', h, L, seed=k + 1, soil=bpy.data.objects[f'Edge_Planter{k}Soil'])
+        for c in list(f.users_collection):
+            c.objects.unlink(f)
+        coll.objects.link(f)
+        dio.leafy(h, int(L * 120), 0.13, seed=k + 1, up=-0.5, lift=0.012)
 
 
 # ---------------------------------------------------------------------------------------------- trees and grass (purepoly)
@@ -784,7 +804,9 @@ def home_front():
     front of the closed shutter, slippers on a doormat, a shoe rack, and a laundry rack (ampaian) with clothes in front
     of the potted plant already there (Pot3, x -3.55)."""
     g = ARCADE_TOP
-    cx, front = -4.95, 9.38                         # the door's middle; the shutter's face
+    # 23 Dec 2026: 9.38 -> 9.32. The shutter's slats moved forward to y 9.30 with the plain shophouses (D114), exactly the
+    # door frame's front, so the two flickered (z-fighting) and the shutter's handle (y 9.21) poked through the door
+    cx, front = -4.95, 9.32                         # the door's middle; just in front of the shutter
     p = []
     p.append(dio.box('Home_DoorFrame', (1.75, 0.08, 2.5), (cx, front - 0.04, g + 1.25), '#6b4a32', bevel=0.01, segments=1))
     for sx in (-1, 1):
@@ -807,7 +829,7 @@ def home_front():
         for k in (-0.06, 0.06):
             p.append(dio.box(f'Home_Slipper{j}{k}', (0.09, 0.25, 0.025), (cx - 0.2 + j * 0.4 + k, front - 0.66, g + 0.028),
                              c, bevel=0.01, segments=1))
-    rx, ry = -6.05, 8.95                            # the shoe rack, left of the door
+    rx, ry = -6.05, 8.88                            # the shoe rack, left of the door
     for sx in (-1, 1):
         p.append(dio.box(f'Home_RackSide{sx}', (0.03, 0.3, 0.55), (rx + sx * 0.3, ry, g + 0.275), '#8a8f96', bevel=0))
     for z in (0.12, 0.32, 0.52):

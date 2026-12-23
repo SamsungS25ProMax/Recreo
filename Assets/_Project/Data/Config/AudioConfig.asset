@@ -23,6 +23,7 @@ MonoBehaviour:
   hover: {fileID: 0}
   townTap: {fileID: 8300000, guid: fe76b471e2408b6449fd828da1cf4984, type: 3}
   townTapVolume: 0.45
+  doorOpened: {fileID: 8300000, guid: 8e991587840f5dc429caccd3bb0e6d3f, type: 3}
   itemAppear: {fileID: 8300000, guid: 85d7194b569d9b04b980215fb7808154, type: 3}
   pickUp: {fileID: 8300000, guid: f1e1b98ccb4d3b84ab104e5bbab9962e, type: 3}
   correct: {fileID: 8300000, guid: b8591986c20089d4c9fed7a904293c4b, type: 3}

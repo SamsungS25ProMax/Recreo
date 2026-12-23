@@ -4,7 +4,7 @@ How every part of Recreo works, written for a developer who is still learning Un
 the game **as it is actually built**, not as it is planned. Planned work lives in `DEVELOPMENT_LOG.md`
 and the report checklist in `REPORT_CHANGES.md`.
 
-- **Version described: v0.9.2** (23 Dec 2026, Iterations up to 108). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
+- **Version described: v0.9.3** (23 Dec 2026, Iterations up to 109). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
   and four play-field extras: a Skill check quick-time event, Mystery items, Freeze with its meter, Rescue; the Skill
   check replaced the first Perfect drop on the same day, D56). v1.5 (29 Oct: the 3D items and bins, the
   timer outline, the six new items, no contamination rate) and v1.6 were committed on 3 Nov 2026 as "Recreo v1.6".
@@ -872,6 +872,8 @@ has its own list of listeners. All lists are emptied when Play starts.
 | `UiClicked` | `UiClickSound` on every button and the Reduce animations checkbox; `LoadingCardView` on Space / Enter (D95) | `GameAudio` | — |
 | `UiHovered` | `HoverFeedback`, when the pointer moves onto a button | `GameAudio` | — |
 | `TownWalkStarted` | `TownController.OnWalkStarted`, when a tap in the walkable town (the street or a spot) has sent the player walking (D84); `SkyIslandController.OnWalkStarted`, the same on the tutorial's sky island (D86) | `GameAudio` (the tap sound) | the destination on the walking area |
+| `BenchRested` | `TownController.Rest`, once each time the player has sat on the town's bench for more than 5 seconds (D126) | `AchievementTracker` (Lazy Boy) | — |
+| `TutorialDoorOpened` | `SkyIslandController.OnEnter` (the tower's door) and `TutorialController.OpenDoor` (the practice room's door) (D126) | `GameAudio` | — |
 | `ItemAppeared`, `ItemPickedUp`, `ItemWarned` | `ItemFieldPresenter`: a card is created; a drag starts; an item reaches its last 2 s (once per item; there is no blink since v1.5, the timer outline shows it) | `GameAudio` | — |
 | `StreakReached` | `SortingController`, `ChallengeController`, when the streak message shows | `GameAudio` | the streak count |
 | `ClockLow`, `TimeUp` | `TimerController`: the clock turns red; it reaches 0:00 | `GameAudio` | — |
@@ -1044,6 +1046,7 @@ Enter, a phone.
 | Buttons | click | any button is clicked, or a checkbox ticked | `UiClicked` (`UiClickSound`, on every button and the Reduce animations checkbox) | `click_001` |
 | | hover | the pointer moves onto a button | `UiHovered` (`HoverFeedback`) | (empty) |
 | Walkable town | townTap (+ townTapVolume, 0.45) | a tap in the walkable town sends the player walking, with the click ripple (D84) | `TownWalkStarted` (`TownController`) | `drop_002` (Kenney Interface Sounds, CC0) |
+| Tutorial | doorOpened | one of the tutorial's two doors opens (D126) | `TutorialDoorOpened` | `SFX_DoorOpened` (ElevenLabs, 0.78 s) |
 | Items | itemAppear | a new item appears | `ItemAppeared` (`ItemFieldPresenter`) | (empty) |
 | | pickUp | the player starts dragging an item | `ItemPickedUp` (`ItemFieldPresenter`) | `pluck_001` |
 | | correct | right bin | `ItemSorted` | `confirmation_001` |
@@ -4713,7 +4716,7 @@ its own object.
 
 Tracker on Systems; screen `Achievements`. Folder `Scripts/Features/Achievements/`.
 
-### 8.1 The 11 achievements (`AchievementTracker`)
+### 8.1 The 12 achievements (`AchievementTracker`)
 
 | Id | Malay | Unlocks when | Listens to |
 |---|---|---|---|
@@ -4728,6 +4731,11 @@ Tracker on Systems; screen `Achievements`. Folder `Scripts/Features/Achievements
 | `guide_complete` | Panduan Lengkap | all 36 Recycling Guide cards | `GuideCardUnlocked` |
 | `challenge_champion` | Juara Cabaran | 200 points in one Challenge run | `ChallengeFinished` |
 | `tutorial_done` | Sedia Mengasing (draft) | the tutorial finished through its door (D81; Skip doesn't count) | `TutorialCompleted` |
+| `lazy_boy` | Si Pemalas (draft) | more than 5 seconds on the town's bench (D126) | `BenchRested` |
+
+**All rows must fit (D126).** The list has no scrolling. Twelve rows fit because `UI_AchievementRow` is 62 units high and
+`AchievementsCanvas/Rows` is 810 high. For a 13th achievement, make the rows lower again or add a `ScrollRect` (a panel
+whose content can be dragged up and down).
 
 **Rank line (v1.4, D38).** Under the count, the screen shows the rank title and the best stars, for example
 "Pengasing Bijak · 4 daripada 9 bintang" (`AchievementsView.rankLabel`, filled by `AchievementsController` from
@@ -4996,7 +5004,7 @@ The main menu shows the game's version at the bottom left ("v0.8.1"). `MainMenuC
 `text.Format("menu.version", Application.version)`, and `Application.version` is whatever is typed in
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
-**Current values (23 Dec 2026):** Version **0.9.2**, Android Bundle Version Code **18**. (Before: 0.9.1 and 17, 22 Dec; 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
+**Current values (23 Dec 2026):** Version **0.9.3**, Android Bundle Version Code **19**. (Before: 0.9.2 and 18, 23 Dec; 0.9.1 and 17, 22 Dec; 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
 
 **Renumbered on 2 Dec 2026 (D87):** the game is a beta, so the first number is 0 until the finished game (the developer's mapping: v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta). The old numbers still appear in commit messages, the tag `v1.8-beta-fallback` and older notes; the table below gives both.
 
@@ -5023,6 +5031,7 @@ version. When you change Player Settings → Version, also change `MainMenuCanva
 | v0.9 | 22 Dec 2026 | The obstacles, longer levels, the new character, the painted look and the graphics settings (Iterations 90–103) |
 | v0.9.1 | 22 Dec 2026 | v0.9 with the sources on four Recycling Guide cards corrected (Iteration 104) |
 | v0.9.2 | 23 Dec 2026 | No more gliding, a tougher cat and passer-by, the ending card (D124), waste items that look used and eight new names (D125) (Iterations 105–108) |
+| v0.9.3 | 23 Dec 2026 | Fixes in the town and the tutorial, a bench to sit on, the 12th achievement and a more detailed town (D126) (Iteration 109) |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
@@ -5056,12 +5065,13 @@ small fix: change it when you make a build for other people, so the label tells 
    separate from the Editor's, so your Editor progress isn't in it and the tester starts fresh.
 7. Record it in `DEVELOPMENT_LOG.md` (§A1 build targets, §A3 Current status).
 
-**The same from a terminal** (v0.9.2 was made this way on 23 Dec 2026, with the Editor open and not in Play Mode). A
+**The same from a terminal** (v0.9.3 was made this way on 23 Dec 2026, with the Editor open and not in Play Mode). A
 *CLI* is a program you control by typing commands; the Unity CLI sends them to the open Editor:
-- `unity command build run --target StandaloneWindows64 --output-path Builds/Windows_v0.9.2/Recreo.exe --confirm true`
+- `unity command build run --target StandaloneWindows64 --output-path Builds/Windows_v0.9.3/Recreo.exe --confirm true`
   (for Android: `--target Android` and a path that ends in `.apk`). It answers at once and builds in the background.
 - `unity command build status` says building or completed, with the size, the time and the errors. The error from the
   NiloCat example shader is old and harmless.
+- After a switch to Android, wait until the scripts have compiled. Otherwise the build is refused ("Scripts are compiling").
 - An Android build leaves the Editor on Android. Go back with `unity command build.target switch --target
   StandaloneWindows64 --confirm true`.
 
@@ -7266,6 +7276,60 @@ She stands first under `PlayArea`, so the bins and the items are drawn over her.
 | The walk, the throw's moment; Challenge's shrinking gap | ✅ `PasserByTests`, `ChallengeModelTests` |
 | By hand, the sounds by ear, a phone | ⚠️ |
 
+### 10.36 The bench, the closed walking areas and the door sound (D126, 23 Dec 2026, Iteration 109)
+
+**What it is.** In the walkable town the player can sit on the bench. It is only for fun: no points, no lesson. More than
+five seconds there unlocks *Lazy Boy*.
+
+**How it works, step by step.**
+
+1. `TownController` gets a tap in the town. If the thing hit is the bench's tap area (`TownSeatView.Owns`), it calls
+   `WalkToSeat`.
+2. `TownPlayerView.WalkTo` walks the figure to the front of the bench over the **NavMesh** (the map of the ground where he
+   may walk).
+3. On arrival `TownPlayerView.SitOn(seat)` takes over. The bench itself is not on the NavMesh, so the
+   `NavMeshAgent` (Unity's walking component) is told not to move the figure (`updatePosition = false`), and
+   `MoveOffWalk` moves him the last half metre and turns him round.
+4. When he is in place, `CharacterWalkMotion.Sitting` becomes true and the sitting clip fades in. The first second of a clip
+   is the sitting down; the rest repeats.
+5. A second tap on the bench calls `ChangeSitPose`: the next of `SitCool`, `Sit`, `SitLean`. A tap anywhere else walks him
+   away, and the next time he sits in another way.
+6. While he sits, `TownController.Rest` counts the seconds. When they pass 5 it publishes `BenchRested`, and
+   `AchievementTracker` unlocks `lazy_boy`.
+
+**Objects and references (scene `MainMenu`).** `Town/BenchSeat`: `TownSeatView` and a trigger collider on the
+`Diorama3D` layer. The object's position is where the feet go, and its blue arrow (forward) is the way he looks.
+`TownInstaller` → **Seat** and `TownPlayerView` → **Motion** must be filled. `Player.fbx` holds the three clips.
+
+**The walking areas.** Two places let the figure go where he should not:
+
+- *An invisible step.* The NavMesh was baked over the edge of a litter pile, and **Step Height** (how high he may climb)
+  was 0.75 m. Now `TownTool.KeepPileOffTheWalk` puts a **NavMeshModifierVolume** (a box that marks its inside as Not
+  Walkable) round the pile, and the step height is 0.3 m. `ContentTests.TownWalk_HasNoStepsToClimb` checks the whole town.
+- *The tower.* `SkyIslandTool.KeepOutOfThings` does the same for the sky island's tower, pots, step, bench and sign.
+  `TowerTap` is a tap area round the tower that counts as a tap on its door.
+
+After you move something solid in the town or on the island, bake again: select the object with the **NavMeshSurface** and
+press **Bake**, or run Recreo → Tools → Tutorial → Close the sky island's tower.
+
+**The litter.** `Town_Tidy.fbx` has 19 more pieces. They are part of each spot's mess, so `TownSpotView` hides them with
+the pile once the level has a star.
+
+**If something goes wrong.**
+
+| What you see | Look at |
+|---|---|
+| He walks to the bench but does not sit | `TownInstaller` → Seat, `TownPlayerView` → Motion |
+| A tap on the bench does nothing | the collider of `BenchSeat`: its layer (`Diorama3D`) and its place over the bench |
+| He sits beside the bench or in the air | the position and rotation of `BenchSeat` |
+| He slides or stands while seated | the clips `Sit`, `SitCool`, `SitLean` on `Player.fbx` (`ContentTests.TownBench_CanBeSatOn` checks them) |
+| He climbs something again | bake the NavMesh again and run the tests |
+
+**How to test it.** Play → the town → tap the bench, wait six seconds (the pop-up), tap it again, then tap a spot's name.
+
+**Status.** ✅ Seen in Play on 23 Dec (taps sent by a script): sitting, changing, getting up, the achievement, the tower.
+⚠️ Not on a phone; the door sound was played but not listened to; the practice room's door was not run.
+
 ## 11. How to Play
 
 *Rebuilt on 22 Dec 2026 (D115). Before that it was its own scene, `HowToPlay`, with numbered steps and an item to drag; that scene is in `Archive/2026-12-22_howtoplay_scene/`.*
@@ -7342,7 +7406,7 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **481 tests, all passing on 23 Dec 2026** (the cat's drop and three throws; before that 478 on 22 Dec, +5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
+Run them from **Window → General → Test Runner → EditMode → Run All**. **484 tests, all passing on 23 Dec 2026** (Iteration 109: +3, the bench, no steps in the town, Lazy Boy; before that 481 the same day: the cat's drop and three throws; before that 478 on 22 Dec, +5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
 (the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
@@ -7371,7 +7435,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `ChallengeComboGoldenTests` | 15 | combo from the 6th first-try sort and its points total; active after 5 in a row with the time bonus unchanged; ended by a wrong drop, a miss, a later-try sort; no golden item before 5 sorts; the chance decides; never two at once; stays after a wrong drop, leaves when missed; golden +20 and +3 s; +30 in a combo; a golden item's mistakes cost one life and earn nothing later; a golden item lasts 60 % of a normal item, a normal item keeps its time; a golden item is never a mystery item |
 | `ShuffleBagTests` | 4 | rounds, reshuffle, no repeats, empty pool |
 | `RecyclingGuideTrackerTests` | 6 | unlock rules |
-| `AchievementTrackerTests` | 28 | all 10 achievements; a miss breaks the streak; a retried level counts once; an ended level unlocks no finish achievement (2) |
+| `AchievementTrackerTests` | 29 | all 12 achievements; a miss breaks the streak; a retried level counts once; an ended level unlocks no finish achievement (2) |
 | `LocalizerTests` | 9 | language lookup and fallback |
 | `GuideMessageTests` | 3 | the guide sentence |
 | `EventBusTests` | 2 | publish / unsubscribe |
@@ -7465,6 +7529,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
 | 2026-12-22 | **The cat's third version (D116): fat, looks where he runs, a real trot and gallop** (section 10.32) | `CatView`, `CatController`, `CatTool`, `build_stray_cat.py`, `animate_stray_cat.py` (new) | 462/462 tests; filmed in Play |
+| 2026-12-23 | **Iteration 109 (D126): a bench to sit on, Lazy Boy, a more detailed town, closed walking areas, a door sound; version 0.9.3** (sections 3.3, 3.5, 8.1, 10.6, 10.36) | `TownSeatView` (new), `TownPlayerView`, `CharacterWalkMotion`, `TownController`, `TownInstaller`, `TownPathView`, `TownEvents`, `TutorialEvents`, `SkyIslandController`, `TutorialController`, `GameAudio`, `AudioConfig`, `AchievementIds`, `AchievementTracker`, `TownTool`, `SkyIslandTool`; `MainMenu.unity`, `UI_AchievementRow` | 484/484 tests; ⚠️ not on a phone |
 | 2026-12-23 | **Iteration 108: version 0.9.2 and its builds** (section 10.6). How to build from a terminal added; the number of scenes corrected to 3 (How to Play has been a panel of MainMenu since D115) | `ProjectSettings`, `MainMenu.unity` (the label). No mechanic or script changed | 481/481 tests; the Windows build starts; ⚠️ the APK not on a phone |
 | 2026-12-23 | **Iteration 107 (D125 part 2): 29 more items reshaped, eight new names** (the item pictures part of the Recycling Guide section) | 29 `Item_*.fbx`, their textures, five materials, all 36 item pictures, `StringTable_en`, `StringTable_ms`, `use_items.py`, `paint_used_items.py`, `paint_labels.py`. No mechanic or script changed. `Challenge.unity`: the clock behind the rules card says 1:30, not 1:00 | 481/481 tests; seen in Play |
 | 2026-12-23 | **Iteration 106 (D125): four items that look used** (the item pictures part of the Recycling Guide section) | Four `Item_*.fbx` and their pictures, `T_Diaper_Print`, `T_ToiletRoll_Outer`, `ToiletRoll_Inner.mat`, `Tissue_Paper.mat`, `MenuLookTool.RenderItemPictures(ids)`, `build_used_items.py`, `paint_used_items.py`. No mechanic changed | 481/481 tests; three of the four seen in Level 3 in Play |

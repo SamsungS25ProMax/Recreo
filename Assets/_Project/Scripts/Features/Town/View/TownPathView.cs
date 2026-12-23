@@ -81,6 +81,7 @@ namespace Recreo.Town
                 return;
             }
             if (path == null) path = new NavMeshPath();
+            if (NavMesh.SamplePosition(from, out var start, 1.5f, NavMesh.AllAreas)) from = start.position; // sitting on the bench (D126)
             if (!NavMesh.SamplePosition(target, out var end, 2.5f, NavMesh.AllAreas) ||
                 !NavMesh.CalculatePath(from, end.position, NavMesh.AllAreas, path) ||
                 path.status == NavMeshPathStatus.PathInvalid || path.corners.Length < 2)

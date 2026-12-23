@@ -30,6 +30,10 @@ namespace Recreo.Data
         [Tooltip("D84: the town tap's loudness, as a share of the sound-effects volume (it plays on every tap, so it is quieter than a button click).")]
         [Range(0f, 1f)] [SerializeField] float townTapVolume = 0.45f;
 
+        [Header("Tutorial")]
+        [Tooltip("The sky island's tower door or the practice room's door opens. Leave empty for silence.")]
+        [SerializeField] AudioClip doorOpened;
+
         [Header("Items")]
         [Tooltip("A new item appears on screen. Leave empty for silence.")]
         [SerializeField] AudioClip itemAppear;
@@ -143,6 +147,7 @@ namespace Recreo.Data
         public AudioClip Hover => hover;
 
         public AudioClip TownTap => townTap;
+        public AudioClip DoorOpened => doorOpened;
         public float TownTapVolume => townTapVolume;
 
         public AudioClip ItemAppear => itemAppear;

@@ -549,6 +549,7 @@ namespace Recreo.Tutorial
         void OpenDoor()
         {
             if (room != null) room.OpenDoor(config.DoorOpenSeconds, config.DoorOpenDegrees);
+            EventBus<TutorialDoorOpened>.Publish(new TutorialDoorOpened());
             // The button lies over the doorway as seen on screen; without the room (dioramas off), where it was saved.
             if (room != null && room.TryDoorwayRect(view.Space, out var rect)) view.ShowDoor(rect);
             else
