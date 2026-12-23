@@ -180,13 +180,13 @@ MonoBehaviour:
   - key: item.soy_sauce_bottle
     value: Botol kicap
   - key: item.coffee_jar
-    value: Balang kopi (kaca)
+    value: Balang kopi
   - key: item.egg_tray
     value: Bekas telur kertas
   - key: item.egg_tray.hint
     value: Diperbuat daripada pulpa kertas.
   - key: item.toilet_roll_tube
-    value: Tiub tisu tandas
+    value: Gulungan tisu kosong
   - key: item.envelope
     value: Sampul surat
   - key: item.biscuit_tin
@@ -198,7 +198,7 @@ MonoBehaviour:
   - key: item.detergent_bottle
     value: Botol pencuci
   - key: item.aluminium_tray
-    value: Bekas aluminium (bersih)
+    value: Bekas foil bersih
   - key: item.aluminium_tray.hint
     value: Logam, asalkan ia bersih.
   - key: item.banana_peel
@@ -228,13 +228,13 @@ MonoBehaviour:
   - key: item.paper_bag
     value: Beg kertas
   - key: item.plastic_food_container
-    value: Bekas makanan plastik (dibilas)
+    value: Bekas makanan bersih
   - key: item.plastic_food_container.hint
     value: Bekas yang dibilas boleh dikitar semula.
   - key: item.vinegar_bottle
     value: Botol cuka
   - key: item.glass_juice_bottle
-    value: Botol jus kaca
+    value: Botol jus
   - key: menu.challenge
     value: Cabaran
   - key: menu.recyclingGuide
@@ -370,7 +370,7 @@ MonoBehaviour:
   - key: item.plastic_milk_bottle.hint
     value: Ini botol plastik, bukan kotak kertas. Bilas dahulu.
   - key: item.fruit_tray
-    value: Dulang buah plastik
+    value: Dulang buah
   - key: item.fruit_tray.hint
     value: Dulang makanan plastik jernih boleh dikitar semula.
   - key: item.used_paper_towel
@@ -382,7 +382,7 @@ MonoBehaviour:
   - key: item.dirty_food_container.hint
     value: Sisa makanan di dalamnya menghalang ia dikitar semula.
   - key: item.disposable_diaper
-    value: Lampin pakai buang
+    value: Lampin terpakai
   - key: item.disposable_diaper.hint
     value: Lampin terpakai ialah sisa am.
   - key: item.plastic_cutlery
@@ -465,12 +465,12 @@ MonoBehaviour:
     value: Beberapa helai kertas A4 bercetak dari pencetak pejabat. Keluarkan sarung
       plastik, jika ada, sebelum dikitar semula.
   - key: item.office_paper.note
-    value: Garis kelabu menggantikan tulisan, jadi tiada siapa perlu membaca memo.
+    value: Laporan kitar semula yang akhirnya dikitar semula.
   - key: item.paper_bag.desc
     value: Beg kertas coklat bertangkai, seperti yang diberi oleh kedai. Lipat rata
       untuk tong kertas.
   - key: item.paper_bag.note
-    value: Tanda kecil pada beg ini satu-satunya logonya.
+    value: Sekurang-kurangnya beg ini tahu berterima kasih.
   - key: item.toilet_roll_tube.desc
     value: Tiub kadbod yang tinggal apabila gulungan tisu tandas habis. Ia kad biasa,
       jadi masuk tong kertas.
@@ -499,7 +499,7 @@ MonoBehaviour:
     value: Dulang plastik lutsinar dari pasar raya, untuk buah atau kek. Bilas dahulu
       sebelum dikitar semula.
   - key: item.fruit_tray.note
-    value: Pelekat harga tanpa harga. Buah percuma!
+    value: Buahnya RM 5.90. Dulangnya percuma.
   - key: item.plastic_food_container.desc
     value: Bekas makanan bungkus dengan penutup. Bilas sisa makanan dahulu; bekas
       dan penutupnya boleh dikitar semula.
@@ -533,7 +533,7 @@ MonoBehaviour:
     value: Balang kaca kopi segera. Balangnya masuk tong kaca; tanggalkan penutupnya
       dahulu.
   - key: item.coffee_jar.note
-    value: Cawan pada label masih berasap.
+    value: Hanya biji kopi pada labelnya yang tinggal.
   - key: item.glass_bottle.desc
     value: Botol kaca lutsinar biasa. Kosongkan, bilas sedikit dan masukkan tanpa
       dipecahkan.
@@ -582,7 +582,7 @@ MonoBehaviour:
     value: Nasi yang tinggal di atas daun pisang selepas makan. Sisa makanan masuk
       sisa am.
   - key: item.leftover_rice.note
-    value: Nasi lemak tanpa sambal. Sedih.
+    value: Siapa yang tinggalkan sambalnya?
   - key: item.paper_coffee_cup.desc
     value: Cawan kopi bungkus dengan lapisan plastik di dalamnya. Kebanyakan cawan
       kertas tidak dikitar semula, jadi masuk sisa am (Zero Waste Malaysia).
@@ -936,3 +936,12 @@ MonoBehaviour:
       itu jatuh, kemudian asingkannya.
   - key: howto.step.passer
     value: Asingkan sampah yang dilempar
+  - key: ending.title
+    value: Semua tahap selesai!
+  - key: ending.body
+    value: Anda sudah menamatkan ketiga-tiga tahap. Sekarang main Cabaran dan kejar
+      skor tertinggi!
+  - key: ending.challenge
+    value: Cabaran
+  - key: ending.town
+    value: Bandar

@@ -12,7 +12,7 @@ namespace Recreo.Gameplay
     /// Level progression: sets up each level (bins, setting, HUD, timer), plays the 3-2-1, runs the level,
     /// shows the results (with the level's personal best and any rank-up, D38), and moves on, plays the level again,
     /// or goes back to the menu. Restart (from the pause menu) starts the current level again at once. Finishing the
-    /// final level marks Journey as finished on this device, and Finish asks for a nickname before the menu (D41).
+    /// final level marks Journey as finished on this device, and its results lead to the ending card (D124).
     /// "End the game" on the pause menu ends the level at once and shows its results, without counting as a finish
     /// (D49).
     public class LevelFlowController : IDisposable
@@ -27,6 +27,7 @@ namespace Recreo.Gameplay
         readonly CountdownView countdown;
         readonly IReadOnlyList<BinView> bins;
         readonly ResultsView results;
+        readonly JourneyEndView journeyEnd; // D124: after the last level's results
         readonly ILocalizationService text;
         readonly ISceneLoader scenes;
         readonly PersonalBests bests;
@@ -45,8 +46,9 @@ namespace Recreo.Gameplay
             SortingController sorting, TimerController timers, HudView hud, SceneryView scenery,
             CountdownView countdown, IReadOnlyList<BinView> bins, CategoryCatalog catalog, ResultsView results,
             ILocalizationService text, ISceneLoader scenes, PersonalBests bests, RankConfig ranks,
-            IPlayerProfileStore profile, NicknamePrompt nickname, Random random, JourneyRoute route = null)
+            IPlayerProfileStore profile, NicknamePrompt nickname, Random random, JourneyRoute route = null, JourneyEndView journeyEnd = null)
         {
+            this.journeyEnd = journeyEnd;
             this.route = route;
             this.levels = levels;
             this.scoring = scoring;
@@ -70,6 +72,11 @@ namespace Recreo.Gameplay
 
             sorting.AllItemsDone += timers.Stop;
             sorting.LevelFinished += OnLevelFinished;
+            if (journeyEnd != null)
+            {
+                journeyEnd.ChallengeClicked += OnChallengeClicked;
+                journeyEnd.TownClicked += Leave;
+            }
             countdown.Stepped += OnCountdownStepped;
             results.NextClicked += OnNextClicked;
             results.RetryClicked += OnRetryClicked;
@@ -251,6 +258,23 @@ namespace Recreo.Gameplay
 
         void OnNextClicked()
         {
+            // D124: the game's ending. Finishing the last level says so and points to Challenge before leaving.
+            if (IsFinalLevel && !lastEndedEarly && journeyEnd != null)
+            {
+                results.Hide();
+                journeyEnd.Show();
+            }
+            else Leave();
+        }
+
+        void OnChallengeClicked()
+        {
+            route?.EnterChallenge();
+            scenes.Load(SceneNames.Challenge, LoadingCards.Challenge(text));
+        }
+
+        void Leave()
+        {
             // From the town: back to the town, where this level's spot may now be clean. Nickname is asked only at the
             // end of a Challenge run so different players on one device can each enter their own name.
             if (FromTown)
@@ -287,6 +311,11 @@ namespace Recreo.Gameplay
             sorting.AllItemsDone -= timers.Stop;
             sorting.LevelFinished -= OnLevelFinished;
             countdown.Stepped -= OnCountdownStepped;
+            if (journeyEnd != null)
+            {
+                journeyEnd.ChallengeClicked -= OnChallengeClicked;
+                journeyEnd.TownClicked -= Leave;
+            }
             results.NextClicked -= OnNextClicked;
             results.RetryClicked -= OnRetryClicked;
             results.MenuClicked -= OnMenuClicked;

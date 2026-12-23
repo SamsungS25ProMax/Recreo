@@ -34,6 +34,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: DirtyContainer_Smear
     second: {fileID: 2100000, guid: 799a69b45f04fda45903a6dd823c5c7a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Food_Bone
+    second: {fileID: 2100000, guid: 103b92182f52fd64e80134239d2e269d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

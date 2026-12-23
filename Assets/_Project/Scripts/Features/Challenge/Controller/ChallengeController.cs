@@ -179,8 +179,8 @@ namespace Recreo.Challenge
 
             var next = (lastObstacle + 1 + random.Next(2)) % 3;
             // The cat waits for an item he can reach, so this can fail; the next frame tries again.
-            var sent = next == 0 ? cat.TryStart(field)
-                : next == 1 ? bag.TryStart(field, config.ObstacleBagItems) : passer.TryStart(field, 1);
+            var sent = next == 0 ? cat.TryStart(field, true)
+                : next == 1 ? bag.TryStart(field, config.ObstacleBagItems) : passer.TryStart(field, config.ObstaclePasserItems);
             if (!sent) return;
             lastObstacle = next;
             obstacleIn = model.ObstacleGapSeconds;

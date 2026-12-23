@@ -7,6 +7,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Food_Cucumber
+    second: {fileID: 2100000, guid: f5a4f2784fd7b1148b7be4128d59b2e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Food_CucumberSkin
+    second: {fileID: 2100000, guid: 515254b0722e4ad468a185047c97b742, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Food_Sambal
+    second: {fileID: 2100000, guid: 957da7c095359d64694f258196028b34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Rice_BananaLeaf
     second: {fileID: 2100000, guid: 5759e8ae5732c3b4da3420dfe9b7663e, type: 2}
   - first:

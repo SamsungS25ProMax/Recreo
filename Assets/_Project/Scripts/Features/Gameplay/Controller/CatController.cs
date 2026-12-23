@@ -6,7 +6,7 @@ using Random = System.Random;
 
 namespace Recreo.Gameplay
 {
-    /// The stray cat (D116), the first obstacle: he runs in, grabs an item and runs off with it. A tap on him sends him
+    /// The stray cat (D116), the first obstacle: he runs in (or drops from above, D124), grabs an item and runs off with it. A tap on him sends him
     /// away and the item goes back to its place; if he gets off the screen, Escaped tells the owner (SortingController
     /// or TutorialController), which counts the miss. The owner decides when he comes (TryStart) and calls Tick on game
     /// time, so he stops with the pause menu and a skill check. The item's countdown waits while he carries it.
@@ -47,19 +47,22 @@ namespace Recreo.Gameplay
         // The item hangs from his mouth by its top, so his face shows.
         float Hang => look.ItemSize * 0.16f;
 
-        /// Sends him after an item. False if he is already out or no item on the field will do.
-        public bool TryStart(ItemField newField)
+        /// Sends him after an item. False if he is already out or no item on the field will do. mayDrop: half the time he
+        /// drops from above instead of running in (not in the tutorial, where he is new).
+        public bool TryStart(ItemField newField, bool mayDrop = false)
         {
             if (Busy || newField == null || newField.IsStopped) return false;
-            item = CatRun.Pick(newField.Active, i => (Edge - Mathf.Abs(presenter.HomeOf(i).x)) / look.CatRunSpeed, random);
+            var height = mayDrop && random.Next(2) == 0 ? view.ScreenHeight : 0f;
+            item = CatRun.Pick(newField.Active, i => height > 0f ? height / look.CatFallSpeed
+                : (Edge - Mathf.Abs(presenter.HomeOf(i).x)) / look.CatRunSpeed, random);
             if (item == null) return false;
 
             field = newField;
             var home = presenter.HomeOf(item);
             y = home.y;
-            run.Start(home.x, Edge, Reach);
+            run.Start(home.x, Edge, Reach, height);
             view.Show(look.CatSize, run.X);
-            view.Place(new Vector2(run.X, y), run.Direction, run.State == CatState.Leaving);
+            Place();
             EventBus<CatAppeared>.Publish(new CatAppeared());
             return true;
         }
@@ -72,12 +75,13 @@ namespace Recreo.Gameplay
             foreach (var active in field.Active) there |= active == item;
             var speed = run.State switch
             {
+                CatState.Falling => look.CatFallSpeed,
                 CatState.Arriving => look.CatRunSpeed,
                 CatState.Carrying => look.CatCarrySpeed,
                 _ => look.CatFleeSpeed
             };
             var step = run.Tick(deltaSeconds, speed, there && !item.Held);
-            view.Place(new Vector2(run.X, y), run.Direction, run.State == CatState.Leaving);
+            Place();
 
             if (step == CatStep.Grabbed) field.SetHeld(item, true);
             if (run.State == CatState.Carrying) presenter.Carry(item, new Vector2(run.X + run.Direction * Reach, y - Hang));
@@ -88,6 +92,9 @@ namespace Recreo.Gameplay
             if (step == CatStep.Escaped) Escaped?.Invoke(stolen);
             else Left?.Invoke();
         }
+
+        // He carries at a trot, and gallops in and away.
+        void Place() => view.Place(new Vector2(run.X, y + run.Height), run.Direction, run.State != CatState.Carrying, run.State == CatState.Falling);
 
         /// He is gone at once (the level ended or started again).
         public void Reset()

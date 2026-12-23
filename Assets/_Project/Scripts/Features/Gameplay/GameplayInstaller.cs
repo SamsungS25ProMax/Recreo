@@ -40,6 +40,8 @@ namespace Recreo.Gameplay
         [SerializeField] AudioSettingsView pauseAudioSettings;
         [Tooltip("Opens on Finish after Level 3 (D41).")]
         [SerializeField] NicknamePanelView nicknamePanel;
+        [Tooltip("The ending card after the last level's results (D124).")]
+        [SerializeField] JourneyEndView journeyEnd;
         [Header("Skill check (D56)")]
         [Tooltip("The token on the field (under the item layer, switched off).")]
         [SerializeField] SkillTokenView skillToken;
@@ -78,7 +80,7 @@ namespace Recreo.Gameplay
                 (nameof(scenery), scenery), (nameof(itemLayer), itemLayer), (nameof(hint), hint),
                 (nameof(streak), streak), (nameof(rushBanner), rushBanner), (nameof(countdown), countdown), (nameof(results), results),
                 (nameof(pause), pause), (nameof(pauseAudioSettings), pauseAudioSettings),
-                (nameof(nicknamePanel), nicknamePanel), (nameof(skillToken), skillToken),
+                (nameof(nicknamePanel), nicknamePanel), (nameof(journeyEnd), journeyEnd), (nameof(skillToken), skillToken),
                 (nameof(skillPanel), skillPanel), (nameof(cat), cat), (nameof(bag), bag), (nameof(passerBy), passerBy));
             assigned &= References.AllAssigned(this, nameof(levels), levels);
             assigned &= References.AllAssigned(this, nameof(bins), bins);
@@ -134,7 +136,7 @@ namespace Recreo.Gameplay
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             flow = new LevelFlowController(levels, scoring, score, sorting, timers, hud, scenery, countdown, bins,
                 categories, results, text, scenes, new PersonalBests(Services.Get<IPersonalBestStore>()), ranks, profile,
-                nickname, random, route);
+                nickname, random, route, journeyEnd);
             pauseController.RestartRequested += flow.Restart;
             pauseController.EndRequested += flow.EndLevel;
             disposables.Add(sorting);

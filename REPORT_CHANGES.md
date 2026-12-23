@@ -9,7 +9,7 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **22 Dec 2026, read this one:** the newest report file is `FYP Report v16.15.docx` (22 Dec) in the developer's report folder, and the game is at **v0.9.1**. To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.20.docx` (23 Dec) in the developer's report folder; it covers v0.9.2 (D124 and D125, Iterations 105–108). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
 
 > **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
@@ -964,3 +964,41 @@ As with §10.37: only if Chapter 4 is brought up to the final version.
 | U308 | 4.3.1, 4.5.2 and storyboard Scene 16 (replaces U238) | the guide's cards carry SWCorp / KPKT Act 672 notes | No SWCorp or KPKT document says how to sort the four items: the cards give a short reason based on Teh (2020) and Zero Waste Malaysia (2023) | Iteration 104 | ✅ v16.15 |
 | U309 | Appendix D, Table D.1 | hints that differ from the game for all 36 items | The column holds the text of the game's Recycling Guide cards, word for word, in both languages; rows 14 and 32 also cite Zero Waste Malaysia. If a card's text changes in the game, change it here too | Iteration 104 | ✅ v16.15 |
 | U310 | References | — | New entry: Zero Waste Malaysia. (2023). *Trashpedia*. https://trashpedia.zerowastemalaysia.org/ | Iteration 104 | ✅ v16.15 |
+
+### 10.49 A tougher cat and passer-by, and the ending (D124; Iteration 105, 23 Dec 2026)
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U311 | 3.2.2, the level rules, storyboard Scene 10, 4.3 (characters) | the cat runs in | He runs in or drops from above | D124 | ✅ v16.18 |
+| U312 | 3.2.2, the level rules, storyboard Scene 11, the passer-by's test case | she throws one item | Three items in Level 3 | D124 | ✅ v16.18 |
+| U313 | Storyboard Scene 13, 4.3 (Results) | Level 3 ends on the results | A last card says that all levels are complete and leads to Challenge | D124 | ✅ v16.18 |
+| U314 | The whole report | wording found in the audit of 22–23 Dec | Citations say only what each paper found, plain storyboard text, authors active, no wording about when consent was given (the developer's decision) | Audit | ✅ v16.18 |
+| U315 | Table 4.8 (defects) and a figure | — | Optional: defect 78 (the gliding cat) is a real bug and may be added; `Screenshot/D124_EndingCard_Play.png` can be a figure | §A10 | ⬜ |
+
+### 10.50 Four waste items that look used (D125; Iteration 106, 23 Dec 2026)
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U316 | 4.3 (3D items) and any figure that shows the diaper, the used tissue, the toilet roll tube or the drink can (Recycling Guide, Level play) | the old models | Retake the figure; the four are crumpled, open or squeezed, like real waste. `Screenshot/D125_UsedItems_BeforeAfter.png` can be a figure. The other 29 were reshaped the same day (§10.51), so the figures were retaken once | D125 | ✅ v16.19 |
+| U317 | The item tables | the item names | Only if the developer renames items: the same names in the tables | The developer's question, 23 Dec | ✅ v16.19 |
+
+### 10.51 The other waste items and the new names (D125 part 2; Iteration 107, 23 Dec 2026)
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U318 | Table D.1 | seven old item names | Clean foil tray, Empty toilet roll, Clean food container, Fruit tray, Juice bottle, Used diaper, Plastic spoon and fork (Coffee jar already matched) | D125 | ✅ v16.19 |
+| U319 | 4.2.1 | nothing on the used look | Most items look used rather than new, with three examples; food packages carry Malay words | D125 | ✅ v16.19 |
+| U320 | 4.4.4, the table of obstacles | the passer-by throws one item | Three items in Level 3 and two in Challenge (missed in v16.18) | D124 | ✅ v16.19 |
+| U321 | Figures 4.1, 4.2, 4.8 (a, e), 4.10 (d), 4.11, 4.12, 4.13 (a), 4.15 (a–c), 4.16 (b–d), 4.17, 4.18 (b) | the old items | Retaken; sources in `Screenshot/Report_v16_19/` (4.8 (a) is the same picture as `Fig_4-02a_Paper.png`) | D125 | ✅ v16.19 |
+| U322 | Figures 4.8 (b), 4.15 (d), 4.18 (a) | achievements that cannot be unlocked together; a clock that does not fit the score; 1:00 behind the rules card | Retaken from real play; the clock now says 1:30, as the text does | Check of 23 Dec | ✅ v16.19 |
+| U323 | Storyboard Scenes 4 and 9 | a door icon on Go inside; a title "Skill check!" | Neither is in the game: both removed | Check of 23 Dec | ✅ v16.19 |
+| U324 | Tables 3.5 and 4.1 | the tied bag only in Level 1, three items | Level 1, Level 3 and Challenge, two or three items | D117, D120 | ✅ v16.19 |
+
+### 10.52 The developer's own voice (v0.9.2, Iteration 108, 23 Dec 2026)
+
+Wording only: no fact, number, citation, figure or table value changed. The v0.9.2 builds need no change, since the report names no version numbers. Rules for later text: the topic comes first and the source last ("…, according to Chin and Wahid (2020)"), or the author is the actor; no "it was found by", "seems to be", "crucial" or "even though"; plain words.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U325 | Abstract to 4.5 and Table E.4 (67 sentences, most in Chapters 1 and 2) | Stiff or roundabout sentences, such as "DGBL implies the presence of an interactive component" | Direct ones, such as "It is interactive, which means that the learner gets involved" | The developer's own texts and corrections, 23 Dec | ✅ v16.20 |
+

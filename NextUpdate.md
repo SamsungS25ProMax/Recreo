@@ -1,17 +1,34 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **22 Dec 2026** (Iteration 104, committed and pushed as **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
+last updated **23 Dec 2026** (Iterations 105–108, D124 and D125, committed and pushed as **v0.9.2**; before it Iteration 104, **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## Start here (22 Dec 2026)
+## Start here (23 Dec 2026)
 
-### Read this first: the state on 22 Dec 2026
+### Read this first: the state on 23 Dec 2026
 
+- **v0.9.2 (Iteration 108, Android code 18): committed and pushed on 23 Dec** at the developer's request, with Iterations 105–107.
+  Builds: `Builds/Windows_v0.9.2/Recreo.exe` (starts, no error in its log) and `Builds/Android_v0.9.2/Recreo_v0.9.2.apk`
+  (⚠️ not installed on a phone yet). Not committed on purpose: the usual files (below) and `Assets/Resources/` (two files the test
+  package writes by itself).
+- **Iterations 106 and 107 (D125): built, in v0.9.2.** The waste items look used: the first four accepted ("Yes, I like them"),
+  then 29 more reshaped or redesigned; the banana peel, the spoon and fork and the clean food container keep their models. Eight
+  new names: Coffee jar, Empty toilet roll, Clean foil tray, Clean food container, Juice bottle, Fruit tray, Used diaper, Plastic spoon and fork. The Malay names and five rewritten guide notes are drafts for the developer.
+  481/481. Details: `DEVELOPMENT_LOG.md` Iteration 107.
+- **Iteration 105 (D124): built 🧪, in v0.9.2.** The gliding cat and passer-by fixed, a faster cat who can
+  drop from above, three throws in Level 3 and two in Challenge, and an ending card after Level 3. 481/481. The developer
+  plays it next.
+- **The developer played v0.9.1 from start to finish by hand:** everything works.
+- **Next, waiting for the developer:** their word on the 29 items' look; playing v0.9.2 (D124 in Level 3, and
+  the APK on their phone) before the mock-up presentation on Monday 28 Dec. Then Chapter 5, which needs the questionnaire's answers.
+- **Saved data:** back up `HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo` (`Alpha_Recreo` is an old, nearly empty key).
+- **Report v16.20** (23 Dec) is the newest; it covers D124 and D125, and is reworded in the developer's voice (rules: `REPORT_CHANGES.md` §10.52). **Its play pictures must come from real play**: only items that
+  belong to that level, and a score and clock that fit the rules (a checker found staged ones on 23 Dec; all retaken). Never write when consent was given (their decision).
 - **v0.9.1 (Iteration 104, Android code 17, committed and pushed on 22 Dec):** four Recycling Guide descriptions name real
   sources (Zero Waste Malaysia, Biji-biji Initiative) instead of "SWCorp Act 672", which had no source. Don't bring that
   wording back. The Malay texts are drafts for the developer.
@@ -41,16 +58,16 @@ If anything here disagrees with what you find in the project, **the project wins
   shoulders joined.
 - **D121 was accepted** ("this genuinely looks good now"). **D122 (no "!" over the town's spots; the cat on the fridge
   rebuilt with painted fur, grumpy): built 🧪**, waiting for the developer's look at the cat.
-- **478/478** Edit Mode tests. **Measured on the developer's Galaxy S25** (Iteration 102): the menu and
+- **481/481** Edit Mode tests at v0.9.2. **Measured on the developer's Galaxy S25** (Iteration 102): the menu and
   town at 120 fps; the levels' stutter at High found and fixed. Cheaper phones are not measured.
 - Details: `DEVELOPMENT_LOG.md` Iterations 90–100; `GAME_SYSTEMS.md` §5.32, §10.14, §10.30–10.35 and §11; `REPORT_CHANGES.md`
   §10.35–10.43 (U248–U293); §10.44 there sorts all of it by Chapter 4 topic.
 
 **The next task**
 
-1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`). The newest builds are `Builds/Windows_v0.9.1/`
-   (starts) and `Builds/Android_v0.9.1/Recreo_v0.9.1.apk` (not installed on a phone yet; v0.9 is on the S25). Nobody has
-   played them through yet.
+1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`). The newest builds are `Builds/Windows_v0.9.2/`
+   (starts) and `Builds/Android_v0.9.2/Recreo_v0.9.2.apk` (⚠️ not installed on a phone yet). The developer played v0.9.1
+   through (23 Dec), not v0.9.2. If Level 3 is too hard, lower the passer-by's throws or the cat's speed (`GAME_SYSTEMS.md` §10.32–10.35).
 2. **All the obstacles the developer chose are built, and so is the playable boy (D121).** Fix what they report after
    playing.
 3. **Android:** done on the Galaxy S25. Medium and Low need a mid-range or cheap phone if the developer can borrow one
@@ -59,7 +76,10 @@ If anything here disagrees with what you find in the project, **the project wins
    the developer's look. The mock-ups were in green; green items disappeared on it.
 5. **D101–D104 are cut**: don't build them or offer them again.
 
-The next free decision number is **D124**.
+The next free decision number is **D126**.
+
+**Lesson from 23 Dec.** Unity switches a legacy `Animation` clip off when its GameObject is hidden. Switch it on each time
+the model is shown (`Show` or `OnEnable`), never only in `Awake`, or the character glides.
 
 **Lessons from 22 Dec**
 
@@ -100,7 +120,7 @@ The next free decision number is **D124**.
 - **Project root & branch:** `D:\Recreo\Recreo` · Git branch `renderer-universal` · Unity `6000.3.25f1` (URP) · Blender `5.2.5 LTS` only (`D:\BLENDER 5.2.5\blender.exe`).
 - **Git state:** **v0.8.4** (Android code 15, 19 Dec — Iteration 89, Item 10 / D100 / F4 + 5 UI/flow polish fixes) committed & pushed on `origin/renderer-universal` on top of v0.8.3 (`f5c72f5` + `5994597`). Clean working tree except the 10 excluded URP/font/PlayerPrefs paths (always leave those unstaged).
 - **Health:** **442 / 442** Edit Mode tests passing (`Recreo.Tests.EditMode`); **0** console errors or warnings.
-- **Decisions used:** `D1–D100`, `D106–D112`. D101–D104 were cut on 22 Dec; D105 and D113–D123 were used on 22 Dec; next free: **`D124`**.
+- **Decisions used:** `D1–D100`, `D106–D112`. D101–D104 were cut on 22 Dec; D105 and D113–D123 were used on 22 Dec; D124 and D125 on 23 Dec; next free: **`D126`**.
 - **Next task (as of 19 Dec; replaced on 22 Dec, see Read this first above):** **Item 11 of the 9 Dec plan — D101 (the tutorial with less reading and picture demos)** — read section `0.0000000` item 11 first and align with the developer before editing! (The developer is also opening a separate chat session for FYP report updates using `C:\Users\amiru\Desktop\CSP650 Chapter 1, 2 and 3 fix\REPORT_HANDOFF.md`.)
 - **Special guides & preferences:**
   - `MOCK_PRESENTATION_GUIDE.md`: open this when the developer asks to learn Recreo's architecture or practise CSP650 mock viva questions.
@@ -345,7 +365,7 @@ that measures motivation with the RIMMS questionnaire. The final report is due a
 - **Decisions:** D1–D99 and D106–D112 are used (D99: item 9 full ElevenLabs audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish & Challenge-only multi-player nickname flow, 18 Dec in Antigravity; D98: item 8 / F6 item names, sorting reasons & SWCorp source check, 18 Dec in Antigravity; D111, outside the plan: Illustrated Comic Ink 3D environment shader + baked vertex AO + height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity; D110, outside the plan: Batch 2 tactile game feel — drag tilt, urgent wiggle, grounded bin squash + sparkle burst, Collection Report stamp slam — plus Freeze button cardboard integration, 18 Dec in Antigravity; D109, outside the plan: Batch 1 UI scrapbook & visual polish — un-stretched guide tabs, locked item silhouettes, horizontal-only `CardboardFaceVariant`, Results masking tape and outlined tilted stars, 18 Dec in Antigravity; D108, outside the plan: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity; D97: icon buttons and a hand-drawn icon set, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107, outside the plan: the main menu's hover labels in Patrick Hand, 12 Dec; D91: the town name chips, 9 Dec; D92: the bin names on paper, 10 Dec; D93:
   Play straight to the town, 10 Dec; D94: the skill check's heads-up and a gentler pace, 12 Dec; D106, outside the plan: the Configuration window and the calmer wobble, 10 Dec).
   **D100–D105 stay reserved** (9 Dec)
-  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D124** (D105 and D113–D123 used on 22 Dec).
+  for the plan's other items, one per item in list order (section 0.0000000); the next free number is **D126** (D105 and D113–D123 used on 22 Dec, D124 and D125 on 23 Dec).
 - **9 Dec: the plan for the next 15 items was agreed** with the developer (four rounds of questions; nothing built).
   It mixes the beta fixes F1–F6 with their new requests: name chips instead of the town's signposts, Play straight
   to the town, Patrick Hand as the text font, icon buttons with a hand-drawn icon set, the tutorial with less
@@ -526,9 +546,9 @@ The two big logs are about 6,250 lines each. Read them by section: search the he
 
 The report itself is not in this project. It lives in the developer's CSP650 report folder on their Desktop ("CSP650
 Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
-beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.10.docx`** (19 Dec; seen in
-the folder on 22 Dec). **For Chapter 4 start at `REPORT_CHANGES.md` §10.44, for Chapters 5 and 6 at §10.47**; the table at the
-top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **No grammar errors may stay in it** (the developer, 22 Dec 2026; the older rule to keep about 270 slips is gone). The newest is v16.15 (22 Dec), which covers game v0.9.1.
+beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.20.docx`** (23 Dec; covers
+game v0.9.2). **For Chapter 4 start at `REPORT_CHANGES.md` §10.44, for Chapters 5 and 6 at §10.47**; the table at the
+top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **No grammar errors may stay in it** (the developer, 22 Dec 2026; the older rule to keep about 270 slips is gone).
 
 ### Tools and traps
 

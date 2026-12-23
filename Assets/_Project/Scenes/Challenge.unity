@@ -5564,7 +5564,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1:00
+  m_text: 1:30
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
@@ -6167,6 +6167,9 @@ MonoBehaviour:
   trotStride: 0.784
   gallopStride: 1.402
   changeSeconds: 0.15
+  fallPose: 0.4
+  fallTilt: 30
+  landSeconds: 0.2
 --- !u!224 &961731312
 RectTransform:
   m_ObjectHideFlags: 0

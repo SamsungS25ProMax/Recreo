@@ -5,7 +5,7 @@ namespace Recreo.Gameplay
     public class PasserByWalk
     {
         // The throws begin between these shares of the half screen, along the way they walk.
-        const float FirstThrow = -0.5f, LastThrow = 0.3f;
+        const float FirstThrow = -0.6f, LastThrow = 0.5f;
 
         float edge, halfScreen;
         int throws, begun;

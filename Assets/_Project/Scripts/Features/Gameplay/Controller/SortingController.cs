@@ -163,7 +163,7 @@ namespace Recreo.Gameplay
 
             var done = level.SortedCount + level.MissedCount;
             if (bagDrops.IsDue(done) && bag.TryStart(field, level.Data.BagItems)) bagDrops.MarkOffered();
-            else if (catVisits.IsDue(done) && cat.TryStart(field)) catVisits.MarkOffered();
+            else if (catVisits.IsDue(done) && cat.TryStart(field, true)) catVisits.MarkOffered();
             else if (passerVisits.IsDue(done) && passer.TryStart(field, level.Data.PasserItems)) passerVisits.MarkOffered();
         }
 

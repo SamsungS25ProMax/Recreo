@@ -85,6 +85,8 @@ namespace Recreo.Data
         [SerializeField, Min(1f)] float obstacleMinGapSeconds = 6f;
         [Tooltip("Items in a tied bag.")]
         [SerializeField, Range(1, 6)] int obstacleBagItems = 2;
+        [Tooltip("Items the passer-by throws each time (D124).")]
+        [SerializeField, Range(1, 3)] int obstaclePasserItems = 2;
 
         [Header("Rescue (D54)")]
         [Tooltip("A rescued item sorted right without a mistake earns this share of the first-try points (no extra time, no combo), and its life is kept.")]
@@ -129,6 +131,7 @@ namespace Recreo.Data
         public float ObstacleGapStepSeconds => obstacleGapStepSeconds;
         public float ObstacleMinGapSeconds => obstacleMinGapSeconds;
         public int ObstacleBagItems => obstacleBagItems;
+        public int ObstaclePasserItems => obstaclePasserItems;
         public float RescuePointsFactor => rescuePointsFactor;
     }
 }

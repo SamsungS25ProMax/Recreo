@@ -6,7 +6,7 @@ has been made, how, and the rules that keep new assets consistent. The game itse
 the Blender side and the setup notes from earlier chats.
 
 **Items done:** 36 / 36 (six items swapped on 2026-10-24, see §12)
-**Last updated:** 2026-10-24 21:24
+**Last updated:** 2026-12-23 (session lines at the end)
 
 - **Update rule:** every finished 3D asset updates this file (tracker row, detail block, session line). Items do
   this automatically through `kit.finish(...)` (§1). Anything else is updated by hand.
@@ -982,4 +982,7 @@ What was moved (nothing deleted):
 - 2026-10-24 21:16: ✅ #36 Disposable plastic spoon and fork. White PS spoon and fork, crossed
 - 2026-10-24 21:24: ✅ #36 Disposable plastic spoon and fork. White PS spoon and fork, crossed (fork rebuilt after review)
 - 2026-10-24 21:31: checked `recreo_bins_v2.blend` (labels right) and exported the four bins to `FBX/Bins_v2/`.
+- 2026-12-23: D125, `disposable_diaper`, `used_tissue`, `toilet_roll_tube` and `drink_can` remodelled to look used by `Scripts/build_used_items.py` (Blender 5.2.5, background) and `Scripts/paint_used_items.py`; saved in `used_items.blend`. Their blocks above describe the October models.
+- 2026-12-23: D125 part 2, 29 more items reshaped by `Scripts/use_items.py`, textures by `Scripts/paint_used_items.py` and `Scripts/paint_labels.py`; saved in `used_items_2.blend`. `banana_peel`, `plastic_cutlery` and `plastic_food_container` keep their October models. Eight items have new names in the game (the tables above keep the October names; the file names stay): Aluminium food tray → Clean foil tray; Coffee jar (glass) → Coffee jar; Toilet roll tube → Empty toilet roll; Plastic food container → Clean food container; Clear plastic fruit tray → Fruit tray; Glass juice bottle → Juice bottle; Disposable diaper → Used diaper; Disposable plastic spoon and fork → Plastic spoon and fork.
+- 2026-12-23: the items of D125 are in the v0.9.2 builds (Windows and Android). No model changed.
 <!-- SESSION-LOG:END -->

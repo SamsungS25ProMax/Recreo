@@ -176,13 +176,13 @@ MonoBehaviour:
   - key: item.soy_sauce_bottle
     value: Soy sauce bottle
   - key: item.coffee_jar
-    value: Coffee jar (glass)
+    value: Coffee jar
   - key: item.egg_tray
     value: Egg tray
   - key: item.egg_tray.hint
     value: Made from paper pulp.
   - key: item.toilet_roll_tube
-    value: Toilet roll tube
+    value: Empty toilet roll
   - key: item.envelope
     value: Envelope
   - key: item.biscuit_tin
@@ -194,7 +194,7 @@ MonoBehaviour:
   - key: item.detergent_bottle
     value: Detergent bottle
   - key: item.aluminium_tray
-    value: Aluminium food tray (clean)
+    value: Clean foil tray
   - key: item.aluminium_tray.hint
     value: Metal, as long as it's clean.
   - key: item.banana_peel
@@ -224,13 +224,13 @@ MonoBehaviour:
   - key: item.paper_bag
     value: Paper bag
   - key: item.plastic_food_container
-    value: Plastic food container (rinsed)
+    value: Clean food container
   - key: item.plastic_food_container.hint
     value: Rinsed containers can be recycled.
   - key: item.vinegar_bottle
     value: Vinegar bottle
   - key: item.glass_juice_bottle
-    value: Glass juice bottle
+    value: Juice bottle
   - key: menu.challenge
     value: Challenge
   - key: menu.recyclingGuide
@@ -365,7 +365,7 @@ MonoBehaviour:
   - key: item.plastic_milk_bottle.hint
     value: It's a plastic bottle, not a paper carton. Rinse it first.
   - key: item.fruit_tray
-    value: Clear plastic fruit tray
+    value: Fruit tray
   - key: item.fruit_tray.hint
     value: Clear plastic food trays can be recycled.
   - key: item.used_paper_towel
@@ -377,11 +377,11 @@ MonoBehaviour:
   - key: item.dirty_food_container.hint
     value: Food left inside stops it from being recycled.
   - key: item.disposable_diaper
-    value: Disposable diaper
+    value: Used diaper
   - key: item.disposable_diaper.hint
     value: Used diapers are general waste.
   - key: item.plastic_cutlery
-    value: Disposable plastic spoon and fork
+    value: Plastic spoon and fork
   - key: item.plastic_cutlery.hint
     value: Disposable cutlery is usually not recycled.
   - key: pause.end
@@ -460,12 +460,12 @@ MonoBehaviour:
     value: A few printed A4 sheets from the office printer. Take out any plastic
       sleeves before you recycle them.
   - key: item.office_paper.note
-    value: Grey lines stand in for the text, so nobody has to read the memo.
+    value: A recycling report that got recycled.
   - key: item.paper_bag.desc
     value: A brown paper bag with handles, like the ones shops hand out. Fold it
       flat for the paper bin.
   - key: item.paper_bag.note
-    value: The little mark on the bag is the only logo it has.
+    value: At least the bag says thank you.
   - key: item.toilet_roll_tube.desc
     value: The cardboard tube left when a toilet roll runs out. It's plain card,
       so it goes with the paper.
@@ -495,7 +495,7 @@ MonoBehaviour:
     value: A clear plastic tray from the supermarket, the kind that holds fruit or
       cake. Rinse it before you recycle it.
   - key: item.fruit_tray.note
-    value: A price sticker with no price on it. Free fruit!
+    value: The fruit cost RM 5.90. The tray came free.
   - key: item.plastic_food_container.desc
     value: A takeaway container with a snap-on lid. Rinse out the food first, and
       both the box and the lid can be recycled.
@@ -529,7 +529,7 @@ MonoBehaviour:
     value: A glass jar of instant coffee. The jar goes in the glass bin; take the
       lid off first.
   - key: item.coffee_jar.note
-    value: The cup on the label is still steaming.
+    value: The beans on the label are the only ones left.
   - key: item.glass_bottle.desc
     value: A plain clear glass bottle. Empty it, give it a rinse and put it in whole.
   - key: item.glass_bottle.note
@@ -577,7 +577,7 @@ MonoBehaviour:
   - key: item.leftover_rice.desc
     value: Rice left on a banana leaf after a meal. Food waste goes in general waste.
   - key: item.leftover_rice.note
-    value: Nasi lemak without the sambal, sadly.
+    value: Who leaves the sambal behind?
   - key: item.paper_coffee_cup.desc
     value: A takeaway coffee cup with a plastic lining inside. Most paper cups are
       not recycled, so it goes to general waste (Zero Waste Malaysia).
@@ -928,3 +928,11 @@ MonoBehaviour:
       it lands, then sort it.
   - key: howto.step.passer
     value: Sort the rubbish thrown at you
+  - key: ending.title
+    value: All levels complete!
+  - key: ending.body
+    value: You finished all three levels. Now play Challenge and go for a high score!
+  - key: ending.challenge
+    value: Challenge
+  - key: ending.town
+    value: Town

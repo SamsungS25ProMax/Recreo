@@ -62,7 +62,7 @@ MonoBehaviour:
   bagItems: 3
   bagAt: 0.1
   passerVisits: 2
-  passerItems: 1
+  passerItems: 3
   passerFrom: 0.12
   passerTo: 0.65
   binCapacity: 6

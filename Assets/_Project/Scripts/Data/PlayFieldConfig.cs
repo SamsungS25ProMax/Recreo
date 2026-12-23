@@ -194,6 +194,8 @@ namespace Recreo.Data
         [SerializeField, Range(100f, 1500f)] float catCarrySpeed = 430f;
         [Tooltip("Pixels a second when he runs away with nothing.")]
         [SerializeField, Range(100f, 3000f)] float catFleeSpeed = 1200f;
+        [Tooltip("Pixels a second when he drops from above onto an item (D124).")]
+        [SerializeField, Range(500f, 4000f)] float catFallSpeed = 1700f;
 
         [Header("Tied bag (D117)")]
         [Tooltip("How big the bag is on screen, in pixels at 1920 × 1080.")]
@@ -314,6 +316,7 @@ namespace Recreo.Data
         public float CatRunSpeed => catRunSpeed;
         public float CatCarrySpeed => catCarrySpeed;
         public float CatFleeSpeed => catFleeSpeed;
+        public float CatFallSpeed => catFallSpeed;
         public float BagSize => bagSize;
         public int BagTaps => bagTaps;
         public float PasserBySize => passerBySize;

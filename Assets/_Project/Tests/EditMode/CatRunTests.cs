@@ -60,6 +60,35 @@ namespace Recreo.Tests
         }
 
         [Test]
+        public void DropsFromAbove_GrabsWhereHeLands_AndRunsOff()
+        {
+            var run = new CatRun();
+            run.Start(-500f, Edge, Reach, 1000f);
+            Assert.AreEqual(-600f, run.X, "his mouth is over the item from the start");
+            Assert.AreEqual(CatStep.None, run.Tick(1f, 600f, true));
+            Assert.AreEqual(400f, run.Height);
+            Assert.AreEqual(CatStep.Grabbed, run.Tick(1f, 600f, true));
+            Assert.AreEqual(0f, run.Height);
+            Assert.AreEqual(CatStep.Escaped, run.Tick(10f, 600f, false));
+        }
+
+        [TestCase(true, true)]   // tapped in the air
+        [TestCase(false, false)] // the item was taken while he fell
+        public void DropsFromAbove_LeavesWithNothing(bool tapped, bool itemThere)
+        {
+            var run = new CatRun();
+            run.Start(0f, Edge, Reach, 1000f);
+            if (tapped)
+            {
+                Assert.IsTrue(run.Shoo());
+                Assert.IsFalse(run.Shoo());
+            }
+            Assert.AreEqual(CatStep.None, run.Tick(5f, 600f, itemThere));
+            Assert.AreEqual(CatState.Leaving, run.State);
+            Assert.AreEqual(CatStep.Gone, run.Tick(10f, 600f, itemThere));
+        }
+
+        [Test]
         public void Pick_SkipsHeldItems_AndItemsThatRunOutBeforeHeArrives()
         {
             var held = new FieldItem(0, null, 10f);

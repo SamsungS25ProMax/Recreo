@@ -25,8 +25,13 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 ## Project at a glance (read this first)
 
-**Where things stand (22 Dec 2026).**
+**Where things stand (23 Dec 2026).**
 
+- **Version 0.9.2** (23 Dec 2026, Iteration 108, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.2`, Android Bundle Version Code `18`, saved `VersionLabel` = `v0.9.2`; 481/481 Edit Mode tests. It holds Iterations 105–107 (D124, D125). Builds, not in Git: `Builds/Windows_v0.9.2/Recreo.exe` (344 MB folder; starts, shows "v0.9.2", no error in its log) and `Builds/Android_v0.9.2/Recreo_v0.9.2.apk` (113 MB, IL2CPP ARM64). ⚠️ The Android one is not installed on a phone yet, and neither was played.
+- **FYP Report v16.20** (23 Dec): 67 sentences reworded into the developer's own voice, no fact changed.
+- **In v0.9.2: Iterations 106 and 107 (D125, 23 Dec).** The waste items look used: four first (accepted: "Yes, I like them"), then 29 more reshaped or redesigned, with real Malay words on the labels; three keep their models. Eight items have new names. FYP Report **v16.19** has the new names and pictures. 481/481 tests. 🧪 Not on a phone yet; the developer has not said yes to the look of the 29.
+- **In v0.9.2: Iteration 105 (D124, 23 Dec).** The cat and the passer-by no longer glide, the cat is faster and can drop from above, she throws three items in Level 3 and two in Challenge, and an ending card after Level 3 points to Challenge. 481/481 tests. 🧪 The developer has not played it.
+- **The developer played v0.9.1 from start to finish by hand** (said on 23 Dec: "everything is working fine"), and then reported the gliding cat.
 - **Version 0.9.1** (22 Dec 2026, Iteration 104, committed and pushed on `renderer-universal`): Version `0.9.1`, Android Bundle Version Code `17`. Text only: four Recycling Guide descriptions name real sources instead of "SWCorp Act 672". Builds: `Builds/Windows_v0.9.1/` (starts, no error in its log) and `Builds/Android_v0.9.1/Recreo_v0.9.1.apk` (113 MB, ⚠️ not installed on a phone yet).
 - **Version 0.9** (22 Dec 2026, committed and pushed on `renderer-universal`): Player Settings → Version `0.9`, Android Bundle Version Code `16`, saved `VersionLabel` = `v0.9`; 478/478 Edit Mode tests. It holds Iterations 90–103. The archive folder `2026-12-22_diorama_touchup` (226 MB) is not in Git.
 - **The v0.9 builds** (22 Dec 2026, for the mock-up presentation on 28 Dec; not in Git): `Builds/Windows_v0.9/Recreo.exe` (345 MB folder, x64, Direct3D 12) and `Builds/Android_v0.9/Recreo_v0.9.apk` (113 MB, IL2CPP ARM64, version code 16, 7 min 28 s). The Windows build starts with no error in its log; the Android build is installed on the developer's Galaxy S25 and shows its main menu. ⚠️ Neither was played through. The only build errors are the old ones of the third-party NiloCat shader.
@@ -150,14 +155,22 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
   with a Graphics quality setting (D105). F7 was done on 6 Dec (Iteration 71), item 1 built on 9 Dec (Iteration 75), item 2 on 10 Dec (Iteration 76), item 3 the same day (Iteration 77), item 4 on 12 Dec (Iteration 78), item 5 the same day (Iteration 79), item 6 on 13 Dec (Iteration 80), item 7 the same day (Iteration 81), D108–D111 across Iterations 82–86 (16–18 Dec), item 8 (F6 / D98) + D112 on 18 Dec in Antigravity (Iteration 87), item 9 (D99 ElevenLabs audio overhaul) built & pushed in v0.8.3 on 18 Dec in Antigravity (Iteration 88), and **item 10 (D100 / F4 glass, plastic & metal looks + asset/shader/UI polish) built & pushed in v0.8.4 on 19 Dec in Antigravity (Iteration 89)**. Next: **item 11, D101 (the tutorial with less reading and picture demos)**. After the plan:
   - B3 live levels;
   - the beta's numbers for the report (`REPORT_CHANGES.md` U151).
-- **Edit Mode tests:** 478/478 (22 Dec, Iteration 104).
+- **Edit Mode tests:** 481/481 (23 Dec, Iteration 108).
 - **Decisions:** D1–D100 and D106–D114 (D113: the Painted Cartoon style and D114: the calmer, lighter town, 22 Dec, outside the plan; D100: item 10 / F4 comic glass/plastic/metal shading, 3 Malaysian print textures, 6 polished/rebuilt item FBXs + fixed `Diorama_Kitchen.fbx` red stools in Blender 5.2.5 LTS, softened diorama hatching with zero item/bin hatching, and 5 playtest UI/flow polish fixes, 19 Dec in Antigravity; D99: item 9 full ElevenLabs gameplay audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish — Results tally slip, padded comic-ink stars & Challenge hearts, Town Spot Card, gold cardboard HUD multiplier badge, bin pill clearance, centered skill-check hint, Challenge pre-run rules pop-up, and Challenge-only multi-player nickname flow, 18 Dec in Antigravity, outside the plan; D98: item 8 / F6 larger item name bubble, short sorting reasons on tricky/first-wrong drops, and Malaysian SWCorp Act 672 source notes, 18 Dec in Antigravity; D111: Illustrated Comic Ink 3D environment shader + baked vertex AO + vertical height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity, outside the plan; D110: Batch 2 tactile game feel + Freeze button cardboard integration, 18 Dec in Antigravity, outside the plan; D109: Batch 1 UI scrapbook & visual polish, 18 Dec in Antigravity, outside the plan; D108: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity, outside the plan; D97: icon buttons and a hand-drawn icon set, with the button words in Permanent Marker, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107: the main menu's hover labels in Patrick Hand, 12 Dec, outside the plan; D94: the skill check's heads-up and a gentler pace, 12 Dec; D93: Play straight to the town, 10 Dec; D92: the bin names on paper, 10 Dec; D106:
   the Configuration window and the calmer wobble, 10 Dec, outside the plan); D115: the minor fixes and the rebuilt How to Play, and D105: Graphics quality and 60 fps, both 22 Dec; D116: the stray cat, and D117: the tied bag, 22 Dec; D118: longer levels and a gentler Challenge, and D119: the final rush, 22 Dec; D120: the careless passer-by and the obstacle mix, 22 Dec; D121: the playable boy, 22 Dec; D122: no "!" over the spots and the new fridge cat, 22 Dec; D123: Challenge's cutting mat, 22 Dec; D101–D104 cut on
-  22 Dec (next free D124).
+  22 Dec; D124: a tougher cat and passer-by and the ending card, 23 Dec; D125: waste items that look used and eight new names, 23 Dec (next free D126).
 - **Blender:** **5.2.5 LTS only** (`D:\BLENDER 5.2.5\blender.exe`) from 6 Dec 2026; never 4.4.3, not even for old files.
   All 29 `.blend` files made in 4.4 open in 5.2.5 (checked 6 Dec). See §A1 and `NextUpdate.md` Start here → Tools.
 - **A new agent** starts with `NextUpdate.md`'s **Start here** block (`AGENTS.md` at the project root points there).
 - The notes in italics below are the session-by-session history, newest first.
+
+*Updated 2026-12-23 (end of day): Iteration 108 (version 0.9.2, its builds, and FYP Report v16.20 in the developer's voice). Committed and pushed, 481/481.*
+
+*Updated 2026-12-23 (last): Iteration 107 (D125, part 2: the other items and eight new names) and FYP Report v16.19. Uncommitted, 481/481.*
+
+*Updated 2026-12-23 (later): Iteration 106 (D125: four waste items that look used). Uncommitted, 481/481.*
+
+*Updated 2026-12-23: Iteration 105 (D124: the gliding fixed, a tougher cat and passer-by, the ending card). Uncommitted, 481/481.*
 
 *Updated 2026-12-22 (last): Iteration 104 (the Recycling Guide's sources corrected) and version 0.9.1, 478/478.*
 
@@ -494,9 +507,9 @@ Build targets:
 
 | Target | Purpose | Status |
 |---|---|---|
-| Windows standalone (64-bit, offline .exe) | Main build | ✅ **v1.6, 2026-10-31:** `Builds/Windows_v1.6/Recreo.exe`, 136.4 MB, 0 errors, 0 warnings, built in 76 s (Mono, Direct3D 12, full-screen window by default); for sending, `Builds/Recreo_v1.6_Windows.zip` (52.7 MB, 200 files in a `Recreo_v1.6` folder, without `Recreo_BurstDebugInformation_DoNotShip`, which Unity says not to ship). Started in a 1280 × 720 window: main menu ("v1.6"), mode choice and Level 1 with the 3D items seen; the player log has no game errors (only Unity's analytics servers unreachable). Made for the developer's lecturer to test. Earlier: ✅ v1.2, 2026-10-11: `Builds/Windows_v1.2/Recreo.exe`, 105.2 MB, 0 errors, 0 warnings, 12-second headless start-up test clean. The v1.1 build is kept in `Builds/Windows/` |
-| Web (WebGL) | Beta testing from a link, on computers, phones and tablets; also how Apple (iPhone, iPad, Mac) users play (D16) | ⬜ Settings prepared (gzip with decompression fallback, 1280×720 page); needs Unity's *Web Build Support* module, which is not installed |
-| Android (APK) | Native app for Android phones and tablets, installed directly from the APK file (D16) | ⬜ Needs Unity's *Android Build Support* module (with the Android SDK, NDK and OpenJDK). Still to do: lock to landscape, make the Back button act like Pause / Back, check text size on a small phone |
+| Windows standalone (64-bit, offline .exe) | Main build | ✅ **Newest: v0.9.2, 23 Dec 2026** (`Builds/Windows_v0.9.2/Recreo.exe`, 344 MB folder, built in 42 s; Iteration 108). History: **v1.6 (now v0.4), 2026-10-31:** `Builds/Windows_v1.6/Recreo.exe`, 136.4 MB, 0 errors, 0 warnings, built in 76 s (Mono, Direct3D 12, full-screen window by default); for sending, `Builds/Recreo_v1.6_Windows.zip` (52.7 MB, 200 files in a `Recreo_v1.6` folder, without `Recreo_BurstDebugInformation_DoNotShip`, which Unity says not to ship). Started in a 1280 × 720 window: main menu ("v1.6"), mode choice and Level 1 with the 3D items seen; the player log has no game errors (only Unity's analytics servers unreachable). Made for the developer's lecturer to test. Earlier: ✅ v1.2, 2026-10-11: `Builds/Windows_v1.2/Recreo.exe`, 105.2 MB, 0 errors, 0 warnings, 12-second headless start-up test clean. The v1.1 build is kept in `Builds/Windows/` |
+| Web (WebGL) | Was planned for beta testing from a link (D16) | ❌ Dropped (D77, 28 Nov 2026): the game is for Windows and Android |
+| Android (APK) | Native app for Android phones and tablets, installed directly from the APK file (D16) | ✅ **Newest: v0.9.2, 23 Dec 2026** (`Builds/Android_v0.9.2/Recreo_v0.9.2.apk`, 113 MB, IL2CPP ARM64, Android 7.1 or newer, version code 18, built in 6 min; ⚠️ not installed on a phone yet). v0.8 was the beta build (4 Dec); v0.9 runs on the developer's Galaxy S25 |
 
 No native Apple build (D16): it would need a Mac, Xcode and a paid Apple Developer account.
 
@@ -547,6 +560,10 @@ Version numbers, shown bottom-left on the main menu (read from Player Settings �
 Iteration 3 was planning only, so it has no version.
 
 #### Current status (update at the end of every session)
+
+**As of 2026-12-23, end of day (Iteration 108; v0.9.2 committed and pushed; Edit Mode tests 481/481):** the Windows and Android builds of v0.9.2 are ready for the mock-up presentation on Monday 28 Dec. **Waiting for the developer:** install the APK on the phone and play D124 in Level 3 (it may be too hard); their word on the 29 items' look; the Malay names, notes and ending card (drafts); whether the description of their writing voice is right; the questionnaire's answers for Chapter 5. No saved data was changed (the build keeps its own).
+
+**As of 2026-12-23 (Iterations 105–107, not committed; Edit Mode tests 481/481):** D124 and both parts of D125 are built, and FYP Report v16.19 matches them. Waiting for the developer: their word on the 29 items' look, playing D124 in Level 3, the Malay names and notes (drafts), a v0.9.2 build before the presentation on Monday 28 Dec, and the go-ahead to commit. **Saved data:** taking the report's pictures changed the Editor's saved data; on 23 Dec it was put back to the backup of that morning (`Archive/PlayerPrefsBackups/editor_prefs_2026-12-23_cat_check.reg`), and the state just before is kept as `editor_prefs_2026-12-23_before_restore.reg`. The key to back up is `HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo`, not `Alpha_Recreo`.
 
 **As of 2026-12-22, very last (Iterations 90–100, not committed; Edit Mode tests 473/473):** **D122.** The green "!" over the town's next spot is gone (the dotted path and the name chips lead the way). The cat on the kopitiam's fridge is new: painted fur, heavy lids, a frown. **Waiting for the developer:** the cat's look, the look of Challenge's new cutting mat (D123, Iteration 101), a cheaper phone to measure Medium and Low on (the S25 is done, Iteration 102), and the points of the entries below.
 
@@ -4143,6 +4160,100 @@ phone, the Windows build, the Recreo Toon and Recreo Pixel Cel styles.
 
 **Report.** `REPORT_CHANGES.md` §10.10 (U133–U135): retake bin screenshots, 410 tests and defect 50, a sentence in §4.4.
 
+#### Iteration 108: version 0.9.2, its builds, and the report in the developer's voice (2026-12-23)
+
+**Why.** The developer: "Yeah, sure, build 0.9.2", then asked to check "if there's any more sentence or paragraph without my own voice" in the report, and to send everything to GitHub and update the Markdown files "down to every details".
+
+**Version 0.9.2.** Player Settings `0.9.2`, Android Bundle Version Code `18`, saved `VersionLabel` = `v0.9.2` (set through the Editor and read back). It puts D124 (no gliding, the tougher cat and passer-by, the ending card) and D125 (the used-look items and eight names) into a build for the first time.
+
+**Builds.** Made with the Unity CLI (`unity command build run --target … --output-path … --confirm true`, then `build status`). Scenes: MainMenu, Gameplay, Challenge.
+
+| Build | File | Size | Time | Checked |
+|---|---|---|---|---|
+| Windows | `Builds/Windows_v0.9.2/Recreo.exe` | 344 MB folder | 42 s | Started: the main menu shows "v0.9.2", no error in its log |
+| Android | `Builds/Android_v0.9.2/Recreo_v0.9.2.apk` | 113 MB | 6 min 3 s | Read from the file: version 0.9.2, code 18, ARM64, Android 7.1 (API 25) or newer. ⚠️ Not installed on a phone |
+
+The only build errors are the old ones of the third-party NiloCat example shader, which the game does not use. The Editor's build target is Windows again. `Recreo_BurstDebugInformation_DoNotShip` was removed from both folders.
+
+**The report's voice (FYP Report v16.20).** One reader studied the developer's own texts (235 chat messages and their coursework); three others read the whole report against it and found 68 sentences. 67 were reworded; the first line of the Abstract stayed, because making it more direct would state something without a source. Two more readers compared old and new: 8 of the new sentences were corrected (a changed meaning, an unclear "this", a repeated opener). Most changes are in Chapters 1 and 2. Still 129 pages; every page number in the contents lists checked against the PDF.
+
+**Tested.** 481/481 Edit Mode tests. ⚠️ Not done: a play-through of either build, the APK on a phone.
+
+**Files.** `ProjectSettings.asset` (version, code), `MainMenu.unity` (the label's text). No script, prefab or mechanic changed. Markdown: this log, `GAME_SYSTEMS.md` (§10.6, also corrected: 3 scenes, not 4, since D115), `NextUpdate.md`, `AGENTS.md`, `REPORT_CHANGES.md`, `ASSET_TRACKER.md`, `BLENDER_ASSET_LOG.md`.
+
+**Report.** `REPORT_CHANGES.md` §10.52 (U325, written in v16.20). The builds change nothing in the report, which names no version numbers.
+
+#### Iteration 107: D125 part 2, the other waste items and eight new names (2026-12-23)
+
+**Why.** After accepting the first four, the developer said "Rename all eight" and asked "What about other item? Don't you want it to uh, overhaul it too?". Their notes on the first try: the egg tray was "hard to recognise", the jug had "a disconnected handle", and "You can overhaul the design. No need to just crumple it."
+
+**Names (eight in English, seven in Malay, where "Sudu dan garpu plastik" already matched; the Malay ones are drafts).** Coffee jar, Empty toilet roll, Clean foil tray, Clean food container, Juice bottle, Fruit tray, Used diaper, Plastic spoon and fork. The ids did not change, so saved data and references are safe. Five Recycling Guide notes were rewritten to match the new looks (office paper, paper bag, fruit tray, coffee jar, leftover rice).
+
+**Models.** 29 items were reshaped or redesigned: torn, folded, opened, squeezed or half used. The egg tray is new (deep cups with posts between them, one corner folded, a paper slip that says TELUR), the milk jug's handle joins the body at both ends, the foil tray is new, and the sardine tin has its lid open. The labels carry real words (kopi, sardin, bijirin). The banana peel, the plastic spoon and fork and the clean food container keep their models.
+
+**Size.** The 29 items together: about 157,200 triangles before, about 122,300 after. ⚠️ No speed was measured.
+
+**How.** `use_items.py` (shapes), `paint_used_items.py` and `paint_labels.py` (textures) in `BlenderSource/Recreo3DAssets/Scripts/`. The first runs in Blender 5.2.5 LTS (background mode), the two painters in normal Python with Pillow. Saved in `used_items_2.blend`. Then the materials were linked again and all 36 item pictures filmed in Unity. Originals: `Archive/2026-12-23_used_items_originals/`.
+
+**Fixed on the way.** The words on the back of the cereal box and the biscuit tin were mirrored; the texture coordinates of those faces were turned round. In Challenge the clock behind the rules card said 1:00 (saved text from before D118), while a run lasts 1:30: the saved text is now 1:30.
+
+**The report's pictures.** Two read-only checkers compared the report and the logs with the project. They found play pictures that could not happen in a real game (a cereal box in Level 3, a Freeze that was not earned). Levels 2 and 3 were then played by a script that follows the rules, and the pictures taken from that.
+
+**Tested.** 481/481 Edit Mode tests. Seen in Play with no console errors: Levels 1 to 3, Challenge, the results, and the Recycling Guide in English and Malay (every name fits its card). Mesh check: small leftovers only (paper bag 6 overlapping pairs, office paper 2, leftover rice 2 and 2 loose grains, the fruit tray's ribs). ⚠️ Not done: a build, a phone, a frame rate measurement.
+
+**Files.** 29 FBX in `Art/Models/Items/` and their textures, five new materials in `Art/Models/Materials/` (`EggTray_Slip`, `Food_Bone`, `Food_Sambal`, `Food_Cucumber`, `Food_CucumberSkin`), 36 pictures in `Art/Items/`, `StringTable_en`, `StringTable_ms`. `Challenge.unity` (`TimerLabel`, the saved text only). No prefab or script changed.
+
+**Report.** `REPORT_CHANGES.md` §10.50 and §10.51 (U316–U324), written in FYP Report v16.19.
+
+#### Iteration 106: D125, four waste items that look used (2026-12-23)
+
+**Why.** The developer called the items bland and the diaper too stiff: they looked like products in a shop, not like waste. They agreed to try the same painted style on four items first ("Yes, start with four") and asked for good performance and clean topology ("I know AI have a messy topology when creating an item"). After the first version of the diaper: "It still look like it's brand new", so it was crumpled a little more.
+
+**The four.**
+
+- **Disposable diaper:** closed and balled up, with a squeezed waist, creases, gathered leg cuffs and one tape coming off. White with bigger stars (new `T_Diaper_Print`, with painted wrinkles).
+- **Used tissue:** one thin sheet scrunched by a small solver in the script (the paper keeps its length and does not pass through itself), instead of a ball of noise that looked like a stone. The paper is brighter.
+- **Toilet roll tube:** an open tube with a dark inside, so the hole is seen, a small tear, a thumb dent and the last scrap of paper curling off (new `T_ToiletRoll_Outer`).
+- **Drink can:** squeezed in the middle and leaning, with the same printed label.
+
+No food or dirt on them: a stain changes which bin is right.
+
+| Item | Triangles before | After | Objects before | After |
+|---|---|---|---|---|
+| Disposable diaper | 19,288 | 4,520 | 3 | 3 |
+| Used tissue | 6,464 | 2,912 | 3 | 1 |
+| Toilet roll tube | 384 | 1,180 | 1 | 1 |
+| Drink can | 1,604 | 1,792 | 4 | 4 |
+| Together | 27,740 | 10,404 | 11 | 9 |
+
+**How.** One script, `BlenderSource/Recreo3DAssets/Scripts/build_used_items.py` (Blender 5.2.5 LTS, background mode), builds every surface as a regular grid of four-sided faces and stops if a mesh has an open edge or passes its triangle limit; `paint_used_items.py` paints the two textures. The file names, object names and material names are the old ones, so no reference changed. In Unity: `ToiletRoll_Inner` darker, `Tissue_Paper` lighter, and `MenuLookTool.RenderItemPictures` can now film only the items it is given. Originals: `Archive/2026-12-23_used_items_originals/`.
+
+**Look check.** Accepted by the developer on 23 Dec: "Yes, I like them".
+
+**Tested.** asset-qa: no overlapping surfaces, loose parts, open edges, flipped or degenerate faces; its flat texture coordinates are on purpose (plain-coloured parts, nothing is baked). Each item was filmed in the game's style from six sides. All four were seen in Level 3 in Play, with their items put in the queue from code. 481/481 Edit Mode tests. ⚠️ Not done: a build, a phone, a frame rate measurement (the models are lighter, but no speed was measured).
+
+**Files.** The four FBX in `Art/Models/Items/`, two textures, two materials, four pictures in `Art/Items/`, `MenuLookTool.cs`, two scripts and `used_items.blend` in `BlenderSource/Recreo3DAssets/`.
+
+**Report.** `REPORT_CHANGES.md` §10.50 (U316–U317).
+
+#### Iteration 105: D124, no more gliding, a tougher cat and passer-by, and an ending (2026-12-23)
+
+**Why.** After playing v0.9.1 the developer said that the cat "sometimes glide instead of walking", that he is "so slow when grabbing the item", that the passer-by should "throw more item than one" because "it's too easy", and that "maybe the cat can also fall out from the sky". They also noticed that the game had no ending: "after level 3, we should inform player that all levels are complete and they can play challenge mode for high score".
+
+**The gliding, a real bug.** `CatView` and `PasserByView` switched their animation clips on once, in `Awake`. Unity switches a legacy clip off whenever its model is hidden, and both are hidden between visits, so from then on they slid along in one pose. A test in Play over three visits each: before, the cat's legs turned 0° on every visit and hers only on the first (47°, then 0°, 0°); after, 82° and 47° on every visit. The clips are now switched on in `Show`. `CharacterWalkMotion` (the playable boy) had the same mistake, so it now does it in `OnEnable`; he had not been seen gliding.
+
+**The cat.** He runs in at 900 pixels a second (520 before) in a gallop and carries at 650 (430 before). In the levels and in Challenge, half of his visits start above the screen: he drops at 1700 pixels a second, nose first with his legs stretched (one moment of the gallop, so no new clip), squashes a little as he lands on the item, and runs off with it. A tap in the air works: he lands and leaves with nothing. In the tutorial he still only runs in.
+
+**The passer-by.** Three items a walk in Level 3 (one before) and two in Challenge (one before), spread over more of the screen. They are the level's own items, so the total, the stars and the time do not change.
+
+**The ending.** After Level 3's results, Next opens a card: "All levels complete! You finished all three levels. Now play Challenge and go for a high score!" with Challenge (goes there at once) and Town. It is shown each time Level 3 is finished, not when the level was ended early.
+
+**Tested.** 481/481 Edit Mode tests (+3). In Play, started from code: the leg test above, a drop filmed in eight pictures, a walk with her throws, the card in English and Malay, both its buttons, and the throws counted (3 of 3 in Level 3, 2 of 2 in Challenge). ⚠️ Not done: a whole Level 3 by hand with the new speeds, a phone. ⚠️ The Malay texts are drafts.
+
+**Files.** New: `JourneyEndView`. Changed scripts: `CatRun`, `CatController`, `CatView`, `PasserByWalk`, `PasserByView`, `CharacterWalkMotion`, `SortingController`, `ChallengeController`, `LevelFlowController`, `GameplayInstaller`, `PlayFieldConfig`, `LevelData`, `ChallengeConfig`, `CatRunTests`, `PasserByTests`. Scene `Gameplay.unity`: new `GameplayCanvas/JourneyEndPanel` (a copy of the nickname pop-up's card, saved switched off); a leftover second `PasserBy` under `ItemLayer`, without a model, was removed. Data: `PlayFieldConfig.asset`, `Level_3.asset`, both string tables (`ending.title`, `ending.body`, `ending.challenge`, `ending.town`).
+
+**Report.** `REPORT_CHANGES.md` §10.49 (U311–U315), written in FYP Report v16.18 except U315.
+
 #### Iteration 104: the Recycling Guide's sources corrected, version 0.9.1 (2026-12-22)
 
 **Why.** Four Recycling Guide descriptions (foil tray, paper coffee cup, styrofoam box, plastic spoon and fork) credited their bin to "SWCorp Act 672". They were written on 18 Dec (Iteration 87, D98) with no source recorded, and no SWCorp or KPKT document that says so was found. The developer agreed to replace the claim.
@@ -6096,6 +6207,9 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | `CatRun` ➕ | Model | Gameplay | (D116, Iteration 94) One visit as a position along the screen: arriving, carrying, leaving; which item he takes | `FieldItem` | ✅ 2026-12-22 (tests) |
 | `CatController` ➕ | Controller | Gameplay, Tutorial | (D116) Sends him, moves him on game time, holds and returns the item; `Escaped`, `Stopped`, `Left` | `CatRun`, `CatView`, `ItemFieldPresenter`, `PlayFieldConfig` | ✅ 2026-12-22 (Play) |
 | `CatView` ➕ | View | Gameplay (`ItemLayer/StrayCat`) | (D116) His picture and tap area; swings his bones with the distance he covers | `ModelStage`, `ModelRig` | ✅ 2026-12-22 (Play) |
+| `JourneyEndView` ➕ | View | Gameplay (`GameplayCanvas/JourneyEndPanel`) | (D124, Iteration 105) The ending card after Level 3: Challenge or Town | `PopupPanel`, `LevelFlowController` | ✅ 2026-12-23 (Play) |
+| Changed for D124 ✏️ (Iteration 105) | — | — | `CatRun` (Falling, `Height`), `CatController` (`mayDrop`), `CatView` and `PasserByView` (clips switched on in `Show`; the drop's pose and squash), `CharacterWalkMotion` (`OnEnable`), `PasserByWalk` (throws spread wider), `LevelFlowController` (the ending), `PlayFieldConfig` (Cat Fall Speed), `ChallengeConfig` (Obstacle Passer Items), `LevelData` (Passer Items up to 3) | — | 🧪 |
+| `MenuLookTool` ✏️ (D125, Iteration 106) | Editor | — | `RenderItemPictures(params string[] only)`: with item ids it films only those pictures; the menu command still films all 36 | — | ✅ 2026-12-23 |
 | `CatTool` ➕, `build_stray_cat.py` ➕ | Editor, Blender | — | (D116) Build his rig, button, sounds and How to Play picture; build the model | — | ✅ 2026-12-22 |
 | `PasserByWalk` ➕, `PasserByTests` ➕ | Model, Tests | Gameplay | (D120, Iteration 98) Where she is, which way she walks and the moment of each throw | — | ✅ 2026-12-22 |
 | `PasserByController` ➕ | Controller | Gameplay, Tutorial, Challenge | (D120) Reserves the next item, walks her across, puts it in her hand, throws it at the screen | `ItemField`, `PasserByView`, `ItemFieldPresenter`, `PlayFieldConfig` | ✅ 2026-12-22 (Play) |
@@ -6712,6 +6826,8 @@ Decided where Chapter 3 is silent:
 | D118 | **Longer levels that start easy and slowly get harder, and a gentler Challenge** (the developer, 22 Dec 2026: "It should be easy and then slowly getting harder. Same with challenge mode"; 🧪): 12 / 20 / 28 items, 90 / 120 / 160 s; items at once 1→2 / 2→3 / 2→4 and lasting 16→13 / 14→11 / 12→9 s; Challenge 90 s, 13 s, a step every 8 sorts (−0.75 s). Before: Table 3.2: 8 / 12 / 16 items in the first design; 6 / 12 / 18 items, 60 / 75 / 95 s since D94 | Built 22 Dec, Iteration 96 |
 | D119 | **A final rush in Level 3** (the developer, 22 Dec 2026: "it covers the last 8 items"; 🧪): items 0.6 s apart, up to 5 at once, 12 s each, double points, no skill check or obstacle; tutorial lesson 16 and How to Play's fourth note; not in Challenge. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 97 |
 | D120 | **A careless passer-by who throws rubbish at the screen, and all three obstacles in Level 3 and Challenge** (the developer, 22 Dec 2026: "just throw the stuff at the screen instead of dropping it"; "combine three of it. For the challenge, yeah, we should have three of them"; 🧪): she walks past behind the bins from either side and throws one item, twice in Level 3; Level 3 also has the bag and two cat visits; Challenge brings one of the three at random, more often as the run speeds up; tutorial lesson 16 and How to Play's fifth note. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 98 |
+| D125 | **Waste items that look used, four first** (the developer, 23 Dec 2026: the items are bland, the diaper too stiff; "Yes, start with four"; look accepted the same day: "Yes, I like them"): the diaper, the used tissue, the toilet roll tube and the drink can remodelled in the same painted style, crumpled, open or squeezed but never stained. No new items. **Part 2 the same day** ("Rename all eight"; "You can overhaul the design"): 29 more items reshaped or redesigned with real words on their labels, three keep their models, and eight items have new names. Amends D46 and D100 | Chapter 4 design change; `REPORT_CHANGES.md` §10.50, §10.51 |
+| D124 | **A faster cat who can drop from above, a passer-by who throws several items, and an ending card after Level 3** (the developer, 23 Dec 2026: "it feels like it's too easy"; "after level 3, we should inform player that all levels are complete and they can play challenge mode"; 🧪): run 900, carry 650, fall 1700 pixels a second; three items a walk in Level 3, two in Challenge. The gliding legs were a bug and are fixed. Amends D116 and D120 | Chapter 4 design change; `REPORT_CHANGES.md` §10.49 |
 | D123 | **A plain slate blue cutting mat behind Challenge** (the developer, 22 Dec 2026: "something that doesn't distract the player since player need focus to achieve higher score"; 🧪): faint lines, no motion, no colour change; blue instead of the mock-up's green so that green items stay visible. Replaces the flat cream colour and the idea of a night rooftop diorama | Chapter 4 design change; `REPORT_CHANGES.md` §10.45 |
 | D122 | **No "!" over the town's spots, and a detailed, grumpy cat on the kopitiam's fridge** (the developer, 22 Dec 2026: "remove the green mark around the level, please, since it doesn't serve any purpose now"; "Make it look grumpy like usual"; 🧪): the dotted path and the name chips are enough to find the next place. Amends D78 and D91 (the "!") and D115 (the cat) | Chapter 4 design change; `REPORT_CHANGES.md` §10.43 |
 | D121 | **The playable character is a boy in the passer-by's geometric style, with bones and clips** (the developer, 22 Dec 2026: "rebuild the playable character to look like her, but we're not a girl though, we're a boy"; 🧪): black hair with full bangs over the tops of his ears, an unbothered face, a plain dark green hoodie, plain brown trousers; hands in the pocket only after 6.5 s without walking. Replaces the player figure v3.2 (D76, D86, D90) in the town and on the sky island | Built 22 Dec, Iteration 99 |
@@ -6889,6 +7005,7 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | | ➕ T5 | Setting name (M4) | `HUD/SettingLabel` ("Kampus universiti", "Dapur rumah", "Gotong-royong") | ✅ |
 | | ➕ O1 | Tied rubbish bag (D117; Levels 1 and 3) | `PlayArea/ItemLayer/TiedBag` (`BagController`, `BagView`): drops onto the field; three taps open it and its three items fly out | ✅ (Play, 22 Dec 2026, taps made from code) |
 | | ➕ O2 | Stray cat (D116; Levels 2 and 3) | `StrayCat` (`CatController`, `CatView`): runs in, takes an item, runs off; a tap makes him drop it, an escape counts as missed | ✅ (Play, 22 Dec 2026, visits started from code) |
+| | ➕ O6 | The ending (D124; after Level 3's results) | `JourneyEndPanel` (`JourneyEndView`): "All levels complete!", with Challenge and Town | ✅ (Play, 23 Dec 2026, opened from code) |
 | | ➕ O3 | Careless passer-by (D120; Level 3) | `PlayArea/PasserBy` (`PasserByController`, `PasserByView`, her picture from `ModelStage/PasserByRig`): walks past behind the bins and throws one item at the screen | ✅ (Play, 22 Dec 2026) |
 | | ➕ O4 | Final rush (D119; Level 3) | `HUD/RushBanner` and a whistle: the last 8 items come faster, up to 5 at once, for double points | ✅ (Play, 22 Dec 2026, played by a script) |
 | | ➕ A17 | Difficulty curve (D118) | Each level starts slow and speeds up: 12 / 20 / 28 items in 90 / 120 / 160 s (`LevelData`) | ✅ (Play, 22 Dec 2026, played by a script) |
@@ -6956,19 +7073,19 @@ Each item is a data asset in `Assets/_Project/Data/Items/`; its names and hint a
 | 2 | 11 | `sardine_tin` | Sardine tin | Tin sardin | Plastic & Metal | Rinse it first. |
 | 2 | 12 | `biscuit_tin` | Biscuit tin | Tin biskut | Plastic & Metal | |
 | 2 | 13 | `detergent_bottle` | Detergent bottle | Botol pencuci | Plastic & Metal | |
-| 2 | 14 | `aluminium_tray` ★ | Aluminium food tray (clean) | Bekas aluminium (bersih) | Plastic & Metal | Metal, as long as it's clean. |
+| 2 | 14 | `aluminium_tray` ★ | Clean foil tray | Bekas foil bersih | Plastic & Metal | Metal, as long as it's clean. |
 | 2 | 15 | `jam_jar` | Jam jar | Balang jem | Glass | |
 | 2 | 16 | `soy_sauce_bottle` | Soy sauce bottle | Botol kicap | Glass | |
-| 2 | 17 | `coffee_jar` | Coffee jar (glass) | Balang kopi (kaca) | Glass | |
+| 2 | 17 | `coffee_jar` | Coffee jar | Balang kopi | Glass | |
 | 2 | 18 | `vinegar_bottle` | Vinegar bottle | Botol cuka | Glass | |
 | 3 | 19 | `magazine` | Magazine | Majalah | Paper | |
 | 3 | 20 | `paper_bag` | Paper bag | Beg kertas | Paper | |
-| 3 | 21 | `toilet_roll_tube` | Toilet roll tube | Tiub tisu tandas | Paper | |
-| 3 | 22 | `plastic_food_container` | Plastic food container (rinsed) | Bekas makanan plastik (dibilas) | Plastic & Metal | Rinsed containers can be recycled. |
-| 3 | 23 | `fruit_tray` ★ | Clear plastic fruit tray | Dulang buah plastik | Plastic & Metal | Clear plastic food trays can be recycled. |
+| 3 | 21 | `toilet_roll_tube` | Empty toilet roll | Gulungan tisu kosong | Paper | |
+| 3 | 22 | `plastic_food_container` | Clean food container | Bekas makanan bersih | Plastic & Metal | Rinsed containers can be recycled. |
+| 3 | 23 | `fruit_tray` ★ | Fruit tray | Dulang buah | Plastic & Metal | Clear plastic food trays can be recycled. |
 | 3 | 24 | `shampoo_bottle` | Shampoo bottle | Botol syampu | Plastic & Metal | Rinse it first. |
 | 3 | 25 | `glass_bottle` | Glass bottle | Botol kaca | Glass | |
-| 3 | 26 | `glass_juice_bottle` | Glass juice bottle | Botol jus kaca | Glass | |
+| 3 | 26 | `glass_juice_bottle` | Juice bottle | Botol jus | Glass | |
 | 3 | 27 | `banana_peel` | Banana peel | Kulit pisang | General Waste | Food waste is not recyclable. |
 | 3 | 28 | `leftover_rice` | Leftover rice | Sisa nasi | General Waste | |
 | 3 | 29 | `used_tissue` | Used tissue | Tisu terpakai | General Waste | Dirty paper can't be recycled. |
@@ -6976,9 +7093,9 @@ Each item is a data asset in `Assets/_Project/Data/Items/`; its names and hint a
 | 3 | 31 | `used_paper_towel` ★ | Used paper towel | Tuala kertas terpakai | General Waste | Dirty, wet paper can't be recycled. |
 | 3 | 32 | `paper_coffee_cup` ★ ⚠ | Paper coffee cup | Cawan kopi kertas | General Waste | It has a plastic lining inside. |
 | 3 | 33 | `dirty_food_container` ★ | Dirty food container | Bekas makanan kotor | General Waste | Food left inside stops it from being recycled. |
-| 3 | 34 | `disposable_diaper` | Disposable diaper | Lampin pakai buang | General Waste | Used diapers are general waste. |
+| 3 | 34 | `disposable_diaper` | Used diaper | Lampin terpakai | General Waste | Used diapers are general waste. |
 | 3 | 35 | `styrofoam_box` ★ ⚠ | Styrofoam food box | Bekas makanan polistirena | General Waste | Usually not accepted for recycling in Malaysia. |
-| 3 | 36 | `plastic_cutlery` ★ | Disposable plastic spoon and fork | Sudu dan garpu plastik | General Waste | Disposable cutlery is usually not recycled. |
+| 3 | 36 | `plastic_cutlery` ★ | Plastic spoon and fork | Sudu dan garpu plastik | General Waste | Disposable cutlery is usually not recycled. |
 
 Replaced on 24 Oct (D45; sources in the update): milk carton (was Paper, ⚠), empty aerosol can (⚠), receipt (⚠),
 broken mirror, broken ceramic plate, chip packet. The Malay names and hints of the six new items are the update's
@@ -7196,8 +7313,8 @@ while making the real assets.
 | Bins (×4: Paper, Plastic & Metal, Glass, General Waste) | 3D model (FBX) + still picture (PNG) | Blender 4.4.3 (modelled by the developer; `recreo_bins_v2.blend`, `FBX/Bins_v2/`); stills rendered in Unity | **Final** (D46): live 3D in play with an opening lid (`Art/Models/Bins/`, D48); still pictures `Art/Bins/Bin_<category>.png` (512 × 512, lid shut, no English title) for the menu and How to Play. Until 2026-10-29: `PH_Bin`, tinted per bin | ⬜ (Blender screenshots) | ✅ |
 | Bins v3 (10 Nov 2026): logo, polish, dirty and full versions (12 FBX, 4 logo PNG) | 3D model (FBX) + logo image (PNG) + still picture (PNG) | Blender 4.4.3 (added by Claude through the Blender MCP on top of the developer's v2 bins, for the developer to check; `recreo_bins_v3.blend`, `Scripts/build_bins_v3.py`, `Scripts/bin_logos.py`, `FBX/Bins_v3/`); stills rendered in Unity | Final, to review: `Art/Models/Bins/Bin_<NAME>.fbx`, `_Dirty.fbx`, `_Full.fbx`, `BinLogo_<NAME>.png` (swap the PNG to change a logo); v2 in `Archive/2026-11-10_bins_v2/` | ⬜ (Blender screenshots) | 🟨 seen in Edit Mode (logo, hinge, stills); ⚠️ not seen in Play |
 | Bin logo pictures, version 2 (10 Nov 2026, Iteration 29) | PNG ×4 (512 × 512) + a contact sheet of the 12 bins | Drawn from flat shapes by `Scripts/bin_logos.py` (run in Blender); contact sheet rendered in Blender (Workbench) | Final, to review: `Art/Models/Bins/BinLogo_<NAME>.png`; the first set in `Archive/2026-11-10_logos_v1/`; sheet in `BlenderSource/Recreo3DAssets/Renders/Bins_v3/` | ✅ the contact sheet can serve as the process picture | 🟨 seen as pictures and on the bins in Blender; ⚠️ not seen in Play; the bin stills `Art/Bins/` not rendered again yet |
-| Waste items (×36) | 3D model (FBX, textures) + render (PNG) | Blender 4.4.3 (generated with Claude's help through a Blender add-on, checked by the developer; D46 corrected 31 Oct) | **Final** (D46): live 3D in play (`Art/Models/Items/`, 38 textures, D48); the developer's 512 × 512 renders in `Art/Items/` for the Recycling Guide and How to Play. Placeholder free-licence photos until 2026-10-29 (D33; archived, see below) | ⬜ (Blender screenshots) | ✅ |
-| 3D materials (×109) | Material | Unity (extracted from the FBX files as URP Lit) | 8 set to transparent by hand (the PET water bottle, glass, the rinsed and dirty containers, the fruit tray, the vinegar liquid); may need tuning by eye | — | 🟨 |
+| Waste items (×36) | 3D model (FBX, textures) + render (PNG) | Blender 4.4.3 (generated with Claude's help through a Blender add-on, checked by the developer; D46 corrected 31 Oct) | **Final** (D46; 33 of them remodelled to look used on 23 Dec 2026, D125, in Blender 5.2.5): live 3D in play (`Art/Models/Items/`, 39 textures, D48); the developer's 512 × 512 renders in `Art/Items/` for the Recycling Guide and How to Play. Placeholder free-licence photos until 2026-10-29 (D33; archived, see below) | ⬜ (Blender screenshots) | ✅ |
+| 3D materials (×117) | Material | Unity (extracted from the FBX files as URP Lit) | 8 set to transparent by hand (the PET water bottle, glass, the rinsed and dirty containers, the fruit tray, the vinegar liquid); may need tuning by eye | — | 🟨 |
 | Timer outline shader (D48) | Shader + material | Unity (written by hand, `Art/Shaders/ItemOutline.shader`, `Art/Materials/M_ItemOutline.mat` since 4 Nov) | Final | — | ✅ |
 | Visual effects shaders (D58) | Shaders + material | Unity (written by hand: `Art/Shaders/Toon.shader` `Recreo/3D/Toon`, `SoftShadow.shader` + `M_SoftShadow.mat`); the studio reflection is made in code | Final (values tunable in the Sandbox) | — | ✅ |
 | Menu look shaders and profile (D59) | Shaders + materials + Volume profile | Unity (written by hand: `Art/Shaders/UiShadowed.shader` + `M_UiShadowed.mat`, `Backdrop.shader` + `M_Backdrop.mat`; `Data/Config/MenuPostProfile.asset`) | Final (values tunable in the Sandbox; re-tune the colour grading with the final art) | — | ✅ |
@@ -7445,6 +7562,10 @@ Screenshots stay ⬜ until the real art is in; placeholder screenshots are not s
 
 **22 Dec 2026 (D120).** *Attention*: an item flying at the screen is a surprise, and in Challenge nobody knows which obstacle comes next. *Relevance*: someone who throws rubbish without a thought is a familiar sight.
 
+**23 Dec 2026 (D125).** *Relevance*: the items, with Malay words on their labels, look like the waste a player really throws away, not like new products.
+
+**23 Dec 2026 (D124).** *Attention*: a cat that may drop from above, and several items thrown in a row, are harder to foresee. *Satisfaction*: the ending card tells the player that all levels are done and gives the next goal, a high score.
+
 **22 Dec 2026 (D123).** *Confidence*: in the hardest mode nothing behind the items competes with them, so a good score depends on the player.
 
 **22 Dec 2026 (D122).** *Attention*: a grumpy cat on the coffee shop's fridge is a small joke to find on the main menu. *Confidence*: the next place is shown in one way, the dotted path, instead of two.
@@ -7488,7 +7609,12 @@ New checks for v0.9 (22 Dec 2026; candidate test cases for Chapter 4). Method: U
 | V9-12 | The new sounds | Listen to the obstacles' nine sounds | Clear and not too loud | Not listened to yet | Not tested |
 | V9-14 | Recycling Guide sources | Open the four corrected cards | Each names its real source and the text fits | All eight texts put on the card by script; two looked at | Pass |
 | V9-15 | Windows, v0.9.1 | Start `Recreo.exe` of v0.9.1 | It opens without an error in its log | It opened and shows "v0.9.1", no error | Pass |
-| V9-13 | A full play by hand | Tutorial, Levels 1–3 and Challenge on both devices | Everything can be finished | Waiting for the developer | Not tested |
+| V9-13 | A full play by hand | Tutorial, Levels 1–3 and Challenge | Everything can be finished | Played from start to finish by the developer (v0.9.1, reported 23 Dec 2026): "everything is working fine"; the gliding cat was reported afterwards (defect 78) | Pass |
+| V9-16 | The cat drops from above (D124) | Start his visit from code in Level 3 | He falls on the item, takes it and runs off | As expected, filmed in eight pictures | Pass |
+| V9-17 | Three throws (D124) | Send the passer-by past in Level 3 (code) | She throws three items one after another | Three items hit the screen (counted); in Challenge two of two | Pass |
+| V9-18 | The ending card (D124) | Press Next on Level 3's results (code), then Challenge | The card shows, and Challenge opens | As expected; Town loads the main menu's scene | Pass |
+| V9-19 | Windows, v0.9.2 | Start `Recreo.exe` of v0.9.2 | It opens without an error in its log | It opened and shows "v0.9.2", no error | Pass |
+| V9-20 | Android, v0.9.2 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.2, code 18) | Not tested |
 
 New checks for the 11 October changes (candidate test cases for REPORT_CHANGES U28):
 
@@ -8016,8 +8142,12 @@ Defects found during alpha testing:
 | 75 | — (player, D121) | The new boy's hair cut through his ears ("I think Z fighting with his hair", the developer, 22 Dec 2026) | Locks lie over the tops of the ears from outside; the build script stops if hair cuts an ear | Fixed 22 Dec 2026, Iteration 99 |
 | 76 | — (player, D121) | The sleeves' square ends stood up beside the neck, so the shoulders looked separate from the body (the developer, 22 Dec 2026) | Wider shoulders, sleeves that start inside the hoodie | Fixed 22 Dec 2026, Iteration 99 |
 | 77 | — (Levels 2–3 on a phone) | At High and 60 fps about 10 frames a second came late on a Galaxy S25 (46 of 249), seen as a small stutter (measured 22 Dec 2026) | A phone draws the 3D room at 1080 lines without edge smoothing: 2–3 of 300 late in Level 3, 1 of 300 in Level 2 | Fixed 22 Dec 2026, Iteration 102 |
+| 78 | — (player, D116, D120) | The cat and the passer-by sometimes slid along without moving their legs | Their animation clips are switched on at every visit, not once: Unity switches them off when the model is hidden | Fixed 23 Dec 2026 (legs measured over three visits each) |
+| 79 | — (report check) | Behind Challenge's rules card the clock said 1:00, but a run lasts 1:30 | The saved text of the clock in `Challenge.unity` is 1:30 | Fixed 23 Dec 2026 (seen in Play) |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
+**481 / 481 passed**, 0 failed, on 2026-12-23 (again after Iterations 106 and 107, no new tests; after Iteration 105: `CatRunTests` and `PasserByTests`, the drop from above and three throws).
+
 **478 / 478 passed**, 0 failed, on 2026-12-22 (again after Iteration 104, text only; after Iteration 103: +5 in `DioramaConfigTests`).
 
 **473 / 473 passed**, 0 failed, on 2026-12-22 (after Iterations 101 and 102, no new tests, one checks more, after Iteration 100, one test changed, and after Iteration 99, no new tests; and after Iteration 98: `PasserByTests`, 4 new; `ChallengeModelTests`, 1 new; one test counted the model rigs of each play scene and was updated for the two obstacles).
@@ -8131,7 +8261,7 @@ Matches Chapter 3 Table 3.9 of the refined report (19 Oct 2026).
 | What is measured | **Motivation only** (D17, supervisor) |
 | Instrument | **RIMMS** (Loorbach et al., 2015; short form of Keller's IMMS): 12 items, 3 per ARCS dimension (Attention, Relevance, Confidence, Satisfaction), reworded for Recreo (final wording in B2, Chapter 3 Table 3.10) |
 | Questionnaire | One Google Form, in **BM and English**: consent, age group, student or not, platform used, then the 12 RIMMS items on a **5-point scale** (1 = Not true … 5 = Very true). **4 Dec 2026 (the developer): two forms.** Form 1, before playing: the full ERC 2 information sheet (BM or English) and the six consent statements. Form 2, after playing: RIMMS v2.1 as above, with its own consent section (neither form collects names, so they can't be matched); age group, student, platform and the 12 items are optional, since ERC 2 lets participants skip any question. Built by the scripts in the report folder's `ERC FORMS\MYERCFORM\`; report wording in `REPORT_CHANGES.md` U136–U138 |
-| Build version tested | **v0.8** (Android APK and Windows, Iteration 70). The game changed a lot afterwards (v0.8.1 to v0.9); none of that was tested by the participants |
+| Build version tested | **v0.8** (Android APK and Windows, Iteration 70). The game changed a lot afterwards (v0.8.1 to v0.9.2); none of that was tested by the participants |
 
 ---
 
@@ -8268,7 +8398,7 @@ Wording from the overhaul (REPORT_CHANGES U30, U31). Update it to match the subm
 | Objective (§1.3) | Evidence | Where in report |
 |---|---|---|
 | Design game elements for a 2D educational game on recycling | Flowchart, storyboard, level/scoring design, asset list | Ch 3, Ch 4 |
-| Develop a **multi-platform** 2D educational game focusing on recycling | Windows and Android builds (A1; the web version was dropped, D77). Final version: v0.9, 22 Dec 2026 | Ch 4 |
+| Develop a **multi-platform** 2D educational game focusing on recycling | Windows and Android builds (A1; the web version was dropped, D77). Newest version: v0.9.2, 23 Dec 2026 | Ch 4 |
 | Evaluate the effectiveness of the game in enhancing **users'** motivation to learn about recycling | RIMMS results (Part B) | Ch 5 |
 
 | Problem statement (§1.2) | How Recreo addresses it | Evidence |
@@ -8281,7 +8411,8 @@ Wording from the overhaul (REPORT_CHANGES U30, U31). Update it to match the subm
 
 - **(22 Dec 2026, the most important one for v0.9) What was built after the beta has not been evaluated by players:** the obstacles (D116, D117, D119, D120), the longer levels (D118), the playable boy (D121), the painted look (D113), the Graphics settings (D105) and the fixes for F1–F7. Chapter 5's scores are for v0.8.
 - **(22 Dec 2026) Two Recycling Guide sources only partly match their item:** Zero Waste Malaysia writes about aluminium foil, not trays, and Teh (2020) about polystyrene cutlery only. Local collectors may still differ.
-- **(22 Dec 2026) v0.9 has not been played through by hand yet,** and nobody has listened to the obstacles' nine sounds.
+- **(23 Dec 2026, D125) The 33 remodelled items have not been seen on a phone**, and no speed was measured. They are in the v0.9.2 builds. They have fewer triangles than before.
+- **(23 Dec 2026) The harder obstacles of D124 have not been played by hand yet** (they are in v0.9.2). v0.9.1 was, by the developer.
 - **(22 Dec 2026, D116, D117, D120) Obstacles need a quick tap** on something that moves or lands, on top of the timers. There is no setting to turn them off, which may be hard for players with slow or limited hand movement. In Challenge a cat that gets away costs a heart.
 - **(22 Dec 2026, D119) The final rush is in Level 3 only,** and its double points make Level 3's score hard to compare with the other levels'.
 - **(22 Dec 2026, D113, D123) The painted look and Challenge's cutting mat are the developer's choice by eye.** The mat's slate blue was checked against all 36 item pictures; golden and Mystery items were not seen on it.
@@ -8661,6 +8792,10 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 **22 Dec 2026 (v0.9):** `Screenshot/V09_S25_MainMenu.png` (the main menu of the final v0.9 build on the Galaxy S25, 2340 × 1080, no frame counter).
 
 **22 Dec 2026 (D105, Iteration 102):** `Screenshot/D105_S25_Level2_TestBuild.png` (Level 2 on the Galaxy S25; it shows the test build's frame counter: retake from the final build). The two tables of Iteration 102 can be a table in the testing section.
+
+**23 Dec 2026 (D125):** `Screenshot/D125_UsedItems_BeforeAfter.png` (the first four, old and new), `D125_AllItems_BeforeAfter.png` (all of them), `D125_AllItems_Play.png`, `D125_Models_Figure4-1.jpg` (Figure 4.1), and `Screenshot/Report_v16_19/` (22 pictures used in FYP Report v16.19).
+
+**23 Dec 2026 (D124):** `Screenshot/D124_EndingCard_Play.png` (the ending card), `D124_Cat_Drop_Play.jpg` (his drop in eight steps), `D124_PasserBy_Three_Throws_Play.jpg` (her walk; the last picture is the first version of the card).
 
 **22 Dec 2026 (D123):** `Screenshot/D123_Challenge_Mat_Play.png` (Challenge on the cutting mat; replaces every earlier picture of Challenge, D120's too).
 

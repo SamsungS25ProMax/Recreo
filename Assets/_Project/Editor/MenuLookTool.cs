@@ -1599,9 +1599,9 @@ namespace Recreo.EditorTools
         /// lights), and writes the picture over the item's Icon PNG (Art/Items/Item_<id>.png, 512 × 512), so the Recycling
         /// Guide's cards and pop-up show the items with the game's shading. A still doesn't turn, so it is framed tightly
         /// from the model's corners. The PNG files keep their import settings. Run it again after a model or the toon
-        /// style changes. The Blender renders it replaced are in Archive/2026-11-23_item_renders/. Nothing in the open
+        /// style changes (with item ids, only those). The Blender renders it replaced are in Archive/2026-11-23_item_renders/. Nothing in the open
         /// scene is changed.
-        public static string RenderItemPictures()
+        public static string RenderItemPictures(params string[] only)
         {
             var scene = EditorSceneManager.GetActiveScene();
             var stage = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ModelStage>(true)).FirstOrDefault();
@@ -1637,7 +1637,8 @@ namespace Recreo.EditorTools
             var done = new List<string>();
             var copies = new List<Material>();
             var items = AssetDatabase.FindAssets("t:WasteItemData", new[] { ItemsFolder }).Select(AssetDatabase.GUIDToAssetPath)
-                .Select(AssetDatabase.LoadAssetAtPath<WasteItemData>).Where(i => i != null).OrderBy(i => i.Id).ToList();
+                .Select(AssetDatabase.LoadAssetAtPath<WasteItemData>).Where(i => i != null && (only.Length == 0 || only.Contains(i.Id)))
+                .OrderBy(i => i.Id).ToList();
             try
             {
                 foreach (var item in items)

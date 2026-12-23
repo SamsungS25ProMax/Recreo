@@ -4,7 +4,7 @@ How every part of Recreo works, written for a developer who is still learning Un
 the game **as it is actually built**, not as it is planned. Planned work lives in `DEVELOPMENT_LOG.md`
 and the report checklist in `REPORT_CHANGES.md`.
 
-- **Version described: v0.9.1** (22 Dec 2026, Iterations up to 104). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
+- **Version described: v0.9.2** (23 Dec 2026, Iterations up to 108). The rest of this paragraph is history in the old numbering (D87 renumbered v1.x to v0.x): v1.6 (31 Oct 2026: End Game in the pause menu, the nickname asked on the Challenge end card,
   and four play-field extras: a Skill check quick-time event, Mystery items, Freeze with its meter, Rescue; the Skill
   check replaced the first Perfect drop on the same day, D56). v1.5 (29 Oct: the 3D items and bins, the
   timer outline, the six new items, no contamination rate) and v1.6 were committed on 3 Nov 2026 as "Recreo v1.6".
@@ -93,7 +93,7 @@ Assets/_Project/
                               and the items retired on 7 Oct are in Archive/2026-10-07_retired_items/
   Prefabs/UI/                 reusable UI pieces (button, bin, item card, panels, cards, rows)
   Resources/Systems.prefab    the persistent "Systems" object (services, saved progress, overlay)
-  Scenes/                     4 scenes (see 1.6)
+  Scenes/                     3 scenes (see 1.6)
   Scripts/
     Core/                     assembly Recreo.Core: event bus, services, scene loading (with the fade), audio,
                               localization, easing curves (Motion/Ease.cs)
@@ -2192,8 +2192,14 @@ project (`Archive/2026-10-24_item_photos/`), so the game no longer needs their c
 limit, **missed items**, and since D89 the contaminated bins and what they cost (the collection report, below). (The wrong and total drop counts went with the contamination rate in v1.5, D47.) `ResultsView.Show(ResultsDisplay)` fills the card, including
 the line "Terlepas: 2" and, since v1.4, the level's best ("Terbaik: 166") with the "Rekod baharu!" and
 "Naik pangkat!" badges (section 5.18). After Level 3, Next says "Selesai" (Finish) and the Menu button is hidden.
-Since v1.4 the Level 3 result also marks Journey as finished on the device, and Selesai opens the nickname pop-up
-before the main menu (section 6.10).
+Since v1.4 the Level 3 result also marks Journey as finished on the device. (The nickname is asked only after a
+Challenge run since D112.)
+
+**The ending (D124, 23 Dec 2026).** After Level 3's results, Next hides them and opens `GameplayCanvas/JourneyEndPanel`
+(`JourneyEndView`, saved switched off): "All levels complete!" and an invitation to Challenge. `LevelFlowController`
+listens to its two events: **Challenge** calls `JourneyRoute.EnterChallenge` and loads Challenge; **Town** leaves as Next
+did before. A level ended from the pause menu skips the card. Its texts are `ending.*` in both string tables. If it never
+shows, `GameplayInstaller` → Journey End is empty. ✅ The card and both buttons, in Play.
 
 **Card layout (top to bottom):** title; items score, time bonus, **total**, best, missed; the stars, with the
 "Rekod baharu!" badge on their left and the "Naik pangkat!" badge on their right; the fact; the buttons **Menu, Ulang
@@ -4606,6 +4612,22 @@ keeps the sprite's name and ID, so nothing has to be wired again. `RenderItemPic
 writes. **If a picture looks cut again:** select the PNG, open the Sprite Editor and check that the sprite's
 rectangle covers the whole picture, or run *Render item pictures (toon style)* again.
 
+**Four items that look used (D125, 23 Dec 2026).** The diaper, the used tissue, the toilet roll tube and the drink can were
+remodelled by `BlenderSource/Recreo3DAssets/Scripts/build_used_items.py` (run it with Blender 5.2.5 in background mode; the
+command is at the top of the file). It writes the FBX files; copy them over the ones in `Art/Models/Items/`. The names stay
+the same, so Unity keeps every reference. Each item has a triangle limit in `BUDGET`, and the script stops when a mesh goes
+over it or has an open edge (an open edge breaks the ink outline). A *triangle* is the smallest piece of a 3D surface: fewer
+of them means less work for the phone. After a model changes, film only its picture with
+`MenuLookTool.RenderItemPictures("drink_can")`, or run the menu command for all 36.
+
+**The other items (D125 part 2, Iteration 107, the same day).** 29 more items were reshaped by `Scripts/use_items.py` (Blender 5.2.5
+in background mode, as above). Their textures are painted by `paint_used_items.py` and `paint_labels.py` in the same folder, which
+run with normal Python and Pillow, not Blender: `python paint_labels.py OUT_DIR`. Eight items also have new names,
+only in the string tables (`item.<id>`): the ids, and so the saved cards, did not change. After a model changes, run *Render item
+pictures (toon style)*, or the guide keeps showing the old one. If words on a label read backwards, that face's texture
+coordinates are mirrored: see `unmirror` in `use_items.py`.
+
+
 *Text keys (`TextKeys`):* `item.<id>.desc` (every item, both languages: `ContentTests` checks), `item.<id>.note` (the
 developer's note: optional, but in both languages or neither), `recyclingGuide.lockedName` ("?"). **To edit a
 description or a note:** open `Data/Localization/StringTable_ms` and `StringTable_en` in the Inspector, find the
@@ -4974,7 +4996,7 @@ The main menu shows the game's version at the bottom left ("v0.8.1"). `MainMenuC
 `text.Format("menu.version", Application.version)`, and `Application.version` is whatever is typed in
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
-**Current values (22 Dec 2026):** Version **0.9.1**, Android Bundle Version Code **17**. (Before: 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
+**Current values (23 Dec 2026):** Version **0.9.2**, Android Bundle Version Code **18**. (Before: 0.9.1 and 17, 22 Dec; 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
 
 **Renumbered on 2 Dec 2026 (D87):** the game is a beta, so the first number is 0 until the finished game (the developer's mapping: v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta). The old numbers still appear in commit messages, the tag `v1.8-beta-fallback` and older notes; the table below gives both.
 
@@ -5000,6 +5022,7 @@ version. When you change Player Settings → Version, also change `MainMenuCanva
 | v0.8.1 | 6 Dec 2026 | **The builds for the supervisor** (Windows and Android): v0.8 with the first beta fix, the tutorial's hold-to-skip (D90, F7), the player figure v3.2, and the credits' real names (Iteration 72) |
 | v0.9 | 22 Dec 2026 | The obstacles, longer levels, the new character, the painted look and the graphics settings (Iterations 90–103) |
 | v0.9.1 | 22 Dec 2026 | v0.9 with the sources on four Recycling Guide cards corrected (Iteration 104) |
+| v0.9.2 | 23 Dec 2026 | No more gliding, a tougher cat and passer-by, the ending card (D124), waste items that look used and eight new names (D125) (Iterations 105–108) |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
@@ -5019,8 +5042,9 @@ small fix: change it when you make a build for other people, so the label tells 
 
 **How to make a Windows build (the .exe) yourself** (the v1.6 build for the lecturer was made this way on 31 Oct 2026):
 1. Save the open scene (**File → Save**), and check the version (above).
-2. **File → Build Profiles** (Unity 6), pick **Windows**, and check the **Scene List** has all 4 scenes ticked, with
-   `MainMenu` first (MainMenu, HowToPlay, Gameplay, Challenge; since D70 the other menu screens are panels of MainMenu).
+2. **File → Build Profiles** (Unity 6), pick **Windows**, and check the **Scene List** has all 3 scenes ticked, with
+   `MainMenu` first (MainMenu, Gameplay, Challenge; since D70 the other menu screens, and since D115 How to Play, are
+   panels of MainMenu).
 3. Click **Build**, make an empty folder such as `Builds/Windows_v0.8`, and name the file `Recreo.exe`. It takes about
    a minute and a half. `Builds/` is ignored by Git, so builds are never committed.
 4. The game is the **whole folder**, not just the .exe: `Recreo.exe`, `Recreo_Data`, `UnityPlayer.dll`,
@@ -5032,11 +5056,20 @@ small fix: change it when you make a build for other people, so the label tells 
    separate from the Editor's, so your Editor progress isn't in it and the tester starts fresh.
 7. Record it in `DEVELOPMENT_LOG.md` (§A1 build targets, §A3 Current status).
 
+**The same from a terminal** (v0.9.2 was made this way on 23 Dec 2026, with the Editor open and not in Play Mode). A
+*CLI* is a program you control by typing commands; the Unity CLI sends them to the open Editor:
+- `unity command build run --target StandaloneWindows64 --output-path Builds/Windows_v0.9.2/Recreo.exe --confirm true`
+  (for Android: `--target Android` and a path that ends in `.apk`). It answers at once and builds in the background.
+- `unity command build status` says building or completed, with the size, the time and the errors. The error from the
+  NiloCat example shader is old and harmless.
+- An Android build leaves the Editor on Android. Go back with `unity command build.target switch --target
+  StandaloneWindows64 --confirm true`.
+
 **How to make an Android build (the .apk) yourself** (the v0.8 beta build was made this way on 4 Dec 2026, from code
 with `BuildPipeline.BuildPlayer`; the menus do the same):
 1. Save the open scene and check the version and the Bundle Version Code (above).
 2. **File → Build Profiles**, pick **Android** and press **Switch Platform** if it isn't the active one (a few minutes
-   of re-importing). Check the same 4 scenes are ticked, `MainMenu` first.
+   of re-importing). Check the same 3 scenes are ticked, `MainMenu` first.
 3. In the profile, leave **Build App Bundle (Google Play)** off (an .apk installs by hand; an .aab is only for the Play
    Store) and **Development Build** off. Player Settings already has IL2CPP, ARM64 and the package `com.recreo.game`.
 4. Click **Build** and save it as, for example, `Builds/Android_v0.8/Recreo_v0.8.apk`. It takes about 9 minutes (IL2CPP
@@ -7084,7 +7117,7 @@ The menu and the town hardly changed (they are drawn straight to the screen). Th
 
 **Purpose.** An obstacle that breaks up the dragging: the player must watch the field and act fast.
 
-**What the player sees.** Twice in Level 2 a ginger cat runs in, takes an item and runs to the other side. Tap him and he drops it; if he gets off the screen with it, it is a miss.
+**What the player sees.** Three times in Level 2 and twice in Level 3 a ginger cat runs in, or drops from above (D124), takes an item and runs to the other side. Tap him and he drops it; if he gets off the screen with it, it is a miss.
 
 **How it works.**
 1. `SortingController.SendObstacle` asks a schedule (`SkillTokenSchedule`, the one the skill check tokens use) if a visit is due, and calls `CatController.TryStart(field)`. It waits while a token or a skill check is up.
@@ -7093,16 +7126,20 @@ The menu and the town hardly changed (they are drawn straight to the screen). Th
 4. **Tapped:** the item goes back to its place, he flees, `CatStopped` is published. **Escaped:** `SortingController.OnCatEscaped` removes the item and counts the miss.
 5. If the player picks the item up before he gets there, he leaves with nothing.
 
+**The drop from above (D124, 23 Dec 2026).** In the levels and Challenge, `TryStart(field, true)` picks the drop half of the time. `CatRun.Start` then gets a height (one screen) and begins in the state **Falling**: only `Height` goes down, at Cat Fall Speed, and his mouth is already over the item. At 0 he grabs it (Carrying), or leaves if it was taken or he was tapped in the air. `CatView` holds one moment of the gallop (Fall Pose), tilts him nose down (Fall Tilt) and squashes him for Land Seconds. The tutorial calls `TryStart(field)`, so there he only runs in.
+
+**Why the clips are switched on in `Show`.** *New concept, legacy Animation states*: each clip has an on/off switch (`enabled`), and Unity turns it off whenever the model's GameObject is hidden. The model is hidden between visits, so switching the clips on once in `Awake` made him glide from the next visit on (fixed on 23 Dec; the same in `PasserByView`, and `OnEnable` in `CharacterWalkMotion`).
+
 **The run.** *New concept, bones*: a model's skin can follow a skeleton, so bending a bone bends the leg. *New concept, animation clip*: a saved list of bone poses over time. `StrayCat.fbx` has two, one stride each: **Trot** (diagonal legs together; he comes in and carries) and **Gallop** (back feet, then front feet, his spine stretching and folding; he flees). `CatView` doesn't play them by the clock: it moves the clip on by the distance he covered (`trotStride`, `gallopStride`), so his paws don't slide at any speed, and blends between the two over `changeSeconds`. Reduce animations keeps him in one pose. He has his own small camera (`ModelStage/CatRig`) that draws him into `RT_StrayCat`, shown on a button; `ModelSlot.Redraw` asks for a new picture each time he moves.
 
 The clips are made in Blender by `animate_stray_cat.py`: it says where each paw is through the stride, and *inverse kinematics* works out the knee and elbow angles that reach it.
 
-**Inspector.** `PlayFieldConfig`: Cat Size, Cat Run / Carry / Flee Speed (pixels a second). `LevelData`: Cat Visits (0 = none), Cat From, Cat To (share of the level's items). `AudioConfig`: Cat Appear, Cat Stopped. `CatView` on `PlayArea/ItemLayer/StrayCat`: Gaits, Trot Stride, Gallop Stride, Change Seconds. `GameplayInstaller`: Cat.
+**Inspector.** `PlayFieldConfig`: Cat Size, Cat Run / Carry / Flee / Fall Speed (900 / 650 / 1200 / 1700 pixels a second). `LevelData`: Cat Visits (0 = none), Cat From, Cat To (share of the level's items). `AudioConfig`: Cat Appear, Cat Stopped. `CatView` on `PlayArea/ItemLayer/StrayCat`: Gaits, Trot Stride, Gallop Stride, Change Seconds. `GameplayInstaller`: Cat.
 
 **Changing the model.** Edit `BlenderSource/Characters/build_stray_cat.py` (`FAT`: 0 = slim, 1 = fat), run it with Blender 5.2.5 in background mode, then `animate_stray_cat.py` on the `StrayCat.blend` it made (that one writes the FBX). Copy the two strides it prints into `CatView`'s Trot Stride and Gallop Stride, open Gameplay and run Recreo → Tools → Obstacles → Build the stray cat, then Recreo's How to Play tool if his picture should change there too.
 
 **If something is wrong.**
-- *His legs don't move:* the FBX's Rig must be Legacy (None drops the bones; Generic makes clips that can't be set by hand), and Settings → Reduce animations must be off.
+- *His legs don't move:* the clips must be switched on in `CatView.Show` (above); the FBX's Rig must be Legacy (None drops the bones; Generic makes clips that can't be set by hand), and Settings → Reduce animations must be off.
 - *His paws slide:* Trot Stride and Gallop Stride don't match what `animate_stray_cat.py` printed.
 - *He is invisible:* `CatRig/Pivot/StrayCat` must sit at local 0, 0, 0 in front of its camera.
 - *He never comes:* Cat Visits is 0, or every item was held or about to run out.
@@ -7111,7 +7148,8 @@ The clips are made in Blender by `animate_stray_cat.py`: it says where each paw 
 |---|---|
 | Arrives, takes an item; a tap returns it; an escape is a miss | ✅ 22 Dec 2026 (Play, visits started from code) |
 | Tutorial lesson 15 (14 until D117) and its second try; How to Play's note, English | ✅ 22 Dec 2026 (Play) |
-| Which item he takes, the states | ✅ `CatRunTests` |
+| Which item he takes, the states, the drop | ✅ `CatRunTests` |
+| The drop in Level 3; his legs on three visits in a row | ✅ 23 Dec 2026 (Play, started from code) |
 | A whole Level 2 with his own visits, the sounds, Malay, Reduce animations, a phone | ⚠️ |
 
 ### 10.33 The tied bag (D117, 22 Dec 2026, Iteration 95)
@@ -7189,7 +7227,7 @@ The clips are made in Blender by `animate_stray_cat.py`: it says where each paw 
 **Purpose.** An item that arrives in an unexpected way, and three obstacles that mix in Level 3 and Challenge.
 
 **How she works.**
-1. `SortingController.SendObstacle` (levels), `ChallengeController.SendObstacle` (Challenge) or the tutorial's lesson calls `PasserByController.TryStart(field, 1)`. It *reserves* the level's next item, so she never adds to the total.
+1. `SortingController.SendObstacle` (levels), `ChallengeController.SendObstacle` (Challenge) or the tutorial's lesson calls `PasserByController.TryStart(field, count)`: three items in Level 3 (Passer Items), two in Challenge (Obstacle Passer Items) since D124, one in the tutorial. It *reserves* the next items, so she never adds to the total. She throws them one after another.
 2. `PasserByWalk` (plain C#) picks a side at random and moves her across. It says when she takes the item out and when she lets go.
 3. `PasserByView` plays two animation clips of `PasserBy.fbx`. **Walk** follows the distance she covers, so her feet don't slide. **Throw** plays once, on the upper body only (*mixing transforms*: the clip moves just the bones it is given), while the legs keep walking.
 4. While she holds it, the item's card follows her hand and its countdown stands still (`FieldItem.Held`).
@@ -7207,13 +7245,13 @@ She stands first under `PlayArea`, so the bins and the items are drawn over her.
 | `ChallengeController`, `ChallengeModel` | Which obstacle comes in Challenge, and when |
 | `PasserByTool` | Builds her into the open Gameplay or Challenge scene |
 
-**Inspector.** `PlayFieldConfig`: Passer By Size (700 px), Passer By Speed (430 px a second), Thrown Item Scale. `LevelData`: Passer Visits (0 = none), Passer Items, Passer From, Passer To. `ChallengeConfig`: Obstacle Gap Seconds, Obstacle Gap Step Seconds, Obstacle Min Gap Seconds, Obstacle Bag Items. `AudioConfig`: Passer By, Item Thrown, Hit Screen. Both installers: Cat, Bag, Passer By.
+**Inspector.** `PlayFieldConfig`: Passer By Size (700 px), Passer By Speed (430 px a second), Thrown Item Scale. `LevelData`: Passer Visits (0 = none), Passer Items, Passer From, Passer To. `ChallengeConfig`: Obstacle Gap Seconds, Obstacle Gap Step Seconds, Obstacle Min Gap Seconds, Obstacle Bag Items, Obstacle Passer Items. `AudioConfig`: Passer By, Item Thrown, Hit Screen. Both installers: Cat, Bag, Passer By.
 
 **Changing the model.** Edit `BlenderSource/Characters/build_passer_by.py`. Run it with Python (it paints `PasserBy.png`), then with Blender 5.2.5 in background mode (it writes `PasserBy.fbx` and `PasserBy.blend`). Then open Gameplay and run Recreo → Tools → Obstacles → Build the passer-by; the same in Challenge.
 
 **If something is wrong.**
 - *She never comes in a level:* Passer Visits is 0, or the rush began first (nothing starts during it).
-- *She slides without moving her legs:* the Walk clip has no weight; `PasserByView.Awake` sets it to 1.
+- *She slides without moving her legs:* the Walk clip has no weight (`PasserByView.Awake` sets it to 1) or is switched off (`Show` switches it on, section 10.32).
 - *Her face is in big blocks:* her Picture must have no material; the pixel material's blocks are a share of the picture.
 - *She covers the bins:* `PasserBy` must be the first child of `PlayArea`.
 
@@ -7222,6 +7260,7 @@ She stands first under `PlayArea`, so the bins and the items are drawn over her.
 | Check | Status |
 |---|---|
 | Both directions, one throw, the item sorted afterwards, Level 3 to its end with all three obstacles and the rush | ✅ 22 Dec 2026 (Play, sorted by a script) |
+| Her legs on three walks in a row; all three throws in Level 3, both in Challenge | ✅ 23 Dec 2026 (Play, started from code) |
 | Challenge: all three, one at a time | ✅ 22 Dec 2026 (Play, one run of 76 s) |
 | Lesson 16; How to Play's note, English and Malay | ✅ 22 Dec 2026 (Play) |
 | The walk, the throw's moment; Challenge's shrinking gap | ✅ `PasserByTests`, `ChallengeModelTests` |
@@ -7303,7 +7342,7 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **478 tests, all passing on 22 Dec 2026** (+5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
+Run them from **Window → General → Test Runner → EditMode → Run All**. **481 tests, all passing on 23 Dec 2026** (the cat's drop and three throws; before that 478 on 22 Dec, +5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
 (the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
@@ -7426,6 +7465,10 @@ playing to see its live values in the Inspector; run the unit tests after every 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
 | 2026-12-22 | **The cat's third version (D116): fat, looks where he runs, a real trot and gallop** (section 10.32) | `CatView`, `CatController`, `CatTool`, `build_stray_cat.py`, `animate_stray_cat.py` (new) | 462/462 tests; filmed in Play |
+| 2026-12-23 | **Iteration 108: version 0.9.2 and its builds** (section 10.6). How to build from a terminal added; the number of scenes corrected to 3 (How to Play has been a panel of MainMenu since D115) | `ProjectSettings`, `MainMenu.unity` (the label). No mechanic or script changed | 481/481 tests; the Windows build starts; ⚠️ the APK not on a phone |
+| 2026-12-23 | **Iteration 107 (D125 part 2): 29 more items reshaped, eight new names** (the item pictures part of the Recycling Guide section) | 29 `Item_*.fbx`, their textures, five materials, all 36 item pictures, `StringTable_en`, `StringTable_ms`, `use_items.py`, `paint_used_items.py`, `paint_labels.py`. No mechanic or script changed. `Challenge.unity`: the clock behind the rules card says 1:30, not 1:00 | 481/481 tests; seen in Play |
+| 2026-12-23 | **Iteration 106 (D125): four items that look used** (the item pictures part of the Recycling Guide section) | Four `Item_*.fbx` and their pictures, `T_Diaper_Print`, `T_ToiletRoll_Outer`, `ToiletRoll_Inner.mat`, `Tissue_Paper.mat`, `MenuLookTool.RenderItemPictures(ids)`, `build_used_items.py`, `paint_used_items.py`. No mechanic changed | 481/481 tests; three of the four seen in Level 3 in Play |
+| 2026-12-23 | **Iteration 105 (D124): no more gliding, a faster cat who can drop from above, several throws, and the ending card** (sections 5.12, 10.32, 10.35) | `CatRun`, `CatController`, `CatView`, `PasserByWalk`, `PasserByView`, `CharacterWalkMotion`, `SortingController`, `ChallengeController`, `LevelFlowController`, `JourneyEndView` (new), `GameplayInstaller`, `PlayFieldConfig`, `LevelData`, `ChallengeConfig`, both string tables, Gameplay scene | 481/481 tests; seen in Play |
 | 2026-12-22 | **Version 0.9.1, Iteration 104:** the sources on four Recycling Guide descriptions corrected (section 10.27) | `StringTable_en`, `StringTable_ms`, `MainMenu.unity`, `ProjectSettings` | 478/478 tests; two cards seen in Play; the Windows build starts |
 | 2026-12-22 | **Version 0.9** (Player Settings 0.9, Android code 16; the main menu's saved version text `v0.9`), Iterations 90–103 | `ProjectSettings`, `MainMenu.unity` | 478/478 tests |
 | 2026-12-22 | **Iteration 103 (D105): the levels' 3D room no larger than the screen, on a PC too** (section 10.31) | `DioramaConfig` (`HeightFor`, `WidthOf`), `DioramaRig`, `DioramaConfigTests` | 478/478 tests; measured on the laptop's two graphics chips |

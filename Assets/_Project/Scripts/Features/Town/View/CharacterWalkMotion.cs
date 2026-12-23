@@ -28,11 +28,13 @@ namespace Recreo.Town
             run = clips["Run"];
             stand = clips["Stand"];
             idle = clips["Idle"];
-            run.enabled = stand.enabled = idle.enabled = true;
             run.weight = idle.weight = 0f;
             stand.weight = 1f;
             idle.speed = 0f; // its time is set below
         }
+
+        // Not in Awake: Unity switches the clips off each time the figure is hidden (D124).
+        void OnEnable() => run.enabled = stand.enabled = idle.enabled = true;
 
         void Update()
         {

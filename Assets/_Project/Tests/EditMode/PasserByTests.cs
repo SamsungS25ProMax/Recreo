@@ -7,7 +7,7 @@ namespace Recreo.Tests
     public class PasserByTests
     {
         [TestCase(1, 2)]
-        [TestCase(-1, 2)]
+        [TestCase(-1, 3)]
         [TestCase(1, 1)]
         public void Walk_CrossesTheScreen_AndThrowsEveryItemOnIt(int direction, int items)
         {

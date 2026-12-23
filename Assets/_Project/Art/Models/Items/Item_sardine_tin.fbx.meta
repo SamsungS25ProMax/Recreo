@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: DrinkCan_Aluminium_Dark
+    second: {fileID: 2100000, guid: 627ad6242444de64cb3d7f7b9e2861d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: SardineTin_Label
     second: {fileID: 2100000, guid: e7a2b34acc70c394bb048add61b3eb58, type: 2}
   - first:

@@ -61,7 +61,7 @@ namespace Recreo.Data
         [Tooltip("How many times they walk past (0 = never).")]
         [SerializeField, Range(0, 5)] int passerVisits;
         [Tooltip("How many of the level's items they throw each time. They count like the others.")]
-        [SerializeField, Range(1, 2)] int passerItems = 1;
+        [SerializeField, Range(1, 3)] int passerItems = 1;
         [Tooltip("Their walks are spread between these shares of the level's items sorted or missed.")]
         [SerializeField, Range(0f, 1f)] float passerFrom = 0.12f;
         [SerializeField, Range(0f, 1f)] float passerTo = 0.5f;

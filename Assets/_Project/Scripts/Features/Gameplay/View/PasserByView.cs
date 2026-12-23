@@ -57,11 +57,6 @@ namespace Recreo.Gameplay
         void Awake()
         {
             slot = stage.AdoptRig(rig); // the game's toon style, and drawn only while they walk
-            foreach (AnimationState clip in clips)
-            {
-                clip.enabled = true;
-                clip.speed = 0f; // Place moves the time on
-            }
             clips[Walk].weight = 1f;
             var toss = clips[Throw];
             toss.layer = 1;
@@ -75,6 +70,12 @@ namespace Recreo.Gameplay
             ((RectTransform)transform).sizeDelta = new Vector2(size, size);
             rig.gameObject.SetActive(true);
             gameObject.SetActive(true);
+            // Unity switches the clips off each time the model is hidden, so every walk needs this (D124)
+            foreach (AnimationState clip in clips)
+            {
+                clip.enabled = true;
+                clip.speed = 0f; // Place moves the time on
+            }
             walked = 0f;
             lastX = x;
         }
