@@ -9,7 +9,7 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.21.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.24.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
 
 > **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
@@ -1014,3 +1014,34 @@ A small update: only what v0.9.3 made untrue, and two defects players could meet
 | U329 | 4.4.7 | Tapping the street or a name walks the player figure to that spot | One sentence added: "The bench can be tapped as well, and the player figure sits down on it." | D126 | ✅ v16.21 |
 | U330 | Table 4.9 | 12 defects | 13: the invisible step at the recycling corner; 14: the tower that could be walked into | Defects 81, 82 | ✅ v16.21 |
 | U331 | Table 3.5 (sound effects) | 43 sound effects | 44: the door sound, made with ElevenLabs like the others | D126 | ✅ v16.21 |
+
+### 10.54 Seven passages in the developer's own words (23 Dec 2026)
+
+The developer said these seven passages themself; only the grammar and misheard words were corrected. No fact about the game changed, except the sound count, which v16.21 had left at 43 in two tables. A list of 73 cuts (about 2,400 words) is waiting for their yes: `Cuts planned for v16.22.md` in the report folder.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U332 | 2.3, 2.4.4, 3.1, *Design Rationale*, 4.4.4, 4.5.1, 4.7 | Worded by the earlier drafts | The reasons in the developer's words: why ARCS, the three compared games, why the GDLC, the look, the obstacles, movement and sound, the hardest part | The developer, 23 Dec | ✅ v16.22 |
+| U333 | The asset list in Chapter 3 and Table E (credits) | 43 sound effects | 44, as in Table 3.5 | U331 | ✅ v16.22 |
+| U334 | Chapters 1 to 4 and Appendix E | Repeats, small numbers and button descriptions | 73 cuts | The developer: "don't be over too detailed" | ✅ v16.24, 60 of the 73 (§10.56) |
+
+### 10.55 Recycle Game replaces Trash Invasion (23 Dec 2026)
+
+The developer asked for a compared game that is less special than Recreo, and chose Recycle Game by Gnorb. Levels 1 and 2 were finished and Level 3 opened in its web version on 23 Dec 2026, by Claude and not by the developer, so the source line does not say "Student screenshot". Seen in play: calm, all items on screen at once, no countdown, a wrong item is thrown back without a reason (accuracy 86% after one wrong drop out of seven), time, accuracy, stars, score and world rank at the end, rank badges. From its page: adults and children, nine languages without Malay, web, Android and iOS.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U335 | 2.4, 2.4.3, 2.4.4, Table 2.3 with its note, the gap in 2.2, 2.6, the contents and the list of figures | Trash Invasion, a fast arcade game | Recycle Game, a calm drag-and-drop game that does not explain a mistake | The developer, 23 Dec | ✅ v16.23 |
+| U336 | Figure 2.7 | Trash Invasion's main menu | Recycle Game's main menu, web version | Same | ✅ v16.23 |
+| U337 | References | Different Way Games (n.d.) | Gnorb (2026) | Same | ✅ v16.23 |
+
+The 73 cuts were tried on a copy: every reference stays cited, but 13 should not be made (A2, A3, A5, A8, A14, A16, A24, B2, B3, B5, B7, C6 and C8): four no longer match the text, and the others remove survey steps, measured frame rates, limits, the lecturer's suggestion, a test case's steps or the third of "three gaps". The other 60 save about 1,800 words.
+
+### 10.56 Sixty cuts (23 Dec 2026)
+
+The developer said yes to the 60 safe cuts (`Cuts planned for v16.22.md`; the 13 not made are named in §10.55). The text is about 1,800 words shorter and the report went from 129 to 127 pages. No reference, figure, table or test case was lost.
+
+| # | Where | Currently says | Change | Source | Status |
+|---|---|---|---|---|---|
+| U338 | Chapters 1 to 4 and Table E.3 | Repeats, small numbers, button descriptions | 60 cuts, then small repairs after a check of every changed paragraph (Table 3.8, 4.3.4, 4.3.6, 4.4.5, 2.2) | The developer, 23 Dec | ✅ v16.24 |
+| U339 | The contents lists | Page numbers of v16.23 | 84 page numbers moved | U338 | ✅ v16.24 |

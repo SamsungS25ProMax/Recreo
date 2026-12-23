@@ -34,7 +34,7 @@ If anything here disagrees with what you find in the project, **the project wins
 - **Next, waiting for the developer:** listening to the new door sound; their word on the 29 items' look; playing v0.9.3 (D124 in Level 3, and
   the APK on their phone) before the mock-up presentation on Monday 28 Dec. Then Chapter 5, which needs the questionnaire's answers.
 - **Saved data:** back up `HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo` (`Alpha_Recreo` is an old, nearly empty key).
-- **Report v16.21** (23 Dec) is the newest; it covers everything up to D126 (`REPORT_CHANGES.md` §10.53), and v16.20 was reworded in the developer's voice (rules: `REPORT_CHANGES.md` §10.52). **Its play pictures must come from real play**: only items that
+- **Report v16.24** (23 Dec) is the newest (60 cuts, §10.56; Recycle Game replaces Trash Invasion, §10.55); it covers everything up to D126 (`REPORT_CHANGES.md` §10.53) and has seven passages in the developer's own words (§10.54), and v16.20 was reworded in the developer's voice (rules: `REPORT_CHANGES.md` §10.52). **Its play pictures must come from real play**: only items that
   belong to that level, and a score and clock that fit the rules (a checker found staged ones on 23 Dec; all retaken). Never write when consent was given (their decision).
 - **v0.9.1 (Iteration 104, Android code 17, committed and pushed on 22 Dec):** four Recycling Guide descriptions name real
   sources (Zero Waste Malaysia, Biji-biji Initiative) instead of "SWCorp Act 672", which had no source. Don't bring that
@@ -558,7 +558,7 @@ The two big logs are about 6,250 lines each. Read them by section: search the he
 
 The report itself is not in this project. It lives in the developer's CSP650 report folder on their Desktop ("CSP650
 Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
-beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.21.docx`** (23 Dec; covers
+beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.24.docx`** (23 Dec; covers
 game v0.9.3). **For Chapter 4 start at `REPORT_CHANGES.md` §10.44, for Chapters 5 and 6 at §10.47**; the table at the
 top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **No grammar errors may stay in it** (the developer, 22 Dec 2026; the older rule to keep about 270 slips is gone).
 
