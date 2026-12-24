@@ -12,7 +12,9 @@ If anything here disagrees with what you find in the project, **the project wins
 
 ### Read this first: the state on 24 Dec 2026
 
-- **v0.9.5 (Iteration 111, D128, Android code 21): committed and pushed on 24 Dec** at the developer's request, no builds made. Friends played the game. The hint is now a card that stops the
+- **v0.9.5 (Iteration 111, D128, Android code 21): committed and pushed on 24 Dec** at the developer's request. Builds:
+  `Builds/Windows_v0.9.5/Recreo.exe` (starts, main menu seen) and `Builds/Android_v0.9.5/Recreo_v0.9.5.apk` (⚠️ not on a phone
+  yet). Friends played the game. The hint is now a card that stops the
   game until "Got it" (once per item per level, not in Challenge), the bins show short words only, and the results list the
   mistakes with pictures. 483/483; ⚠️ not on a phone. The report's list was accepted ("Collection report looks good"). How it
   works: `GAME_SYSTEMS.md` §5.6 and §5.12. Report rows: `REPORT_CHANGES.md` §10.58, in the developer's own words only.
@@ -87,7 +89,7 @@ If anything here disagrees with what you find in the project, **the project wins
 **The next task**
 
 1. **Mock-up presentation: Monday 28 Dec 2026** (`MOCK_PRESENTATION_GUIDE.md`). **Slides made on 23 Dec:** 7 brief slides (the developer wants them short, then the game itself; no footers) with the script in the speaker notes and 6 hidden backup slides, https://claude.ai/artifact/AFQTEFzv1H9GCKjYkcMhSw (a PDF copy is in the report folder, `6 Presentation/Recreo Mock Presentation.pdf`). The newest builds are `Builds/Windows_v0.9.4/`
-   (starts) and `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` (⚠️ not installed on a phone yet). The developer played v0.9.1
+   (starts) and `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` (replaced by v0.9.5, use that one). The developer played v0.9.1
    through (23 Dec) and the town and tutorial of v0.9.2, not v0.9.3. If Level 3 is too hard, lower the passer-by's throws or the cat's speed (`GAME_SYSTEMS.md` §10.32–10.35).
 2. **All the obstacles the developer chose are built, and so is the playable boy (D121).** Fix what they report after
    playing.

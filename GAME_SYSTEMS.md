@@ -5052,7 +5052,7 @@ version. When you change Player Settings → Version, also change `MainMenuCanva
 | v0.9.2 | 23 Dec 2026 | No more gliding, a tougher cat and passer-by, the ending card (D124), waste items that look used and eight new names (D125) (Iterations 105–108) |
 | v0.9.3 | 23 Dec 2026 | Fixes in the town and the tutorial, a bench to sit on, the 12th achievement and a more detailed town (D126) (Iteration 109) |
 | v0.9.4 | 23 Dec 2026 | Five bugs fixed, a lighter game (less memory, fewer pictures drawn), Claude in the credits (D127) (Iteration 110) |
-| v0.9.5 | 24 Dec 2026 | The hint card that stops the game, pictures in the list of mistakes (D128) (Iteration 111); no builds made |
+| v0.9.5 | 24 Dec 2026 | The hint card that stops the game, pictures in the list of mistakes (D128) (Iteration 111) |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
@@ -5086,9 +5086,9 @@ small fix: change it when you make a build for other people, so the label tells 
    separate from the Editor's, so your Editor progress isn't in it and the tester starts fresh.
 7. Record it in `DEVELOPMENT_LOG.md` (§A1 build targets, §A3 Current status).
 
-**The same from a terminal** (v0.9.4 was made this way on 23 Dec 2026, with the Editor open and not in Play Mode). A
+**The same from a terminal** (v0.9.5 was made this way on 24 Dec 2026, with the Editor open and not in Play Mode). A
 *CLI* is a program you control by typing commands; the Unity CLI sends them to the open Editor:
-- `unity command build run --target StandaloneWindows64 --output-path Builds/Windows_v0.9.4/Recreo.exe --confirm true`
+- `unity command build run --target StandaloneWindows64 --output-path Builds/Windows_v0.9.5/Recreo.exe --confirm true`
   (for Android: `--target Android` and a path that ends in `.apk`). It answers at once and builds in the background.
 - `unity command build status` says building or completed, with the size, the time and the errors. The error from the
   NiloCat example shader is old and harmless.

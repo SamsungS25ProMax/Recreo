@@ -27,7 +27,7 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 
 **Where things stand (24 Dec 2026).**
 
-- **Version 0.9.5** (24 Dec 2026, Iteration 111, D128, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.5`, Android Bundle Version Code `21`, saved `VersionLabel` = `v0.9.5`. ⚠️ No builds made. After friends played the game: the hint is a card that stops the game until **Got it**, once per item per level, not in Challenge; short words only above the bins; the results list the mistakes with pictures. 483/483. The developer: "Collection report looks good".
+- **Version 0.9.5** (24 Dec 2026, Iteration 111, D128, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.5`, Android Bundle Version Code `21`, saved `VersionLabel` = `v0.9.5`. Builds, not in Git: `Builds/Windows_v0.9.5/Recreo.exe` (346 MB folder; starts, the main menu shows "v0.9.5", no error in its log) and `Builds/Android_v0.9.5/Recreo_v0.9.5.apk` (112 MB, ARM64; ⚠️ not installed on a phone yet). After friends played the game: the hint is a card that stops the game until **Got it**, once per item per level, not in Challenge; short words only above the bins; the results list the mistakes with pictures. 483/483. The developer: "Collection report looks good".
 - **Planned for v0.9.6** (the developer, 24 Dec: "We'll do the girls question thing at version 0.9.6"), its own session: the player asks the passer-by in the town why she litters, after Level 3 is finished (§C3). Waiting for the developer's questions and her tone.
 - **Version 0.9.4** (23 Dec 2026, Iteration 110, D127, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.4`, Android Bundle Version Code `20`, saved `VersionLabel` = `v0.9.4`; 486/486 Edit Mode tests. Five bugs fixed (Recycling Champion could not unlock from the town), a third less picture memory in the levels, and Claude in the credits. Builds, not in Git: `Builds/Windows_v0.9.4/Recreo.exe` (349 MB folder; starts, no error in its log) and `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` (112 MB). ⚠️ The Android one is not installed on a phone yet, and neither was played by the developer.
 - **Version 0.9.3** (23 Dec 2026, Iteration 109, D126, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.3`, Android Bundle Version Code `19`, saved `VersionLabel` = `v0.9.3`; 484/484 Edit Mode tests. Fixes (the flickering gate, the invisible step, the tower that could be walked into, the silent door, the cut-off achievements list), a bench to sit on with the 12th achievement, and a more detailed town. Builds, not in Git: `Builds/Windows_v0.9.3/Recreo.exe` (347 MB folder; starts, no error in its log) and `Builds/Android_v0.9.3/Recreo_v0.9.3.apk` (113 MB, IL2CPP ARM64). ⚠️ The Android one is not installed on a phone yet, and neither was played.
@@ -4197,7 +4197,12 @@ phone, the Windows build, the Recreo Toon and Recreo Pixel Cel styles.
 
 **Files.** New: `HintController.cs`, `MistakeRowView.cs`, `Prefabs/UI/UI_HintPanel.prefab`, `Prefabs/UI/UI_MistakeRow.prefab`, `Screenshot/D128_HintCard_Play.png`, `D128_MistakePictures_Play.png`. Changed: `HintView`, `GuideMessage`, `ItemFieldPresenter`, `SortingController`, `ChallengeController`, `TutorialController`, `GameplayInstaller`, `ChallengeInstaller`, `LevelFlowController`, `ResultsView`, `BinView`, `ItemLayerView`, `TextKeys`, `ContaminationTool`, `ScrapbookPolishTool`, `TutorialTool`, `ContentTests`, `GuideMessageTests`, `UI_ResultsPanel.prefab` (`MistakesPanel/List`, `NoMistakes`), `Gameplay.unity`, `Challenge.unity`, both string tables. Archived: `UI_HintBanner.prefab` (`Archive/2026-12-24_hint_banner/`).
 
-**Version 0.9.5.** Player Settings `0.9.5`, Android Bundle Version Code `21`, saved `VersionLabel` = `v0.9.5`. No builds made.
+**Version 0.9.5.** Player Settings `0.9.5`, Android Bundle Version Code `21`, saved `VersionLabel` = `v0.9.5`.
+
+| Build | File | Size | Checked |
+|---|---|---|---|
+| Windows | `Builds/Windows_v0.9.5/Recreo.exe` | 346 MB folder | Started; the main menu was seen with "v0.9.5"; no error in its log |
+| Android | `Builds/Android_v0.9.5/Recreo_v0.9.5.apk` | 112 MB | The file says 0.9.5, code 21, ARM64. ⚠️ Not installed on a phone |
 
 **Report.** `REPORT_CHANGES.md` §10.58 (U360–U364).
 
@@ -7763,6 +7768,8 @@ New checks for v0.9 (22 Dec 2026; candidate test cases for Chapter 4). Method: U
 | V9-27 | Memory over a session | Menu, level, menu, Challenge and back, nine times | The memory stays the same | The same from the third trip on (Editor) | Pass |
 | V9-29 | The hint card (D128) | Drop an item in a wrong bin in Level 1, wait, then press "Got it"; drop the same item wrong again | The game stops while the card is open; the second time only the bin glows | The item's time stood still until the button was pressed; no second card | Pass |
 | V9-30 | Mistake pictures (D128) | End a level with eleven mistakes | Every mistake is listed with the pictures of the item and its bin | All eleven, the list scrolls | Pass |
+| V9-31 | Windows, v0.9.5 | Start `Recreo.exe` of v0.9.5 | The main menu opens and shows v0.9.5 | It did, no error in its log | Pass |
+| V9-32 | Android, v0.9.5 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.5, code 21) | Not tested |
 | V9-28 | Android, v0.9.4 | Install the APK on a phone and start it | The main menu opens | Not installed yet | Not tested |
 | V9-26 | Android, v0.9.3 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.3, code 19) | Not tested |
 | V9-19 | Windows, v0.9.2 | Start `Recreo.exe` of v0.9.2 | It opens without an error in its log | It opened and shows "v0.9.2", no error | Pass |
