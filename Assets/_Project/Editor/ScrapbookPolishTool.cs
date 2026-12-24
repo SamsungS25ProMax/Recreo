@@ -22,7 +22,6 @@ namespace Recreo.EditorTools
         const string AchievementRowPrefab = "Assets/_Project/Prefabs/UI/UI_AchievementRow.prefab";
         const string LeaderboardRowPrefab = "Assets/_Project/Prefabs/UI/UI_LeaderboardRow.prefab";
         const string ResultsPanelPrefab = "Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab";
-        const string HintBannerPrefab = "Assets/_Project/Prefabs/UI/UI_HintBanner.prefab";
         const string MainMenuScene = "Assets/_Project/Scenes/MainMenu.unity";
         const string GameplayScene = "Assets/_Project/Scenes/Gameplay.unity";
         const string ChallengeScene = "Assets/_Project/Scenes/Challenge.unity";
@@ -100,9 +99,6 @@ namespace Recreo.EditorTools
                 return n;
             });
 
-            EditPrefab(HintBannerPrefab, "UI_HintBanner", dryRun, report, root =>
-                PolishHintBanner(root, dryRun));
-
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScene) != null)
             {
                 var scene = EditorSceneManager.OpenScene(MainMenuScene, OpenSceneMode.Single);
@@ -157,8 +153,6 @@ namespace Recreo.EditorTools
                             n += PolishFreezeButton(hud, square, dryRun);
                             n += PolishHudLabels(hud, dryRun);
                         }
-                        foreach (var hint in root.GetComponentsInChildren<Gameplay.HintView>(true))
-                            n += PositionHintBanner(hint, dryRun);
                     }
                 }
                 if (n > 0)
@@ -438,80 +432,6 @@ namespace Recreo.EditorTools
             Mathf.Abs(a.r - b.r) < 0.005f && Mathf.Abs(a.g - b.g) < 0.005f
             && Mathf.Abs(a.b - b.b) < 0.005f && Mathf.Abs(a.a - b.a) < 0.005f;
 
-        // D110: keep Hint banner body text cleanly inside the crumpled paper margins with auto-size + cream tape.
-        static int PolishHintBanner(GameObject root, bool dryRun)
-        {
-            var changes = 0;
-            var rootRt = (RectTransform)root.transform;
-            changes += EnsureTape(rootRt, "TapeTop", new Vector2(0.5f, 1f), new Vector2(0f, 4f), new Vector2(116f, 28f), -2f, dryRun);
-
-            var title = root.transform.Find("Title")?.GetComponent<TMPro.TMP_Text>();
-            if (title != null)
-            {
-                var rt = title.rectTransform;
-                var wantPos = new Vector2(0f, -24f);
-                var wantSize = new Vector2(-80f, 54f);
-                var ok = rt.anchorMin == new Vector2(0f, 1f) && rt.anchorMax == new Vector2(1f, 1f)
-                    && rt.pivot == new Vector2(0.5f, 1f)
-                    && (rt.anchoredPosition - wantPos).sqrMagnitude < 0.01f
-                    && (rt.sizeDelta - wantSize).sqrMagnitude < 0.01f
-                    && Mathf.Abs(title.fontSize - 44f) < 0.1f
-                    && title.alignment == TMPro.TextAlignmentOptions.Center;
-                if (!ok)
-                {
-                    if (!dryRun)
-                    {
-                        rt.anchorMin = new Vector2(0f, 1f);
-                        rt.anchorMax = new Vector2(1f, 1f);
-                        rt.pivot = new Vector2(0.5f, 1f);
-                        rt.anchoredPosition = wantPos;
-                        rt.sizeDelta = wantSize;
-                        title.fontSize = 44f;
-                        title.alignment = TMPro.TextAlignmentOptions.Center;
-                        UiKitTool.Mark(rt);
-                        UiKitTool.Mark(title);
-                    }
-                    changes++;
-                }
-            }
-
-            var message = root.transform.Find("Message")?.GetComponent<TMPro.TMP_Text>();
-            if (message != null)
-            {
-                var rt = message.rectTransform;
-                var wantMin = new Vector2(44f, 28f);
-                var wantMax = new Vector2(-44f, -84f);
-                var ok = rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one
-                    && rt.pivot == new Vector2(0.5f, 0.5f)
-                    && (rt.offsetMin - wantMin).sqrMagnitude < 0.01f
-                    && (rt.offsetMax - wantMax).sqrMagnitude < 0.01f
-                    && message.enableAutoSizing
-                    && Mathf.Abs(message.fontSizeMin - 20f) < 0.1f
-                    && Mathf.Abs(message.fontSizeMax - 31f) < 0.1f
-                    && message.alignment == TMPro.TextAlignmentOptions.Center;
-                if (!ok)
-                {
-                    if (!dryRun)
-                    {
-                        rt.anchorMin = Vector2.zero;
-                        rt.anchorMax = Vector2.one;
-                        rt.pivot = new Vector2(0.5f, 0.5f);
-                        rt.offsetMin = wantMin;
-                        rt.offsetMax = wantMax;
-                        message.enableAutoSizing = true;
-                        message.fontSizeMin = 20f;
-                        message.fontSizeMax = 31f;
-                        message.alignment = TMPro.TextAlignmentOptions.Center;
-                        UiKitTool.Mark(rt);
-                        UiKitTool.Mark(message);
-                    }
-                    changes++;
-                }
-            }
-
-            return changes;
-        }
-
         // D110: centre ScoreLabel and LevelLabel inside their kraft cardboard chips and hide the floating italic SettingLabel.
         static int PolishHudLabels(Gameplay.HudView hud, bool dryRun)
         {
@@ -594,27 +514,6 @@ namespace Recreo.EditorTools
                 label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
                 UiKitTool.Mark(rt);
                 UiKitTool.Mark(label);
-            }
-            return 1;
-        }
-
-        // D110: anchor HintBanner top-right clear of both LevelLabelChip (bottom -135) and FreezeButton + frost rim (left -157).
-        static int PositionHintBanner(Gameplay.HintView hint, bool dryRun)
-        {
-            var rt = (RectTransform)hint.transform;
-            var wantAnchor = new Vector2(1f, 1f);
-            var wantPos = new Vector2(-456f, -286f);
-            var ok = rt.anchorMin == wantAnchor && rt.anchorMax == wantAnchor
-                && rt.pivot == new Vector2(0.5f, 0.5f)
-                && (rt.anchoredPosition - wantPos).sqrMagnitude < 0.05f;
-            if (ok) return 0;
-
-            if (!dryRun)
-            {
-                rt.anchorMin = rt.anchorMax = wantAnchor;
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = wantPos;
-                UiKitTool.Mark(rt);
             }
             return 1;
         }

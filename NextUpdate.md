@@ -1,17 +1,23 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **23 Dec 2026** (Iteration 110, D127, committed and pushed as **v0.9.4**; before it Iteration 109, D126, committed and pushed as **v0.9.3**; before it Iterations 105–108, D124 and D125, **v0.9.2**; before it Iteration 104, **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
+last updated **24 Dec 2026** (Iteration 111, D128, committed and pushed as **v0.9.5**; before it Iteration 110, D127, committed and pushed as **v0.9.4**; before it Iteration 109, D126, committed and pushed as **v0.9.3**; before it Iterations 105–108, D124 and D125, **v0.9.2**; before it Iteration 104, **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
 
 ---
 
-## Start here (23 Dec 2026)
+## Start here (24 Dec 2026)
 
-### Read this first: the state on 23 Dec 2026
+### Read this first: the state on 24 Dec 2026
 
+- **v0.9.5 (Iteration 111, D128, Android code 21): committed and pushed on 24 Dec** at the developer's request, no builds made. Friends played the game. The hint is now a card that stops the
+  game until "Got it" (once per item per level, not in Challenge), the bins show short words only, and the results list the
+  mistakes with pictures. 483/483; ⚠️ not on a phone. The report's list was accepted ("Collection report looks good"). How it
+  works: `GAME_SYSTEMS.md` §5.6 and §5.12. Report rows: `REPORT_CHANGES.md` §10.58, in the developer's own words only.
+- **Next feature, planned for v0.9.6, in its own session:** asking the passer-by in the town why she litters, after Level 3 is
+  finished (`DEVELOPMENT_LOG.md` §C3). Waiting for the developer's four or five questions and her tone. Next free decision: **D129**.
 - **v0.9.4 (Iteration 110, D127, Android code 20): committed and pushed on 23 Dec** at the developer's request. Five bugs fixed (Recycling Champion
   could not unlock from the town; Retry then End Game gave a full bonus; two double-count drops; the town's path after a card),
   a lighter game (Level 1 from 256 to 151 MB of pictures, Level 3 from 269 to 164 MB, 134 pictures a second down to 7 while
@@ -19,7 +25,7 @@ If anything here disagrees with what you find in the project, **the project wins
   (starts, no error in its log) and `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` (⚠️ not on a phone yet; **look at the cardboard
   cards there**, they are compressed on Android now). How it works: `GAME_SYSTEMS.md` §10.31 and §10.37.
 - **Waiting for the developer's word:** Challenge's clock grows for a very good player, against the report's 4.4.6
-  (`REPORT_CHANGES.md` U358); three of the bugs as rows in the report's defects table (U359).
+  (`REPORT_CHANGES.md` U358).
 - **v0.9.3 (Iteration 109, D126, Android code 19): committed and pushed on 23 Dec** at the developer's request. Fixes from
   their play (the gate that flickered, the invisible step at the Recycling Corner, the tower that could be walked into, the
   silent doors, the cut-off achievements list), a bench to sit on in three ways, the 12th achievement *Lazy Boy*, new air
@@ -42,7 +48,7 @@ If anything here disagrees with what you find in the project, **the project wins
 - **Next, waiting for the developer:** listening to the new door sound; their word on the 29 items' look; playing v0.9.3 (D124 in Level 3, and
   the APK on their phone) before the mock-up presentation on Monday 28 Dec. Then Chapter 5, which needs the questionnaire's answers.
 - **Saved data:** back up `HKCU\Software\Unity\UnityEditor\DefaultCompany\Recreo` (`Alpha_Recreo` is an old, nearly empty key).
-- **Report v16.36** (23 Dec) is the newest (4.5.3 from the developer's spoken answers; v16.35: 4.4.6 from the developer's spoken answers; v16.34: 4.3.2 from the developer's spoken answers; v16.33: 4.2.1 from the developer's spoken answers; v16.32: 1.5 from the developer's spoken answers; v16.31: the second problem in the developer's own rewrite; v16.30: 1.2 from the developer's three spoken answers; v16.29 is the developer's own re-save of v16.28; the developer's five dictated answers; all paragraphs rewritten from the developer's own words; the Abstract in the developer's exact words; every paragraph in the developer's own voice, §10.57; 60 cuts, §10.56; Recycle Game replaces Trash Invasion, §10.55); it covers everything up to D126 (`REPORT_CHANGES.md` §10.53) and has seven passages in the developer's own words (§10.54), and v16.20 was reworded in the developer's voice (rules: `REPORT_CHANGES.md` §10.52). **Its play pictures must come from real play**: only items that
+- **Report v16.38** (23 Dec) is the newest (the developer's own bug reports in 4.6.2; never add bugs only an AI test found; v16.36: 4.5.3 from the developer's spoken answers; v16.35: 4.4.6 from the developer's spoken answers; v16.34: 4.3.2 from the developer's spoken answers; v16.33: 4.2.1 from the developer's spoken answers; v16.32: 1.5 from the developer's spoken answers; v16.31: the second problem in the developer's own rewrite; v16.30: 1.2 from the developer's three spoken answers; v16.29 is the developer's own re-save of v16.28; the developer's five dictated answers; all paragraphs rewritten from the developer's own words; the Abstract in the developer's exact words; every paragraph in the developer's own voice, §10.57; 60 cuts, §10.56; Recycle Game replaces Trash Invasion, §10.55); it covers everything up to D126 (`REPORT_CHANGES.md` §10.53) and has seven passages in the developer's own words (§10.54), and v16.20 was reworded in the developer's voice (rules: `REPORT_CHANGES.md` §10.52). **Its play pictures must come from real play**: only items that
   belong to that level, and a score and clock that fit the rules (a checker found staged ones on 23 Dec; all retaken). Never write when consent was given (their decision).
 - **v0.9.1 (Iteration 104, Android code 17, committed and pushed on 22 Dec):** four Recycling Guide descriptions name real
   sources (Zero Waste Malaysia, Biji-biji Initiative) instead of "SWCorp Act 672", which had no source. Don't bring that
@@ -73,7 +79,7 @@ If anything here disagrees with what you find in the project, **the project wins
   shoulders joined.
 - **D121 was accepted** ("this genuinely looks good now"). **D122 (no "!" over the town's spots; the cat on the fridge
   rebuilt with painted fur, grumpy): built 🧪**, waiting for the developer's look at the cat.
-- **486/486** Edit Mode tests at v0.9.4 (484 at v0.9.3). **Measured on the developer's Galaxy S25** (Iteration 102): the menu and
+- **483/483** Edit Mode tests at v0.9.5 (486 at v0.9.4) (484 at v0.9.3). **Measured on the developer's Galaxy S25** (Iteration 102): the menu and
   town at 120 fps; the levels' stutter at High found and fixed. Cheaper phones are not measured.
 - Details: `DEVELOPMENT_LOG.md` Iterations 90–100; `GAME_SYSTEMS.md` §5.32, §10.14, §10.30–10.35 and §11; `REPORT_CHANGES.md`
   §10.35–10.43 (U248–U293); §10.44 there sorts all of it by Chapter 4 topic.
@@ -89,7 +95,7 @@ If anything here disagrees with what you find in the project, **the project wins
    (how: `GAME_SYSTEMS.md` §10.31, *How to measure again*).
 4. Challenge's background: built 🧪 (D123, a slate blue cutting mat, `Screenshot/D123_Challenge_Mat_Play.png`), waiting for
    the developer's look. The mock-ups were in green; green items disappeared on it.
-5. **D101–D104 are cut**: don't build them or offer them again.
+5. **D101–D104 are cut**: don't build them or offer them again. **Live levels (B3) are not planned** (the developer, 23 Dec 2026, after asking how the bins, items, cat and passer-by are drawn and whether it is the best way: "Let's just go with how they are right now"); the testers are strangers, so a new test on their phones can't be asked for.
 
 The next free decision number is **D128**.
 
@@ -426,7 +432,7 @@ on purpose: the tutorial comes after F6 (F6 may change lesson 2), and F1 comes l
 | 14 | D104 | **The main menu close-up**, its left column, and the player figure's rig and animations (✂️ cut on 22 Dec 2026) | 2–2.5 days |
 | 15 | D105 | **F1**, a Graphics quality setting, 60 fps and lighter levels (🧪 built 22 Dec, Iteration 93; a phone not tried) | about 2 days |
 
-After it: B3 live levels (section 8.5) and the beta's numbers for the report (`REPORT_CHANGES.md` U151): only what the
+After it: the beta's numbers for the report (`REPORT_CHANGES.md` U151): only what the
 developer and the form data give.
 
 **Item 1, the town name chips (D91), was built on 9 Dec (Iteration 75) and accepted by the developer on 10 Dec ("That
@@ -566,7 +572,7 @@ The two big logs are about 6,250 lines each. Read them by section: search the he
 
 The report itself is not in this project. It lives in the developer's CSP650 report folder on their Desktop ("CSP650
 Chapter 1, 2 and 3 fix"), with its own log, `FYPMemoryLogV2.md`. Its section "Report v14: changes to make AFTER the
-beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.36.docx`** (23 Dec; covers
+beta test" is the developer's to-do list for the report. The newest report is **`FYP Report v16.38.docx`** (23 Dec; covers
 game v0.9.3). **For Chapter 4 start at `REPORT_CHANGES.md` §10.44, for Chapters 5 and 6 at §10.47**; the table at the
 top of `DEVELOPMENT_LOG.md` says which part feeds which chapter. **No grammar errors may stay in it** (the developer, 22 Dec 2026; the older rule to keep about 270 slips is gone).
 

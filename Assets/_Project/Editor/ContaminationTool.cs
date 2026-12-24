@@ -9,20 +9,16 @@ using UnityEngine.UI;
 
 namespace Recreo.EditorTools
 {
-    /// Batch contamination and the results' collection report (D89, 3 Dec 2026): Recreo → Tools → Contamination → Build
-    /// (data, text, results card). Safe to run again (it updates what is there). It sets:
+    /// Batch contamination (D89, 3 Dec 2026): Recreo → Tools → Contamination → Build (data, text). Safe to run again (it updates what is there). It sets:
     /// - each level's Contaminate After (Level 1 0 = off, Levels 2–3 3: the developer's answer, 3 Dec 2026);
     /// - AudioConfig → Bin Contaminated and Bin Cleaned (Kenney CC0 clips already in Audio/SFX, placeholders), if empty;
     /// - the text in both string tables (bin tags, feedback, the report, How to Play's fifth step; Malay values are drafts
     ///   for the developer);
-    /// - UI_ResultsPanel.prefab → Card/Report: a second kraft card on the results card's right, saved switched off, with a
-    ///   title plate, the verdict, and a paper panel with the mistakes title and six rows (the last one also shows
-    ///   "+N more"); ResultsView's report slots wired;
     /// - the tutorial's lessons and text (TutorialTool.BuildLessons: lessons 12 "A dirty bin", 13 "A contaminated bin").
-    /// It does not open or change a scene.
+    /// It does not open or change a scene. The collection report is saved in UI_ResultsPanel.prefab (Card/Report) and edited
+    /// there since D128.
     public static class ContaminationTool
     {
-        const string ResultsPrefab = "Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab";
         const string LevelFolder = "Assets/_Project/Data/Levels/";
         const string AudioConfigPath = "Assets/_Project/Data/Config/AudioConfig.asset";
         const string SfxFolder = "Assets/_Project/Audio/SFX/";
@@ -31,14 +27,8 @@ namespace Recreo.EditorTools
         // The levels' Contaminate After (index = level number − 1).
         static readonly int[] ContaminateAfter = { 0, 3, 3 };
 
-        // The report card beside the results card.
-        const float ReportWidth = 540f;
-        const float ReportGap = 24f;
-        const int RowCount = 6;
-        const float FirstRowY = -90f;
-        const float RowStep = 70f;
 
-        [MenuItem("Recreo/Tools/Contamination/Build (data, text, results card)")]
+        [MenuItem("Recreo/Tools/Contamination/Build (data, text)")]
         static void BuildMenu() => Debug.Log("Contamination: " + Build());
 
         public static string Build()
@@ -49,7 +39,6 @@ namespace Recreo.EditorTools
                 SetAudio(),
                 UiKitTool.SetStrings(Strings()) ?? "strings set",
                 SetBinTag(),
-                BuildResultsReport(),
                 "tutorial: " + TutorialTool.BuildLessons()
             };
             AssetDatabase.SaveAssets();
@@ -118,146 +107,6 @@ namespace Recreo.EditorTools
             }
         }
 
-        static string BuildResultsReport()
-        {
-            var root = PrefabUtility.LoadPrefabContents(ResultsPrefab);
-            try
-            {
-                var view = root.GetComponent<ResultsView>();
-                var card = root.transform.Find("Card") as RectTransform;
-                var plateSource = card != null ? card.Find("TitlePlate") : null;
-                var panelSource = card != null ? card.Find("FactPanel") : null;
-                var lineSource = card != null ? card.Find("Missed") : null;
-                var greySource = card != null ? card.Find("BestLabel") : null;
-                if (view == null || card == null || plateSource == null || panelSource == null || lineSource == null || greySource == null)
-                    return "results prefab: ResultsView, Card, TitlePlate, FactPanel, Missed or BestLabel not found";
-
-                var old = card.Find("Report");
-                if (old != null) Object.DestroyImmediate(old.gameObject);
-
-                // The second card, on the results card's right edge.
-                var reportGo = new GameObject("Report", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                var rt = (RectTransform)reportGo.transform;
-                rt.SetParent(card, false);
-                rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
-                rt.pivot = new Vector2(0f, 0.5f);
-                rt.anchoredPosition = new Vector2(ReportGap, 0f);
-                rt.sizeDelta = new Vector2(ReportWidth, card.sizeDelta.y);
-                var cardImage = card.GetComponent<Image>();
-                var image = reportGo.GetComponent<Image>();
-                image.sprite = cardImage.sprite;
-                image.type = cardImage.type;
-                image.color = cardImage.color;
-                image.pixelsPerUnitMultiplier = cardImage.pixelsPerUnitMultiplier;
-                image.raycastTarget = cardImage.raycastTarget;
-
-                // Its title, on a cardboard plate like the card's.
-                var plate = Object.Instantiate(plateSource.gameObject, rt);
-                plate.name = "TitlePlate";
-                var title = plate.GetComponentInChildren<TMP_Text>(true);
-                if (title != null)
-                {
-                    title.fontSize = 44;
-                    title.fontSizeMax = 44;
-                    title.text = "Laporan Kutipan";
-                    SetLocalized(title.gameObject, TextKeys.ResultsReportTitle);
-                }
-
-                // The verdict.
-                var verdict = Line(lineSource, rt, "Verdict", -140f, 130f, 30f, 22f);
-                verdict.text = "Semua tong bersih: kitar semula anda sampai ke pusat kitar semula.";
-
-                // The mistakes, on a paper panel like the fact's.
-                var panel = Object.Instantiate(panelSource.gameObject, rt);
-                panel.name = "MistakesPanel";
-                var panelRt = (RectTransform)panel.transform;
-                panelRt.anchorMin = panelRt.anchorMax = new Vector2(0.5f, 1f);
-                panelRt.pivot = new Vector2(0.5f, 1f);
-                panelRt.anchoredPosition = new Vector2(0f, -290f);
-                panelRt.sizeDelta = new Vector2(ReportWidth - 60f, 560f);
-                var factText = panel.transform.Find("FactText");
-                if (factText != null) Object.DestroyImmediate(factText.gameObject);
-                var heading = panel.transform.Find("FactTitle");
-                if (heading != null)
-                {
-                    heading.name = "MistakesTitle";
-                    var headingText = heading.GetComponent<TMP_Text>();
-                    headingText.text = "Kesilapan anda";
-                    SetLocalized(heading.gameObject, TextKeys.ResultsMistakesTitle);
-                }
-
-                var rows = new TMP_Text[RowCount];
-                for (var i = 0; i < RowCount; i++)
-                {
-                    rows[i] = Line(lineSource, panelRt, $"Row_{i + 1}", FirstRowY - i * RowStep, 64f, 28f, 18f, 24f);
-                    rows[i].alignment = TextAlignmentOptions.Left;
-                    rows[i].textWrappingMode = TextWrappingModes.NoWrap; // one line each, shrunk to fit
-                    rows[i].text = i == 0 ? "Tin sardin: Plastik & Logam" : "";   // a colon since D96 (Patrick Hand has no arrow)
-                    rows[i].gameObject.SetActive(i == 0);
-                }
-                // "+N more" sits where the last row is (that row is then left empty).
-                var more = Line(greySource, panelRt, "More", FirstRowY - (RowCount - 1) * RowStep, 64f, 26f, 18f, 24f);
-                more.alignment = TextAlignmentOptions.Left;
-                more.text = "+2 lagi";
-                more.gameObject.SetActive(false);
-
-                reportGo.SetActive(false);
-
-                var so = new SerializedObject(view);
-                so.FindProperty("card").objectReferenceValue = card;
-                so.FindProperty("cardShift").floatValue = -(ReportWidth + ReportGap) / 2f;
-                so.FindProperty("reportColumn").objectReferenceValue = reportGo;
-                so.FindProperty("verdictLabel").objectReferenceValue = verdict;
-                var list = so.FindProperty("mistakeRows");
-                list.arraySize = RowCount;
-                for (var i = 0; i < RowCount; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = rows[i];
-                so.FindProperty("moreMistakesLabel").objectReferenceValue = more;
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(root, ResultsPrefab);
-                return "results report built (Card/Report, " + RowCount + " rows)";
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(root);
-            }
-        }
-
-        // A copy of a score line, stretched across its parent at y (top anchored), height h, auto-sized min..max.
-        static TMP_Text Line(Transform source, RectTransform parent, string name, float y, float h, float max, float min,
-            float side = 30f)
-        {
-            var go = Object.Instantiate(source.gameObject, parent);
-            go.name = name;
-            go.SetActive(true);
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, y - h / 2f);
-            rt.sizeDelta = new Vector2(-2f * side, h);
-            var text = go.GetComponent<TMP_Text>();
-            text.enableAutoSizing = true;
-            text.fontSizeMax = max;
-            text.fontSizeMin = min;
-            text.fontSize = max;
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.overflowMode = TextOverflowModes.Ellipsis;
-            text.alignment = TextAlignmentOptions.Center;
-            var localized = go.GetComponent<LocalizedText>();
-            if (localized != null) Object.DestroyImmediate(localized);
-            return text;
-        }
-
-        static void SetLocalized(GameObject go, string key)
-        {
-            var localized = go.GetComponent<LocalizedText>();
-            if (localized == null) localized = go.AddComponent<LocalizedText>();
-            var so = new SerializedObject(localized);
-            so.FindProperty("key").stringValue = key;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         /// The text (Malay drafts for the developer to review, and English).
         static Dictionary<string, (string ms, string en)> Strings() => new()
         {
@@ -277,8 +126,6 @@ namespace Recreo.EditorTools
             { TextKeys.ResultsVerdictNoLoss, ("Tong tercemar: {0}. Tong itu kosong, jadi tiada mata hilang.",
                 "Contaminated bins: {0}. They were empty, so no points were lost.") },
             { TextKeys.ResultsMistakesTitle, ("Kesilapan anda", "Your mistakes") },
-            { TextKeys.ResultsMistakeRow, ("{0} → {1}", "{0} → {1}") },
-            { TextKeys.ResultsMistakesMore, ("+{0} lagi", "+{0} more") },
             { TextKeys.ResultsNoMistakes, ("Tiada kesilapan. Syabas!", "No mistakes. Well done!") },
         };
     }

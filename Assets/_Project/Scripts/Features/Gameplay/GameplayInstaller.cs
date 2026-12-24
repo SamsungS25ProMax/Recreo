@@ -29,6 +29,7 @@ namespace Recreo.Gameplay
         [SerializeField] SceneryView scenery;
         [SerializeField] ItemLayerView itemLayer;
         [SerializeField] BinView[] bins;
+        [Tooltip("The hint card (GameplayCanvas/HintPanel, saved switched off): it stops the game while it is read (D128).")]
         [SerializeField] HintView hint;
         [SerializeField] StreakView streak;
         [Tooltip("The final rush's message, in the middle under the clock (D119).")]
@@ -96,7 +97,8 @@ namespace Recreo.Gameplay
             var random = new System.Random();
             var score = new ScoreModel();
             var timers = new TimerController(hud, text, playField);
-            var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hint, text, random);
+            var hintCard = new HintController(hint, hud, categories, text);
+            var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hintCard, text, random);
             var freeze = new FreezeController(playField, hud, presenter);
             skill = new SkillCheckController(playField, skillToken, skillPanel, hud, presenter, text, random) { Multipliers = scoring.SkillMultipliers };
             binFill = new BinFillController(playField, bins, skillPanel, skill, hud, text, random);
@@ -109,6 +111,7 @@ namespace Recreo.Gameplay
             disposables.Add(new ScoreController(score, hud, text));
             disposables.Add(timers);
             disposables.Add(presenter);
+            disposables.Add(hintCard);
             disposables.Add(freeze);
             disposables.Add(skill);
             disposables.Add(binFill);

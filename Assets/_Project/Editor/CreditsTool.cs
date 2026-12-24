@@ -352,7 +352,7 @@ namespace Recreo.EditorTools
                 "Blender (Blender Foundation), Figma, Nano Banana 3 by Google (cardboard UI art and hand-drawn icons), and ElevenLabs (sound effects, ambience and music).") },
 
             { "credits.thanks", ("Terima kasih kerana bermain!", "Thank you for playing!") },
-            // Words only: the Claude logo needs Anthropic's permission (their trademark guidelines).
+            // Not the official Claude logo, which needs Anthropic's permission. The mascot under it (ClaudeMascot) is in the scene, not made here.
             { "credits.claude", (
                 "Permainan ini dibangunkan dengan bantuan Claude oleh Anthropic. Tanpanya, permainan ini tidak akan sekemas ini dan pembangunannya tidak akan selancar ini.",
                 "This game was developed with the assistance of Claude by Anthropic. Without it, the game would not be as polished, and its development would not have gone as smoothly.") },

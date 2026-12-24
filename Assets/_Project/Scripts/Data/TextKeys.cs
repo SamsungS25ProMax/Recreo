@@ -26,7 +26,6 @@ namespace Recreo.Data
         public const string FinalRush = "rush.banner";              // D119
         public const string StreakLabel = "streak.label";            // {0} = first-try sorts in a row
         public const string CountdownGo = "countdown.go";            // last step of the 3-2-1
-        public const string GuideGoesIn = "guide.goesIn";         // {0} = bin name
 
         // Results
         public const string ResultsLevelComplete = "results.levelComplete";
@@ -55,8 +54,6 @@ namespace Recreo.Data
         public const string ResultsVerdictMany = "results.verdictMany";       // {0} bins, {1} items, {2} points
         public const string ResultsVerdictNoLoss = "results.verdictNoLoss"; // D89: {0} contaminated bins, all empty: nothing lost
         public const string ResultsMistakesTitle = "results.mistakesTitle";
-        public const string ResultsMistakeRow = "results.mistakeRow";         // {0} item, {1} its bin (coloured)
-        public const string ResultsMistakesMore = "results.mistakesMore";     // {0} more mistakes
         public const string ResultsNoMistakes = "results.noMistakes";
         public const string SkillHint = "skill.hint";
         /// {0} hits, {1} rounds, {2} multiplier, {3} sorts: "4/5 · ×1.8 for the next 5 sorts".

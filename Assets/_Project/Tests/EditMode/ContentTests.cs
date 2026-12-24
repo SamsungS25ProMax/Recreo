@@ -574,6 +574,24 @@ namespace Recreo.Tests
             Assert.Greater(challenge.StartLifetimeSeconds, challenge.MinLifetimeSeconds, "Challenge still speeds up");
         }
 
+        // D128: the hint card and the mistake rows are saved and wired; Challenge has no hint card, so its run never stops.
+        [Test]
+        public void HintCardAndMistakeRow_AreWired()
+        {
+            void AssertSlots(string prefab, System.Type type, params string[] fields)
+            {
+                var view = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>($"Assets/_Project/Prefabs/UI/{prefab}.prefab").GetComponent(type);
+                foreach (var field in fields)
+                    Assert.IsNotNull(new SerializedObject(view).FindProperty(field).objectReferenceValue, $"{prefab} → {field} is empty.");
+            }
+            AssertSlots("UI_HintPanel", typeof(Gameplay.HintView), "itemPicture", "itemLabel", "binPicture", "binLabel", "reasonLabel", "okButton");
+            AssertSlots("UI_MistakeRow", typeof(Gameplay.MistakeRowView), "itemPicture", "itemLabel", "binLabel", "binPicture");
+            AssertKeyInBothTables("hint.ok");
+            var panel = AssetDatabase.AssetPathToGUID("Assets/_Project/Prefabs/UI/UI_HintPanel.prefab");
+            StringAssert.Contains(panel, File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity"));
+            StringAssert.DoesNotContain(panel, File.ReadAllText("Assets/_Project/Scenes/Challenge.unity"));
+        }
+
         // D89 (3 Dec 2026): batch contamination is off in Level 1 and comes after 3 wrong sorts in Levels 2–3; its look,
         // sounds and text are set, the results card's collection report is saved and wired (editor-first), and How to Play
         // mentions it.
@@ -598,20 +616,15 @@ namespace Recreo.Tests
 
             var results = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab");
             var view = new SerializedObject(results.GetComponent<Gameplay.ResultsView>());
-            foreach (var field in new[] { "card", "reportColumn", "verdictLabel", "moreMistakesLabel" })
+            foreach (var field in new[] { "card", "reportColumn", "verdictLabel", "mistakesList", "mistakeRowPrefab", "noMistakesLabel" })
                 Assert.IsNotNull(view.FindProperty(field).objectReferenceValue, $"UI_ResultsPanel → ResultsView → {field} is empty" + fix);
-            var rows = view.FindProperty("mistakeRows");
-            Assert.GreaterOrEqual(rows.arraySize, 3, "The collection report has too few mistake rows" + fix);
-            for (var i = 0; i < rows.arraySize; i++)
-                Assert.IsNotNull(rows.GetArrayElementAtIndex(i).objectReferenceValue, $"Mistake row {i + 1} is empty" + fix);
             var column = (UnityEngine.GameObject)view.FindProperty("reportColumn").objectReferenceValue;
             Assert.IsFalse(column.activeSelf, "Card/Report is saved switched off (the results card turns it on).");
 
             foreach (var key in new[] { TextKeys.BinContaminatedTag, TextKeys.BinCleanTitle, TextKeys.BinCleaned,
                          TextKeys.BinStillContaminated, TextKeys.FeedbackBinContaminated, TextKeys.FeedbackBatchLost,
                          TextKeys.ResultsReportTitle, TextKeys.ResultsVerdictClean, TextKeys.ResultsVerdictOne,
-                         TextKeys.ResultsVerdictMany, TextKeys.ResultsVerdictNoLoss, TextKeys.ResultsMistakesTitle, TextKeys.ResultsMistakeRow,
-                         TextKeys.ResultsMistakesMore, TextKeys.ResultsNoMistakes })
+                         TextKeys.ResultsVerdictMany, TextKeys.ResultsVerdictNoLoss, TextKeys.ResultsMistakesTitle, TextKeys.ResultsNoMistakes })
                 AssertKeyInBothTables(key);
             AssertKeyInBothTables(TextKeys.HowToClean); // How to Play's note about a contaminated bin
 
@@ -1310,12 +1323,6 @@ namespace Recreo.Tests
             Assert.AreEqual(6, headings, "The credits should have six headings.");
             Assert.GreaterOrEqual(Regex.Matches(menu, "m_fontAsset: \\{fileID: 11400000, guid: " + marker).Count, headings,
                 "The credits' headings aren't in Permanent Marker" + hint);
-
-            foreach (var language in Languages)
-            {
-                Assert.IsTrue(Table(language).ToDictionary().TryGetValue("results.mistakeRow", out var row), "results.mistakeRow is missing");
-                StringAssert.DoesNotContain("→", row, $"Patrick Hand has no arrow: results.mistakeRow ({language})" + hint);
-            }
 
             Assert.AreEqual("Skor: <mspace=0.5em>{0}</mspace>", Recreo.Common.EvenDigits.InFormat("Skor: {0}"));
             Assert.AreEqual("<mspace=0.5em>1</mspace>:<mspace=0.5em>05</mspace>", Recreo.Common.EvenDigits.InText("1:05"));

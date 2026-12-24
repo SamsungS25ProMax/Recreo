@@ -20,7 +20,7 @@ namespace Recreo.Gameplay
         readonly PlayFieldConfig look;
         readonly ItemLayerView layer;
         readonly IReadOnlyList<BinView> bins;
-        readonly HintView hint;
+        readonly HintController hint;
         readonly ILocalizationService text;
         readonly Random random;
         readonly Dictionary<FieldItem, DraggableItemView> views = new();
@@ -33,7 +33,7 @@ namespace Recreo.Gameplay
         // Missed items that can still be tapped while they fly to their bin (D54): their outline is left alone.
         readonly HashSet<FieldItem> rescuable = new();
 
-        public ItemFieldPresenter(PlayFieldConfig look, ItemLayerView layer, IReadOnlyList<BinView> bins, HintView hint,
+        public ItemFieldPresenter(PlayFieldConfig look, ItemLayerView layer, IReadOnlyList<BinView> bins, HintController hint,
             ILocalizationService text, Random random)
         {
             this.look = look;
@@ -60,6 +60,7 @@ namespace Recreo.Gameplay
         public void Bind(ItemField newField)
         {
             Unbind();
+            hint?.Reset();
             field = newField;
             field.Spawned += OnSpawned;
             field.Expired += OnExpired;
@@ -114,16 +115,17 @@ namespace Recreo.Gameplay
             if (views.TryGetValue(item, out var view)) view.SetGolden(true);
         }
 
-        /// Wrong bin: the item goes back; guide is the guide message, or null for a plain "try again".
-        public void Reject(FieldItem item, BinView bin, string feedback, string guide)
+        /// Wrong bin: the item goes back. With guide, the right bin glows green and the hint card stops the game (D128;
+        /// Challenge has no card, only the glow).
+        public void Reject(FieldItem item, BinView bin, string feedback, bool guide)
         {
             if (views.TryGetValue(item, out var view)) view.ReturnHome();
             bin.ShowFeedback(feedback, BinFeedback.Wrong);
-            if (guide == null) return;
+            if (!guide) return;
 
-            hint.Show(guide);
             guideItem = item;
             foreach (var b in bins) b.SetHighlighted(b.Category == item.Data.Category);
+            hint?.Show(item.Data);
         }
 
         /// A drop that can't be judged any more (end of a level or run): just send the item back.
@@ -239,7 +241,6 @@ namespace Recreo.Gameplay
 
         public void ClearGuide()
         {
-            hint.Hide();
             foreach (var bin in bins) bin.SetHighlighted(false);
             guideItem = null;
         }

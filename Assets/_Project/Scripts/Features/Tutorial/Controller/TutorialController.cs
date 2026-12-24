@@ -395,7 +395,7 @@ namespace Recreo.Tutorial
             {
                 field.Remove(item);
                 binFill.Add(bin.Category, result.Points); // D89: the points join the bin's batch
-                presenter.Accept(item, bin, GuideMessage.WithReason(Points(result), item.Data, text, item.Data.IsTricky),
+                presenter.Accept(item, bin, Points(result),
                     InRush || result.MysteryBonus || result.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct);
                 freeze.Record(result.Attempt == 1 && !item.Rescued);
                 skill.ShowMultiplier(scoring.Multiplier);
@@ -406,8 +406,8 @@ namespace Recreo.Tutorial
             }
 
             freeze.Record(false);
-            // The guide explains the right bin on the first mistake here (in a level, once only it is left).
-            presenter.Reject(item, bin, text.Get(TextKeys.FeedbackIncorrect), GuideMessage.Build(item.Data, text));
+            // The hint card shows the right bin on the first mistake here (in a level, once only it is left).
+            presenter.Reject(item, bin, text.Get(TextKeys.FeedbackIncorrect), true);
             // D89: only a soiled bin (the dirty-bin lesson) gets dirtier here; the others have no limit.
             binFill.AddWrong(bin.Category);
             Report(TutorialGoal.WrongDrop);

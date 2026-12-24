@@ -327,7 +327,7 @@ a drop on a card can be traced back to its item and vice versa.
 at the middle of their bottom edge (0.5,0), so making them bigger keeps them standing on the ground.
 
 **Coordinate spaces (`Rect`, `InverseTransformPoint`).** Every RectTransform measures positions from its own
-pivot. To compare the hint banner's area with the item layer's, `ItemLayerView` converts the banner's corners
+pivot. To compare the Freeze button's area with the item layer's, `ItemLayerView` converts the button's corners
 into the layer's coordinates with `InverseTransformPoint`.
 
 **Layout components (`HorizontalLayoutGroup`, `ContentSizeFitter`).** A layout group arranges and sizes its
@@ -1446,7 +1446,7 @@ time bonus, stars and a fact.
 | `ScoreModel` | Model | The level's items score; raises `Changed` |
 | `SortResult` | Model | The outcome of one drop |
 | `LevelResult` | Model | Everything the results screen and achievements need, including missed items |
-| `StarRating`, `GuideMessage` | Model (static) | Stars from accuracy; the guide sentence |
+| `StarRating`, `GuideMessage` | Model (static) | Stars from accuracy; the hint card's one reason |
 | `LifetimeColour` | Model (static) | The timer outline's colour for the share of time an item has left (section 5.9) |
 | `DraggableItemView` | View | One item: its spinning 3D model (or picture), the timer outline, drag, hover / tap name bubble, the animations |
 | `ItemLayerView` | View | The area items appear in; creates the cards (and hands them the model stage); says where they may go |
@@ -1457,7 +1457,9 @@ time bonus, stars and a fact.
 | `ModelStage` (+ `ModelSlot`) | View | The off-screen 3D studio: one small camera and render texture per item and bin (section 5.9) |
 | `Bins` | View helper | Gives every bin its name, colour and 3D model |
 | `HudView` | View | Score, level, setting name, clock, time-up message, pause button; since v1.6 the Freeze button with its meter, countdown and the F key, and the skill check multiplier line |
-| `HintView` | View | The guide banner |
+| `HintView` | View | The hint card (D128) |
+| `HintController` | Controller | Stops the game while the hint card is read (D128) |
+| `MistakeRowView` | View | One mistake in the results: two pictures, two names (D128) |
 | `StreakView` | View | "x3 berturut-turut!" for a moment |
 | `CountdownView` | View | The big "3, 2, 1, Mula!" |
 | `ResultsView` (+ `ResultsDisplay`) | View | The results card |
@@ -1541,7 +1543,7 @@ assembly (the models) can change them.
 area: 60 px from the left and right, 240 px from the bottom (above the bins) and 210 px from the top (below the
 HUD). `SpawnArea(size)` is that rectangle shrunk by half an item (95 px at the default Item Size of 190), so a whole
 item always fits. `Blocked` lists
-the `keepClear` rectangles (the hint banner) in the layer's coordinates, grown by half a card. `SpawnPositions.Pick`
+the `keepClear` rectangles (the Freeze button, since D128) in the layer's coordinates, grown by half a card. `SpawnPositions.Pick`
 tries up to 40 random points: it skips blocked ones and returns the first point at least Min Spawn Distance (230 px,
 `PlayFieldConfig`) from every card
 already on screen. If none is far enough (a crowded screen), it returns the free point farthest from the others.
@@ -1613,7 +1615,7 @@ that hugs its shape and works as its clock (section 5.9).
 
 ### 5.6 Feedback at the bins (`BinView`) (D30)
 
-There is no full-screen popup any more, so play never stops. `ShowFeedback(text, kind)`:
+Short words only (since D128); the reason is on the hint card. `ShowFeedback(text, kind)`:
 - floats the bin's `Float` label up 90 px over 0.9 s and fades it: green for `Correct` ("+10", "+5", "+2"), red for
   `Wrong` ("Salah", or in Challenge "Nyawa tinggal: 2"), grey for `Missed` ("Terlepas!");
 - bounces the can (115 % → 100 %) for a correct drop, or shakes it for a wrong one.
@@ -1622,10 +1624,27 @@ The v1.4 contamination meter is gone (D47, `GAME_UPDATE_2026-10-24.md`). Since v
 and its **lid** opens while an item is dragged over it (section 5.9).
 
 `OnDrop` raises `ItemDropped(this, card)`; it never judges. While something is dragged over it, the bin grows to
-108 % and its lid opens. `SetHighlighted(true)` pulses the yellow `Highlight` behind it (the guide).
+108 % and its lid opens. `SetHighlighted(true)` makes the right bin glow green (the guide).
 
-The **guide banner** (`PlayArea/HintBanner`) now sits on the right (centre 620, 200; 560 × 260) and is listed in
-the item layer's `keepClear`, so items never appear under it.
+**The hint card (D128, 24 Dec 2026).** Testers had no time to read a hint while the clock ran, so the hint now stops
+the game. ✅ in Play (24 Dec); ⚠️ not on a phone.
+
+1. `LevelModel.Sort` says the guide is due (section 5.7) and `SortingController` calls `ItemFieldPresenter.Reject(…, true)`.
+2. The presenter makes the right bin glow green and calls `HintController.Show(item)`.
+3. `HintController` returns at once if this item already had its card in this level (`seen`, a `HashSet`: a list without
+   doubles that answers "is it in here?" quickly). Otherwise it sets `Time.timeScale = 0`, switches the Pause button off and
+   opens the card. Everything that counts with `Time.deltaTime` stops: the clock, the items, the cat, the bag, the passer-by.
+4. `HintView` (`GameplayCanvas/HintPanel`, prefab `UI_HintPanel`, saved switched off) shows `WasteItemData.Icon`, the bin's
+   `BinPicture` from `CategoryCatalog`, both names and `GuideMessage.Reason`: the item's own reason, or its bin's sentence.
+5. "Got it", Space or Enter → `Closed` → `timeScale = 1` and Pause works again.
+
+`ItemFieldPresenter.Bind` (a new level, Restart, Retry) calls `HintController.Reset`, so every item may show its card again.
+Challenge passes `null` instead of a controller: the glow and "Lives left" only. The tutorial uses the same card.
+
+*Debugging:* no card → is `GameplayInstaller → Hint` set, and did this item have its card already? The game stays frozen →
+something closed the card without `Closed`; only `HintView.Close` may close it. A new item without a reason shows its bin's
+sentence. *Test:* Level 1, drop an item in a wrong bin: the clock must stand still until "Got it"; the same item wrong
+again must not open the card.
 
 ### 5.7 Rules: retry, points, guide, misses, stars (`LevelModel`, `ScoringConfig`, `StarRating`)
 
@@ -1635,7 +1654,7 @@ the item layer's `keepClear`, so items never appear under it.
 - **Points by attempt** (per item): 1st try +10, 2nd +5, any later +2; a wrong drop gives 0.
 - **Guide** (D7a): shown on the mistake that leaves only that item's correct bin untried:
   `item.WrongAttempts >= max(1, binCount − 1)`. Level 1 on the 1st mistake, Level 2 on the 2nd, Level 3 on the 3rd.
-  It is cleared when that item is sorted or missed.
+  The green glow is cleared when that item is sorted or missed. The hint card itself: section 5.6.
 - **Missed** (D27): an item that runs out gives 0 points, counts in `MissedCount`, and was never right first time,
   so it lowers the stars like a mistake.
 - **The level is complete** when `SortedCount + MissedCount` reaches the number of items.
@@ -2219,12 +2238,13 @@ recycling reached the recycling centre.", or "1 tong tercemar. Barang ke tapak p
 contaminated. Items sent to landfill: 2 (−20 points).", or (more bins) "{0} bins contaminated. …", or, when every
 contaminated bin was empty, "Contaminated bins: 1. They were empty, so no points were lost."; then the **mistakes**
 panel, "Kesilapan anda" / "Your mistakes": one row per item the player dropped in a wrong bin or let run out, each
-once, in the order it happened, as "Item → Bin" with the bin's name in the bin's colour (darkened 30 % so it reads on
-the paper), up to five rows and then "+N more" in the sixth; with no mistakes, "Tiada kesilapan. Syabas!" / "No
+once, in the order it happened. Since D128 a row has the item's picture and name, the right bin's name in its colour
+(darkened 30 % so it reads on the paper), an arrow and the bin's picture, and the list scrolls; with no mistakes, "Tiada kesilapan. Syabas!" / "No
 mistakes. Well done!". Level 1 shows the mistakes only (no verdict). Items that End Game counts as missed are not
 listed. `LevelResult` now also carries `ContaminationOn`, `ContaminatedBins`, `ItemsLost` and `PointsLost`;
 `LevelFlowController.AddReport` turns them and `LevelModel.Mistakes` into `ResultsDisplay` → `ShowReport`, `Verdict`,
-`Mistakes`, `MoreMistakes`, `NoMistakes`; `ResultsView.ShowReport` fills the saved rows. How the bins get contaminated:
+`Mistakes` (`ResultsMistake`), `NoMistakes`; `ResultsView.ShowReport` copies `UI_MistakeRow` into `MistakesPanel/List` once
+per mistake (made while playing, because their number differs; edit the prefab) and uses the copies again next time. How the bins get contaminated:
 section 5.31.
 
 **The recycling fact (D14, D36).** Each level's `LevelData` has a `factKey` (`fact.level1`, `fact.level2`,
@@ -2296,7 +2316,7 @@ restores `timeScale = 1` when the scene closes.
 
 | GameObject | Component | Inspector references |
 |---|---|---|
-| `GameplayInstaller` | `GameplayInstaller` | levels = Level_1, 2, 3; scoring = `ScoringConfig`; categories = `CategoryCatalog`; ranks = `RankConfig`; playField = `PlayFieldConfig` (since 30 Oct); hud; scenery; itemLayer = `PlayArea/ItemLayer`; bins = 4 `BinView`s; hint = `PlayArea/HintBanner`; streak = `HUD/StreakLabel`; countdown = `GameplayCanvas/Countdown`; results; pause; pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; nicknamePanel = `GameplayCanvas/NicknamePanel` (D41); since v1.6 skillToken = `PlayArea/ItemLayer/SkillToken`, skillPanel = `GameplayCanvas/SkillCheckPanel` (D56) |
+| `GameplayInstaller` | `GameplayInstaller` | levels = Level_1, 2, 3; scoring = `ScoringConfig`; categories = `CategoryCatalog`; ranks = `RankConfig`; playField = `PlayFieldConfig` (since 30 Oct); hud; scenery; itemLayer = `PlayArea/ItemLayer`; bins = 4 `BinView`s; hint = `GameplayCanvas/HintPanel` (D128); streak = `HUD/StreakLabel`; countdown = `GameplayCanvas/Countdown`; results; pause; pauseAudioSettings = `PausePanel/SettingsCard/AudioSettings`; nicknamePanel = `GameplayCanvas/NicknamePanel` (D41); since v1.6 skillToken = `PlayArea/ItemLayer/SkillToken`, skillPanel = `GameplayCanvas/SkillCheckPanel` (D56) |
 | `GameplayCanvas/HUD` | `HudView` | scoreLabel, levelLabel, settingLabel, timerLabel, timeUpLabel, pauseButton; scoreCountSeconds 0.3, lifeLostColor red, lifeLostSeconds 0.35, timerPulseScale 1.18; since v1.6 freezeButton = `HUD/FreezeButton`, freezeIcon = `HUD/FreezeButton/Icon`, freezeLabel = `HUD/FreezeButton/Countdown`, freezeMeter = `HUD/FreezeButton/Meter` (D57; freezeChargingIcon, freezeReadyIcon, freezeReadyPulse 1.08), multiplierLabel = `HUD/MultiplierLabel` (D56) (sections 5.20, 5.22) |
 | `GameplayCanvas/HUD/ScoreLabelChip`, `TimerLabelChip`, `LevelLabelChip` (D72, 23 Nov 2026; Challenge has no level chip) | `Image` (`Px_Card`, Tiled, raycast off) | Kraft chips just before (behind) their labels, sized for the longest text; made by Recreo → Tools → UI kit → *Add HUD chips* (§10.11). Not referenced by any script |
 | `GameplayCanvas/HUD/MultiplierLabel` (off; shown by code) | `TextMeshProUGUI` | top-left anchored at (580, −80), 360 × 56, 40 pt bold orange, left-aligned, on the score row ("×1.6 · 5 lagi") |
@@ -2305,8 +2325,8 @@ restores `timeScale = 1` when the scene closes.
 | `GameplayCanvas/Scenery` | `SceneryView` (+ `RectMask2D`) | picture, fitter, tint |
 | `PlayArea/Bins` | `HorizontalLayoutGroup` | anchored to the bottom edge at y = 68, 1500 × 320, so the bottom quarter of every can is off-screen (D26) |
 | `PlayArea/Bins/Bin_Paper`, `_PlasticMetal`, `_Glass`, `_General` | `BinView` (from `UI_Bin.prefab`, 320 × 320) | category; body (300 × 300, the drop target); label; highlight; hoverScale 1.08; floatLabel = `Float` (at 0, 210); colours; since v1.5 stage = `ModelStage`, model = `Body/Model` (RawImage 400 × 500, bottom centre, off until `Setup`), the bin size and lid timing come from `PlayFieldConfig` through the stage (section 5.9); each bin's `Body` shows its still picture in the Editor. The v1.4 `Meter` was removed (D47) |
-| `PlayArea/HintBanner` | `HintView` (from `UI_HintBanner.prefab`) | messageLabel; at (620, 200), 560 × 260 |
-| `PlayArea/ItemLayer` | `RectTransform` (stretched; left 60, right 60, bottom 240, top 210) + `ItemLayerView` | area = itself; itemPrefab = `UI_ItemCard`; keepClear = `HintBanner`; stage = `ModelStage` (v1.5). The item size is no longer here: it is Item Size in `PlayFieldConfig`. Must be the **last** child of `PlayArea`, so cards are drawn above the bins and the banner |
+| `GameplayCanvas/HintPanel` | `HintView` + `PopupPanel` + `CanvasGroup` (`UI_HintPanel.prefab`) | itemPicture, itemLabel, binPicture, binLabel, reasonLabel, okButton; saved switched off, after `Countdown` (Gameplay only) |
+| `PlayArea/ItemLayer` | `RectTransform` (stretched; left 60, right 60, bottom 240, top 210) + `ItemLayerView` | area = itself; itemPrefab = `UI_ItemCard`; keepClear = `HUD/FreezeButton`; stage = `ModelStage` (v1.5). The item size is no longer here: it is Item Size in `PlayFieldConfig`. Must be the **last** child of `PlayArea`, so cards are drawn above the bins |
 | `GameplayCanvas/Countdown` | `CountdownView` + `CanvasGroup` | label (220 pt, teal); stepSeconds 0.7. Placed just before `ResultsPanel` |
 | `GameplayCanvas/ResultsPanel` | `ResultsView`, `CanvasGroup`, `PopupPanel` card = `Card` (from `UI_ResultsPanel.prefab`, 1100 × 940) | title, itemsScore, timeBonus, total, bestLabel (`Card/BestLabel`), missedLabel, starsGroup, 3 stars, fact, next button and label, menu button, retryButton (`Card/Buttons/RetryButton`, label `LocalizedText` key `results.retry`); newBestBadge (`Card/NewBestBadge`, gold, label key `results.newBest`), rankUpBadge (`Card/RankUpBadge`, teal, 290 × 100) and rankUpLabel; buttonsGroup = `Card/Buttons` (`CanvasGroup`); startDelaySeconds 0.2, countSeconds 0.6, stepSeconds 0.15, popSeconds 0.3, buttonsFadeSeconds 0.2 |
 | `GameplayCanvas/PausePanel` | `PauseView`, `CanvasGroup`, `PopupPanel` (from `UI_PausePanel.prefab`) | resume, restart, settings, endButton = `Card/EndButton` (label key `pause.end`; was `menuButton` / `MenuButton` until v1.6) (all on `Card`, 720 × 800); mainCard = `Card`; settingsCard = `SettingsCard` (1000 × 600, off by default); settingsBackButton = `SettingsCard/BackButton`; swapSeconds 0.2; PopupPanel card = `Card` |
@@ -2355,10 +2375,10 @@ The bins' `category` must match their name; `Bins.Setup` gives them their text, 
 
 **Manual test (Play from `MainMenu`, Main → Kembara):**
 1. "3, 2, 1, Mula!" with a beep each; the clock (0:45) starts only after "Mula!".
-2. Items appear one by one, never under the hint banner, up to 2 at once (3 in Level 2, 4 in Level 3).
+2. Items appear one by one, never under the Freeze button, up to 2 at once (3 in Level 2, 4 in Level 3).
 3. Point at a card: it grows a little and its name fades in above it. On a phone: tap it.
 4. Drop one in the right bin → "+10" rises over the bin, the bin bounces. Two in a row → "x2 berturut-turut!".
-5. Drop one in the wrong bin → "Salah", the bin shakes, the card returns to its spot. Level 1: the guide too.
+5. Drop one in the wrong bin → "Salah", the bin shakes, the card returns to its spot. Level 1: the hint card too, and everything waits for "Faham".
 6. Leave an item alone: its outline empties clockwise and turns yellow from about 5 s (Level 1), then orange and
    red; at 10 s it shows "Sepatutnya: …", flies into its bin, and the bin shows "Terlepas!".
 7. Pause while items are on screen: nothing moves or vanishes; Resume carries on.
@@ -4020,9 +4040,8 @@ mode that owns the score (the level or the tutorial) must take the points off, n
   colours: tune Max Grime and the glow in the Configuration window if testers miss it.
 - The hold needs a pointer on the bin (no keyboard clean), as for full bins.
 - The mistakes list holds wrong drops and items that ran out; End Game's unsorted items are counted as missed but not
-  listed. A level with more than six mistakes shows five and "+N more".
-- Failure cases: if `ContaminationTool` hasn't been run, `ResultsView`'s report slots are empty and the card stays in
-  the middle with no report (no error); if a level's Contaminate After is 0 nothing gets dirty.
+  listed. A long list scrolls (D128).
+- Failure cases: `ContentTests` fails if one of `ResultsView`'s report slots is empty; if a level's Contaminate After is 0 nothing gets dirty.
 
 **How to test.** Level 2 (Configuration → Levels → Level 2 → Contaminate After 3): drop a wrong item on one bin three times
 → each time a little more grime; the third time the glow, the tag and the sound; drop any item on it → it comes back
@@ -4030,7 +4049,7 @@ with "Tercemar!", nothing else changes; sort a few items correctly into *another
 the check; miss → still contaminated; hold and hit → clean, empty, "−N" (the points of what it held) and the score
 lower by that. Fill a bin to full, empty it, then contaminate it → it holds nothing, so "no points were lost". Leave a
 bin contaminated and press End Game → its batch counts in the verdict. Results: the verdict, the mistakes in order with
-coloured bin names, "+N more" past five; Level 1: mistakes only; Challenge: no report, the card in the middle. Tutorial:
+their pictures, scrolling past four; Level 1: mistakes only; Challenge: no report, the card in the middle. Tutorial:
 How to Play → Play the Tutorial, lessons 12 and 13. In Malay too.
 
 **Debugging.**
@@ -5004,7 +5023,7 @@ The main menu shows the game's version at the bottom left ("v0.8.1"). `MainMenuC
 `text.Format("menu.version", Application.version)`, and `Application.version` is whatever is typed in
 **Player Settings → Version**. Nothing in the code needs to change for a new version (decision D23).
 
-**Current values (23 Dec 2026):** Version **0.9.4**, Android Bundle Version Code **20**. (Before: 0.9.3 and 19, 23 Dec; 0.9.2 and 18, 23 Dec; 0.9.1 and 17, 22 Dec; 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
+**Current values (24 Dec 2026):** Version **0.9.5**, Android Bundle Version Code **21**. (Before: 0.9.4 and 20, 23 Dec; 0.9.3 and 19, 23 Dec; 0.9.2 and 18, 23 Dec; 0.9.1 and 17, 22 Dec; 0.9 and 16, 22 Dec; 0.8.4 and 15, 19 Dec; 0.8.1 and 12, 6 Dec; 0.8 and 11, 4 Dec; 0.7 and 10, 2 Dec.)
 
 **Renumbered on 2 Dec 2026 (D87):** the game is a beta, so the first number is 0 until the finished game (the developer's mapping: v0.1 = v1.0–v1.1, v0.2 = v1.2–v1.3, v0.3 = v1.4–v1.5, v0.4 = v1.6, v0.5 = v1.7, v0.6 = v1.8, v0.7 = the beta). The old numbers still appear in commit messages, the tag `v1.8-beta-fallback` and older notes; the table below gives both.
 
@@ -5033,6 +5052,7 @@ version. When you change Player Settings → Version, also change `MainMenuCanva
 | v0.9.2 | 23 Dec 2026 | No more gliding, a tougher cat and passer-by, the ending card (D124), waste items that look used and eight new names (D125) (Iterations 105–108) |
 | v0.9.3 | 23 Dec 2026 | Fixes in the town and the tutorial, a bench to sit on, the 12th achievement and a more detailed town (D126) (Iteration 109) |
 | v0.9.4 | 23 Dec 2026 | Five bugs fixed, a lighter game (less memory, fewer pictures drawn), Claude in the credits (D127) (Iteration 110) |
+| v0.9.5 | 24 Dec 2026 | The hint card that stops the game, pictures in the list of mistakes (D128) (Iteration 111); no builds made |
 
 **How to change the version yourself:**
 1. In Unity, open **Edit → Project Settings…** and pick **Player** in the list on the left.
@@ -7341,6 +7361,22 @@ the pile once the level has a star.
 
 **If an "in one play" achievement does not unlock:** it needs the levels from Level 1 onwards without closing the game. `PlayStarted` clears the counters.
 
+### 10.38 In plain words: who films what in a level (23 Dec 2026)
+
+A level looks like one place, but it is several live pictures in layers, like a weather presenter in front of a map. Everything is 3D; each thing stands in its own empty studio, far from the others, and its own camera films it on a clear background.
+
+| Films | Cameras | When it draws |
+|---|---|---|
+| The room (`Dioramas/Diorama_...`) | 1 | About 10 times a second; slower while the game is stopped |
+| The bins (`ModelStage/BinRigs`) | 4, one each | Only when something changes, and at least once a second |
+| The items (`ModelStage`) | 1 each: 2, 3 and 4 at a time in Levels 1 to 3, 5 in the final rush | While the item turns; then the camera is switched off and used again |
+| The cat (`CatRig`) and the passer-by (`PasserByRig`) | 1 each | Only while they are on screen: she walks in place and her picture slides across |
+| Everything together (`Main Camera`) | 1 | Every frame |
+
+From back to front: the room, the passer-by, the bins, the items, the HUD. **The town and the main menu work differently:** the bins and the player really stand in the 3D town, and one camera films it all.
+
+*Why:* a flat picture is easy to drag and drop on, and the bins stay the same size and clear in every level. *Cost:* more memory than one camera for everything, and the room's light does not fall on the bins. The developer chose to keep it (23 Dec 2026).
+
 ## 11. How to Play
 
 *Rebuilt on 22 Dec 2026 (D115). Before that it was its own scene, `HowToPlay`, with numbered steps and an item to drag; that scene is in `Archive/2026-12-22_howtoplay_scene/`.*
@@ -7417,7 +7453,7 @@ use **Edit → Clear All PlayerPrefs** in the Editor.
 
 ## 15. Unit tests
 
-Run them from **Window → General → Test Runner → EditMode → Run All**. **486 tests, all passing on 23 Dec 2026** (Iteration 109: +3, the bench, no steps in the town, Lazy Boy; before that 481 the same day: the cat's drop and three throws; before that 478 on 22 Dec, +5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
+Run them from **Window → General → Test Runner → EditMode → Run All**. **483 tests, all passing on 24 Dec 2026** (Iteration 111: the hint card's slots, four tests of removed sentences gone; before that 486 on 23 Dec; Iteration 109: +3, the bench, no steps in the town, Lazy Boy; before that 481 the same day: the cat's drop and three throws; before that 478 on 22 Dec, +5, Iteration 103: the 3D room no larger than the screen); 473 earlier that day (+5, Iteration 98: `PasserByTests`, `ChallengeModelTests`); 468 earlier that day (+6, Iteration 96: `LevelPaceTests`); 443 earlier that day (+1, Iteration 90, D113: the Painted Cartoon style in `DioramaConfigTests`); 442 on 18 Dec 2026 (+3, Iteration 87 in Antigravity, D98 & D112: +2 `GuideMessageTests` for `WithReason`, +1 `LeaderboardTests.CanEnter_ChecksRoomAndLowestScore`); 439 earlier on 18 Dec 2026 (+1, Iteration 86 in Antigravity, D111: `DioramaConfigTests.StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff`); 438 earlier on 18 Dec 2026 (+4, Iteration 85 in Antigravity, D110: `TactileMotionTests` covering drag tilt, urgent wiggle/pulse, grounded bin squash-and-stretch, and Collection Report stamp slam); 434 earlier on 18 Dec 2026 (+1, Iteration 84 in Antigravity, D109: `UiLookTests.CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices`); 433 earlier on 18 Dec 2026 (+1, Iteration 83 in Antigravity, D108 part 2: `UiLookTests.CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest`); 432 on 16 Dec 2026 (Iteration 82, D108 part 1: no new test); 432 on 13 Dec 2026 (+1, Iteration 81, D97: `ContentTests.IconButtons_ShowAHandDrawnIconBesideOneShortWord`); 431 earlier on 13 Dec (+1, Iteration 80, D96: `ContentTests.BodyText_IsPatrickHand`); 430 on 12 Dec (+4, Iteration 79, D95 and D107: `TownTests.LoadingCards_SayThePlacesName`, `ContentTests.LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired` and `MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip` among them); 426 earlier that day (+4, Iteration 78, D94: `SkillCheckSeriesTests.WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits`, `WithAHeadsUp_EveryRoundIsStillPlayed`, `WithoutAHeadsUp_NoRoundIsWarned` and `ContentTests.SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower`; `Levels_MatchTheDesign` and `Levels_SpawnSettingsGetHarder` now check 60 / 75 / 95 s, 13 / 11 / 9 s and 1.5 s; two `ChallengeModelTests` now expect the 11 s start of `ChallengeConfig`'s new defaults). 422 on 10 Dec 2026 (+2, Iteration 77, D93: `TownTests.MainMenuShowsJourneyAndChallengeOnceTheRecyclingCornerOpens` and `ContentTests.MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard`). 420 earlier that day (+1, Iteration 76, D92's paper name strips: `ContentTests.TheBinNameChips_AreUnderTheLid_AndWired`; `Town_SpotNameChips_AreSavedAndWired` now checks the chips without the badge and the lock). 419 on 9 Dec 2026 (+2, Iteration 75, D91's name chips: `TownTests.NameChipShowsALockTheBestStarsOrTheBestChallengeScore` and `ContentTests.Town_SpotNameChips_AreSavedAndWired`; `Town_SpotTapAreas_HugThePileSignAndMarker` renamed `…HugThePileAndMarker`). 417 on 6 Dec 2026 (+4, Iteration 71, D90's hold-to-skip: `TutorialTests.HoldToSkip_CompletesOnceAfterHoldingLongEnough`, `TutorialTests.HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains`, `TutorialTests.SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone`, `ContentTests.Tutorial_SkipIsHoldToSkip_SavedInBothOverlays`). 413 passed on 4 Dec 2026 (+3, Iteration 69, the sky island: `TownTests.SkyIslandFromHowToPlayOpensOnceThenCountsItsLessons`, `TownTests.SkyIslandFromJourneyOpensInPlaceAndIsForgottenLater`, `ContentTests.Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu`). 410 passed on 3 Dec 2026 (+1 content check, Iteration 68: `TheBinLabels_StayReadable_InThePixelLook`). 409 passed earlier that day (+10 `BinContaminationTests` and +1 content check, Iteration 67, D89). 398 passed on 2 Dec 2026 (+2 content checks, Iteration 65: `Town_SpotTapAreas_HugThePileSignAndMarker` and, for the cursor set D85, `Cursors_AreImportedConfiguredAndInTheSystemsPrefab`). 396 earlier that day (+1 content check for the click ripple, D84: `Town_HasTheClickRipple_SavedPoolPrefabAndSound`). 395 earlier that day (+1 content check for the logo, D83: `MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited`). 394 earlier that day (+1 content check for the credits, D82: `MainMenu_HasTheCredits_WithTheRequiredCcByCredits`). 393 on 1 Dec 2026 (+15 `TutorialTests`, +3 tutorial content checks, D81). 330 tests passed on 8 Nov 2026
 (the diorama: +3 `DioramaConfigTests`, +1 content check; before that +3 content checks for the editor-first changes). 323 tests passed on 4 Nov 2026 (after
 D61–D64 and D65; Iteration 21 added 6 `BinFillTests` and 5 content cases). Save
 the open scene first: with unsaved changes Unity asks whether to save them, and the run waits for the answer.
@@ -7448,7 +7484,7 @@ the open scene first: with unsaved changes Unity asks whether to save them, and 
 | `RecyclingGuideTrackerTests` | 6 | unlock rules |
 | `AchievementTrackerTests` | 29 | all 12 achievements; a miss breaks the streak; a retried level counts once; an ended level unlocks no finish achievement (2) |
 | `LocalizerTests` | 9 | language lookup and fallback |
-| `GuideMessageTests` | 3 | the guide sentence |
+| `GuideMessageTests` | 1 | the hint card's reason |
 | `EventBusTests` | 2 | publish / unsubscribe |
 | `EaseTests` | 4 | every easing curve starts at 0 and ends at 1; out-curves start fast, `InCubic` slow; `OutBack` overshoots a little |
 | `VisualEffectsTests` | 7 | (D60) no styles = none picked, an out-of-range pick kept inside the list; (D58) the picture scale with Sharper pictures on and off; toon shading off without a shader; the studio reflection's colours (ceiling brighter than floor, the set colours without soft boxes, white in the top soft box, opaque) |
@@ -7540,6 +7576,7 @@ playing to see its live values in the Inspector; run the unit tests after every 
 | Date | What changed in the game | Files | Notes |
 |---|---|---|---|
 | 2026-12-22 | **The cat's third version (D116): fat, looks where he runs, a real trot and gallop** (section 10.32) | `CatView`, `CatController`, `CatTool`, `build_stray_cat.py`, `animate_stray_cat.py` (new) | 462/462 tests; filmed in Play |
+| 2026-12-24 | **Iteration 111 (D128): the hint card stops the game, once per item per level; the results' mistakes have pictures and scroll; version 0.9.5** (sections 5.5, 5.6, 5.12, 5.13, 5.31, 15) | `HintController`, `MistakeRowView` (new), `HintView`, `GuideMessage`, `ItemFieldPresenter`, `SortingController`, `ChallengeController`, `TutorialController`, `ResultsView`, `LevelFlowController`, `BinView`, `UI_HintPanel`, `UI_MistakeRow`, `UI_ResultsPanel` | Friends' feedback; 483/483; ⚠️ not on a phone |
 | 2026-12-23 | **Iteration 110: five bugs fixed, a lighter game, Claude in the credits (D127), version 0.9.4** (sections 3.3, 10.6, 10.15, 10.30, 10.31, 10.37) | `LevelFlowController`, `BinView`, `DraggableItemView`, `TownHudView`, `MenuBinView`, `ModelStage`, `DioramaRig`, `CreditsTool`, `DioramaConfig.asset`, `MainMenu.unity`, sound and cardboard import settings, `BinDropTests` (new) | 486/486 tests; played by script in the Editor; ⚠️ not on a phone |
 | 2026-12-23 | **Iteration 109 (D126): a bench to sit on, Lazy Boy, a more detailed town, closed walking areas, a door sound; version 0.9.3** (sections 3.3, 3.5, 8.1, 10.6, 10.36) | `TownSeatView` (new), `TownPlayerView`, `CharacterWalkMotion`, `TownController`, `TownInstaller`, `TownPathView`, `TownEvents`, `TutorialEvents`, `SkyIslandController`, `TutorialController`, `GameAudio`, `AudioConfig`, `AchievementIds`, `AchievementTracker`, `TownTool`, `SkyIslandTool`; `MainMenu.unity`, `UI_AchievementRow` | 484/484 tests; ⚠️ not on a phone |
 | 2026-12-23 | **Iteration 108: version 0.9.2 and its builds** (section 10.6). How to build from a terminal added; the number of scenes corrected to 3 (How to Play has been a panel of MainMenu since D115) | `ProjectSettings`, `MainMenu.unity` (the label). No mechanic or script changed | 481/481 tests; the Windows build starts; ⚠️ the APK not on a phone |

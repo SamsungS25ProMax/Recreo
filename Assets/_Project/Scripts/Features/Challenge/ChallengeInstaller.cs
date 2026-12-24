@@ -23,7 +23,6 @@ namespace Recreo.Challenge
         [SerializeField] HudView hud;
         [SerializeField] ItemLayerView itemLayer;
         [SerializeField] BinView[] bins;
-        [SerializeField] HintView hint;
         [SerializeField] StreakView streak;
         [SerializeField] CountdownView countdown;
         [SerializeField] ResultsView results;
@@ -57,7 +56,7 @@ namespace Recreo.Challenge
             var assigned = References.AllAssigned(this,
                 (nameof(items), items), (nameof(config), config), (nameof(categories), categories),
                 (nameof(playField), playField),
-                (nameof(hud), hud), (nameof(itemLayer), itemLayer), (nameof(hint), hint), (nameof(streak), streak),
+                (nameof(hud), hud), (nameof(itemLayer), itemLayer), (nameof(streak), streak),
                 (nameof(countdown), countdown), (nameof(results), results), (nameof(pause), pause),
                 (nameof(pauseAudioSettings), pauseAudioSettings), (nameof(nicknamePanel), nicknamePanel),
                 (nameof(skillToken), skillToken), (nameof(skillPanel), skillPanel),
@@ -70,7 +69,7 @@ namespace Recreo.Challenge
             var random = new System.Random();
             var score = new ScoreModel();
             var timers = new TimerController(hud, text, playField, showTimeUpMessage: false);
-            var presenter = new ItemFieldPresenter(playField, itemLayer, bins, hint, text, random);
+            var presenter = new ItemFieldPresenter(playField, itemLayer, bins, null, text, random);
             var profile = Services.Get<IPlayerProfileStore>();
             var nickname = new NicknamePrompt(nicknamePanel, profile, text);
             var freeze = new FreezeController(playField, hud, presenter);

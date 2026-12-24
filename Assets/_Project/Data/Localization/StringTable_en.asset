@@ -46,8 +46,6 @@ MonoBehaviour:
     value: Here's a hint!
   - key: hint.title
     value: Hint
-  - key: guide.goesIn
-    value: This item goes in the <b>{0}</b> bin.
   - key: pause.title
     value: Paused
   - key: pause.resume
@@ -164,11 +162,11 @@ MonoBehaviour:
   - key: item.shampoo_bottle
     value: Shampoo bottle
   - key: item.shampoo_bottle.hint
-    value: Rinse it first.
+    value: Rinsed plastic bottles can be recycled.
   - key: item.sardine_tin
     value: Sardine tin
   - key: item.sardine_tin.hint
-    value: Rinse it first.
+    value: Rinsed tins can be recycled.
   - key: item.glass_bottle
     value: Glass bottle
   - key: item.jam_jar
@@ -190,7 +188,7 @@ MonoBehaviour:
   - key: item.yoghurt_cup
     value: Yoghurt cup
   - key: item.yoghurt_cup.hint
-    value: Rinse it first.
+    value: Rinsed plastic cups can be recycled.
   - key: item.detergent_bottle
     value: Detergent bottle
   - key: item.aluminium_tray
@@ -668,8 +666,8 @@ MonoBehaviour:
   - key: tutorial.guide.title
     value: The guide helps
   - key: tutorial.guide.body
-    value: The guide explains where it really goes, and that bin glows green. Now
-      put the bottle in the Glass bin.
+    value: The hint card showed the right bin, and that bin glows green. Now put
+      the bottle in the Glass bin.
   - key: tutorial.outline.title
     value: The timer outline
   - key: tutorial.outline.body
@@ -816,10 +814,6 @@ MonoBehaviour:
     value: "{0} bins contaminated. Items sent to landfill: {1} (\u2212{2} points)."
   - key: results.mistakesTitle
     value: Your mistakes
-  - key: results.mistakeRow
-    value: '{0}: {1}'
-  - key: results.mistakesMore
-    value: +{0} more
   - key: results.noMistakes
     value: No mistakes. Well done!
   - key: tutorial.dirtyBin.title
@@ -944,3 +938,5 @@ MonoBehaviour:
     value: This game was developed with the assistance of Claude by Anthropic. Without
       it, the game would not be as polished, and its development would not have gone
       as smoothly.
+  - key: hint.ok
+    value: Got it

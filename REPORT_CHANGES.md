@@ -9,7 +9,7 @@
 > §8 (v1.6 and the switch from the IPO model to ARCS, U67–U73)**, and §9 (the v1.7 visual effects, menu look, toon styles, Pixel Cel, Freeze liquid, bin glows and full bins, U74–U83,
 > from 3 Nov); §8 U69 lists every page where IPO appears.
 
-> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.36.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
+> **23 Dec 2026, read this one:** the newest report file is `FYP Report v16.38.docx` (23 Dec) in the developer's report folder; it covers v0.9.3 (D126, Iteration 109). To bring Chapter 4 up to the final version start at **§10.44**; for Chapters 5 and 6 at **§10.47**. The supervisor's yellow highlights and the examiner's review of Chapters 1 to 4 (18 Dec) are in that folder under `4 Supervisor and guidelines/From Supervisor/`.
 
 > **1 Dec 2026 (older):** the current report file was `FYP Report v14.pdf` (26 Nov). **§10** lists what v14 still lacks (the tutorial, D81, and the walkable town, D76: the flowchart and storyboard need big changes), its **28 placeholder figures**, and the software, assets and design ideas that need a **citation or credit** (two CC BY assets are required credits).
 
@@ -1071,4 +1071,16 @@ The developer still found essay wording that is not theirs, dictated the first p
 | U356 | Chapter 6, limitations (6.2.6 in `Chapter6_draft.md`) | Not there | The leaderboard should be global, but it only works on one device because there is no server | The developer, 23 Dec | 🟡 in the draft; Chapter 6 is finished after Chapter 5 |
 | U357 | 4.5.3 Confidence (three new paragraphs) | Only the features | The developer's three spoken answers: what confidence means here, why a mistake does not end the game, and what was made easier or harder | The developer, 23 Dec | ✅ v16.36 |
 | U358 | 4.4.6 Challenge Mode, "the developer did not want a run to go on indefinitely" | The clock starts at 90 seconds | In the game every first-try sort adds time, so a very good player can go on for a long time. Change the game (less extra time, or a limit) or soften the sentence | Bug check, Iteration 110 | ⬜ the developer decides |
-| U359 | Table 4.9 Defects (optional) | Without them | Three bugs worth a row: Recycling Champion could not unlock from the town; Retry then End Game gave a full time bonus; the path disappeared after closing a card | Iteration 110 | ⬜ the developer decides |
+| U359 | 4.6.2 (one new paragraph) | One example only | The developer's own bug reports for Defects 8, 9, 13 and 14, in their words. The five bugs of Iteration 110 stay out: found only by the test player and the code review (the developer, 23 Dec: "Don't include a bug that can only be found if an AI tested it"). The optimisation stays out too. v16.37 had them and is replaced | The developer, 23 Dec | ✅ v16.38 |
+
+### 10.58 The hint card and the mistake pictures (24 Dec 2026, D128)
+
+Found by reading v16.38. The new text must be in the developer's own words: ask, don't write it. The friends' comments are informal, not survey data.
+
+| # | Where | Current text | Change | Source | Status |
+|---|---|---|---|---|---|
+| U360 | Chapter 3, the sorting mechanic (page 42) and Scene with the wrong drop (page 52) | Tricky items and a first mistake show a short reason above the bin | Above the bin there are only short words; the reason is on the hint card and in the Recycling Guide | D128 | ⬜ |
+| U361 | Chapter 3, the guide in the storyboard and the comparison table (pages 42, 44, 54); 4.4 (page 93) | A hint card explains the rule and the bin glows green; in Challenge the guide shows at once | The game stops while the card is read; it shows the item, its right bin and one reason, once per item per level; Challenge only has the green glow | D128 | ⬜ |
+| U362 | 4.4, the first mistake (page 91), the item reasons (page 86) and the pseudocode (pages 92 and 93) | "The first mistake shows a short reason above the bin." | Follow U360 and U361 | D128 | ⬜ |
+| U363 | Collection Report (pages 57, 97, 98), TC57, and Table 4.6's "short sorting reasons" (pages 102, 124) | The mistakes are listed with their right bins | Each mistake has the item's picture and the bin's picture, and the list scrolls | D128 | ⬜ |
+| U364 | Figure 4.17 and every gameplay picture with the hint banner or a sentence above a bin | The old look | `Screenshot/D128_MistakePictures_Play.png`, `D128_HintCard_Play.png` | D128 | ⬜ |

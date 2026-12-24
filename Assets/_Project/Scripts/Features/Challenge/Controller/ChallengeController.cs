@@ -231,7 +231,7 @@ namespace Recreo.Challenge
                 // Golden points are gold and bigger; combo points are bigger (D40).
                 var kind = result.Golden ? BinFeedback.Golden
                     : result.Combo || sort.MysteryBonus || sort.Multiplier > 1f ? BinFeedback.Bonus : BinFeedback.Correct;
-                presenter.Accept(item, bin, GuideMessage.WithReason(Points(sort), item.Data, text, item.Data.IsTricky), kind);
+                presenter.Accept(item, bin, Points(sort), kind);
                 timer.AddSeconds(result.SecondsAdded);
                 freeze.Record(sort.Attempt == 1);
                 skill.ShowMultiplier(model.Multiplier);
@@ -252,8 +252,7 @@ namespace Recreo.Challenge
 
             streak.Reset();
             freeze.Record(false);
-            presenter.Reject(item, bin, text.Format(TextKeys.ChallengeLivesLeft, result.LivesLeft),
-                GuideMessage.Build(item.Data, text));
+            presenter.Reject(item, bin, text.Format(TextKeys.ChallengeLivesLeft, result.LivesLeft), true);
             ShowLives();
             hud.ShowLifeLost();
             if (result.OutOfLives) EndRun();

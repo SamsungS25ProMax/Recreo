@@ -26,6 +26,7 @@ namespace Recreo.Gameplay
         readonly SceneryView scenery;
         readonly CountdownView countdown;
         readonly IReadOnlyList<BinView> bins;
+        readonly CategoryCatalog catalog;
         readonly ResultsView results;
         readonly JourneyEndView journeyEnd; // D124: after the last level's results
         readonly ILocalizationService text;
@@ -59,6 +60,7 @@ namespace Recreo.Gameplay
             this.scenery = scenery;
             this.countdown = countdown;
             this.bins = bins;
+            this.catalog = catalog;
             this.results = results;
             this.text = text;
             this.scenes = scenes;
@@ -162,7 +164,7 @@ namespace Recreo.Gameplay
         void OnCountdownStepped(int index, bool isGo) => EventBus<CountdownTicked>.Publish(new CountdownTicked(isGo));
 
         // D89: the collection report beside the results card: the verdict on the bins (only where contamination is on) and
-        // the mistakes, each "item → its bin" with the bin's name in the bin's colour (darkened to read on paper).
+        // the mistakes, each the item and its right bin as pictures and words (D128), the bin's name in its colour, darkened to read on paper.
         void AddReport(ref ResultsDisplay display, LevelResult result, LevelModel level)
         {
             display.ShowReport = true;
@@ -173,22 +175,18 @@ namespace Recreo.Gameplay
                     : result.ContaminatedBins == 1 ? text.Format(TextKeys.ResultsVerdictOne, result.ItemsLost, result.PointsLost)
                     : text.Format(TextKeys.ResultsVerdictMany, result.ContaminatedBins, result.ItemsLost, result.PointsLost);
 
-            var rows = results.MistakeRowCount;
-            var mistakes = level.Mistakes;
-            var shown = Math.Min(rows, mistakes.Count);
-            // With more mistakes than rows, the last row says "+N more" instead (MoreMistakes), so one row fewer is used.
-            if (mistakes.Count > rows && rows > 0) shown = rows - 1;
-            display.Mistakes = new string[shown];
-            for (var i = 0; i < shown; i++)
+            display.Mistakes = level.Mistakes.Select(item =>
             {
-                var item = mistakes[i];
-                var bin = bins.FirstOrDefault(b => b.Category == item.Category);
-                var colour = UnityEngine.ColorUtility.ToHtmlStringRGB(UnityEngine.Color.Lerp(bin != null ? bin.Color : UnityEngine.Color.black,
-                    UnityEngine.Color.black, 0.3f));
-                display.Mistakes[i] = text.Format(TextKeys.ResultsMistakeRow, text.Get(TextKeys.ItemName(item)),
-                    $"<color=#{colour}>{text.Get(TextKeys.CategoryName(item.Category))}</color>");
-            }
-            if (mistakes.Count > shown) display.MoreMistakes = text.Format(TextKeys.ResultsMistakesMore, mistakes.Count - shown);
+                var bin = catalog.Get(item.Category);
+                return new ResultsMistake
+                {
+                    ItemPicture = item.Icon,
+                    Item = text.Get(TextKeys.ItemName(item)),
+                    BinPicture = bin.BinPicture,
+                    Bin = text.Get(TextKeys.CategoryName(item.Category)),
+                    BinColour = UnityEngine.Color.Lerp(bin.BinColor, UnityEngine.Color.black, 0.3f)
+                };
+            }).ToArray();
             display.NoMistakes = text.Get(TextKeys.ResultsNoMistakes);
         }
 

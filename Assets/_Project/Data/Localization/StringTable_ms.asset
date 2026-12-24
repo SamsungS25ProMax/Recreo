@@ -46,8 +46,6 @@ MonoBehaviour:
     value: Lihat petunjuk!
   - key: hint.title
     value: Petunjuk
-  - key: guide.goesIn
-    value: Item ini dimasukkan ke tong <b>{0}</b>.
   - key: pause.title
     value: Dijeda
   - key: pause.resume
@@ -168,11 +166,11 @@ MonoBehaviour:
   - key: item.shampoo_bottle
     value: Botol syampu
   - key: item.shampoo_bottle.hint
-    value: Bilas dahulu.
+    value: Botol plastik yang dibilas boleh dikitar semula.
   - key: item.sardine_tin
     value: Tin sardin
   - key: item.sardine_tin.hint
-    value: Bilas dahulu.
+    value: Tin yang dibilas boleh dikitar semula.
   - key: item.glass_bottle
     value: Botol kaca
   - key: item.jam_jar
@@ -194,7 +192,7 @@ MonoBehaviour:
   - key: item.yoghurt_cup
     value: Cawan yogurt
   - key: item.yoghurt_cup.hint
-    value: Bilas dahulu.
+    value: Cawan plastik yang dibilas boleh dikitar semula.
   - key: item.detergent_bottle
     value: Botol pencuci
   - key: item.aluminium_tray
@@ -673,8 +671,8 @@ MonoBehaviour:
   - key: tutorial.guide.title
     value: Panduan membantu
   - key: tutorial.guide.body
-    value: Panduan menerangkan tong yang betul, dan tong itu bercahaya hijau. Sekarang
-      masukkan botol ke tong Kaca.
+    value: Kad petunjuk menunjukkan tong yang betul, dan tong itu bercahaya hijau.
+      Sekarang masukkan botol ke tong Kaca.
   - key: tutorial.outline.title
     value: Garis masa
   - key: tutorial.outline.body
@@ -824,10 +822,6 @@ MonoBehaviour:
     value: "{0} tong tercemar. Barang ke tapak pelupusan: {1} (\u2212{2} mata)."
   - key: results.mistakesTitle
     value: Kesilapan anda
-  - key: results.mistakeRow
-    value: '{0}: {1}'
-  - key: results.mistakesMore
-    value: +{0} lagi
   - key: results.noMistakes
     value: Tiada kesilapan. Syabas!
   - key: tutorial.dirtyBin.title
@@ -953,3 +947,5 @@ MonoBehaviour:
     value: Permainan ini dibangunkan dengan bantuan Claude oleh Anthropic. Tanpanya,
       permainan ini tidak akan sekemas ini dan pembangunannya tidak akan selancar
       ini.
+  - key: hint.ok
+    value: Faham

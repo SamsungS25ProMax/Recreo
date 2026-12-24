@@ -250,25 +250,19 @@ namespace Recreo.Gameplay
                     _ => correctColor
                 };
                 var big = kind == BinFeedback.Bonus || kind == BinFeedback.Golden;
-                var hasReason = !string.IsNullOrEmpty(text) && text.IndexOf('\n') >= 0;
                 var targetRt = floatGroup != null ? (RectTransform)floatGroup.transform : floatLabel.rectTransform;
                 targetRt.localScale = Vector3.one * (big ? bonusTextScale : 1f);
                 if (floatGroup != null)
                 {
                     floatLabel.alpha = 1f;
-                    floatLabel.textWrappingMode = hasReason ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
-                    floatLabel.enableAutoSizing = !hasReason;
-                    if (!hasReason)
-                    {
-                        floatLabel.fontSizeMin = 26f;
-                        floatLabel.fontSizeMax = 40f;
-                    }
-                    else floatLabel.fontSize = 40f;
-                    var w = hasReason ? 340f : 280f;
-                    targetRt.sizeDelta = new Vector2(w, targetRt.sizeDelta.y);
+                    floatLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                    floatLabel.enableAutoSizing = true;
+                    floatLabel.fontSizeMin = 26f;
+                    floatLabel.fontSizeMax = 40f;
+                    targetRt.sizeDelta = new Vector2(280f, targetRt.sizeDelta.y);
                     LayoutRebuilder.ForceRebuildLayoutImmediate(targetRt);
                 }
-                floating = StartCoroutine(Float(hasReason ? Mathf.Max(floatSeconds, 2.2f) : floatSeconds));
+                floating = StartCoroutine(Float(floatSeconds));
             }
 
             if (kind == BinFeedback.Lost) return; // D89: the text only; the bin keeps its "emptied" bounce

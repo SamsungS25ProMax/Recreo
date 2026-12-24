@@ -435,8 +435,8 @@ namespace Recreo.EditorTools
             { "tutorial.wrongBin.retry", ("Kali ini, letak botol itu ke tong Kertas dahulu, dengan sengaja.",
                 "This time, drop the bottle in the Paper bin first, on purpose.") },
             { "tutorial.guide.title", ("Panduan membantu", "The guide helps") },
-            { "tutorial.guide.body", ("Panduan menerangkan tong yang betul, dan tong itu bercahaya hijau. Sekarang masukkan botol ke tong Kaca.",
-                "The guide explains where it really goes, and that bin glows green. Now put the bottle in the Glass bin.") },
+            { "tutorial.guide.body", ("Kad petunjuk menunjukkan tong yang betul, dan tong itu bercahaya hijau. Sekarang masukkan botol ke tong Kaca.",
+                "The hint card showed the right bin, and that bin glows green. Now put the bottle in the Glass bin.") },
             { "tutorial.outline.title", ("Garis masa", "The timer outline") },
             { "tutorial.outline.body", ("Setiap barang ada garis masa yang semakin habis: hijau, kuning, oren, merah. Jangan sentuh majalah ini. Apabila masanya habis, ia terbang ke tongnya: ketik ia sebelum ia masuk untuk menyelamatkannya!",
                 "Every item has a timer outline that runs down: green, yellow, orange, red. Don't touch this magazine. When it runs out it flies to its bin: tap it before it lands to rescue it!") },
@@ -570,7 +570,7 @@ namespace Recreo.EditorTools
             var chipLabel = canvas.Find("HUD/LevelLabel");
             if (hint == null || resume == null || chip == null || chipLabel == null)
             {
-                report.Add("overlay: a source object is missing (HintBanner, Resume button, level chip)");
+                report.Add("overlay: a source object is missing (HintBanner, Resume button, level chip). The hint banner was archived in D128: edit GameplayCanvas/Tutorial by hand");
                 return null;
             }
 

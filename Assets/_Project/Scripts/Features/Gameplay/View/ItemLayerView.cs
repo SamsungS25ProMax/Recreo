@@ -5,13 +5,13 @@ namespace Recreo.Gameplay
 {
     /// The part of the screen where items appear (D27). Creates item views inside it and tells the presenter
     /// where items may go: the layer's own rectangle (above the bins, below the HUD), minus the areas listed
-    /// in keepClear (the hint banner). Both are shrunk by half an item so a whole card always fits. The item size comes
+    /// in keepClear. Both are shrunk by half an item so a whole card always fits. The item size comes
     /// from PlayFieldConfig, through the presenter.
     public class ItemLayerView : MonoBehaviour
     {
         [SerializeField] RectTransform area;
         [SerializeField] DraggableItemView itemPrefab;
-        [Tooltip("Areas items must not appear on, such as the hint banner.")]
+        [Tooltip("Areas items must not appear on.")]
         [SerializeField] RectTransform[] keepClear;
         [Tooltip("The scene's 3D model stage (D48). Empty = items show their flat pictures.")]
         [SerializeField] ModelStage stage;

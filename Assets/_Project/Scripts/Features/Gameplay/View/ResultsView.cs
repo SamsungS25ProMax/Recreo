@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Recreo.Common;
 using Recreo.Core;
 using TMPro;
@@ -49,13 +50,20 @@ namespace Recreo.Gameplay
         public bool ShowReport;
         /// The verdict ("All bins clean ..." or "1 bin contaminated: ..."). Empty hides it (Level 1: contamination off).
         public string Verdict;
-        /// The mistakes, one line each ("Sardine tin → Plastic & Metal"), already in the current language; the card shows
-        /// as many as it has rows. Empty: the "no mistakes" line.
-        public string[] Mistakes;
-        /// "+2 more" when there are more mistakes than rows (empty hides it).
-        public string MoreMistakes;
+        /// The mistakes, one row each in a list that scrolls (D128). Empty: the "no mistakes" line.
+        public ResultsMistake[] Mistakes;
         /// The line shown when there are no mistakes.
         public string NoMistakes;
+    }
+
+    /// One mistake in the collection report (D128): the item and its right bin, as pictures and words.
+    public struct ResultsMistake
+    {
+        public Sprite ItemPicture;
+        public string Item;
+        public Sprite BinPicture;
+        public string Bin;
+        public Color BinColour;
     }
 
     /// Level Complete screen (storyboard Scene 6): score breakdown, the level's best, stars and a recycling fact (D11, D14,
@@ -89,9 +97,11 @@ namespace Recreo.Gameplay
         [Tooltip("Card/Report: the column on the card's right (saved switched off).")]
         [SerializeField] GameObject reportColumn;
         [SerializeField] TMP_Text verdictLabel;
-        [Tooltip("The saved mistake rows (Card/Report/MistakesPanel/Row_1…); unused rows are hidden.")]
-        [SerializeField] TMP_Text[] mistakeRows;
-        [SerializeField] TMP_Text moreMistakesLabel;
+        [Tooltip("Card/Report/MistakesPanel/List: scrolls when the mistakes don't fit (D128).")]
+        [SerializeField] ScrollRect mistakesList;
+        [Tooltip("UI_MistakeRow, copied into the list once for each mistake.")]
+        [SerializeField] MistakeRowView mistakeRowPrefab;
+        [SerializeField] TMP_Text noMistakesLabel;
         [SerializeField] GameObject starsGroup;
         [SerializeField] Image[] stars;
         [SerializeField] Sprite starOnSprite;
@@ -134,6 +144,7 @@ namespace Recreo.Gameplay
         CanvasGroup reportGroup;
         float cardRestY;
         bool hasCardRestY;
+        readonly List<MistakeRowView> mistakeRows = new();
 
         public event Action NextClicked;
         public event Action MenuClicked;
@@ -251,7 +262,7 @@ namespace Recreo.Gameplay
             PopupPanel.SetOpen(gameObject, false);
         }
 
-        // D89: the collection report beside the card: the verdict, then the mistakes in the saved rows. The card moves left
+        // D89: the collection report beside the card: the verdict, then the mistakes in a list that scrolls. The card moves left
         // so the two stay centred; without the report (Challenge) it stays in the middle.
         void ShowReport(ResultsDisplay display)
         {
@@ -271,24 +282,18 @@ namespace Recreo.Gameplay
                 verdictLabel.text = display.Verdict;
                 verdictLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.Verdict));
             }
-            var mistakes = display.Mistakes ?? Array.Empty<string>();
-            for (var i = 0; i < mistakeRows.Length; i++)
+            var mistakes = display.Mistakes ?? Array.Empty<ResultsMistake>();
+            noMistakesLabel.text = display.NoMistakes;
+            noMistakesLabel.gameObject.SetActive(mistakes.Length == 0);
+            while (mistakeRows.Count < mistakes.Length) mistakeRows.Add(Instantiate(mistakeRowPrefab, mistakesList.content));
+            for (var i = 0; i < mistakeRows.Count; i++)
             {
-                var row = mistakeRows[i];
-                if (row == null) continue;
-                var text = i < mistakes.Length ? mistakes[i] : i == 0 ? display.NoMistakes : null;
-                row.text = text;
-                row.gameObject.SetActive(!string.IsNullOrEmpty(text));
+                mistakeRows[i].gameObject.SetActive(i < mistakes.Length);
+                if (i < mistakes.Length) mistakeRows[i].Show(mistakes[i]);
             }
-            if (moreMistakesLabel != null)
-            {
-                moreMistakesLabel.text = display.MoreMistakes;
-                moreMistakesLabel.gameObject.SetActive(!string.IsNullOrEmpty(display.MoreMistakes));
-            }
+            mistakesList.StopMovement();
+            mistakesList.content.anchoredPosition = Vector2.zero;
         }
-
-        /// How many mistakes the report has rows for (the rest become "+N more").
-        public int MistakeRowCount => mistakeRows != null ? mistakeRows.Length : 0;
 
         /// A tap on the panel (not on a button) during the reveal jumps to the end.
         public void OnPointerClick(PointerEventData eventData)
