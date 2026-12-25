@@ -62,3 +62,16 @@ __pycache__/
 
 # Unity build temp folder (made by the Android build, 21 Nov 2026)
 .utmp/
+
+# ----- Internal project notes and planning (kept locally, not pushed) -----
+/AGENTS.md
+/ASSET_TRACKER.md
+/DEVELOPMENT_LOG.md
+/GAME_UPDATE_*.md
+/MOCK_PRESENTATION_GUIDE.md
+/NextUpdate.md
+/REPORT_CHANGES.md
+/Critique/
+/Gameplan/
+/ArtSource/UI/D108_Cardboard_Prompts.md
+/BlenderSource/PROMPT_*.md
