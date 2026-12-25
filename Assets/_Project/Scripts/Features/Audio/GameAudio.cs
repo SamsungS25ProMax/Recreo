@@ -37,6 +37,7 @@ namespace Recreo.Audio
             EventBus<UiClicked>.Subscribe(OnUiClicked);
             EventBus<UiHovered>.Subscribe(OnUiHovered);
             EventBus<TownWalkStarted>.Subscribe(OnTownWalkStarted);
+            EventBus<TalkMoment>.Subscribe(OnTalkMoment);
             EventBus<TutorialDoorOpened>.Subscribe(OnTutorialDoorOpened);
             EventBus<ItemAppeared>.Subscribe(OnItemAppeared);
             EventBus<ItemPickedUp>.Subscribe(OnItemPickedUp);
@@ -91,6 +92,7 @@ namespace Recreo.Audio
             EventBus<UiClicked>.Unsubscribe(OnUiClicked);
             EventBus<UiHovered>.Unsubscribe(OnUiHovered);
             EventBus<TownWalkStarted>.Unsubscribe(OnTownWalkStarted);
+            EventBus<TalkMoment>.Unsubscribe(OnTalkMoment);
             EventBus<TutorialDoorOpened>.Unsubscribe(OnTutorialDoorOpened);
             EventBus<ItemAppeared>.Unsubscribe(OnItemAppeared);
             EventBus<ItemPickedUp>.Unsubscribe(OnItemPickedUp);
@@ -139,6 +141,13 @@ namespace Recreo.Audio
         void OnTutorialDoorOpened(TutorialDoorOpened evt) => audioService.PlaySfx(config.DoorOpened);
 
         void OnTownWalkStarted(TownWalkStarted evt) => audioService.PlaySfx(config.TownTap, config.TownTapVolume);
+        void OnTalkMoment(TalkMoment evt) => audioService.PlaySfx(evt.Kind switch
+        {
+            TalkMomentKind.CanTaken => config.PickUp,
+            TalkMomentKind.CanBinned => config.Correct,
+            _ => config.Clap,
+        });
+
         void OnItemAppeared(ItemAppeared evt) => audioService.PlaySfx(config.ItemAppear);
         void OnItemPickedUp(ItemPickedUp evt) => audioService.PlaySfx(config.PickUp);
 

@@ -2,6 +2,7 @@
 and creases are drawn on one texture. An original design in the style of late-1990s console models. Run twice:
     python build_passer_by.py                      paints PasserBy.png (needs Pillow)
     blender.exe -b --factory-startup --python-exit-code 1 -P build_passer_by.py [-- sheet.png]
+The first also paints PasserBy_Faces.png, her thirteen faces for the talk (MOODS); the material PB_Face shows one of them.
 With a sheet path it only draws poses to look at. Without, it exports PasserBy.fbx and saves PasserBy.blend.
 She faces +X and is seen from -Y; her right (near) arm throws."""
 import math, os, sys
@@ -9,7 +10,9 @@ try: import bpy, bmesh
 except ImportError: bpy = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'Assets', '_Project', 'Art', 'Models', 'Characters', 'PasserBy.fbx'))
-PNG = OUT.replace('.fbx', '.png')
+PNG = OUT.replace('.fbx', '.png'); FACES = OUT.replace('.fbx', '_Faces.png')
+# her faces: four across and three down, each the sheet's face panel made CELL wide and high, a row every CELL[2]
+MOODS = ('Smile', 'Talk', 'TalkWide', 'Blink', 'Whatever', 'WhateverTalk', 'Laugh', 'Think', 'Shock', 'Embarrassed', 'Sad', 'Happy', 'Annoyed'); CELL = (512, 648, 682)
 TAU = math.tau; SIZE = 2048
 
 # ---------------------------------------------------------------- shapes both halves need: rows of (z, x, half depth, half width)
@@ -17,7 +20,7 @@ def P3(z, x, rx, ry): return (z, x, rx, ry)
 JACKET = [(0.800, 0.0, 0.112, 0.146), (0.842, 0.0, 0.116, 0.150), (0.856, 0.0, 0.142, 0.186), (0.965, 0.0, 0.136, 0.180), (1.060, -0.004, 0.112, 0.160), (1.122, -0.008, 0.080, 0.112), (1.152, -0.008, 0.058, 0.066)]
 TEE = [(0.755, 0.0, 0.112, 0.150), (0.83, 0.0, 0.106, 0.142)]
 COLLAR = [(1.135, -0.008, 0.062, 0.070), (1.192, -0.004, 0.074, 0.080)]
-HIPS = [(0.690, 0.0, 0.106, 0.150), (0.760, 0.0, 0.110, 0.146), (0.838, 0.0, 0.098, 0.128)]
+HIPS = [(0.690, 0.0, 0.106, 0.150), (0.760, 0.0, 0.110, 0.146), (0.795, 0.0, 0.092, 0.122)]
 CUFFS = [(0.0, 0, 0.074, 0.072), (0.34, 0, 0.084, 0.082), (0.80, 0, 0.098, 0.094), (0.82, 0, 0.102, 0.098), (1.0, 0, 0.103, 0.099)]          # one leg of the shorts, from the top down
 SLEEVE = [(0.0, 0.050), (0.10, 0.072), (0.30, 0.079), (0.50, 0.080), (0.60, 0.084), (0.84, 0.090), (0.875, 0.056), (1.0, 0.052)]                 # share of the arm, radius
 LEG = [(0.76, 0.060), (0.60, 0.058), (0.45, 0.045), (0.40, 0.046), (0.345, 0.047), (0.343, 0.051), (0.27, 0.052), (0.15, 0.038), (0.08, 0.036)]   # height, radius
@@ -62,27 +65,68 @@ if bpy is None:                                                            # ---
     for n, c in zip(SWATCH, (SKIN, SKIN2, HAIR, HAIR2, CORAL, CORAL2, CREAM, CREAM2, TEAL, TEAL2, INDIGO, INK, '#3A3244')):
         x, y = SWATCH[n]; dr.rectangle([(x - 38) * A, (y - 38) * A, (x + 38) * A, (y + 38) * A], fill=c)
 
-    f = Pen('face', SKIN)                                                  # ---- a sleepy face that hears nothing but her music
-    f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.40), (.135, 1.345), (.105, 1.372), (.07, 1.338), (.03, 1.365), (-.01, 1.332), (-.05, 1.362), (-.09, 1.335), (-.12, 1.36), (-.16, 1.34)], SKIN2)     # the fringe's shadow
-    f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.41), (-.16, 1.41)], HAIR2)
-    f.poly([(-.05, 1.165), (.05, 1.165), (.03, 1.186), (-.03, 1.186)], SKIN2)
-    def eye(k):
-        X = lambda *p: [(k * a, b) for a, b in p]
-        f.poly(X((.032, 1.318), (.045, 1.331), (.078, 1.331), (.093, 1.312), (.086, 1.277), (.066, 1.266), (.043, 1.270), (.034, 1.288)), '#FFFFFF')
-        Y = lambda *p: X(*((a - .005, b) for a, b in p))                    # the irises a little inward: centred in eyes this wide apart, they look past you
-        f.poly(Y((.045, 1.330), (.079, 1.330), (.081, 1.290), (.071, 1.270), (.054, 1.270), (.045, 1.290)), '#2C8C93')
-        f.poly(Y((.047, 1.303), (.079, 1.303), (.0805, 1.290), (.071, 1.271), (.054, 1.271), (.0455, 1.290)), '#66C6BE')
-        f.poly(Y((.056, 1.318), (.069, 1.318), (.071, 1.300), (.067, 1.286), (.058, 1.286), (.054, 1.300)), INK)
-        f.poly([(k * .057 - .012, 1.317), (k * .057 - .002, 1.317), (k * .057 - .002, 1.305), (k * .057 - .012, 1.305)], '#FFFFFF'); f.poly([(k * .057 + .006, 1.287), (k * .057 + .012, 1.287), (k * .057 + .012, 1.280), (k * .057 + .006, 1.280)], '#E9FFFB')
-        f.poly(X((.0305, 1.306), (.033, 1.320), (.044, 1.3345), (.060, 1.3405), (.077, 1.3385), (.091, 1.329), (.099, 1.313), (.0925, 1.3115), (.086, 1.3235), (.076, 1.3305), (.060, 1.333), (.046, 1.3285), (.036, 1.317)), INK)      # the upper lashes: slim at the nose, fuller outside
-        f.poly(X((.0925, 1.3115), (.099, 1.313), (.1135, 1.3265), (.099, 1.3235), (.091, 1.329)), INK); f.poly(X((.091, 1.329), (.1035, 1.3405), (.0865, 1.333)), INK); f.poly(X((.0765, 1.337), (.0855, 1.3475), (.068, 1.3400)), INK)      # three flicks
-        f.line(X((.056, 1.2672), (.066, 1.2655), (.0865, 1.2765), (.0915, 1.297)), .0024)      # the lower lashes, on the eye's own edge
-        f.poly(X((.0725, 1.2700), (.0800, 1.2738), (.0815, 1.2625)), INK); f.poly(X((.0830, 1.2745), (.0880, 1.2820), (.0940, 1.2715)), INK)
-        f.line(X((.034, 1.366), (.060, 1.371), (.092, 1.362)), .0052, HAIR2)
-        for i in range(3): f.line(X((.073 + i * .011, 1.243), (.068 + i * .011, 1.231)), .0028, BLUSH)
-    f.both(eye)
-    f.line([(-.004, 1.252), (.005, 1.246), (-.002, 1.244)], .003, '#B8694F')
-    f.line([(-.017, 1.217), (-.006, 1.214), (.006, 1.215), (.019, 1.221)], .0036); f.line([(-.005, 1.2055), (.007, 1.206)], .0024, SKIN2)
+    # ---- her face, once a mood. The game swaps them (PasserBy_Faces.png); the sheet itself keeps the smile
+    WHITE, IRIS, IRIS2, MOUTH, TONGUE = '#FFFFFF', '#2C8C93', '#66C6BE', '#7A2233', '#EE8078'
+    LASH = [(.0305, 1.306), (.033, 1.320), (.044, 1.3345), (.060, 1.3405), (.077, 1.3385), (.091, 1.329), (.099, 1.313), (.0925, 1.3115), (.086, 1.3235), (.076, 1.3305), (.060, 1.333), (.046, 1.3285), (.036, 1.317)]
+    def face(mood):
+        f = Pen('face', SKIN)                                              # a sleepy face that hears nothing but her music
+        f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.40), (.135, 1.345), (.105, 1.372), (.07, 1.338), (.03, 1.365), (-.01, 1.332), (-.05, 1.362), (-.09, 1.335), (-.12, 1.36), (-.16, 1.34)], SKIN2)     # the fringe's shadow
+        f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.41), (-.16, 1.41)], HAIR2)
+        f.poly([(-.05, 1.165), (.05, 1.165), (.03, 1.186), (-.03, 1.186)], SKIN2)
+        def eye(k, lid=0.0, look=(0, 0), small=1.0, tilt=0.0):             # lid: how far it hangs; look: where the iris goes; tilt: the lid's inner end up (+) or down (-)
+            X = lambda *p: [(k * a, b) for a, b in p]
+            white = X((.032, 1.318), (.045, 1.331), (.078, 1.331), (.093, 1.312), (.086, 1.277), (.066, 1.266), (.043, 1.270), (.034, 1.288)); f.poly(white, WHITE)
+            q = f.at([(k * .063 - .06, 1.37), (k * .063 + .06, 1.23)]); spot = tuple(round(v) for c in q for v in c); under = im.crop(spot)
+            Y = lambda *p: [(k * (.063 + (a - .063) * small - .005) + look[0], 1.300 + (b - 1.300) * small + look[1]) for a, b in p]      # the irises a little inward: centred in eyes this wide apart, they look past you
+            f.poly(Y((.045, 1.330), (.079, 1.330), (.081, 1.290), (.071, 1.270), (.054, 1.270), (.045, 1.290)), IRIS)
+            f.poly(Y((.047, 1.303), (.079, 1.303), (.0805, 1.290), (.071, 1.271), (.054, 1.271), (.0455, 1.290)), IRIS2)
+            f.poly(Y((.056, 1.318), (.069, 1.318), (.071, 1.300), (.067, 1.286), (.058, 1.286), (.054, 1.300)), INK)
+            if small == 1: f.poly([(k * .057 + look[0] + x, z + look[1]) for x, z in ((-.012, 1.317), (-.002, 1.317), (-.002, 1.305), (-.012, 1.305))], WHITE); f.poly([(k * .057 + look[0] + x, z + look[1]) for x, z in ((.006, 1.287), (.012, 1.287), (.012, 1.280), (.006, 1.280))], '#E9FFFB')
+            if mood != 'Smile':                                            # an iris that looks aside stays inside the eye
+                hole = Image.new('L', under.size, 255); ImageDraw.Draw(hole).polygon([(x - spot[0], y - spot[1]) for x, y in f.at(white)], fill=0); im.paste(under, spot[:2], hole)
+            if lid:                                                        # a heavy lid, and the lashes on its edge
+                low = lambda a: 1.3335 - lid * .068 + tilt * (.063 - a)
+                f.poly(X((.0285, low(.0285)), (.030, 1.325), (.044, 1.338), (.078, 1.338), (.097, 1.318), (.097, low(.097))), SKIN2)
+                f.poly(X((.027, low(.027) - .001), (.063, low(.063) + .0065), (.098, low(.098) + .0045), (.1125, low(.112) + .010), (.099, low(.099) - .002), (.063, low(.063) - .001)), INK)
+            else:
+                f.poly(X(*LASH), INK)                                      # the upper lashes: slim at the nose, fuller outside
+                f.poly(X((.0925, 1.3115), (.099, 1.313), (.1135, 1.3265), (.099, 1.3235), (.091, 1.329)), INK); f.poly(X((.091, 1.329), (.1035, 1.3405), (.0865, 1.333)), INK); f.poly(X((.0765, 1.337), (.0855, 1.3475), (.068, 1.3400)), INK)      # three flicks
+            f.line(X((.056, 1.2672), (.066, 1.2655), (.0865, 1.2765), (.0915, 1.297)), .0024)      # the lower lashes, on the eye's own edge
+            f.poly(X((.0725, 1.2700), (.0800, 1.2738), (.0815, 1.2625)), INK); f.poly(X((.0830, 1.2745), (.0880, 1.2820), (.0940, 1.2715)), INK)
+        def shut(k, up):                                                   # closed: an arch when happy (up), a hanging curve in a blink
+            q = [(.030 + .066 * t / 8, 1.290 + (1 if up else -1) * .020 * math.sin(math.pi * t / 8) + (-.004 if up else .002)) for t in range(9)]; f.line([(k * a, b) for a, b in q], .0066)
+            a, b = q[-1]; f.poly([(k * x, z) for x, z in ((a - .006, b + .004), (a + .012, b + (-.007 if up else .008)), (a - .002, b - .004))], INK); a, b = q[6]; f.poly([(k * x, z) for x, z in ((a - .005, b), (a + .009, b + (.011 if up else -.011)), (a + .005, b))], INK)
+        def brows(inner, outer, mid=0.0): f.both(lambda k: f.line([(k * .034, inner), (k * .062, (inner + outer) / 2 + .004 + mid), (k * .094, outer)], .0056, HAIR2))
+        def blush(full):
+            for k in (-1, 1):
+                if full: f.poly([(k * a, b) for a, b in ((.062, 1.238), (.074, 1.248), (.100, 1.248), (.108, 1.238), (.098, 1.227), (.072, 1.227))], '#F0A98C')
+                for i in range(3): f.line([(k * (.073 + i * .011), 1.243), (k * (.068 + i * .011), 1.231)], .0028, BLUSH if not full else '#D9604F')
+        def opened(w, top, bottom, teeth=0.0, tongue=True, flat=False, cx=0.0):      # an open mouth: flat on top like a grin, or round
+            n = 14; low = [(cx + w * math.cos(math.pi * t / n), top - (top - bottom) * math.sin(math.pi * t / n) ** .8) for t in range(n + 1)]; up = [(cx - w, top)] + ([] if flat else [(cx - w * .5, top + (top - bottom) * .28), (cx + w * .5, top + (top - bottom) * .28)])
+            f.poly(low + up, MOUTH); h_ = top - bottom
+            if tongue: f.poly([(cx + w * .62 * math.cos(math.pi * t / n), bottom + h_ * .06 + h_ * .34 * math.sin(math.pi * t / n)) for t in range(n + 1)], TONGUE)
+            if teeth: f.poly([(cx - w * .90, top), (cx + w * .90, top), (cx + w * .80, top - teeth), (cx - w * .80, top - teeth)], WHITE)
+            f.line(low + up + [low[0]], .0034)
+        both = f.both; smile = lambda: (f.line([(-.017, 1.217), (-.006, 1.214), (.006, 1.215), (.019, 1.221)], .0036), f.line([(-.005, 1.2055), (.007, 1.206)], .0024, SKIN2)); calm = lambda: brows(1.366, 1.362, .003)
+        if mood == 'Smile': both(eye); f.both(lambda k: f.line([(k * .034, 1.366), (k * .060, 1.371), (k * .092, 1.362)], .0052, HAIR2)); blush(False); smile()
+        if mood == 'Talk': both(eye); calm(); blush(False); opened(.0165, 1.222, 1.203, flat=True)
+        if mood == 'TalkWide': both(eye); calm(); blush(False); opened(.024, 1.2255, 1.197, teeth=.006, flat=True)
+        if mood == 'Blink': both(lambda k: shut(k, False)); calm(); blush(False); smile()
+        if mood == 'Whatever': both(lambda k: eye(k, .46, (.010, .002), tilt=-.05)); blush(False); f.line([(-.019, 1.214), (-.004, 1.2135), (.012, 1.216), (.023, 1.225)], .004); f.line([(.024, 1.230), (.0275, 1.222)], .003)
+        if mood == 'WhateverTalk': both(lambda k: eye(k, .46, (.010, .002), tilt=-.05)); blush(False); opened(.016, 1.222, 1.206, flat=True, cx=.006); f.line([(.025, 1.230), (.0285, 1.221)], .003)
+        if mood == 'Laugh': both(lambda k: shut(k, True)); brows(1.350, 1.342, .004); blush(True); opened(.034, 1.2325, 1.190, teeth=.0085, flat=True)
+        if mood == 'Think': both(lambda k: eye(k, .16, (-.011, .009), tilt=.10 * k)); blush(False); f.line([(-.026, 1.2175), (-.017, 1.2145), (-.007, 1.2175), (.002, 1.2145)], .004)
+        if mood == 'Shock': both(lambda k: eye(k, 0, (0, .002), .46)); brows(1.358, 1.350, .006); blush(False); opened(.0145, 1.217, 1.192, tongue=False); f.poly([(.118, 1.356), (.1075, 1.327), (.110, 1.318), (.118, 1.314), (.126, 1.318), (.1285, 1.327)], '#BFE6F2'); f.line([(.118, 1.356), (.1075, 1.327), (.110, 1.318), (.118, 1.314), (.126, 1.318), (.1285, 1.327), (.118, 1.356)], .0026)
+        if mood == 'Embarrassed': both(lambda k: eye(k, .20, (-.013, -.007), tilt=.16)); blush(True); f.line([(-.020, 1.213), (-.013, 1.2185), (-.006, 1.2125), (.001, 1.2185), (.008, 1.2125), (.015, 1.2185), (.021, 1.214)], .0036)
+        if mood == 'Sad': both(lambda k: eye(k, .28, (0, -.008), tilt=.30)); blush(False); f.line([(-.017, 1.2075), (-.007, 1.2155), (.006, 1.2158), (.017, 1.2075)], .004)
+        if mood == 'Happy': both(lambda k: shut(k, True)); brows(1.352, 1.344, .004); blush(True); opened(.021, 1.2245, 1.2035, flat=True)
+        sulk = lambda: brows(1.3445, 1.3600, .001)                           # the brows pressed down towards the nose, soft at the outside
+        if mood == 'Annoyed': both(lambda k: eye(k, .17, (0, .0), tilt=-.17)); sulk(); blush(True); f.line([(-.0125, 1.2090), (-.0065, 1.2150), (.0005, 1.2165), (.0075, 1.2150), (.0135, 1.2090)], .0042)      # a small pout
+        f.line([(-.004, 1.252), (.005, 1.246), (-.002, 1.244)], .003, '#B8694F')
+    sheet = Image.new('RGB', (SIZE, CELL[2] * -(-len(MOODS) // 4)), SKIN); x, y, k, a, b, c, d = PANEL['face']; w, h = (b - a) * k, (d - c) * k
+    for i, mood in enumerate(MOODS):
+        face(mood); sheet.paste(im.crop((round(x * A), round(y * A), round((x + w) * A), round((y + h) * A))).resize((CELL[0], CELL[1]), Image.LANCZOS), (i % 4 * CELL[0], i // 4 * CELL[2]))
+    face('Smile'); sheet.save(FACES); print('painted', FACES)
 
     h = Pen('hair', HAIR)                                                  # ---- hair: a jagged shine, strands, one coral streak
     h.poly([(-.56, 1.24), (.56, 1.24), (.56, 1.08), (-.56, 1.08)], HAIR2)
@@ -170,6 +214,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 MAT = bpy.data.materials.new('PB_Paint'); MAT.use_nodes = True
 tex = MAT.node_tree.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(PNG); bsdf = next(n for n in MAT.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
 MAT.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color']); MAT.node_tree.nodes.active = tex; bsdf.inputs['Roughness'].default_value = 0.8
+FACE = MAT.copy(); FACE.name = 'PB_Face'
 m_ = lambda p, s: Vector((p[0], p[1] * s, p[2]))
 SH, EL, WR = (-0.006, 0.142, 1.085), (-0.008, 0.292, 0.905), (0.012, 0.402, 0.745)
 HIP, KNEE, ANK = (0.0, 0.074, 0.745), (0.010, 0.084, 0.415), (0.0, 0.090, 0.085)
@@ -195,7 +240,10 @@ def tube(name, rings, us, vs, panel, weights, caps=(None, None), inner=None):
     for i, c in zip((0, len(rings) - 1), caps):
         if c: F.append(tuple(range(i * n, i * n + n))); U.append(sw(c, n))
     W = [w for w in weights for _ in range(n)] if not isinstance(weights, str) else weights
-    o = part(name, V, F, U, W)
+    o = part(name, V, F, U, W); mid = sum(V, Vector()) / len(V); axis = [sum(q, Vector()) / n for q in rings]
+    if inner is not None or None in caps:                                  # an open tube: Blender can't tell its outside, so say which way it faces
+        turned = sum((p.center - axis[p.vertices[0] // n]).dot(p.normal) * p.area for p in o.data.polygons if len(p.vertices) == 4 and len(set(v // n for v in p.vertices)) == 2)
+        if turned * (-1 if inner else 1) < 0: b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.reverse_faces(b, faces=b.faces); b.to_mesh(o.data); b.free(); print('PB turned', name)
     return o
 def level(rows, n): return [[Vector((x + a, b, z)) for a, b in ringpts(rx, ry, n)[:-1]] for z, x, rx, ry in rows]
 def trunk(z):                                                              # a turn spreads along the trunk
@@ -203,10 +251,11 @@ def trunk(z):                                                              # a t
 tube('Jacket', level(JACKET, 10), ACROSS['jacket'], [r[0] for r in JACKET], 'jacket', [trunk(r[0]) for r in JACKET], ('tealdark', 'cream'))
 tube('Tee', level(TEE, 10), ACROSS['tee'], [r[0] for r in TEE], 'tee', [trunk(r[0]) for r in TEE], ('creamdark', None))
 col = level(COLLAR, 10); inn = [[p + Vector((-0.008 - p.x, -p.y, 0)) * 0.16 for p in col[1]], [p + Vector((-0.008 - p.x, -p.y, 0)) * 0.12 for p in col[0]]]
-tube('Collar', col, ACROSS['collar'], [r[0] for r in COLLAR], 'collar', 'Chest'); tube('CollarIn', [col[1]] + inn, [0.2] * 11, [1.175, 1.175, 1.14], 'collar', 'Chest')
+tube('Collar', col, ACROSS['collar'], [r[0] for r in COLLAR], 'collar', 'Chest'); tube('CollarIn', [col[1]] + inn, [0.2] * 11, [1.175, 1.175, 1.14], 'collar', 'Chest', inner=True)
 tube('Neck', level([(1.12, -0.006, 0.040, 0.042), (1.235, 0.008, 0.038, 0.040)], 6), [0.0] * 7, [0.62, 0.70], 'leg', [{'Chest': 1}, {'Head': 1}])
 tube('Hip', level(HIPS, 10), ACROSS['hips'], [r[0] for r in HIPS], 'hips', 'Hips', ('indigo', 'indigo'))
 
+HAND = {}                                                                  # where her right hand's joints are
 def limbs(s, n):
     sh, el, wr = m_(SH, s), m_(EL, s), m_(WR, s); up, lo = (el - sh), (wr - el); LU, LL = up.length, lo.length; far = LU + LL
     def along(t):                                                          # a point down the arm, and its direction
@@ -220,18 +269,20 @@ def limbs(s, n):
     # the hand: a palm and five straight-edged fingers, the thumb forward
     d = lo.normalized(); f = Vector((1, 0, 0)); f = (f - d * f.dot(d)).normalized(); palm = f.cross(d) * s                    # palm: towards the body
     if palm.y * s > 0: palm = -palm
-    def stick(name, a, b, wa, wb, ta, tb, across, thick, dark=False):
+    on = lambda bone: bone if n == 'R' else 'HandL'                        # her right hand can close: she picks up her rubbish with it
+    def stick(name, a, b, wa, wb, ta, tb, across, thick, dark=False, bone=None):
         V = [p + across * (x * w) + thick * (y * t) for p, w, t in ((a, wa, ta), (b, wb, tb)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         F = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (0, 1, 2, 3), (4, 5, 6, 7)]
         U = [[SWATCH['skin' if (V[i] - a).dot(thick) < 0 else 'skinshade'] for i in q] for q in F]; U = [[u[0]] * 4 for u in U]
         U[0] = [px('hand', *p) for p in ((-0.028, 0.02), (0.028, 0.02), (0.028, 0.075), (-0.028, 0.075))] if dark else U[0]
-        part(name, V, F, U, 'Hand' + n)
+        part(name, V, F, U, bone or 'Hand' + n)
     a = wr - d * 0.012; b = wr + d * 0.062; stick('Palm' + n, a, b, 0.021, 0.030, 0.014, 0.012, f, palm, True)
     for i in range(4):
         o = b + f * (0.0225 - 0.015 * i) - d * 0.004; ln = (0.044, 0.051, 0.047, 0.036)[i]; m = o + (d * 0.86 + palm * 0.28 + f * (0.10 - 0.07 * i)) * ln * 0.55; e = m + (d * 0.72 + palm * 0.62) * ln * 0.55
-        stick('Fa' + n, o, m, 0.0070, 0.0066, 0.0085, 0.0078, f, palm); stick('Fb' + n, m - (m - o) * 0.06, e, 0.0066, 0.0046, 0.0078, 0.0050, f, palm)
+        stick('Fa' + n, o, m, 0.0070, 0.0066, 0.0085, 0.0078, f, palm, bone=on('FingerR')); stick('Fb' + n, m - (m - o) * 0.06, e, 0.0066, 0.0046, 0.0078, 0.0050, f, palm, bone=on('FingertipR'))
     o = a + d * 0.024 + f * 0.016; m = o + (d * 0.55 + f * 0.75 + palm * 0.15).normalized() * 0.034; e = m + (d * 0.9 + f * 0.30 + palm * 0.2).normalized() * 0.028
-    stick('Ta' + n, o, m, 0.0095, 0.0082, 0.0095, 0.0085, d, palm); stick('Tb' + n, m - (m - o) * 0.08, e, 0.0082, 0.0050, 0.0085, 0.0052, f, palm)
+    stick('Ta' + n, o, m, 0.0095, 0.0082, 0.0095, 0.0085, d, palm, bone=on('ThumbR')); stick('Tb' + n, m - (m - o) * 0.08, e, 0.0082, 0.0050, 0.0085, 0.0052, f, palm, bone=on('ThumbtipR'))
+    if n == 'R': HAND.update(d=d, f=f, palm=palm, finger=b, fingertip=b + (d * 0.86 + palm * 0.28) * 0.0245, thumb=o, thumbtip=m)
 
     hip, kn, an = m_(HIP, s), m_(KNEE, s), m_(ANK, s); rings, W = [], []
     for z, r in LEG:
@@ -273,7 +324,8 @@ CUT = [(-1, 0), (-0.88, -0.58), (-0.40, -0.96), (0.18, -1.0), (0.72, -0.80), (0.
 rings = [[Vector((CX + (fr if a > 0 else bk) * a, w * b, z)) for a, b in CUT] for z, fr, w, bk in HEAD]
 V = [p for r in rings for p in r]; n = 12; F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(6) for k in range(n)] + [tuple(range(n)), tuple(range(72, 84))]
 U = [[px('face', V[i].y, V[i].z) for i in q] if sum(V[i].x for i in q) / len(q) > CX + 0.01 and len(q) == 4 else sw('skinshade' if sum(V[i].z for i in q) / len(q) < 1.3 else 'hairdark', len(q)) for q in F]
-part('Head', V, F, U, 'Head')
+head = part('Head', V, F, U, 'Head'); head.data.materials.append(FACE)
+for q in head.data.polygons: q.material_index = int(len(q.vertices) == 4 and sum(V[i].x for i in q.vertices) / 4 > CX + 0.01)
 nx = CX + 0.1185; V = [Vector((nx, -0.009, 1.243)), Vector((nx, 0.009, 1.243)), Vector((nx + 0.004, 0, 1.285)), Vector((nx + 0.0135, 0, 1.250))]
 part('Nose', V, [(0, 3, 2), (3, 1, 2), (0, 1, 3), (0, 2, 1)], [sw('skin', 3), sw('skin', 3), sw('skinshade', 3), sw('skin', 3)], 'Head')
 
@@ -340,6 +392,8 @@ bone('Neck', (0, 0, 1.17), (0.012, 0, 1.3), 'Chest'); bone('Head', (0.012, 0, 1.
 for s, n in ((-1, 'R'), (1, 'L')):
     sh, el, wr = m_(SH, s), m_(EL, s), m_(WR, s); tip = wr + (wr - el).normalized() * 0.12
     bone('Clav' + n, (0, s * 0.03, 1.13), sh, 'Chest'); bone('Up' + n, sh, el, 'Clav' + n); bone('Low' + n, el, wr, 'Up' + n); bone('Hand' + n, wr, tip, 'Low' + n)
+    if n == 'R':
+        for a, b in (('Finger', 'Fingertip'), ('Thumb', 'Thumbtip')): h, t = HAND[a.lower()], HAND[b.lower()]; bone(a + n, h, t, 'Hand' + n); bone(b + n, t, t + (t - h), a + n)
     hip, kn, an = m_(HIP, s), m_(KNEE, s), m_(ANK, s)
     bone('Thigh' + n, hip, kn, 'Hips'); bone('Shin' + n, kn, an, 'Thigh' + n); bone('Foot' + n, an, an + Vector((0.13, 0, -0.045)), 'Shin' + n)
 bpy.ops.object.mode_set(mode='OBJECT')
@@ -352,7 +406,7 @@ for o, weights in pieces:
 # The game's ink outline pushes the model out along its normals, which split at every hard edge and leave gaps. A smooth
 # copy just under each part's surface carries the unbroken line.
 for o, _ in list(pieces):
-    c = o.copy(); c.data = o.data.copy(); sc.collection.objects.link(c); c.data.polygons.foreach_set('use_smooth', [True] * len(c.data.polygons)); n = [v.normal.copy() for v in c.data.vertices]
+    c = o.copy(); c.data = o.data.copy(); c.data.polygons.foreach_set('material_index', [0] * len(c.data.polygons)); sc.collection.objects.link(c); c.data.polygons.foreach_set('use_smooth', [True] * len(c.data.polygons)); n = [v.normal.copy() for v in c.data.vertices]
     for v, k in zip(c.data.vertices, n): v.co -= k * 0.0012
     pieces.append((c, None))
 bpy.ops.object.select_all(action='DESELECT')
@@ -396,7 +450,7 @@ def pose(clip, t):
         D['ClavR'] = D['ClavL'] = D['Chest']; D['Neck'] = R('Z', float(at('h')[0]) * 0.6) @ R('Y', 4); D['Head'] = R('Z', float(at('h')[0])) @ R('Y', 5)
         D['UpR'] = aim('UpR', at('u')); D['LowR'] = aim('LowR', at('f')); D['HandR'] = D['LowR']
     P = {}
-    for n in ORDER: p = PARENT[n]; P[n] = P[p] + D[p] @ (BH[n] - BH[p]) if p else Vector(BH[n])
+    for n in ORDER: p = PARENT[n]; D.setdefault(n, D.get(p)); P[n] = P[p] + D[p] @ (BH[n] - BH[p]) if p else Vector(BH[n])
     low = min(min((P['Foot' + n] + D['Foot' + n] @ (Vector((x, BH['Foot' + n].y, 0)) - BH['Foot' + n])).z for x in (-0.085, 0.165)) for n in 'RL')
     for n in ORDER: P[n] = P[n] - Vector((0, 0, low))
     return D, P

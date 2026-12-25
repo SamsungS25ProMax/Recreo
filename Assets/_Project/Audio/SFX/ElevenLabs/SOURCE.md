@@ -103,3 +103,9 @@ ElevenLabs text to sound (`eleven_text_to_sound_v3`), 8 credits a take; trimmed,
 ElevenLabs text to sound (`eleven_text_to_sound_v3`), 2 takes at 8 credits each, the first one used; silence trimmed, compressed and levelled with ffmpeg (peak −4.5 dB).
 
 - `SFX_DoorOpened.mp3` (0.78 s): "An old wooden door opens: a small iron latch clicks, then a short soft friendly wooden creak as it swings open, cartoon game sound, close and dry, no slam, no voices, no background noise, 1 second"
+
+## The slow clap (D129, 25 Dec 2026 — [Antigravity])
+
+ElevenLabs text to sound (`text_to_sound_effects`), 2 takes (first take came out near-silent at −52.7 dB and was discarded; second take used); silence trimmed and levelled to peak −4.0 dB with ffmpeg, imported `DecompressOnLoad` + `Vorbis` matching `SFX_Click.mp3`, wired into `AudioConfig.asset` → `clap`.
+
+- `SFX_Clap.mp3` (0.18 s in Unity / 0.12 s trimmed body): "One single loud crisp human hand clap, palms slapping together once, close microphone, dry studio recording, sharp attack, short decay, no crowd, no applause, no reverb, no echo, no voices"

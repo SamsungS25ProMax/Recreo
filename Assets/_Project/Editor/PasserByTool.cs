@@ -38,6 +38,7 @@ namespace Recreo.EditorTools
 
             CatTool.ImportClips(importer);
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "PB_Paint"), Paint());
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "PB_Face"), Paint()); // her face, a part of its own
             importer.SaveAndReimport();
             var rig = BuildRig(stage, AssetDatabase.LoadAssetAtPath<GameObject>(Model), look);
             var view = BuildView(stage, rig, (RectTransform)token.transform.parent, look);

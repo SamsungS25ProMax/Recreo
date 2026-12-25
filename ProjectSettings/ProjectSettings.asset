@@ -147,7 +147,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 0.9.5
+  bundleVersion: 0.9.6
   preloadedAssets:
   - {fileID: 11400000, guid: d0536965a89603543899fd246caf7e44, type: 2}
   - {fileID: 11400000, guid: 6aea6010ad286f24fb011eb515896a62, type: 2}
@@ -182,7 +182,7 @@ PlayerSettings:
     iPhone: 0
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 21
+  AndroidBundleVersionCode: 22
   AndroidMinSdkVersion: 25
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1

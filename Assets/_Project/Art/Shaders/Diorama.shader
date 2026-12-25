@@ -48,6 +48,7 @@ Shader "Recreo/3D/Diorama"
         _WindStrength ("Wind Strength (m)", Range(0, 0.5)) = 0.08
         _WindSpeed ("Wind Speed", Range(0, 5)) = 1.3
         _Emission ("Glow (0 = none)", Range(0, 8)) = 0
+        _EvenLight ("Even Light (painted style, for faces)", Range(0, 1)) = 0
         [Toggle] _Unlit ("Unlit (sky)", Float) = 0
         [Toggle] _Clear ("See-through (vertex alpha)", Float) = 0
         [Normal] _BumpMap ("Normal Map (with _NORMALMAP)", 2D) = "bump" {}
@@ -97,6 +98,7 @@ Shader "Recreo/3D/Diorama"
             half _Unlit;
             half _Clear;
             half _BumpScale;
+            half _EvenLight;
         CBUFFER_END
 
         // The walkable town's border fog (28 Nov 2026, Iteration 51): past a line round the town, surfaces fade into the
@@ -351,6 +353,8 @@ Shader "Recreo/3D/Diorama"
                 {
                     half facing = smoothstep(-0.02, 0.06, nDotL);
                     half inSun = min(min(facing, PaintedShadow(input.positionWS)), DriftingShade(input.positionWS));
+                    // D129: a talking face stays readable, without the hard edge of a shadow across it (0 everywhere else)
+                    inSun = lerp(inSun, 1.0, _EvenLight);
                     half brush = BrushPatches(input.positionWS, normalWS) * _DioPaintParams.x;
                     // greens (lawns, trees) take stronger patches, leaning yellow in the light ones
                     half leafy = saturate((albedo.g - max(albedo.r, albedo.b)) * 6.0);
@@ -358,7 +362,7 @@ Shader "Recreo/3D/Diorama"
                     paint.r *= 1.0 + brush * leafy * 0.8;
 
                     // a sunlit wall at a grazing angle is a little darker than the ground
-                    half3 sunTone = _DioPaintSun.rgb * lerp(0.86, 1.0, smoothstep(0.28, 0.34, nDotL));
+                    half3 sunTone = _DioPaintSun.rgb * lerp(0.86, 1.0, max(smoothstep(0.28, 0.34, nDotL), _EvenLight));
                     half3 shadeTone = lerp(half3(1, 1, 1), _DioPaintShadow.rgb, _DioPaintShadow.a)
                         * lerp(0.86, 1.0, saturate(normalWS.y * 0.5 + 0.5));
                     half3 painted = paint * lerp(shadeTone, sunTone, inSun);

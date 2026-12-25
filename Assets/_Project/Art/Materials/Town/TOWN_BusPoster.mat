@@ -40,6 +40,7 @@ Material:
     - _Cull: 2
     - _DstBlend: 0
     - _Emission: 0
+    - _EvenLight: 0
     - _HazeEnd: 110
     - _HazeStart: 30
     - _HazeStrength: 0.75

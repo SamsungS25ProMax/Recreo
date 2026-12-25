@@ -1084,3 +1084,29 @@ Found by reading v16.38. The new text must be in the developer's own words: ask,
 | U362 | 4.4, the first mistake (page 91), the item reasons (page 86) and the pseudocode (pages 92 and 93) | "The first mistake shows a short reason above the bin." | Follow U360 and U361 | D128 | ⬜ |
 | U363 | Collection Report (pages 57, 97, 98), TC57, and Table 4.6's "short sorting reasons" (pages 102, 124) | The mistakes are listed with their right bins | Each mistake has the item's picture and the bin's picture, and the list scrolls | D128 | ⬜ |
 | U364 | Figure 4.17 and every gameplay picture with the hint banner or a sentence above a bin | The old look | `Screenshot/D128_MistakePictures_Play.png`, `D128_HintCard_Play.png` | D128 | ⬜ |
+
+### 10.59 The talk with Amy, part 1 (24 Dec 2026, D129)
+
+The credits, the movements and the collar; the talk itself is in §10.60. The new text must be in the developer's own words: ask, don't write it.
+
+| # | Where | Current text | Change | Source | Status |
+|---|---|---|---|---|---|
+| U365 | The asset list and the software table (Chapter 4) | No animation source | Add Mixamo by Adobe (mixamo.com): 14 talking movements, free for video games, adapted in Blender. Four more are our own, made in Blender (listening, binning the can, the slow clap, the annoyed look) | D129 | ⬜ |
+| U366 | The credits picture and its description | Sections without Animation | Retake: a new section, Animation, names Mixamo by Adobe | D129 | ⬜ |
+| U367 | Pictures of the passer-by (model, Level 3, How to Play) and the defects table | The collar is a blurry band | Retake; Defect 90 was seen by the developer, so it may go in the table | D129 | ⬜ |
+| U368 | Chapter 4, the walkable town and characters | No talk; the passer-by has no name | Write after the talk is built: Amy, the movements, the faces | D129 | ↪ see §10.60 |
+
+### 10.60 The talk with Amy (24 Dec 2026, D129)
+
+The talk is in the game since Iteration 112. It was built after the beta, so Chapter 5 must not mention it as something the testers saw. The new text must be in the developer's own words: ask, don't write it.
+
+| # | Where | Current text | Change | Source | Status |
+|---|---|---|---|---|---|
+| U369 | 4.3.2 Walkable Town | The town has the levels, Challenge and a bench | After Level 3 Amy waits there; the player asks why she litters and answers four excuses | D129 | ⬜ |
+| U370 | The storyboard (Chapter 3 or its final version) | No talk | New rows: Amy, the talk's lines, the three replies, the bin scene (`DEVELOPMENT_LOG.md` §A7) | D129 | ⬜ |
+| U371 | 4.5 ARCS, Attention (and one line each in Relevance, Confidence, Satisfaction) | The obstacles and the town | A question to answer, everyday excuses, a wrong reply that costs nothing, and she bins her own can | D129 | ⬜ |
+| U372 | The characters in the asset design | "the careless passer-by", no name | Her name is Amy; 13 painted faces for her and 9 for the player | D129 | ⬜ |
+| U373 | The test cases and the number of automated tests | Up to the mistake pictures; 483 or older | Four new cases (V9-33 to V9-36); 496 tests | D129 | ⬜ |
+| U374 | New figure in 4.3.2 | None | `Screenshot/D129_Talk/All.jpg`, or two of its pictures (the replies, the bin scene) | D129 | ⬜ |
+| U375 | Chapter 6, limitations and future work | Nothing on the talk | Not tested by players; no voices; more talks as future work | D129 | ⬜ |
+| U376 | Asset list & AI tools (`[Antigravity]`, 25 Dec 2026) | Slow clap silent (`AudioConfig.clap` empty) | Add ElevenLabs slow-clap sound effect (`SFX_Clap.mp3`, `ASSET_TRACKER.md` AU-17, already covered by ElevenLabs credit in Credits) | D129 | ⬜ |

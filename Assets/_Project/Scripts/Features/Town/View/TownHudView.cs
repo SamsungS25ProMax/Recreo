@@ -28,6 +28,9 @@ namespace Recreo.Town
         [SerializeField] TMP_Text enterLabel;
         [SerializeField] Button closeButton;
 
+        [Tooltip("Everything that goes away while the player talks to Amy (D129).")]
+        [SerializeField] GameObject[] hiddenWhileTalking;
+
         public event Action BackClicked;
         public event Action EnterClicked;
         public event Action CloseClicked;
@@ -58,6 +61,13 @@ namespace Recreo.Town
             EnterClicked?.Invoke();
         }
         void OnClose() => CloseClicked?.Invoke();
+
+        /// Hides the town's own buttons, chips and hint while the player talks to Amy.
+        public void SetTalking(bool talking)
+        {
+            foreach (var part in hiddenWhileTalking ?? Array.Empty<GameObject>())
+                if (part != null) part.SetActive(!talking);
+        }
 
         public void ShowHint(string text)
         {

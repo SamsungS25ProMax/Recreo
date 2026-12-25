@@ -2,6 +2,7 @@
 passer-by's style (build_passer_by.py), his face and clothes drawn on one texture. An original design. Run twice:
     python build_player.py                      paints Player.png (needs Pillow)
     blender.exe -b --factory-startup --python-exit-code 1 -P build_player.py [-- sheet.png]
+The first also paints Player_Faces.png, his nine faces for the talk (MOODS); the material Player_Face shows one of them.
 With a sheet path it only draws him to look at. Without, it exports Player.fbx and saves Character_Player.blend.
 Black bangs, a green hoodie, brown cargo trousers and no opinion about any of it. He faces +X. Clips: Stand (4 s, arms down), Idle (0.67 s of putting his hands in
 his pocket, then a 4 s loop) and Run (one cycle, two steps)."""
@@ -10,7 +11,9 @@ try: import bpy, bmesh
 except ImportError: bpy = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'Assets', '_Project', 'Art', 'Models', 'Characters', 'Player.fbx'))
-PNG = OUT.replace('.fbx', '.png')
+PNG = OUT.replace('.fbx', '.png'); FACES = OUT.replace('.fbx', '_Faces.png')
+# his faces: four across, each the sheet's face panel made CELL wide and high, a row every CELL[2] (as the passer-by's)
+MOODS = ('Cool', 'Talk', 'TalkWide', 'Blink', 'Ask', 'Stern', 'Smile', 'Deadpan', 'Smirk'); CELL = (512, 648, 682)
 TAU = math.tau; SIZE = 2048; SHEET = '--' in sys.argv
 
 # ---------------------------------------------------------------- shapes both halves need: rows of (z, x, half depth, half width)
@@ -57,24 +60,48 @@ if bpy is None:                                                            # ---
     for n, c in zip(SWATCH, (SKIN, SKIN2, HAIR, HAIR2, BROWN3, BROWN2, CREAM, CREAM2, GREEN, GREEN2, BROWN, INK, DARK)):
         x, y = SWATCH[n]; dr.rectangle([(x - 38) * A, (y - 38) * A, (x + 38) * A, (y + 38) * A], fill=c)
 
-    f = Pen('face', SKIN)                                                  # ---- not impressed: half-closed eyes, flat brows, a flat mouth
-    f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.352), (.12, 1.338), (.085, 1.362), (.045, 1.348), (.012, 1.318), (-.012, 1.322), (-.05, 1.352), (-.085, 1.360), (-.12, 1.336), (-.16, 1.352)], SKIN2)     # the bangs' shadow
-    f.poly([(-.05, 1.165), (.05, 1.165), (.032, 1.184), (-.032, 1.184)], SKIN2)
-    def eye(k):
-        X = lambda *p: [(k * a, b) for a, b in p]
-        f.poly(X((.033, 1.305), (.093, 1.309), (.087, 1.282), (.072, 1.269), (.047, 1.270), (.036, 1.284)), '#FFFFFF')
-        Y = lambda *p: X(*((a - .004, b) for a, b in p))                    # the irises a little inward, or he looks past you
-        f.poly(Y((.045, 1.312), (.081, 1.312), (.081, 1.290), (.072, 1.272), (.054, 1.272), (.045, 1.290)), '#2F6B3A')
-        f.poly(Y((.0455, 1.295), (.0805, 1.295), (.0805, 1.289), (.0715, 1.273), (.0545, 1.273), (.0455, 1.289)), '#5FA64B')
-        f.poly(Y((.055, 1.312), (.071, 1.312), (.072, 1.298), (.068, 1.285), (.058, 1.285), (.054, 1.298)), INK)
-        f.poly([(k * .058 - .012, 1.3065), (k * .058 - .003, 1.3065), (k * .058 - .003, 1.297), (k * .058 - .012, 1.297)], '#FFFFFF')
-        f.poly(X((.0305, 1.306), (.034, 1.318), (.050, 1.327), (.078, 1.330), (.094, 1.323), (.098, 1.310)), SKIN2)      # the heavy lid
-        f.poly(X((.0295, 1.3015), (.031, 1.3095), (.060, 1.3150), (.092, 1.3165), (.103, 1.3130), (.094, 1.3080), (.060, 1.3070)), INK); f.line(X((.040, 1.3225), (.060, 1.3290), (.086, 1.3295)), .0024, '#8F5E43')
-        f.line(X((.050, 1.2675), (.070, 1.2670), (.082, 1.2755)), .0026, '#8F5E43')
-        f.poly(X((.025, 1.3330), (.025, 1.3425), (.064, 1.3480), (.102, 1.3520), (.104, 1.3470), (.064, 1.3390)), HAIR2)      # flat brows
-    f.both(eye)
-    f.line([(-.006, 1.250), (.005, 1.245), (.0, 1.243)], .0032, '#A5694A')
-    f.line([(-.016, 1.2120), (.006, 1.2125), (.024, 1.2150)], .0040); f.line([(-.007, 1.200), (.008, 1.200)], .0026, SKIN2)
+    # ---- his face, once a mood. The game swaps them (Player_Faces.png); the sheet itself keeps the cool one
+    WHITE, IRIS, IRIS2, LINE, MOUTH, TONGUE = '#FFFFFF', '#2F6B3A', '#5FA64B', '#8F5E43', '#6E2430', '#D97A6C'
+    def face(mood):
+        f = Pen('face', SKIN)                                              # not impressed: half-closed eyes, flat brows, a flat mouth
+        f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.352), (.12, 1.338), (.085, 1.362), (.045, 1.348), (.012, 1.318), (-.012, 1.322), (-.05, 1.352), (-.085, 1.360), (-.12, 1.336), (-.16, 1.352)], SKIN2)     # the bangs' shadow
+        f.poly([(-.05, 1.165), (.05, 1.165), (.032, 1.184), (-.032, 1.184)], SKIN2)
+        def eye(k, look=(0, 0), lid=0.0, tilt=0.0):                        # lid: how much lower (+) or higher (-) it hangs; tilt: its inner end up (+) or down (-)
+            X = lambda *p: [(k * a, b) for a, b in p]; D = lambda *p: [(k * a, b - lid + tilt * (.063 - a)) for a, b in p]
+            white = X((.033, 1.305), (.036, 1.3165), (.090, 1.3185), (.093, 1.309), (.087, 1.282), (.072, 1.269), (.047, 1.270), (.036, 1.284)) if lid < 0 else X((.033, 1.305), (.093, 1.309), (.087, 1.282), (.072, 1.269), (.047, 1.270), (.036, 1.284)); f.poly(white, WHITE)
+            q = f.at([(k * .063 - .06, 1.37), (k * .063 + .06, 1.23)]); spot = tuple(round(v) for c in q for v in c); under = im.crop(spot)
+            Y = lambda *p: [(k * (a - .004) + look[0], b + look[1]) for a, b in p]      # the irises a little inward, or he looks past you
+            f.poly(Y((.045, 1.312), (.081, 1.312), (.081, 1.290), (.072, 1.272), (.054, 1.272), (.045, 1.290)), IRIS)
+            f.poly(Y((.0455, 1.295), (.0805, 1.295), (.0805, 1.289), (.0715, 1.273), (.0545, 1.273), (.0455, 1.289)), IRIS2)
+            f.poly(Y((.055, 1.312), (.071, 1.312), (.072, 1.298), (.068, 1.285), (.058, 1.285), (.054, 1.298)), INK)
+            f.poly([(k * .058 + look[0] + x, z + look[1]) for x, z in ((-.012, 1.3065), (-.003, 1.3065), (-.003, 1.297), (-.012, 1.297))], WHITE)
+            if mood != 'Cool':                                             # an iris that looks aside stays inside the eye
+                hole = Image.new('L', under.size, 255); ImageDraw.Draw(hole).polygon([(x - spot[0], y - spot[1]) for x, y in f.at(white)], fill=0); im.paste(under, spot[:2], hole)
+            f.poly(D((.0305, 1.306), (.034, 1.318)) + X((.050, 1.327), (.078, 1.330), (.094, 1.323)) + D((.098, 1.310)), SKIN2)      # the heavy lid
+            f.poly(D((.0295, 1.3015), (.031, 1.3095), (.060, 1.3150), (.092, 1.3165), (.103, 1.3130), (.094, 1.3080), (.060, 1.3070)), INK); f.line(X((.040, 1.3225), (.060, 1.3290), (.086, 1.3295)), .0024, LINE)
+            f.line(X((.050, 1.2675), (.070, 1.2670), (.082, 1.2755)), .0026, LINE)
+        def shut(k, up): f.line([(k * (.032 + .064 * t / 8), 1.288 + (1 if up else -1) * .015 * math.sin(math.pi * t / 8)) for t in range(9)], .0062); f.line([(k * a, b) for a, b in ((.040, 1.3225), (.060, 1.3290), (.086, 1.3295))], .0024, LINE)
+        def brow(k, inner=0.0, outer=0.0): f.poly([(k * a, b + inner + (outer - inner) * (a - .025) / .078) for a, b in ((.025, 1.3330), (.025, 1.3425), (.064, 1.3480), (.102, 1.3520), (.104, 1.3470), (.064, 1.3390))], HAIR2)      # flat brows
+        def opened(w, top, bottom, teeth=0.0):
+            n = 14; low = [(.004 + w * math.cos(math.pi * t / n), top - (top - bottom) * math.sin(math.pi * t / n) ** .8) for t in range(n + 1)]; low.append(low[0])
+            f.poly(low, MOUTH); f.poly([(.004 + w * .6 * math.cos(math.pi * t / n), bottom + (top - bottom) * (.07 + .32 * math.sin(math.pi * t / n))) for t in range(n + 1)], TONGUE)
+            if teeth: f.poly([(.004 - w * .9, top), (.004 + w * .9, top), (.004 + w * .8, top - teeth), (.004 - w * .8, top - teeth)], WHITE)
+            f.line(low, .0036)
+        lip = lambda: f.line([(-.007, 1.200), (.008, 1.200)], .0026, SKIN2); flat = lambda: (f.line([(-.016, 1.2120), (.006, 1.2125), (.024, 1.2150)], .0040), lip())
+        if mood == 'Cool': f.both(lambda k: (eye(k), brow(k))); flat()
+        if mood == 'Talk': f.both(lambda k: (eye(k), brow(k))); opened(.015, 1.2175, 1.202)
+        if mood == 'TalkWide': f.both(lambda k: (eye(k, lid=-.004), brow(k, .003, .003))); opened(.021, 1.221, 1.198, .0055)
+        if mood == 'Blink': f.both(lambda k: (shut(k, False), brow(k, -.002, -.002))); flat()
+        if mood == 'Ask': f.both(lambda k: (eye(k, lid=-.0075 if k > 0 else 0), brow(k, *((.012, .010) if k > 0 else (-.004, .001))))); opened(.0135, 1.2175, 1.2015)      # one brow up
+        if mood == 'Stern': f.both(lambda k: (eye(k, lid=.004, tilt=-.14), brow(k, -.0125, .004))); f.line([(-.018, 1.2075), (-.006, 1.2125), (.012, 1.2125), (.023, 1.2075)], .0042); lip(); f.line([(-.006, 1.334), (-.004, 1.322)], .0026, LINE); f.line([(.006, 1.334), (.004, 1.322)], .0026, LINE)
+        if mood == 'Smile': f.both(lambda k: (shut(k, True), brow(k, .004, .001))); f.line([(-.026, 1.2185), (-.014, 1.2105), (.004, 1.2075), (.022, 1.2115), (.032, 1.2205)], .0042); f.line([(-.030, 1.2205), (-.0235, 1.2165)], .003); f.line([(.036, 1.2225), (.0295, 1.2185)], .003)
+        if mood == 'Smirk': f.both(lambda k: (eye(k, look=(.004, .001), lid=.0065 if k > 0 else .0085), brow(k, *((.011, .008) if k > 0 else (-.005, -.004))))); f.line([(-.019, 1.2105), (-.006, 1.2080), (.009, 1.2095), (.020, 1.2150), (.0265, 1.2215)], .0044); lip()      # one brow and one corner of the mouth up
+        if mood == 'Deadpan': f.both(lambda k: (eye(k, look=(.013, .001), lid=.0095), brow(k, -.004, -.006))); f.line([(-.016, 1.2110), (.022, 1.2110)], .0042); lip()
+        f.line([(-.006, 1.250), (.005, 1.245), (.0, 1.243)], .0032, '#A5694A')
+    sheet = Image.new('RGB', (SIZE, CELL[2] * -(-len(MOODS) // 4)), SKIN); x, y, k, a, b, c, d = PANEL['face']; w, h = (b - a) * k, (d - c) * k
+    for i, mood in enumerate(MOODS):
+        face(mood); sheet.paste(im.crop((round(x * A), round(y * A), round((x + w) * A), round((y + h) * A))).resize((CELL[0], CELL[1]), Image.LANCZOS), (i % 4 * CELL[0], i // 4 * CELL[2]))
+    face('Cool'); sheet.save(FACES); print('painted', FACES)
 
     for i in range(3):                                                     # ---- a lock of hair: u across, v by height on the head (0 the nape, 4 the crown), so the shine makes one band round it
         h = Pen('lock%d' % i, HAIR); h.poly([(.12, 4.1), (1.1, 4.1), (1.1, -.1), (.12, -.1)], '#202028')
@@ -130,6 +157,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 MAT = bpy.data.materials.new('Player_Paint'); MAT.use_nodes = True
 tex = MAT.node_tree.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(PNG); bsdf = next(n for n in MAT.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
 MAT.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color']); MAT.node_tree.nodes.active = tex; bsdf.inputs['Roughness'].default_value = 0.8
+FACE = MAT.copy(); FACE.name = 'Player_Face'
 m_ = lambda p, s: Vector((p[0], p[1] * s, p[2]))
 SH, EL, WR = (-0.006, 0.150, 1.080), (-0.008, 0.290, 0.900), (0.012, 0.396, 0.735)
 HIP, KNEE, ANK = (0.0, 0.078, 0.745), (0.010, 0.086, 0.415), (0.0, 0.092, 0.085)
@@ -238,7 +266,8 @@ CUT = [(-1, 0), (-0.88, -0.58), (-0.40, -0.96), (0.18, -1.0), (0.72, -0.80), (0.
 rings = [[Vector((CX + (fr if a > 0 else bk) * a, w * b, z)) for a, b in CUT] for z, fr, w, bk in HEAD]
 V = [p for r in rings for p in r]; n = 12; F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(6) for k in range(n)] + [tuple(range(n)), tuple(range(72, 84))]
 U = [[px('face', V[i].y, V[i].z) for i in q] if sum(V[i].x for i in q) / len(q) > CX + 0.01 and len(q) == 4 else sw('skinshade' if sum(V[i].z for i in q) / len(q) < 1.19 else 'skin' if sum(V[i].z for i in q) / len(q) < 1.36 else 'hairdark', len(q)) for q in F]
-part('Head', V, F, U, 'Head')
+head = part('Head', V, F, U, 'Head'); head.data.materials.append(FACE)
+for q in head.data.polygons: q.material_index = int(len(q.vertices) == 4 and sum(V[i].x for i in q.vertices) / 4 > CX + 0.01)
 nx = CX + 0.1185; V = [Vector((nx, -0.009, 1.243)), Vector((nx, 0.009, 1.243)), Vector((nx + 0.004, 0, 1.285)), Vector((nx + 0.0135, 0, 1.250))]
 part('Nose', V, [(0, 3, 2), (3, 1, 2), (0, 1, 3), (0, 2, 1)], [sw('skin', 3), sw('skin', 3), sw('skinshade', 3), sw('skin', 3)], 'Head')
 
@@ -306,7 +335,7 @@ for o, weights in pieces:
 # The game's ink outline pushes the model out along its normals, which split at every hard edge and leave gaps. A smooth
 # copy just under each part's surface carries the unbroken line.
 for o, _ in list(pieces):
-    c = o.copy(); c.data = o.data.copy(); sc.collection.objects.link(c); c.data.polygons.foreach_set('use_smooth', [True] * len(c.data.polygons)); n = [v.normal.copy() for v in c.data.vertices]
+    c = o.copy(); c.data = o.data.copy(); sc.collection.objects.link(c); c.data.polygons.foreach_set('material_index', [0] * len(c.data.polygons)); c.data.polygons.foreach_set('use_smooth', [True] * len(c.data.polygons)); n = [v.normal.copy() for v in c.data.vertices]
     for v, k in zip(c.data.vertices, n): v.co -= k * 0.0012
     pieces.append((c, None))
 for o in SOFT:                                                             # hair is lit as one round shape, not lock by lock: the drawing shows the locks

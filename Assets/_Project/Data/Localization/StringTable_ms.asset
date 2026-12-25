@@ -949,3 +949,76 @@ MonoBehaviour:
       ini.
   - key: hint.ok
     value: Faham
+  - key: credits.motion.heading
+    value: Animasi
+  - key: credits.motion.body
+    value: Gerakan semasa berbual dari Mixamo oleh Adobe (mixamo.com), diubah suai
+      untuk watak-watak Recreo.
+  - key: town.hintAmy
+    value: Ketik Amy untuk bercakap dengannya.
+  - key: talk.amy
+    value: Amy
+  - key: talk.you
+    value: Kamu
+  - key: talk.open
+    value: Eh! Kau baru buang tu atas tanah ke?
+  - key: talk.1
+    value: Rilekslah! Satu je pun.
+  - key: talk.1.right
+    value: Semua cakap macam tu. Kita buang 38,427 tan sampah sehari.
+  - key: talk.1.right.answer
+    value: 38,427 tan? Setiap hari?!
+  - key: talk.1.wrong1
+    value: Kalau macam tu, letak saja di tepi tong. Senang nak kutip.
+  - key: talk.1.wrong1.answer
+    value: Tepi tong? Tong tu ada kat situ je!
+  - key: talk.1.wrong2
+    value: Kalau kertas tak apa, sebab kertas akan reput.
+  - key: talk.1.wrong2.answer
+    value: Jadi kertas boleh buang merata? Aku pun tahu tu salah.
+  - key: talk.2
+    value: Tapi tin ni ada air lagi. Siapa nak kitar semula?
+  - key: talk.2.right
+    value: Bilas dulu, lepas tu masukkan dalam Plastik & Logam.
+  - key: talk.2.right.answer
+    value: Tu je? Bilas je?
+  - key: talk.2.wrong1
+    value: Masukkan saja dalam Plastik & Logam. Nanti diorang basuh.
+  - key: talk.2.wrong1.answer
+    value: '"Diorang" tu siapa? Mak aku?'
+  - key: talk.2.wrong2
+    value: Kalau dah kena makanan atau air, tak boleh dikitar semula.
+  - key: talk.2.wrong2.answer
+    value: Memang tak boleh? Kat tong tu ada gambar tin.
+  - key: talk.3
+    value: Yalah. Aku buang semua dalam satu tong je.
+  - key: talk.3.right
+    value: Barang salah buat tong jadi kotor, barang elok pun rosak.
+  - key: talk.3.right.answer
+    value: Jadi seorang pemalas boleh rosakkan satu tong? Oh. Akulah tu.
+  - key: talk.3.wrong1
+    value: Tak apa, asalkan kebanyakannya boleh dikitar semula.
+  - key: talk.3.wrong1.answer
+    value: Kebanyakannya? Bekal aku pun ada dalam tu.
+  - key: talk.3.wrong2
+    value: Tak apa kalau semua diikat dalam satu beg dulu.
+  - key: talk.3.wrong2.answer
+    value: Lepas tu jadi satu beg besar penuh sampah.
+  - key: talk.4
+    value: Kat sini mana ada orang kitar semula.
+  - key: talk.4.right
+    value: Ada je. Kita kitar semula 31.5% sampah pada tahun 2021.
+  - key: talk.4.right.answer
+    value: 31.5%? Okey, ada juga orangnya.
+  - key: talk.4.wrong1
+    value: Jangan risau, kita dah capai sasaran 40%.
+  - key: talk.4.wrong1.answer
+    value: Dah capai? Setahu aku, belum lagi.
+  - key: talk.4.wrong2
+    value: Betul, seorang saja tak boleh ubah apa-apa.
+  - key: talk.4.wrong2.answer
+    value: Kejap. Bukan kau patut ubah fikiran aku ke?
+  - key: talk.end
+    value: Yalah, yalah. Aku masukkan dalam tong. Puas hati?
+  - key: talk.last
+    value: Dah, dah. Boleh berhenti tepuk tangan.

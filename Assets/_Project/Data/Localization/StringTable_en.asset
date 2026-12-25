@@ -940,3 +940,76 @@ MonoBehaviour:
       as smoothly.
   - key: hint.ok
     value: Got it
+  - key: credits.motion.heading
+    value: Animation
+  - key: credits.motion.body
+    value: Talking movements from Mixamo by Adobe (mixamo.com), adapted for Recreo's
+      characters.
+  - key: town.hintAmy
+    value: Tap Amy to talk to her.
+  - key: talk.amy
+    value: Amy
+  - key: talk.you
+    value: You
+  - key: talk.open
+    value: Hey! Did you just throw that on the ground?
+  - key: talk.1
+    value: Relax! It's only one piece.
+  - key: talk.1.right
+    value: Everyone says that. We make 38,427 tonnes of waste a day.
+  - key: talk.1.right.answer
+    value: 38,427 tonnes? Every single day?!
+  - key: talk.1.wrong1
+    value: Then leave it beside a bin, so it's easy to collect.
+  - key: talk.1.wrong1.answer
+    value: Beside it? The bin is right there!
+  - key: talk.1.wrong2
+    value: It's fine if it's paper, because paper breaks down.
+  - key: talk.1.wrong2.answer
+    value: So I can litter if it's paper? Even I know that's wrong.
+  - key: talk.2
+    value: But there's still some drink in it. Who recycles that?
+  - key: talk.2.right
+    value: Rinse it first, then put it in Plastic & Metal.
+  - key: talk.2.right.answer
+    value: That's it? Just rinse it?
+  - key: talk.2.wrong1
+    value: Put it in Plastic & Metal. They'll wash it for you.
+  - key: talk.2.wrong1.answer
+    value: Who's "they"? My mum?
+  - key: talk.2.wrong2
+    value: Once it has had food or drink in it, it can never be recycled.
+  - key: talk.2.wrong2.answer
+    value: Never? There's a picture of a can on that bin.
+  - key: talk.3
+    value: Fine. I'll just throw everything in one bin.
+  - key: talk.3.right
+    value: Wrong items make the bin dirty, and the good ones are lost too.
+  - key: talk.3.right.answer
+    value: So one lazy person ruins the whole bin? Oh. That's me.
+  - key: talk.3.wrong1
+    value: That's fine if most of it can be recycled.
+  - key: talk.3.wrong1.answer
+    value: Most of it? My lunch is in there too.
+  - key: talk.3.wrong2
+    value: That's fine if you tie it all in one bag first.
+  - key: talk.3.wrong2.answer
+    value: Then it's just one big bag of mess.
+  - key: talk.4
+    value: Nobody recycles here anyway.
+  - key: talk.4.right
+    value: Some of us do. We recycled 31.5% of our waste in 2021.
+  - key: talk.4.right.answer
+    value: 31.5%? Okay, that's not nobody.
+  - key: talk.4.wrong1
+    value: Don't worry, we already reached the 40% target.
+  - key: talk.4.wrong1.answer
+    value: Already? Last I heard, we were still short.
+  - key: talk.4.wrong2
+    value: True, one person can't change that.
+  - key: talk.4.wrong2.answer
+    value: Wait. Aren't you supposed to change my mind?
+  - key: talk.end
+    value: Okay, okay. I'll put it in the bin. Happy now?
+  - key: talk.last
+    value: You can stop clapping now.

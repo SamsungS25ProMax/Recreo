@@ -24,6 +24,7 @@ namespace Recreo.Town
         bool moving;
         Transform seat;  // the seat they sit on, or are about to; it lies outside the walking area
         bool offWalk;    // on the seat or stepping back from it: this script moves the figure, not the agent
+        Transform stand; // the talk with Amy holds them here (D129)
         float stepTimer;
         AudioSource stepSource;
         IAudioService audioService;
@@ -102,6 +103,35 @@ namespace Recreo.Town
             agent.updatePosition = agent.updateRotation = false;
         }
 
+        /// Holds the player at a place, facing its way, until StopStanding (the talk with Amy, D129): the last steps on
+        /// foot, or `atOnce`.
+        public void StandAt(Transform place, bool atOnce = false)
+        {
+            if (agent == null || place == null) return;
+            Stop();
+            stand = place;
+            agent.updatePosition = agent.updateRotation = false;
+            if (atOnce) transform.SetPositionAndRotation(place.position, place.rotation);
+        }
+
+        /// Free to walk again, from where they are or from `place`.
+        public void StopStanding(Transform place = null)
+        {
+            if (stand == null) return;
+            stand = null;
+            agent.updatePosition = agent.updateRotation = true;
+            if (place != null) transform.rotation = place.rotation;
+            Place(place != null ? place.position : transform.position);
+        }
+
+        void HoldStand()
+        {
+            var way = stand.position - transform.position;
+            if (motion != null && way.magnitude > 0.1f) motion.StepSpeed = agent.speed * 0.6f;
+            transform.position = Vector3.MoveTowards(transform.position, stand.position, agent.speed * 0.6f * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, stand.rotation, 540f * Time.deltaTime);
+        }
+
         void GetUp()
         {
             if (Seated) ChangeSitPose(); // a different one next time
@@ -151,6 +181,11 @@ namespace Recreo.Town
             }
             else stepTimer = 0.08f;
 
+            if (stand != null)
+            {
+                HoldStand();
+                return;
+            }
             if (offWalk) MoveOffWalk();
             if (!moving || agent == null || agent.pathPending) return;
             if (agent.remainingDistance > agent.stoppingDistance + 0.05f) return;

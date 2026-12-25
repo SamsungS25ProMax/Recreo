@@ -228,7 +228,7 @@ namespace Recreo.EditorTools
             inst.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * inst.transform.localRotation; // modelled facing sideways
             foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
             {
-                r.sharedMaterial = paint;
+                r.sharedMaterials = Enumerable.Repeat(paint, r.sharedMaterials.Length).ToArray(); // his face is a part of its own
                 if (r.name == "Player_Hair") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // it broke up into streaks on the cheeks
             }
             SetLayer(inst, layer);

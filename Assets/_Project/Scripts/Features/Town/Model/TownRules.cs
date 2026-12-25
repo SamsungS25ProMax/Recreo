@@ -89,6 +89,11 @@ namespace Recreo.Town
             return new SpotState(unlocked, played, played, 0);
         }
 
+        /// Amy, the passer-by, is in the town to be talked to once the last level has been finished (D129). A device may
+        /// remember the finished Journey without the levels' results (saved before v1.4), so either counts.
+        public static bool AmyIsHere(int lastLevelNumber, Func<int, bool> finished, bool journeyFinished, bool previewing) =>
+            previewing || journeyFinished || finished(lastLevelNumber);
+
         /// D93 (10 Dec 2026): the main menu shows Journey and Challenge in place of the one Play once the recycling corner
         /// is open, the same rule, so the menu and the town always agree. False without a last level (lastLevelNumber 0).
         public static bool JourneyAndChallengeOnMenu(int lastLevelNumber, Func<int, bool> finished) =>

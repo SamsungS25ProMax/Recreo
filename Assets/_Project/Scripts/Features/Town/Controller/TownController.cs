@@ -38,22 +38,29 @@ namespace Recreo.Town
         readonly TapRipplePool ripples;
         readonly ICursorService cursor;
         readonly TownSeatView seat;
+        readonly TownAmyView amy;
+        readonly bool journeyFinished;
+        readonly TalkController talk;
         readonly List<TownSpotView> playOrder;
         readonly List<SpotState> playStates = new();
         readonly List<RaycastResult> uiHits = new();
         readonly List<(TownSpotChipView chip, Action handler)> chipHandlers = new();
 
         TownSpotView target;
-        bool toSeat;
+        bool toSeat, toAmy, talkedToAmy;
         float seatedFor;
         TownSpotView cardSpot;
 
         public TownController(TownHudView hud, TownPlayerView player, IReadOnlyList<TownSpotView> spots, Camera townCamera,
             LayerMask tapMask, IMenuScreens screens, ISceneLoader scenes, JourneyRoute route, IPersonalBestStore bests,
             IChallengeBestStore challengeBest, ILocalizationService text, TownConfig config, TownPathView path = null,
-            TapRipplePool ripples = null, ICursorService cursor = null, TownSeatView seat = null)
+            TapRipplePool ripples = null, ICursorService cursor = null, TownSeatView seat = null,
+            TownAmyView amy = null, TalkController talk = null, bool journeyFinished = false)
         {
             this.seat = seat;
+            this.amy = talk != null ? amy : null;
+            this.talk = talk;
+            this.journeyFinished = journeyFinished;
             this.path = path;
             this.ripples = ripples;
             this.cursor = cursor;
@@ -80,6 +87,11 @@ namespace Recreo.Town
             hud.EnterClicked += OnEnter;
             hud.CloseClicked += OnClose;
             text.LanguageChanged += Refresh;
+            if (this.amy != null)
+            {
+                amy.Chip.Clicked += WalkToAmy;
+                talk.Ended += OnTalkEnded;
+            }
             // D91: a tap on a spot's name chip walks the player to the spot, as a tap on its litter does
             foreach (var spot in spots)
             {
@@ -121,7 +133,14 @@ namespace Recreo.Town
                     spot.Chip.Show(text.Get(spot.NameKey), TownRules.ChipFor(state, spot.IsChallenge, challengeScore));
             }
             hud.ShowStars(text.Format(TextKeys.TownStars, total, lastLevelNumber * 3));
-            hud.ShowHint(text.Get(TextKeys.TownHint));
+            // D129: Amy waits in the town once Level 3 is finished
+            var amyHere = amy != null && TownRules.AmyIsHere(lastLevelNumber, Finished, journeyFinished, config.PreviewAllDirty);
+            if (amy != null)
+            {
+                amy.SetShown(amyHere);
+                amy.Chip.Show(text.Get(TextKeys.TalkAmy), new SpotChip(amyHere ? SpotChipStatus.Open : SpotChipStatus.Locked, 0));
+            }
+            hud.ShowHint(text.Get(amyHere && !talkedToAmy ? TextKeys.TownHintAmy : TextKeys.TownHint));
             if (cardSpot != null && hud.CardOpen) ShowCard(cardSpot);
             else UpdateGuide();
         }
@@ -149,9 +168,10 @@ namespace Recreo.Town
             return next < 0 ? null : playOrder[next];
         }
 
+        bool Finished(int level) => bests != null && bests.All.ContainsKey(level);
+
         SpotState StateOf(TownSpotView spot)
         {
-            bool Finished(int n) => bests != null && bests.All.ContainsKey(n);
             int Stars(int n) => bests != null && bests.All.TryGetValue(n, out var best) ? best.Stars : 0;
             var state = spot.IsChallenge
                 ? TownRules.ForChallenge(lastLevelNumber, Finished, challengeBest?.Best ?? 0)
@@ -164,6 +184,11 @@ namespace Recreo.Town
         public void Tick()
         {
             if (townCamera == null) return;
+            if (talk != null && talk.Running)
+            {
+                talk.Tick();
+                return;
+            }
             UpdateHover();
             Rest(Time.deltaTime);
             var pointer = Pointer.current;
@@ -175,10 +200,11 @@ namespace Recreo.Town
             if (!Physics.Raycast(ray, out var hit, 500f, tapMask, QueryTriggerInteraction.Collide)) return;
 
             CloseCardForWalk();
-            toSeat = false;
+            toSeat = toAmy = false;
             var spot = SpotOf(hit.collider);
             if (spot != null) WalkToSpot(spot);
             else if (IsSeat(hit.collider)) WalkToSeat();
+            else if (IsAmy(hit.collider)) WalkToAmy();
             else
             {
                 target = null;
@@ -190,7 +216,7 @@ namespace Recreo.Town
         void OnChipClicked(TownSpotView spot)
         {
             if (spot == null) return;
-            toSeat = false;
+            toSeat = toAmy = false;
             CloseCardForWalk();
             WalkToSpot(spot);
         }
@@ -209,6 +235,36 @@ namespace Recreo.Town
             target = spot;
             if (Vector3.Distance(Flat(player.Position), Flat(spot.StandPoint)) <= config.ArriveDistance) OnArrived();
             else if (!player.WalkTo(spot.StandPoint)) target = null;
+        }
+
+        bool IsAmy(Collider area) => amy != null && amy.Owns(area);
+
+        // D129: a tap on Amy or her chip: the player walks up to her and the talk starts.
+        void WalkToAmy()
+        {
+            CloseCardForWalk();
+            target = null;
+            toSeat = false;
+            toAmy = true;
+            if (Vector3.Distance(Flat(player.Position), Flat(amy.StandPoint)) <= config.ArriveDistance) OnArrived();
+            else toAmy = player.WalkTo(amy.StandPoint);
+        }
+
+        void BeginTalk()
+        {
+            player.Stop();
+            path?.Hide();
+            if (ripples != null) ripples.HideAll();
+            cursor?.SetWorldHover(null);
+            hud.SetTalking(true);
+            talk.Begin();
+        }
+
+        void OnTalkEnded(bool finished)
+        {
+            talkedToAmy |= finished;
+            hud.SetTalking(false);
+            Refresh();
         }
 
         bool IsSeat(Collider area) => seat != null && seat.Owns(area);
@@ -255,7 +311,7 @@ namespace Recreo.Town
             var overSpot = mouse != null &&
                 Physics.Raycast(townCamera.ScreenPointToRay(mouse.position.ReadValue()), out var hit, 500f, tapMask,
                     QueryTriggerInteraction.Collide) &&
-                (SpotOf(hit.collider) != null || IsSeat(hit.collider));
+                (SpotOf(hit.collider) != null || IsSeat(hit.collider) || IsAmy(hit.collider));
             cursor.SetWorldHover(overSpot ? CursorKind.Hover : (CursorKind?)null);
         }
 
@@ -283,6 +339,12 @@ namespace Recreo.Town
             {
                 toSeat = false;
                 player.SitOn(seat.transform);
+                return;
+            }
+            if (toAmy)
+            {
+                toAmy = false;
+                BeginTalk();
                 return;
             }
             if (target == null) return;
@@ -358,6 +420,13 @@ namespace Recreo.Town
             hud.EnterClicked -= OnEnter;
             hud.CloseClicked -= OnClose;
             text.LanguageChanged -= Refresh;
+            if (amy != null)
+            {
+                amy.Chip.Clicked -= WalkToAmy;
+                talk.Ended -= OnTalkEnded;
+                talk.Dispose();
+                hud.SetTalking(false);
+            }
             foreach (var (chip, handler) in chipHandlers)
                 if (chip != null) chip.Clicked -= handler;
             chipHandlers.Clear();

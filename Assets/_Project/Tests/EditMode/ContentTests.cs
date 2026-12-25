@@ -745,7 +745,7 @@ namespace Recreo.Tests
             StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
             // five menu screens, the walkable town's follow shot (Town/TownShot, 28 Nov 2026) and the tutorial's sky island
             // (SkyIsland/Shot_SkyIsland, D86, 3 Dec 2026)
-            Assert.AreEqual(8, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the eight screens" + hint);
+            Assert.AreEqual(9, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the eight screens, and one for the talk with Amy" + hint);
             Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
                 "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
             // The flat Background (shown only with dioramas off since D71 B2) must not be on a canvas that fades: at alpha 0
@@ -989,6 +989,8 @@ namespace Recreo.Tests
                     StringAssert.Contains(must, models, $"The {language} credits lost \"{must}\", a required CC BY 4.0 credit.");
                 Assert.AreEqual(2, Regex.Matches(models, language == "ms" ? "diubah suai" : "modified").Count,
                     $"Both CC BY models were changed, so the {language} credits must say \"modified\" for each.");
+                Assert.IsTrue(map.TryGetValue("credits.motion.body", out var motion) && motion.Contains("Mixamo") && motion.Contains("Adobe"),
+                    $"The {language} credits don't name Mixamo (the talking movements)" + hint);
             }
         }
 
@@ -1134,7 +1136,7 @@ namespace Recreo.Tests
             Assert.AreEqual(4, Regex.Matches(yaml, "m_Name: TapArea_Pile\n").Count, "Each of the four spots needs one TapArea_Pile" + hint);
             foreach (var name in new[] { "TapArea_SignBoard", "TapArea_SignPole" })
                 Assert.AreEqual(0, Regex.Matches(yaml, "m_Name: " + name + "\n").Count, $"{name} belongs to the removed signposts (D91)" + hint);
-            Assert.AreEqual(5, Regex.Matches(yaml, @"\n  tapArea: \{fileID: [1-9]\d*\}").Count, "A spot's or the bench's Tap Area slot is empty" + hint);
+            Assert.AreEqual(7, Regex.Matches(yaml, @"\n  tapArea: \{fileID: [1-9]\d*\}").Count, "A spot's, the bench's, Amy's or her talk's Tap Area slot is empty" + hint);
             // 22 Dec 2026: no green "!" over a spot
             var spots = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None).Where(b => b.StartsWith("1 &") && b.Contains("m_Name: Marker\n")).ToArray();
             Assert.IsEmpty(spots, "A spot still has its \"!\" (Recreo → Tools → Town → Add finding aids)");
@@ -1177,17 +1179,20 @@ namespace Recreo.Tests
             Assert.IsNotEmpty(chipGuid, "TownSpotChipView.cs is missing");
             Assert.IsNotEmpty(followGuid, "WorldPointFollower.cs is missing");
             var chips = blocks.Where(b => b.Contains("guid: " + chipGuid)).ToArray();
-            Assert.AreEqual(4, chips.Length, "The town needs one name chip per spot" + hint);
-            foreach (var chip in chips)
+            // Amy's chip (D129) shows a speech bubble in place of the stars and the best score.
+            var spotChips = chips.Where(b => !Regex.IsMatch(b, @"\n  starRow: \{fileID: 0\}")).ToArray();
+            Assert.AreEqual(4, spotChips.Length, "The town needs one name chip per spot" + hint);
+            Assert.AreEqual(5, chips.Length, "Amy needs a name chip (Recreo → Tools → Town → Build the talk with Amy).");
+            foreach (var chip in spotChips)
                 foreach (var slot in new[] { "button", "nameLabel", "starRow", "bestRow", "bestScore" })
                     StringAssert.IsMatch(@"\n  " + slot + @": \{fileID: [1-9]\d*\}", chip, $"A chip's {slot} slot is empty" + hint);
             var followers = blocks.Where(b => b.Contains("guid: " + followGuid)).ToArray();
-            Assert.AreEqual(4, followers.Length, "Each chip needs a WorldPointFollower" + hint);
+            Assert.AreEqual(5, followers.Length, "Each chip needs a WorldPointFollower" + hint);
             foreach (var follower in followers)
                 foreach (var slot in new[] { "target", "worldCamera", "group" })
                     StringAssert.IsMatch(@"\n  " + slot + @": \{fileID: [1-9]\d*\}", follower, $"A chip's follower has no {slot}" + hint);
-            Assert.AreEqual(4, Regex.Matches(yaml, @"\n  chip: \{fileID: [1-9]\d*\}").Count, "A spot's Chip slot is empty" + hint);
-            Assert.AreEqual(4, Regex.Matches(yaml, "m_Name: ChipAnchor\n").Count, "Each spot needs a ChipAnchor" + hint);
+            Assert.AreEqual(5, Regex.Matches(yaml, @"\n  chip: \{fileID: [1-9]\d*\}").Count, "A spot's Chip slot is empty" + hint);
+            Assert.AreEqual(5, Regex.Matches(yaml, "m_Name: ChipAnchor\n").Count, "Each spot, and Amy, needs a ChipAnchor" + hint);
             Assert.AreEqual(0, Regex.Matches(yaml, @"\n  signLabel: ").Count, "A spot still has its old sign label slot (D91 removed the signs)" + hint);
         }
 
@@ -1317,10 +1322,10 @@ namespace Recreo.Tests
             Assert.AreEqual(0, fallbacks.arraySize,
                 "Patrick Hand must have no fallback font: TextMeshPro would draw bold text in the fallback's bold face" + hint);
 
-            // the six credits headings in Permanent Marker (each heading's text follows its GameObject in the scene file)
+            // the seven credits headings in Permanent Marker (each heading's text follows its GameObject in the scene file)
             var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
             var headings = Regex.Matches(menu, "m_Name: (credits\\.\\w+\\.heading)\n").Count;
-            Assert.AreEqual(6, headings, "The credits should have six headings.");
+            Assert.AreEqual(7, headings, "The credits should have seven headings.");
             Assert.GreaterOrEqual(Regex.Matches(menu, "m_fontAsset: \\{fileID: 11400000, guid: " + marker).Count, headings,
                 "The credits' headings aren't in Permanent Marker" + hint);
 

@@ -28,7 +28,7 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
 **Where things stand (24 Dec 2026).**
 
 - **Version 0.9.5** (24 Dec 2026, Iteration 111, D128, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.5`, Android Bundle Version Code `21`, saved `VersionLabel` = `v0.9.5`. Builds, not in Git: `Builds/Windows_v0.9.5/Recreo.exe` (346 MB folder; starts, the main menu shows "v0.9.5", no error in its log) and `Builds/Android_v0.9.5/Recreo_v0.9.5.apk` (112 MB, ARM64; ⚠️ not installed on a phone yet). After friends played the game: the hint is a card that stops the game until **Got it**, once per item per level, not in Challenge; short words only above the bins; the results list the mistakes with pictures. 483/483. The developer: "Collection report looks good".
-- **Planned for v0.9.6** (the developer, 24 Dec: "We'll do the girls question thing at version 0.9.6"), its own session: the player asks the passer-by in the town why she litters, after Level 3 is finished (§C3). Waiting for the developer's questions and her tone.
+- **Version 0.9.6 (Iteration 112, D129, Android code 22: 24 Dec by Claude; 25 Dec `[Antigravity]` polish, builds, committed and pushed on `renderer-universal`).** Once Level 3 is finished, Amy, the careless passer-by, waits in the walkable town. The player walks up, asks why she litters, and answers her four excuses; then she bins her can, he claps, and she looks at him annoyed. Movements ("So good"), faces ("Yeah") and the finished talk ("Looks good") are accepted by the developer. English and Malay. 496/496 Edit Mode tests; played in the Editor at 16:9 and at a phone's shape. **`[Antigravity]` 25 Dec polish, builds & push:** wired ElevenLabs `SFX_Clap.mp3` into `AudioConfig.clap` (AU-17, `REPORT_CHANGES.md` U376; **accepted: "Sounds good"**), polished EN `talk.2.wrong2` (`"food or drink"`) and 5 Malay lines (`talk.2.wrong1`, `talk.2.wrong1.answer`, `talk.2.wrong2`, `talk.3.right`, `talk.4.right`) in both string tables + `TownTalkTool.cs`, and fixed two edge cases (`TownTalkView.ShowReplies` guard reset on wrong-reply redraw; `AmyBinScene.CanWasBinned` / `TownAmyView.EndTalk` keeps can on ground if closed before drop). Builds (version `0.9.6`, Android code `22`, not in Git): `Builds/Windows_v0.9.6/Recreo.exe` (362 MB folder; starts cleanly, 0 errors in smoke-test log) and `Builds/Android_v0.9.6/Recreo_v0.9.6.apk` (108 MB, ARM64 IL2CPP; ⚠️ not installed on a phone yet). Developer settled on `v0.9.6` as the finished version until further notice.
 - **Version 0.9.4** (23 Dec 2026, Iteration 110, D127, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.4`, Android Bundle Version Code `20`, saved `VersionLabel` = `v0.9.4`; 486/486 Edit Mode tests. Five bugs fixed (Recycling Champion could not unlock from the town), a third less picture memory in the levels, and Claude in the credits. Builds, not in Git: `Builds/Windows_v0.9.4/Recreo.exe` (349 MB folder; starts, no error in its log) and `Builds/Android_v0.9.4/Recreo_v0.9.4.apk` (112 MB). ⚠️ The Android one is not installed on a phone yet, and neither was played by the developer.
 - **Version 0.9.3** (23 Dec 2026, Iteration 109, D126, committed and pushed on `renderer-universal` at the developer's request): Player Settings → Version `0.9.3`, Android Bundle Version Code `19`, saved `VersionLabel` = `v0.9.3`; 484/484 Edit Mode tests. Fixes (the flickering gate, the invisible step, the tower that could be walked into, the silent door, the cut-off achievements list), a bench to sit on with the 12th achievement, and a more detailed town. Builds, not in Git: `Builds/Windows_v0.9.3/Recreo.exe` (347 MB folder; starts, no error in its log) and `Builds/Android_v0.9.3/Recreo_v0.9.3.apk` (113 MB, IL2CPP ARM64). ⚠️ The Android one is not installed on a phone yet, and neither was played.
 - **FYP Report v16.21** (23 Dec): twelve achievements instead of eleven, the new Achievements picture, two more defects, 44 sound effects and one sentence on the bench. Nothing else changed.
@@ -161,14 +161,20 @@ Development*, Chapter 5 *Result and Analysis*, Chapter 6 *Conclusion and Recomme
   with a Graphics quality setting (D105). F7 was done on 6 Dec (Iteration 71), item 1 built on 9 Dec (Iteration 75), item 2 on 10 Dec (Iteration 76), item 3 the same day (Iteration 77), item 4 on 12 Dec (Iteration 78), item 5 the same day (Iteration 79), item 6 on 13 Dec (Iteration 80), item 7 the same day (Iteration 81), D108–D111 across Iterations 82–86 (16–18 Dec), item 8 (F6 / D98) + D112 on 18 Dec in Antigravity (Iteration 87), item 9 (D99 ElevenLabs audio overhaul) built & pushed in v0.8.3 on 18 Dec in Antigravity (Iteration 88), and **item 10 (D100 / F4 glass, plastic & metal looks + asset/shader/UI polish) built & pushed in v0.8.4 on 19 Dec in Antigravity (Iteration 89)**. Next: **item 11, D101 (the tutorial with less reading and picture demos)**. After the plan:
   - ~~B3 live levels~~: not planned, the levels stay as they are (the developer, 23 Dec 2026);
   - the beta's numbers for the report (`REPORT_CHANGES.md` U151).
-- **Edit Mode tests:** 483/483 (24 Dec, Iteration 111).
+- **Edit Mode tests:** 496/496 (24 Dec, Iteration 112, part 2).
 - **Decisions:** D1–D100 and D106–D114 (D113: the Painted Cartoon style and D114: the calmer, lighter town, 22 Dec, outside the plan; D100: item 10 / F4 comic glass/plastic/metal shading, 3 Malaysian print textures, 6 polished/rebuilt item FBXs + fixed `Diorama_Kitchen.fbx` red stools in Blender 5.2.5 LTS, softened diorama hatching with zero item/bin hatching, and 5 playtest UI/flow polish fixes, 19 Dec in Antigravity; D99: item 9 full ElevenLabs gameplay audio overhaul — 33 SFX, Town ambience, 5 per-level bespoke `music_v2` soundtracks, Pause low-pass muffle, rising skill-check pitch, Score Fly, Credits update, 8 playtest bug fixes, 18 Dec in Antigravity; D112: UI polish — Results tally slip, padded comic-ink stars & Challenge hearts, Town Spot Card, gold cardboard HUD multiplier badge, bin pill clearance, centered skill-check hint, Challenge pre-run rules pop-up, and Challenge-only multi-player nickname flow, 18 Dec in Antigravity, outside the plan; D98: item 8 / F6 larger item name bubble, short sorting reasons on tricky/first-wrong drops, and Malaysian SWCorp Act 672 source notes, 18 Dec in Antigravity; D111: Illustrated Comic Ink 3D environment shader + baked vertex AO + vertical height gradient + Volume Split Toning & Vignette, 18 Dec in Antigravity, outside the plan; D110: Batch 2 tactile game feel + Freeze button cardboard integration, 18 Dec in Antigravity, outside the plan; D109: Batch 1 UI scrapbook & visual polish, 18 Dec in Antigravity, outside the plan; D108: the crumpled cardboard UI made with Nano Banana 3, reserved 13 Dec, part 1 buttons 16 Dec, part 2 cards/chips/plates/paper 18 Dec in Antigravity, outside the plan; D97: icon buttons and a hand-drawn icon set, with the button words in Permanent Marker, 13 Dec; D96: Patrick Hand as the text font, 13 Dec; D95: the loading card, 12 Dec; D107: the main menu's hover labels in Patrick Hand, 12 Dec, outside the plan; D94: the skill check's heads-up and a gentler pace, 12 Dec; D93: Play straight to the town, 10 Dec; D92: the bin names on paper, 10 Dec; D106:
   the Configuration window and the calmer wobble, 10 Dec, outside the plan); D115: the minor fixes and the rebuilt How to Play, and D105: Graphics quality and 60 fps, both 22 Dec; D116: the stray cat, and D117: the tied bag, 22 Dec; D118: longer levels and a gentler Challenge, and D119: the final rush, 22 Dec; D120: the careless passer-by and the obstacle mix, 22 Dec; D121: the playable boy, 22 Dec; D122: no "!" over the spots and the new fridge cat, 22 Dec; D123: Challenge's cutting mat, 22 Dec; D101–D104 cut on
-  22 Dec; D124: a tougher cat and passer-by and the ending card, 23 Dec; D125: waste items that look used and eight new names, 23 Dec; D126: a bench to sit on, the Lazy Boy achievement and a more detailed town, 23 Dec ; D127: Claude in the credits, 23 Dec; D128: the hint card and the mistake pictures, 24 Dec (next free D129).
+  22 Dec; D124: a tougher cat and passer-by and the ending card, 23 Dec; D125: waste items that look used and eight new names, 23 Dec; D126: a bench to sit on, the Lazy Boy achievement and a more detailed town, 23 Dec ; D127: Claude in the credits, 23 Dec; D128: the hint card and the mistake pictures, 24 Dec; D129: the talk with Amy, 24 Dec (next free D130).
 - **Blender:** **5.2.5 LTS only** (`D:\BLENDER 5.2.5\blender.exe`) from 6 Dec 2026; never 4.4.3, not even for old files.
   All 29 `.blend` files made in 4.4 open in 5.2.5 (checked 6 Dec). See §A1 and `NextUpdate.md` Start here → Tools.
 - **A new agent** starts with `NextUpdate.md`'s **Start here** block (`AGENTS.md` at the project root points there).
 - The notes in italics below are the session-by-session history, newest first.
+
+*Updated 2026-12-25 (`[Antigravity]`): Polish pass, builds & commit/push of **v0.9.6** on Iteration 112 / D129 (496/496, 0 console errors): added ElevenLabs `SFX_Clap.mp3` (`AudioConfig.clap`, AU-17, U376, accepted "Sounds good"), polished EN `talk.2.wrong2` and 5 Malay talk lines (both string tables + `TownTalkTool.cs`), fixed two cutscene edge cases (`TownTalkView` reply guard on redraw, `AmyBinScene`/`TownAmyView` can reset on early close), rebuilt `Builds/Windows_v0.9.6/Recreo.exe` and built `Builds/Android_v0.9.6/Recreo_v0.9.6.apk` (⚠️ APK not yet tested on a phone), committed and pushed to `origin/renderer-universal`.*
+
+*Updated 2026-12-24 (evening): Iteration 112, part 2: the talk with Amy is in the walkable town (D129). Not committed, 496/496; the developer: "Looks good".*
+
+*Updated 2026-12-24 (later): Iteration 112, part 1 of the talk with Amy (D129): movements, faces, the listening stance, the can, Mixamo in the credits. Not in the game yet; not committed, 483/483.*
 
 *Updated 2026-12-24: Iteration 111 (D128: the hint card stops the game, the mistakes have pictures, version 0.9.5). Committed and pushed, 483/483.*
 
@@ -4174,6 +4180,98 @@ phone, the Windows build, the Recreo Toon and Recreo Pixel Cel styles.
 
 **Report.** `REPORT_CHANGES.md` §10.10 (U133–U135): retake bin screenshots, 410 tests and defect 50, a sentence in §4.4.
 
+#### Iteration 112, part 2: the talk with Amy in the walkable town (D129) (2026-12-24)
+
+**Why.** A friend of the developer asked why nobody asks the passer-by about her littering. The developer: "We'll do the girls question thing at version 0.9.6". The mock-up and the script were approved with "Yes, build it".
+
+**What the player sees.**
+
+1. Level 3 is finished. In the town Amy stands near the four bins with her headphones on, her drink can on the ground beside her. A paper chip with her name and a speech bubble hangs over her, and the hint says "Tap Amy to talk to her."
+2. A tap on her or her chip walks the player to her. The camera comes close, the town's buttons go away and he asks: "Hey! Did you just throw that on the ground?"
+3. She gives four excuses, one after another. For each the player picks one of three replies, in a random order. A wrong one goes grey, she says in one line why it is wrong, and the player tries again. The right one goes green and she believes it.
+4. She gives in, picks the can up, opens the bin with one hand and tips the can in with the other. He claps slowly with a smirk; she looks at him: "You can stop clapping now."
+
+The close button ends it at any time. Nothing is saved and nothing is scored: it can be played again.
+
+**The four excuses.** "It's only one piece", "There's still some drink in it", "I'll throw everything in one bin" and "Nobody recycles here anyway". The right replies use only facts the game already teaches: 38,427 tonnes of waste a day, rinse before recycling, wrong items spoil the bin, 31.5% recycled in 2021. No new source is needed.
+
+**How it is built.** The talk's rules are a plain C# class (`TalkModel`), the words are in the string tables, and who moves and looks how at each line is in one asset (`TownTalkConfig`). `TalkController` connects them to the views. The camera is one more Cinemachine camera in the town, so the change from the walking camera is a short flight. Section 10.39 of `GAME_SYSTEMS.md` explains it step by step.
+
+**Found and fixed while playing it.**
+
+| What was seen | Cause | Fix |
+|---|---|---|
+| Replies ran out of their cards in tiny letters | The letters shrank before the line could break | The replies may break into two lines; all three share one letter size |
+| One word alone on a second line | The text broke as late as it could | `EvenLines` breaks where both lines are about equally long |
+| The sky's clouds showed through the trees behind the bin | The town's border fog is made for the high camera | The fog is off while they talk |
+| A ragged shadow under the bin's rim, close up | The shadow map is too coarse at that distance | The bin's parts cast no shadow; a hidden box inside it casts the one on the ground |
+| "I don't see her character in the 3D environment" (the developer) | She was saved switched off, and the Editor's save had the finished Journey but no level results | She is saved switched on, and either sign of a finished Journey counts |
+| "The bin is still in the environment when not talking to her" (the developer) | The ending's bin stood in the town all the time | The bin and its shadow are saved switched off and shown only during the ending, which starts and ends with a camera cut |
+| An orange disc in the sky behind the bin | The talk's camera saw 5,000 m far, up to the tutorial's sky island 1,000 m away | It sees 600 m, like the town's other cameras |
+| The replies flashed when a talk opened | They faded out from the last talk (or from the Editor's sample) | They are hidden before the talk opens |
+| A quick tap could pick a reply that was still fading in | Nothing waited for the fade | A reply can be picked 0.3 s after it appears |
+| One clap in four made no sound event | It falls exactly where the movement repeats | The repeat counts as a clap (there is no clap sound yet) |
+
+**Tested.** Play, 24 Dec, through the real buttons: every excuse with right and wrong replies, English at 1920 × 1080 and Malay at 2340 × 1080; walking to her from across the street; closing at the first excuse, in the middle of the bin scene and at the end (the player, camera, fog, can and chips were back each time); leaving the town while talking; Reduce animations; a new save (she is not there); the developer's own save (she is). 496/496 Edit Mode tests (+13, `TownTalkTests`). ⚠️ Not on a phone.
+
+The last four rows were found in a review of the code by a second and a third reader, not by a player.
+
+**Look check.** Eight pictures (`Screenshot/D129_Talk/All.jpg`). The developer: "Looks good". The three pictures with the bin or the sky were taken again after the fixes; the old ones are in `Archive/2026-12-24_talk_pictures/`.
+
+**No lesson and no How to Play note.** The talk is not something the player must know to play, like the bench (D126); the town's hint names it.
+
+**Persistent objects.** `MainMenu.unity`: `Dioramas/Diorama_Menu/Town/Amy` (`Figure`, `TapArea`, `StandPoint`, `ChipAnchor`, `TalkShot`, the two views, `BinScene` with `Bin` and `BinShadow` (saved off), `Can`, `ClapPlace`), `TownCanvas/Talk` (paper, name tapes, three replies, close button), `TownCanvas/SpotChips/Chip_Amy`. Asset: `Data/Config/TownTalkConfig.asset`. No prefab.
+
+**Files.** New: `TownTalkConfig`, `TalkModel`, `TalkController`, `TownAmyView`, `AmyBinScene`, `TalkFigureView`, `TownTalkView`, `TalkReplyView`, `EvenLines`, `TownTalkTool` (Editor), `TownTalkTests`, `Px_Tape.png`, `Px_IconTalk.png` (`ArtSource/UI/make_talk_pieces.py`), 14 materials in `Art/Materials/Dioramas/Menu/` (`DIO_PasserBy*`, `DIO_Player_Faces`, `DIO_Talk_*`). Changed: `TownController`, `TownInstaller`, `TownRules`, `TownEvents`, `TownHudView`, `TownPlayerView`, `GameAudio`, `AudioConfig` (a `clap` slot, empty), `TextKeys`, both string tables, `ContentTests` (counts for the fifth chip, the ninth camera and two more tap areas).
+
+**Report.** `REPORT_CHANGES.md` §10.60 (U369–U375).
+
+**`[Antigravity]` 25 Dec 2026 follow-up polish, v0.9.6 builds & push (496/496, committed and pushed on `renderer-universal`):**
+- **Clap SFX (AU-17 / U376):** Generated single dry hand clap via ElevenLabs (`Assets/_Project/Audio/SFX/ElevenLabs/SFX_Clap.mp3`, trimmed & levelled to `-4.0 dBFS`, 0.18 s, `DecompressOnLoad` + `Vorbis`), wired into `AudioConfig.asset` → `clap`. **Accepted by the developer ("Sounds good").**
+- **Dialogue polish (synced in `StringTable_en.asset`, `StringTable_ms.asset`, and `TownTalkTool.cs`):** EN `talk.2.wrong2` `"food"` → `"food or drink"`; 5 Malay lines made more conversational (`talk.2.wrong1` `"diorang basuh"`, `talk.2.wrong1.answer` `"\"Diorang\" tu siapa?"`, `talk.2.wrong2` `"makanan atau air"`, `talk.3.right` `"buat tong jadi kotor"`, `talk.4.right` `"Ada je. ... sampah"`), all within `TownTalkTests`'s 64-character and length-ratio limits.
+- **Two cutscene edge cases fixed:** `TownTalkView.ShowReplies` now always resets `repliesSince = Time.unscaledTime` so a fast double-tap after a wrong reply cannot skip Amy's comeback; `AmyBinScene.CanWasBinned` + `TownAmyView.EndTalk` keeps the can on the ground if `X` is clicked during the bin scene before she drops it in the bin.
+- **Player builds (`0.9.6`, Android code `22`, not in Git):** Rebuilt `Builds/Windows_v0.9.6/Recreo.exe` (362 MB folder; headless smoke-test log clean, 0 errors) and built `Builds/Android_v0.9.6/Recreo_v0.9.6.apk` (108 MB, ARM64 IL2CPP; ⚠️ not tested on a phone yet). Note: `Builds/Windows_v0.9.6.rar` is still from 24 Dec (predates this rebuild). Developer settled on `v0.9.6` until further notice.
+
+#### Iteration 112: the talk with Amy, part 1: movements, faces and her can (D129) (2026-12-24)
+
+**Why.** For v0.9.6 the player asks the careless passer-by why she litters. Before the talk itself, both figures need to move and look like people talking. The developer: "I prefer it if you import it instead of using a code"; her name is **Amy**.
+
+**The movements.** 16 clips from Mixamo (Adobe), downloaded by the developer. `retarget_mixamo.py` (Blender, in the background) moves them onto our own figures: 11 for Amy, 3 for the player, two left out (his pointing, her pick-up). It keeps the feet in one place and pushes hands out of the head, clothes and legs.
+
+**The faces.** Amy has 13 painted faces and the player 8 (talking, blinking, laughing, shocked, embarrassed and so on). The front of each head is a material slot of its own; the game still shows the normal face everywhere.
+
+**The player's stance.** The developer: "Is player standing too stiff here?" He only had his plain standing clip, with straight arms and almost no movement. `Listen` is new, made in the script because Mixamo had no listening pose that fits: his weight on one leg, one hand in the hoodie pocket, a slouch, his head a little to one side, with a slow sway, breathing and two small nods. His other clips keep the same hand in the pocket.
+
+**Her can, the clap and the look.** The first version (Mixamo's pick-up clip, the can on the bin's lid, the lid opening by itself) was not what the developer wanted: "she should pick it up from the ground ... Her other hand should open the lid, and her right arm should pour the trash into the bin and close it. Player would clap their hands sarcastically, and Amy would look at him with mild comedic annoyance." Mixamo's hand never reaches the ground, so the developer said to "just make it yourself". Three clips of our own, in `own_moves.py`, made from keys on smooth curves and arms and legs that reach for a point (IK):
+
+- `BinIt` (6.5 s): Amy looks down, crouches, closes her right hand round the can, gets up, takes two steps, lifts the lid with her left hand, tips the can in with her right and shuts the lid.
+- `SlowClap` (the player, 4.4 s, loops): his hand leaves the pocket and he claps slowly, one clap in 0.9 s, leaning back, with a small nod at each.
+- `Annoyed` (6.1 s, loops): she stops, turns her head and then her shoulders to him, puts a hand on her hip, sighs, tilts her head and shakes it once. A 13th face, *Annoyed*, goes with it.
+
+Her right hand has four finger joints (`FingerR`, `FingertipR`, `ThumbR`, `ThumbtipR`), so it opens, closes round the can and opens again.
+
+| Measured on every frame | Result |
+|---|---|
+| Amy's hand or sleeve in her head, clothes or legs (deeper than 0.6 cm) | None |
+| Amy in the bin or through the ground (more than 0.3 cm) | None |
+| Her left hand in the lid | At most 0.4 cm, on the four frames where it takes hold |
+| Her right hand in the can | At most 0.8 cm, the thumb's tip as it closes and opens (4 frames) |
+| The player's palms when they meet | At most 0.5 cm into each other, on one frame a clap |
+
+**The faces in the bin scene, again.** The developer on the first *Annoyed* face (one brow up, a crooked mouth with a line below): "She doesn't look cute here ... The line make her look like an old hag." It is now a small sulky pout with both brows down and her blush, and the player claps with a ninth face, *Smirk* ("make the player smirk when he clap"). A hard shadow also cut across her face in the town's painted style, so the Diorama shader has one more setting, **Even Light** (`_EvenLight`, 0 by default, so nothing else changes): the talk's faces will use 0.85.
+
+**The talk screen's mock-up.** Eight pictures in `Screenshot/Talk_Mockup/`, made from the real town, figures, cardboard pictures and fonts: tapping Amy in the town, the player's question, her excuse, the three replies, a wrong one, the right one, the ending, and a phone in Malay. The script for all four excuses is drafted in `NextUpdate.md`. The developer approved both the same day ("Yes, build it"): see part 2 above.
+
+**Also fixed.** Amy's collar looked blurry (the developer: "What's the thing around her neck? Why is it blurry?"): its surface faced inwards, so only its outline was drawn. It was the same in Level 3 and in the How to Play picture. Her shorts' waistband no longer comes through her shirt.
+
+**Credits.** A new section, **Animation** / **Animasi**, names Mixamo by Adobe. Every other outside model, font, shader, sound and tool in use was already named.
+
+**Tested.** Seen in the Editor as a filmed preview in the town (`Screenshot/Talk_Clips_Preview.mp4`, 58 s; the bin scene alone: `Talk_Bin_Scene_Preview.mp4`, 14.5 s), not in Play. The credits panel was looked at in the Editor in Malay. 483/483 Edit Mode tests. The clips, faces and can are used since part 2.
+
+**Files.** New: `Assets/ThirdParty/Mixamo/` (`PasserBy_Talk.fbx`, `Player_Talk.fbx`, SOURCE.md), `PasserBy_Faces.png`, `Player_Faces.png`, `BlenderSource/Characters/retarget_mixamo.py`, `own_moves.py` and `check_bin.py`, `ArtSource/Mixamo/`. Changed: `build_passer_by.py`, `build_player.py` and their models, `PasserBy_Throwing.png`, `Diorama.shader` (Even Light), `TownTool`, `PasserByTool`, `CreditsTool`, both string tables, `MainMenu.unity` (the face slot on both players, two credits rows), `ContentTests`.
+
+**Report.** `REPORT_CHANGES.md` §10.59 (U365–U368).
+
 #### Iteration 111: the hint card stops the game, and the mistakes have pictures (D128), version 0.9.5 (2026-12-24)
 
 **Why.** The developer's friends played the game (informal, not the survey). The developer, 24 Dec: "when people sort wrongly, a hint will appear, right? But the game will continue to go on. They don't have time to read that ... along with the UI box that appear on top of the bin"; and for the results: "we should add words and the picture of the waste item ... so they can form a connection inside their head".
@@ -6345,6 +6443,16 @@ All scripts live under `Assets/_Project/Scripts/` (assemblies `Recreo.Core` and 
 | Changed in Iteration 110 ✏️ | Controller, View, Editor | Gameplay, MainMenu | `LevelFlowController` (`PlayStarted` only from Level 1; Retry through `Restart`), `BinView.OnDrop`, `DraggableItemView.Dragging`, `TownHudView.CardOpen`, `MenuBinView.DrawRig`, `ModelStage` (items on change, one timed picture a frame, 2 samples at Low), `DioramaRig` (slower while stopped), `CreditsTool` (D127) | — | ✅ 2026-12-23 |
 | `TownSeatView` ➕ | View | MainMenu (`Town/BenchSeat`) | (D126, Iteration 109) The bench: its tap area; its position is where the feet go and its forward is the way he looks | `TownInstaller`, `TownController` | ✅ 2026-12-23 (Play) |
 | Changed for D126 ✏️ (Iteration 109) | View, Controller, Model, Editor, Tests | MainMenu | `TownPlayerView` (`SitOn`, `IsAt`, `Seated`, `GetUp`; the last half metre to the bench without the NavMesh agent), `CharacterWalkMotion` (three sitting clips), `TownController` (a tap on the bench; `BenchRested` after 5 s), `TownPathView` (a path that starts from the bench), `TownInstaller` (`seat`), `GameAudio` and `AudioConfig` (`doorOpened`), `SkyIslandController` and `TutorialController` (publish `TutorialDoorOpened`), `AchievementTracker` (`OnBenchRested`), `TownTool` (`PlaceSeat`, `KeepPileOffTheWalk`), `SkyIslandTool` (`TowerTap`, `KeepOutOfThings`) | — | ✅ 2026-12-23 |
+| `TalkModel` ➕ (Iteration 112) | Model | Town | (D129) The rules of the talk with Amy: opening, four excuses, a reply for each in random order, a wrong one can't be picked again, giving in, the bin scene, the last line. Plain C# | — | ✅ 2026-12-24 (tests, Play) |
+| `TalkController` ➕ (Iteration 112) | Controller | Town | (D129) Runs the talk: shows each line of `TownTalkConfig`, moves both figures, answers taps, starts the bin scene, ends or is closed (`Ended`) | `TalkModel`, `TownTalkView`, `TownAmyView`, `ILocalizationService` | ✅ 2026-12-24 (Play) |
+| `TownTalkConfig` ➕ (Iteration 112) | Data | `Data/Config/TownTalkConfig.asset` | (D129) Every line: its text key, who says it, each figure's movement and face; the letters per second | the string tables (keys `talk.*`, not in `TextKeys`) | ✅ 2026-12-24 |
+| `TownAmyView` ➕ (Iteration 112) | View | MainMenu (`Town/Amy`) | (D129) Amy in the town: shown or not, her tap area and chip, the talk's camera and its two views, both figures' moves and faces, the bin scene; the border fog off while they talk | `TalkFigureView`, `AmyBinScene`, `TownPlayerView`, Cinemachine | ✅ 2026-12-24 (Play) |
+| `TalkFigureView` ➕ (Iteration 112) | View | MainMenu (Amy, the player) | (D129) One figure in the talk: plays its clips over the walking ones, shows a painted face, moves the mouth while speaking, blinks | `Animation`, `MaterialPropertyBlock` | ✅ 2026-12-24 (Play) |
+| `AmyBinScene` ➕ (Iteration 112) | View | MainMenu (`Town/Amy/BinScene`) | (D129) The can in her hand and in the bin, the lid, the clap and the camera's shots, all from one clock | — (driven by `TownAmyView`) | ✅ 2026-12-24 (Play) |
+| `TownTalkView`, `TalkReplyView` ➕ (Iteration 112) | View | MainMenu (`TownCanvas/Talk`) | (D129) The paper with the line written letter by letter, the name tapes, the three reply cards (open, wrong, right) in one letter size, the close button | `EvenLines`, `MotionPreference` | ✅ 2026-12-24 (Play) |
+| `EvenLines` ➕ (Iteration 112) | View helper | Town | (D129) Breaks a two-line text where both lines are about equally long | TextMesh Pro | ✅ 2026-12-24 (test, Play) |
+| `TownTalkTool` ➕ (Iteration 112) | Editor | — | (D129) Recreo → Tools → Town → Build the talk with Amy: the texts in both languages, the asset, the materials, Amy, the talk screen, all references; saves the scene | `TownTool` | ✅ 2026-12-24 |
+| Changed for the talk (D129) ✏️ (Iteration 112) | Controller, Installer, Model, View, Feature, Data, Tests | MainMenu | `TownController` (a tap on Amy, the talk, the hint), `TownInstaller` (`amy`, `talkView`, `talkConfig`, the finished Journey), `TownRules.AmyIsHere`, `TownEvents` (`TalkMoment`), `TownHudView` (`SetTalking`), `TownPlayerView` (`StandAt`, `StopStanding`), `GameAudio`, `AudioConfig` (`clap`), `TextKeys`, `ContentTests`; new `TownTalkTests` (13) | — | ✅ 2026-12-24 |
 | `build_player.py`, `build_town_walk.py`, `menu_clutter.py`, `dio_kit.py` ✏️, `menu_aircons.py` ➕ (D126) | Blender scripts | — | The clips `Sit`, `SitCool`, `SitLean`; the gate, flowers and leaves; 19 more pieces of litter; blossoms; the air conditioners | — | ✅ 2026-12-23 |
 | Changed for D124 ✏️ (Iteration 105) | — | — | `CatRun` (Falling, `Height`), `CatController` (`mayDrop`), `CatView` and `PasserByView` (clips switched on in `Show`; the drop's pose and squash), `CharacterWalkMotion` (`OnEnable`), `PasserByWalk` (throws spread wider), `LevelFlowController` (the ending), `PlayFieldConfig` (Cat Fall Speed), `ChallengeConfig` (Obstacle Passer Items), `LevelData` (Passer Items up to 3) | — | 🧪 |
 | `MenuLookTool` ✏️ (D125, Iteration 106) | Editor | — | `RenderItemPictures(params string[] only)`: with item ids it films only those pictures; the menu command still films all 36 | — | ✅ 2026-12-23 |
@@ -6705,6 +6813,14 @@ Each entry becomes one script figure and its explanatory paragraph.
 - **Excerpt for report:** `WorldPointFollower.Place` (a point of the 3D town turned into a place on the interface, and
   hidden off screen) and `TownRules.ChipFor` (what a chip shows, as one tested rule).
 
+##### `TalkModel`, `TalkController` and the talk's views (Model / Controller / View, the walkable town) ⭐
+
+- `TalkModel.Next()` moves one step on and returns false while the talk waits for a reply. `Pick(place)` takes the reply shown at that place: `RightReply` (always the first in the data) ends the excuse; any other is remembered in `used` until the next excuse. `NextExcuse()` shuffles the replies.
+- `TalkController.Begin()` makes a new model each time, so every talk starts fresh. A first tap completes a line that is still being written; the next goes on.
+- `TalkFigureView.Play(move)` puts a clip on animation layer 1 over the walking clips and blends for 0.3 s; `CellTiling` works out which part of the faces picture to show.
+- `AmyBinScene.Show(seconds)` places the can and the lid for one moment of the scene and announces the claps; `AmyBinScene.Camera(seconds, …)` gives the camera's place, turn and field of view for the same moment, which `TownAmyView` applies. So the scene depends only on its clock.
+- `TownAmyView.Start()` hides Amy unless the town has already asked for her: she is saved switched on, so she can be seen and moved in the Editor.
+
 ##### `BinNamesSetting`, the bin's name strip and `BinChipTool` (Settings / View / Editor, the bin names on paper)
 - **Purpose:** each play-field bin shows its name in the player's language on a torn paper strip under its lid, because
   the beta's testers could not read the bins' labels (F5, D92); Settings → Bin names hides it.
@@ -6966,6 +7082,7 @@ Decided where Chapter 3 is silent:
 | D118 | **Longer levels that start easy and slowly get harder, and a gentler Challenge** (the developer, 22 Dec 2026: "It should be easy and then slowly getting harder. Same with challenge mode"; 🧪): 12 / 20 / 28 items, 90 / 120 / 160 s; items at once 1→2 / 2→3 / 2→4 and lasting 16→13 / 14→11 / 12→9 s; Challenge 90 s, 13 s, a step every 8 sorts (−0.75 s). Before: Table 3.2: 8 / 12 / 16 items in the first design; 6 / 12 / 18 items, 60 / 75 / 95 s since D94 | Built 22 Dec, Iteration 96 |
 | D119 | **A final rush in Level 3** (the developer, 22 Dec 2026: "it covers the last 8 items"; 🧪): items 0.6 s apart, up to 5 at once, 12 s each, double points, no skill check or obstacle; tutorial lesson 16 and How to Play's fourth note; not in Challenge. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 97 |
 | D120 | **A careless passer-by who throws rubbish at the screen, and all three obstacles in Level 3 and Challenge** (the developer, 22 Dec 2026: "just throw the stuff at the screen instead of dropping it"; "combine three of it. For the challenge, yeah, we should have three of them"; 🧪): she walks past behind the bins from either side and throws one item, twice in Level 3; Level 3 also has the bag and two cat visits; Challenge brings one of the three at random, more often as the run speeds up; tutorial lesson 16 and How to Play's fifth note. Before: Chapter 3 has no obstacles | Built 22 Dec, Iteration 98 |
+| D129 | **The talk with Amy, the careless passer-by** (the developer, 24 Dec 2026: "Give her name Amy"; "Yes, build it"; "Looks good"; a friend's idea): once Level 3 is finished she waits in the walkable town. The player asks why she litters and answers four excuses, each with three replies in random order; a wrong reply is explained and tried again. Then she picks her can up and bins it, the player claps slowly and she looks at him annoyed. Text only, no voices; no score, nothing saved, no new facts. Movements from Mixamo (14) and our own (4), painted faces | Chapter 3 has no talk and no named character | Iteration 112 |
 | D128 | **The hint card stops the game, and the mistakes have pictures** (the developer, 24 Dec 2026, after friends played: "They don't have time to read that"; "add words and the picture of the waste item ... so they can form a connection inside their head"): a card with the item, its right bin, one reason and "Got it"; the whole game waits; once per item per level; none in Challenge; short words only above the bins; the results' mistakes as rows of pictures that scroll. Amends D7a, D89 and D98 (its reasons above the bins) | Chapter 4 design change; `REPORT_CHANGES.md` §10.58 | Iteration 111 |
 | D127 | **Claude in the credits** (the developer, 23 Dec 2026: "add Claude at the credits ... put it at the end of the credits"; the picture: "Use this one since it look cute. Remove the white background", "The white eye should be black"): the last lines of the credits name Claude by Anthropic, with the pixel mascot under them. Anthropic's official logo is not used (reported to need permission) | — | Iteration 110 |
 | D126 | **A bench to sit on, the Lazy Boy achievement, and a more detailed town** (the developer, 23 Dec 2026: "have and player click the bench, they would sit"; "Give a multiple sitting position"; "An achievement where sitting in the bench for more than 5 seconds would trigger it"; "scatter more trash everywhere. That get cleaner as we sort the three levels"; 🧪): three ways to sit, the 12th achievement, new air conditioners, more flowers, leaves and litter. The level clock stays as it is. Adds to D12 (achievements), D76 and D80 (the town); the same iteration fixes the walking areas of D76 and D86 | Small Chapter 4 change; `REPORT_CHANGES.md` §10.53 |
@@ -7064,6 +7181,10 @@ SpotCard, Feedback, Malay and phone not yet seen.
 | | ➕ G2 | The playable character (D121) | `Player_Body` (`Player.fbx`, `CharacterWalkMotion`): a boy in a dark green hoodie who jogs; after 6.5 s without walking he puts his hands in the hoodie's pocket. Also on the sky island | ✅ (Play in the town, 22 Dec 2026) |
 
 | | ➕ B3 | The bench (D126) | `Town/BenchSeat` (`TownSeatView`): a tap walks the player there and sits him down, a second tap changes how he sits | ✅ |
+| | ➕ G3 | Amy, the careless passer-by (D129; after Level 3) | `Town/Amy` (`TownAmyView`): stands near the bins with her can on the ground; her chip `SpotChips/Chip_Amy` has her name and a speech bubble | ✅ (Play, 24 Dec 2026) |
+| | ➕ T2 | The talk's lines (D129) | `TownCanvas/Talk/Paper` (`TownTalkView`): a sheet of paper with a name tape, "You" or "Amy"; the line is written letter by letter | ✅ (Play, both languages, 24 Dec 2026) |
+| | ➕ B4 | The three replies (D129) | `Talk/Replies/Reply1` to `Reply3` (`TalkReplyView`): cardboard cards; grey with a cross when wrong, green with a tick when right | ✅ (Play, 24 Dec 2026) |
+| | ➕ A2 | The bin scene (D129) | `Town/Amy/BinScene` (`AmyBinScene`): she picks the can up, opens the lid and bins it; he claps; she looks annoyed | ✅ (Play, 24 Dec 2026) |
 | | T1 | Spot name chips (🔁 D91, instead of the signposts) | `TownCanvas/SpotChips/Chip_*` (`TownSpotChipView` + `WorldPointFollower`), one over each spot's `ChipAnchor`: a kraft chip with the level badge (1, 2, 3, C), the place's name, a lock while locked, the stars once done (Challenge: a trophy and the best score), tilted about ±1.5°; a tap walks the player there; hidden while its spot is off screen; the "!" only over the next spot; **since D92 (10 Dec) torn paper with the name in Permanent Marker, no badge or lock, shown only once its level is open** | ✅ Play, Claude's check, 9 Dec 2026 (D92: 10 Dec, Campus Bus Stop's chip only, the locked ones hidden) (The House 2 stars, Community Yard 3 stars, Recycling Corner trophy 425, Campus hidden off screen; a tap on the Recycling Corner chip brought the player there and opened its card); ⚠️ the developer's test, Malay, a phone |
 | 3 Gameplay | T1 | Score | `HUD/ScoreLabel` ("Skor: 0"); since D96 in Patrick Hand with even-width digits | ✅ (D96: Play, 13 Dec 2026) |
 | | T2 | Level indicator | `HUD/LevelLabel` ("Tahap 1") | ✅ |
@@ -7343,7 +7464,7 @@ its TMP asset is `Art/Fonts/PatrickHand SDF.asset` (dynamic, like the other font
 
 **Patrick Hand as the text font (D96, 13 Dec 2026, Iteration 80).** No new asset: `PatrickHand SDF.asset` now sets
 every text that was in Archivo Medium or Bold (121 texts and the nickname field), bold drawn bold, and has no fallback
-font. Permanent Marker also sets the credits' six headings. Archivo stays in the project for the button labels
+font. Permanent Marker also sets the credits' headings (seven since D129). Archivo stays in the project for the button labels
 (ExtraBold); its Medium and Bold assets are no longer used by any text but are kept (the kit's tool still makes them).
 The credits still describe Permanent Marker as the logo's font only (a wording change proposed, §C3).
 
@@ -7657,6 +7778,8 @@ before the bin is lost and can stop it; the report then lists each mistake with 
 **Satisfaction (S3, equity)**: the loss is the bin's own batch, shown as "−N", not a hidden penalty. Not measured on its
 own.
 
+**The talk with Amy (D129, 24 Dec 2026)** belongs mainly under **Attention (A2, inquiry arousal)**: the player asks a question and has to think about the answer, in a funny scene instead of a text to read. **Relevance (R3, familiarity)**: the excuses are ones people really give, and she is a person of the players' own age. **Confidence (C2, success opportunities)**: a wrong reply costs nothing, is explained in one line and can be tried again. **Satisfaction (S1, natural consequences)**: the player's answers make her pick up her own can. Built after the beta, so not measured.
+
 **The bench and Lazy Boy (D126, 23 Dec 2026)** belong under **Attention (A1, perceptual arousal)**: a small joke between the levels, there for fun. It gives no points and teaches nothing, so the report should not claim more. The extra litter that goes with each star supports **Satisfaction (S1)**, like the piles it belongs to.
 
 **The tutorial's sky island (D86, 3–4 Dec 2026)** belongs mainly under **Confidence (C1, learning requirements; C2, success opportunities)**: the first two lessons ask for one thing each (walk by tapping, open a place's card), with a pointer and before any sorting, so the player starts with two easy successes that the walkable town then asks for again; and under **Attention (A1, perceptual arousal; A2, inquiry arousal)**: a new, living place (floating islands, moving water, wind, bobbing rocks, a gently moving camera) opens the tutorial, and the tower's door invites the player in. A little **Confidence (C3, personal control)**: Skip (since D90, 6 Dec 2026, in the corner after the first lesson and held for a second, so the player gets one success before the way out, and leaving is deliberate), and Reduce animations steadies the camera. The developer's aim was that the player should "feel relaxed". Not measured on its own.
@@ -7770,6 +7893,10 @@ New checks for v0.9 (22 Dec 2026; candidate test cases for Chapter 4). Method: U
 | V9-30 | Mistake pictures (D128) | End a level with eleven mistakes | Every mistake is listed with the pictures of the item and its bin | All eleven, the list scrolls | Pass |
 | V9-31 | Windows, v0.9.5 | Start `Recreo.exe` of v0.9.5 | The main menu opens and shows v0.9.5 | It did, no error in its log | Pass |
 | V9-32 | Android, v0.9.5 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.5, code 21) | Not tested |
+| V9-33 | Amy in the town (D129) | Open the town with a new save, then with Level 3 finished | She is there only after Level 3, and the hint names her | As expected | Pass |
+| V9-34 | The talk (D129) | Tap Amy, pick a wrong reply, then the right one, for all four excuses | A wrong reply goes grey and is explained; the right one leads on; at the end she bins her can | As expected in English and Malay (taps sent by a script in Play) | Pass |
+| V9-35 | Leaving the talk (D129) | Press the close button at the first excuse and during the bin scene; leave the town while talking | The town is as before: player, camera, can and name chips | As expected | Pass |
+| V9-36 | The ending's bin (D129) | Look at the town before and after a talk | The bin is there only during the ending | As expected | Pass |
 | V9-28 | Android, v0.9.4 | Install the APK on a phone and start it | The main menu opens | Not installed yet | Not tested |
 | V9-26 | Android, v0.9.3 | Install the APK on a phone and start it | The main menu opens | Not installed yet (the file itself says 0.9.3, code 19) | Not tested |
 | V9-19 | Windows, v0.9.2 | Start `Recreo.exe` of v0.9.2 | It opens without an error in its log | It opened and shows "v0.9.2", no error | Pass |
@@ -8313,9 +8440,10 @@ Defects found during alpha testing:
 | 87 | — (check, D27) | A missed item flying to its bin could be dropped again for points | A bin takes only a card being dragged | Fixed 23 Dec 2026 (new test) |
 | 88 | — (check, D116) | An item pressed as the cat grabbed it was counted twice | The same fix | Fixed 23 Dec 2026 (new test) |
 | 89 | — (check, D78) | The path to the next spot disappeared after a card was closed | The card counts as closed at once | Fixed 23 Dec 2026 (seen in Play) |
+| 90 | — (seen by the developer, D120) | Amy's collar was a blurry band round her neck | Its surface faced outwards again; the build script now checks this | Fixed 24 Dec 2026 (seen in the Editor) |
 
 Automated unit tests (Edit Mode), run through the Unity Test Runner (assembly `Recreo.Tests.EditMode`):
-**483 / 483 passed**, 0 failed, on 2026-12-24 (Iteration 111: `HintCardAndMistakeRow_AreWired` new; four tests of the old sentences removed with them).
+**496 / 496 passed**, 0 failed, on 2026-12-24 (Iteration 112, part 2: +13 `TownTalkTests`; part 1, 483: the credits test also asks for Mixamo and Adobe; Iteration 111: `HintCardAndMistakeRow_AreWired` new; four tests of the old sentences removed with them).
 
 **486 / 486 passed**, 0 failed, on 2026-12-23 (Iteration 110: `BinDropTests`, two cases).
 
@@ -8756,6 +8884,7 @@ Record these as they are discovered. Do not wait until the end.
 - **Frame rates are measured on one laptop only** (D105, 22 Dec): its built-in graphics chip, in a Windows build. Since Iteration 102 a Galaxy S25 was measured too; the defaults for other phones (Medium, 30 fps) are still an estimate.
 - **"Flagship" is a guess from the memory size and the graphics chip's name** (22 Dec), not a measured speed. A new chip family counts as ordinary until it is added; the player can change it in Settings.
 - **A level's model holds only what its fixed camera sees** (D114): moving the camera needs a new export from Blender.
+- **The talk with Amy** (D129, 24 Dec): it was built after the beta, so nobody outside the project has tried it. It is one fixed talk: the replies change places, the words do not. There are no voices, and the slow clap has no sound yet. The Malay lines are a draft. Not seen on a phone.
 
 ### C3. Future work → Report 6.3
 
@@ -8767,7 +8896,7 @@ Record these as they are discovered. Do not wait until the end.
 - More items, and advice for hazardous and electronic waste.
 - A Google Play release (a proper signing key), an Apple version, and an online leaderboard.
 
-**Asking the passer-by why she litters (a friend's idea, 24 Dec 2026; the developer plans it for v0.9.6).** In the town, only after Level 3 is finished, because the player has met her in Level 3 by then. The player walks up and picks a question; she answers, with talking animations for both. ARCS: Attention (inquiry). Waiting for the developer: four or five questions and her tone (funny, rude or shy). It needs new talking clips (she only has Walk and Throw).
+✅ **Built on 24 Dec 2026 (D129, Iteration 112).** Left as ideas: voices, more talks with other townsfolk. The plan was: **Asking the passer-by why she litters (a friend's idea, 24 Dec 2026; the developer plans it for v0.9.6).** In the town, only after Level 3 is finished, because the player has met her in Level 3 by then. The player walks up and picks a question; she answers, with talking animations for both. ARCS: Attention (inquiry). The plan of the talk was approved on 24 Dec ("Yes, use it"): four common excuses, the player picks the right reply, only facts the game already has (`NextUpdate.md`, Read this first). Her tone: funny suggested, not confirmed. It needs new talking clips (she only has Walk and Throw).
 
 **Obstacles during play (chosen by the developer, 22 Dec 2026, after the lecturer's suggestion).** Each needs a tutorial lesson and a How to Play mention. One obstacle at a time, none during a skill check.
 - ✅ **Stray cat, Level 2:** built (D116).
@@ -8982,6 +9111,10 @@ Rescue, D51–D54; the Perfect drop then became the skill check quick-time event
 **23 Dec 2026 (D124):** `Screenshot/D124_EndingCard_Play.png` (the ending card), `D124_Cat_Drop_Play.jpg` (his drop in eight steps), `D124_PasserBy_Three_Throws_Play.jpg` (her walk; the last picture is the first version of the card).
 
 **24 Dec 2026 (D128):** `Screenshot/D128_HintCard_Play.png` (the hint card in Level 3; replaces every picture of the hint banner and of the sentences above the bins), `D128_MistakePictures_Play.png` (the Collection Report with pictures; replaces the earlier ones).
+
+**24 Dec 2026 (D129, from the Editor, not Play):** `Screenshot/D129_Amy_Bins_Her_Can_Preview.jpg` (she picks the can up, bins it, the clap and her look), `Talk_Mockup/All.jpg` (the talk screen's mock-up: a design figure, not the game), `D129_Credits_Animation_Editor.png` (the credits with Animation), `Talk_Clips_Preview.mp4`, `Talk_Bin_Scene_Preview.mp4`.
+
+**24 Dec 2026 (D129, in Play):** `Screenshot/D129_Talk/1_Amy_In_The_Town.jpg` to `9_Her_Last_Line.jpg` (the talk step by step, 1920 × 1080) and `All.jpg` (eight of them on one sheet). They replace the mock-up and the Editor previews.
 
 **22 Dec 2026 (D123):** `Screenshot/D123_Challenge_Mat_Play.png` (Challenge on the cutting mat; replaces every earlier picture of Challenge, D120's too).
 

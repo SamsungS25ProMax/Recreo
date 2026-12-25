@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec6a6b92ca3aa074c8f3a63421158be0, type: 3}
+  m_Name: TownTalkConfig
+  m_EditorClassIdentifier: Recreo::Recreo.Data.TownTalkConfig
+  opening:
+    textKey: talk.open
+    byPlayer: 1
+    amyMove: HappyIdle
+    amyFace: 3
+    playerMove: Ask
+    playerFace: 4
+  excuses:
+  - line:
+      textKey: talk.1
+      byPlayer: 0
+      amyMove: Whatever
+      amyFace: 4
+      playerMove: Listen
+      playerFace: 0
+    replies:
+    - textKey: talk.1.right
+      answer:
+        textKey: talk.1.right.answer
+        byPlayer: 0
+        amyMove: Talk
+        amyFace: 8
+        playerMove: Nod
+        playerFace: 6
+    - textKey: talk.1.wrong1
+      answer:
+        textKey: talk.1.wrong1.answer
+        byPlayer: 0
+        amyMove: TalkFunny
+        amyFace: 6
+        playerMove: Listen
+        playerFace: 7
+    - textKey: talk.1.wrong2
+      answer:
+        textKey: talk.1.wrong2.answer
+        byPlayer: 0
+        amyMove: Shrug
+        amyFace: 4
+        playerMove: Listen
+        playerFace: 7
+  - line:
+      textKey: talk.2
+      byPlayer: 0
+      amyMove: Shrug
+      amyFace: 7
+      playerMove: Listen
+      playerFace: 0
+    replies:
+    - textKey: talk.2.right
+      answer:
+        textKey: talk.2.right.answer
+        byPlayer: 0
+        amyMove: Talk
+        amyFace: 8
+        playerMove: Nod
+        playerFace: 6
+    - textKey: talk.2.wrong1
+      answer:
+        textKey: talk.2.wrong1.answer
+        byPlayer: 0
+        amyMove: Laugh
+        amyFace: 6
+        playerMove: Listen
+        playerFace: 7
+    - textKey: talk.2.wrong2
+      answer:
+        textKey: talk.2.wrong2.answer
+        byPlayer: 0
+        amyMove: Crazy
+        amyFace: 4
+        playerMove: Listen
+        playerFace: 7
+  - line:
+      textKey: talk.3
+      byPlayer: 0
+      amyMove: Whatever
+      amyFace: 4
+      playerMove: Listen
+      playerFace: 0
+    replies:
+    - textKey: talk.3.right
+      answer:
+        textKey: talk.3.right.answer
+        byPlayer: 0
+        amyMove: Talk
+        amyFace: 9
+        playerMove: Nod
+        playerFace: 6
+    - textKey: talk.3.wrong1
+      answer:
+        textKey: talk.3.wrong1.answer
+        byPlayer: 0
+        amyMove: TalkFunny
+        amyFace: 8
+        playerMove: Listen
+        playerFace: 7
+    - textKey: talk.3.wrong2
+      answer:
+        textKey: talk.3.wrong2.answer
+        byPlayer: 0
+        amyMove: Shrug
+        amyFace: 4
+        playerMove: Listen
+        playerFace: 7
+  - line:
+      textKey: talk.4
+      byPlayer: 0
+      amyMove: Shrug
+      amyFace: 4
+      playerMove: Listen
+      playerFace: 0
+    replies:
+    - textKey: talk.4.right
+      answer:
+        textKey: talk.4.right.answer
+        byPlayer: 0
+        amyMove: Think
+        amyFace: 7
+        playerMove: Nod
+        playerFace: 6
+    - textKey: talk.4.wrong1
+      answer:
+        textKey: talk.4.wrong1.answer
+        byPlayer: 0
+        amyMove: Talk
+        amyFace: 7
+        playerMove: Listen
+        playerFace: 7
+    - textKey: talk.4.wrong2
+      answer:
+        textKey: talk.4.wrong2.answer
+        byPlayer: 0
+        amyMove: Laugh
+        amyFace: 6
+        playerMove: Listen
+        playerFace: 7
+  givingIn:
+    textKey: talk.end
+    byPlayer: 0
+    amyMove: Whatever
+    amyFace: 9
+    playerMove: Listen
+    playerFace: 6
+  last:
+    textKey: talk.last
+    byPlayer: 0
+    amyMove: Annoyed
+    amyFace: 12
+    playerMove: SlowClap
+    playerFace: 8
+  lettersPerSecond: 42

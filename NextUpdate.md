@@ -1,7 +1,7 @@
 # NextUpdate.md: hand-over for the next session
 
 The hand-over between sessions. First written on 10 Nov 2026 and brought up to date at the end of every session since;
-last updated **24 Dec 2026** (Iteration 111, D128, committed and pushed as **v0.9.5**; before it Iteration 110, D127, committed and pushed as **v0.9.4**; before it Iteration 109, D126, committed and pushed as **v0.9.3**; before it Iterations 105–108, D124 and D125, **v0.9.2**; before it Iteration 104, **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
+last updated **25 Dec 2026** (`[Antigravity]` polish, builds, and commit/push of **v0.9.6** on Iteration 112 / D129: `SFX_Clap.mp3` accepted, 5 Malay + 1 EN lines polished, 2 cutscene edge cases fixed, `Windows_v0.9.6` rebuilt & `Android_v0.9.6` built, 496/496; built on 24 Dec 2026 by Claude, Iteration 112, D129, the talk with Amy; before it Iteration 111, D128, committed and pushed as **v0.9.5**; before it Iteration 110, D127, committed and pushed as **v0.9.4**; before it Iteration 109, D126, committed and pushed as **v0.9.3**; before it Iterations 105–108, D124 and D125, **v0.9.2**; before it Iteration 104, **v0.9.1**; before it Iterations 90–103: D113–D123 and D105, **v0.9**). The developer starts a fresh chat after each feature, so this file has to
 be enough on its own for **any AI agent or person** to carry on. Read the **Start here** block below first.
 
 If anything here disagrees with what you find in the project, **the project wins**: say what differs and ask.
@@ -18,8 +18,115 @@ If anything here disagrees with what you find in the project, **the project wins
   game until "Got it" (once per item per level, not in Challenge), the bins show short words only, and the results list the
   mistakes with pictures. 483/483; ⚠️ not on a phone. The report's list was accepted ("Collection report looks good"). How it
   works: `GAME_SYSTEMS.md` §5.6 and §5.12. Report rows: `REPORT_CHANGES.md` §10.58, in the developer's own words only.
-- **Next feature, planned for v0.9.6, in its own session:** asking the passer-by in the town why she litters, after Level 3 is
-  finished (`DEVELOPMENT_LOG.md` §C3). Waiting for the developer's four or five questions and her tone. Next free decision: **D129**.
+- **No citations for her answers** (the developer, 24 Dec: "That would be a hassle"): no new facts, only ones the game
+  already has with a source (`fact.level1`–`3`, the item hints).
+- **The talk must teach something** (the developer, 24 Dec: "educational and not just some random bullshit. My examiner would ask").
+  **Approved the same day ("Yes, use it"):** she gives a common excuse, the player picks the right reply out of **three**, she changes her mind.
+  (1) "It's only one piece" → 38,427 tonnes a day, 1.17 kg each; (2) "It still has food in it, so why recycle it?" → rinse it
+  first; (3) "Just throw everything in one bin" → wrong items make the bin dirtier until it is spoiled (three in the game); (4) "Nobody recycles here anyway" → 31.5 % in
+  2021, target 40 % by 2025. After the last one she puts her rubbish in the right bin.
+  **No voices, only text** (the developer, 24 Dec: "Subtitle would do just fine, right? Like Genshin Impact interaction"): the camera moves
+  close to both, her name and her words at the bottom of the screen, a tap for the next line, the three replies as buttons on the
+  right. In the cardboard style, big enough for a phone, both languages.
+  **It must not look like Genshin** (the developer, 24 Dec: "Don't make it too obvious"): our torn paper and cardboard, her name on tape, the
+  replies as cardboard strips; no gold, no dark see-through bar, no diamonds. Show a mock-up before building.
+  **Expressive and funny** (confirmed the same day), and a wrong reply gets a comedic face and gesture from her.
+  **Imported animations, not made in code** ("I prefer it if you import it instead of using a code"): ready-made clips, Mixamo first (the
+  developer downloads them with their own Adobe account; "FBX for Unity", without skin, 30 fps): talking, talking with hands, shrugging,
+  laughing, thinking, surprised, embarrassed or facepalm, happy or thankful, picking up; for the player: talking, listening or nodding,
+  pointing. Read the licence first, put them in `Assets/ThirdParty/Mixamo/` with a SOURCE.md, and add them to the credits and the report's
+  asset list. `PasserBy.fbx` and `Player.fbx` have ordinary human bones (Hips to Hand and Foot) but are imported as Generic: check that the
+  clips fit (Humanoid, or moved over in Blender) with ONE clip before the rest. Her face is painted in `PasserBy.png`, so each
+  expression is another painted face.
+  **THE TALK IS IN THE GAME AND ACCEPTED (24 Dec, Iteration 112 part 2, not committed, 496/496).** The developer: "Looks good", then "The bin is still in the
+  environment when not talking to her": fixed the same day, with four small bugs a code review found. How it works, what to edit and what to check: `GAME_SYSTEMS.md`
+  §10.39. All notes are written; report rows: `REPORT_CHANGES.md` §10.59 and §10.60. Pictures: `Screenshot/D129_Talk/`. To rebuild it: Recreo → Tools → Town → Build the
+  talk with Amy (it holds both languages' texts). No lesson and no How to Play note, like the bench: it is not needed to play.
+  - **`[Antigravity]` 25 Dec 2026 polish, builds & commit/push of v0.9.6 on D129 (496/496, 0 console errors, committed and pushed to `origin/renderer-universal`):** Generated & wired `Assets/_Project/Audio/SFX/ElevenLabs/SFX_Clap.mp3` into `AudioConfig` → Clap (`ASSET_TRACKER.md` AU-17, `REPORT_CHANGES.md` U376; **accepted by the developer: "Sounds good"**); polished EN `talk.2.wrong2` (`"food"` → `"food or drink"`) and 5 stiff Malay lines (`talk.2.wrong1`, `talk.2.wrong1.answer`, `talk.2.wrong2`, `talk.3.right`, `talk.4.right`) in both string tables and `TownTalkTool.cs`; fixed two small edge cases (`TownTalkView.ShowReplies` resets the 0.3 s reply guard on wrong-reply redraws; `AmyBinScene.CanWasBinned` + `TownAmyView.EndTalk` keeps the can on the ground if `X` is pressed before she drops it into the bin). **Builds (25 Dec 2026, version `0.9.6`, Android code `22`, not in Git):** `Builds/Windows_v0.9.6/Recreo.exe` (rebuilt, 362 MB folder, headless smoke test passed with 0 errors in log) and `Builds/Android_v0.9.6/Recreo_v0.9.6.apk` (108 MB, ARM64 IL2CPP; ⚠️ not tested on a phone yet). **Developer settled on `v0.9.6` as the finished version until further notice (no `v1.0` bump).**
+  - **Waiting for the developer:** phone test of `Recreo_v0.9.6.apk` and FYP report catch-up (`v16.38` → `v16.39`).
+  *Mixamo, searched 24 Dec* (free and royalty free, also for video games: Adobe's Mixamo FAQ). **All 16 are downloaded: `ArtSource/Mixamo/`** (with SOURCE.md, not in Git yet). Chosen, as "name :: description": girl:
+  Talking :: General Conversation; Talking :: Talking Finding Something Funny; Shrugging :: Shoulder Shrug; Laughing :: Laughing Standing;
+  Thinking :: Thinking While Standing; Reacting :: Being Surprised And Looking Right; Disappointed :: "Awe-Shucks"; Whatever Gesture;
+  Crazy Gesture; Thankful; Happy Idle Variation 1; Picking Up Object :: With One Hand. Player: Talking :: Asking A Question With One Hand;
+  Head Nod Yes; Pointing Gesture (Aj); Thoughtful Head Shake. **Not on Mixamo, the developer decides:** a facepalm, a listening pose and
+  putting something in a bin (settled on 24 Dec: we made the last two ourselves, no facepalm).
+  **The clips are on both figures (24 Dec, not committed; the developer on the movements: "So good"; the video is
+  `Screenshot/Talk_Clips_Preview.mp4`, filmed again with the faces).** `Assets/ThirdParty/Mixamo/PasserBy_Talk.fbx` (13 clips; `BinIt` and `Annoyed` are our own) and `Player_Talk.fbx` (Ask, Nod, HeadShake; `Listen` and `SlowClap` are our own: see below),
+  Legacy like her Walk, no bones missing. Made by `BlenderSource/Characters/retarget_mixamo.py` (Blender in the background;
+  its docstring says how): it holds the feet in one stance in every clip and pushes hands out of the body; measured on every
+  frame, no hand in the head, clothes, legs or other hand. `Player_Point` is left out: he leans back with open hands, not pointing.
+  Mixamo's PickUp is left out too: it takes something at table height, not from the ground. Her shorts' waistband was lowered in `build_passer_by.py`, because it came
+  through her shirt when she bends. Done on 24 Dec (Iteration 112): the credits ("Animation"), and the notes of part 1 with D129 (next free D130).
+  **The player's `Listen` clip** (the developer: "Is player standing too stiff here?"; in the game, accepted 24 Dec): made in `retarget_mixamo.py` (`listen()`),
+  6.67 s: the first 0.667 s his left hand goes into the pocket, then 6 s that loop, so play it once from 0 and after that wrap the time
+  between 0.667 and 6.667 (the clip is ClampForever). It replaces Stand in the talk; his other talk clips keep the same hand in the pocket.
+  **The bin scene** (in the game, accepted 24 Dec; `Screenshot/Talk_Bin_Scene_Preview.mp4`; the developer, 24 Dec: she picks the can up **from the ground**, her
+  other hand opens the lid, her right arm tips it in and she closes it; "Player would clap their hands sarcastically, and Amy would look at him with mild comedic
+  annoyance"; "just make it yourself"). Three clips of our own in `BlenderSource/Characters/own_moves.py`; `check_bin.py` measures them. All 30 fps, ClampForever.
+  In metres from her last place, x in front of her, y to her left, z up (Unity: figure + turn × (-y, z, x)):
+  - `BinIt` (frames 0 to 196): the bin is `Bin_PLASTIC_METAL.fbx` at scale 0.92, its middle at x 0.76, y -0.02, its front towards her. The can lies at (-0.15, -0.135, 0.0375),
+    its top to her left (turned 14°). Frame 41 (`GRAB`): make the can a child of `HandR`, keeping its place. Frame 132 (`LET_GO`): let it fall. The lid follows
+    `own_moves.lid(frame)` (degrees; opens from 95, 34° at most, falls shut at 168): bake it into a curve, or her hand leaves the lid. She starts 0.45 m behind her last place.
+  - `Annoyed` starts where `BinIt` ends. Lead 62 frames, then 62 to 182 loop. She turns about 105° to her left, so the player stands at (-0.62, 1.15).
+  - `SlowClap` starts from `Listen`'s pose. Lead 24 frames, then 24 to 132 loop; the palms meet at 24, 51, 78, 105 (for a clap sound).
+  - The preview: first clap as the lid shuts, a cut to him with the face *Smirk*, over his shoulder to her, then close on her with the face *Annoyed*. No smiling Blink while she is annoyed.
+  Mixamo has "Clapping", "Annoyed Head Shake", "Pick Up Item" and "Opening A Lid" if the developer ever prefers those (a download needs their yes).
+  **Their faces change (24 Dec, accepted: "Yeah").** `PasserBy_Faces.png` has thirteen (Smile, Talk, TalkWide, Blink,
+  Whatever, WhateverTalk, Laugh, Think, Shock, Embarrassed, Sad, Happy, Annoyed) and `Player_Faces.png` nine (Cool, Talk, TalkWide, Blink, Ask, Stern,
+  Smile, Deadpan, Smirk; the developer asked whether his face should change too), both painted by `build_passer_by.py` / `build_player.py` (`MOODS`,
+  `CELL`). The front of each face is now a part of its own (material slot 2: `PB_Face`, `Player_Face`) with the same paint as the body everywhere else in
+  the game. **How the talk shows a face** (`TalkFigureView.CellTiling`): slot 2 gets a material copy with the faces picture and its
+  scale and offset to the cell: scale (512 / 690, 2048 k / H), offset ((column × 512 - 1240 × 512 / 690) / 2048,
+  1 - (row × 682 - y0 × k) / H - 2048 k / H), k = 648 / 874; Amy y0 = 0, H = 2728; the player y0 = 440, H = 2046 (was 1364 before *Smirk*). In the preview the
+  mouth changes every 0.12 s while talking and they blink about every 3 s.
+  **The developer's look at the bin scene (24 Dec):** "She doesn't look cute here ... The line make her look like an old hag. At the mouth. And make
+  the player smirk when he clap." *Annoyed* is redrawn as a small sulky pout (no line under the mouth, no crooked mouth, blush kept), the
+  player has *Smirk*, and a face copy in the talk sets the Diorama shader's new **Even Light** (`_EvenLight`, 0 everywhere else) to 0.85, so no hard
+  shadow falls across a face. Don't draw a short line near her mouth again.
+  **The mock-up of the talk screen (24 Dec), approved ("Yes, build it") and built: `Screenshot/Talk_Mockup/All.jpg`** (eight screens; the single ones beside it).
+  1920 × 1080: her words on `Cb_Paper_980x180` (1240 wide, bottom middle), the name on masking tape (Amy yellow, You green), an arrow for the next line;
+  replies on `Cb_Button_520x130` in kraft (700 wide, on the right, two lines at most, one text size for all three), grey with a cross when wrong,
+  green with a tick when right; the close button top right. Camera: the player at the left edge, Amy in the middle, the four bins behind her.
+  In the town: a paper chip "Amy" with a speech bubble. The tape and the bubble are `Px_Tape.png` and `Px_IconTalk.png` (`ASSET_TRACKER.md` 2D-48; a Nano Banana prompt if they want real ones).
+  **The script (approved and in the game; ✓ = right; the Malay is a draft for the developer to check):**
+  > You: Hey! Did you just throw that on the ground?
+  > 1 Amy: Relax! It's only one piece.
+  >   ✓ Everyone says that. We make 38,427 tonnes of waste a day. -> Amy: 38,427 tonnes? Every single day?!
+  >   Then leave it beside a bin, so it's easy to collect. -> Amy: Beside it? The bin is right there!
+  >   It's fine if it's paper, because paper breaks down. -> Amy: So I can litter if it's paper? Even I know that's wrong.
+  > 2 Amy: But there's still some drink in it. Who recycles that?
+  >   ✓ Rinse it first, then put it in Plastic & Metal. -> Amy: That's it? Just rinse it?
+  >   Put it in Plastic & Metal. They'll wash it for you. -> Amy: Who's "they"? My mum?
+  >   Once it has had food or drink in it, it can never be recycled. -> Amy: Never? There's a picture of a can on that bin.
+  > 3 Amy: Fine. I'll just throw everything in one bin.
+  >   ✓ Wrong items make the bin dirty, and the good ones are lost too. -> Amy: So one lazy person ruins the whole bin? Oh. That's me.
+  >   That's fine if most of it can be recycled. -> Amy: Most of it? My lunch is in there too.
+  >   That's fine if you tie it all in one bag first. -> Amy: Then it's just one big bag of mess.
+  > 4 Amy: Nobody recycles here anyway.
+  >   ✓ Some of us do. We recycled 31.5% of our waste in 2021. -> Amy: 31.5%? Okay, that's not nobody.
+  >   Don't worry, we already reached the 40% target. -> Amy: Already? Last I heard, we were still short.
+  >   True, one person can't change that. -> Amy: Wait. Aren't you supposed to change my mind?
+  > End: Amy: Okay, okay. I'll put it in the bin. Happy now? (she bins the can, the player claps slowly) Amy: You can stop clapping now.
+  **Her collar is fixed:** its surface faced inwards, so only its blurry outline was drawn (black in Level 3). `tube()` in
+  `build_passer_by.py` now checks open tubes. `Art/UI/PasserBy_Throwing.png` (How to Play) was drawn again. For the docs: a real bug, seen by the developer.
+  *Her name:* **Amy** (the developer, 24 Dec). *Sound:* no voices, the town music and the
+  click sound the game has.
+  **Hands must not go through things** (the developer, 24 Dec: her hand must not "phase through it or not even [be] holding it correctly"):
+  a ready-made clip doesn't know our rubbish, so move the hand to the item (IK on the arm), attach the item to the hand bone only at the
+  moment the hand closes on it, give it its own place and turn in the palm, and let go exactly over the bin. Also no hand through her
+  face, hair, headphones or clothes (facepalm, thinking), and no sliding feet. Check frame by frame, close up, from the front, side and
+  back, and show the developer a few frames before the notes. If a clip can't be made to fit, use a simpler one.
+  **Three replies, two wrong** (the developer, 24 Dec: "don't make it too obvious that it is wrong, but not too hard either"). In a random
+  order, about the same length; a wrong one goes grey, she says in one line why it is wrong, and the player tries again. Draft (✓ = right):
+  - (1) ✓ "Everyone says that. We make 38,427 tonnes of waste a day." / "Then leave it beside a bin, so it's easy to collect." / "It's
+    fine if it's paper, because paper breaks down."
+  - (2) ✓ "Rinse it first, then put it in Plastic & Metal." / "Put it in Plastic & Metal. They'll wash it for you." / "Once it has had
+    food in it, it can never be recycled."
+  - (3) ✓ "Wrong items make the bin dirty, and the good ones are lost too." / "That's fine if most of it can be recycled." / "That's fine
+    if you tie it all in one bag first."
+  - (4) ✓ "Some of us do. We recycled 31.5% of our waste in 2021." / "Don't worry, we already reached the 40% target." / "True, one
+    person can't change that."
+- **v0.9.6 (Iteration 112, D129, Android code 22): built and accepted on 24 Dec (Claude), polished, player builds made, committed & pushed on 25 Dec (`[Antigravity]`)** (`Builds/Windows_v0.9.6/Recreo.exe`, `Builds/Android_v0.9.6/Recreo_v0.9.6.apk`; settled at `v0.9.6` until further notice). Next free decision: **D130**.
 - **v0.9.4 (Iteration 110, D127, Android code 20): committed and pushed on 23 Dec** at the developer's request. Five bugs fixed (Recycling Champion
   could not unlock from the town; Retry then End Game gave a full bonus; two double-count drops; the town's path after a card),
   a lighter game (Level 1 from 256 to 151 MB of pictures, Level 3 from 269 to 164 MB, 134 pictures a second down to 7 while
@@ -99,7 +206,7 @@ If anything here disagrees with what you find in the project, **the project wins
    the developer's look. The mock-ups were in green; green items disappeared on it.
 5. **D101–D104 are cut**: don't build them or offer them again. **Live levels (B3) are not planned** (the developer, 23 Dec 2026, after asking how the bins, items, cat and passer-by are drawn and whether it is the best way: "Let's just go with how they are right now"); the testers are strangers, so a new test on their phones can't be asked for.
 
-The next free decision number is **D128**.
+The next free decision number is **D130**.
 
 **Lessons from 23 Dec (Iteration 109).** The town sits far from the scene's centre: place things in it by local position, not
 world position. A NavMesh baked over a pile makes an invisible step: close piles and buildings off with a
@@ -692,6 +799,11 @@ These were kept only in Claude's private memory until now. **When a new lesson i
 **Writing the report**
 
 - **What the developer dictates is final:** fix only grammar, misheard words and wrong facts, and list every change (23 Dec 2026). Don't sprinkle their favourite phrases everywhere; it looks copied. For an unclear paragraph, ask them to say it.
+
+**Building a scene in the town**
+
+- **Things made for one scene must be gone outside it** (the developer, 24 Dec 2026: "The bin is still in the environment when not talking to her"). Save them switched off, show them on a camera cut, and look at the town before and after the scene too.
+- **Give a new Cinemachine camera a far clip of 600 m:** its default is 5,000 m, and the tutorial's sky island stands 1,000 m away in the same scene.
 
 **Driving Unity through Funplay MCP**
 

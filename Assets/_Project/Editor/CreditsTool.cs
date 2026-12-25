@@ -43,6 +43,7 @@ namespace Recreo.EditorTools
             (null, "credits.intro"),
             ("credits.team.heading", "credits.team.body"),
             ("credits.models.heading", "credits.models.body"),
+            ("credits.motion.heading", "credits.motion.body"),
             ("credits.fonts.heading", "credits.fonts.body"),
             ("credits.sound.heading", "credits.sound.body"),
             ("credits.code.heading", "credits.code.body"),
@@ -318,6 +319,11 @@ namespace Recreo.EditorTools
                 "Stone, grass, roof, wood and trail textures by Rob Tuytel, Charlotte Baglioni and Amal Kumar (polyhaven.com), CC0: the sky island.\n" +
                 "CC BY 4.0: creativecommons.org/licenses/by/4.0\n" +
                 "All other 3D models, the town, the sky island and the rooms were made for Recreo in Blender.") },
+
+            { "credits.motion.heading", ("Animasi", "Animation") },
+            { "credits.motion.body", (
+                "Gerakan semasa berbual dari Mixamo oleh Adobe (mixamo.com), diubah suai untuk watak-watak Recreo.",
+                "Talking movements from Mixamo by Adobe (mixamo.com), adapted for Recreo's characters.") },
 
             { "credits.fonts.heading", ("Fon", "Fonts") },
             { "credits.fonts.body", (

@@ -93,6 +93,10 @@ namespace Recreo.Data
         public const string TownSpotGotongRoyong = "town.spot.gotongRoyong";
         public const string TownSpotChallenge = "town.spot.challenge";
         public const string TownBack = "town.back";
+        // D129 (24 Dec 2026): the talk with Amy. Its lines are keys in TownTalkConfig (talk.*).
+        public const string TownHintAmy = "town.hintAmy";
+        public const string TalkAmy = "talk.amy";
+        public const string TalkYou = "talk.you";
         // D95 (12 Dec 2026): the loading card. Its name reuses town.spot.* and tutorial.setting, or these two;
         // "Tap to start" is a LocalizedText on the card.
         public const string LoadingTap = "loading.tap";
