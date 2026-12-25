@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Recreo.Core;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -11,6 +12,10 @@ namespace Recreo.Data
     /// D69: the curve of that entrance. Smooth = ease out (fast, then slowing), Gentle = a softer ease out,
     /// Springy = a small overshoot past the place, then back.
     public enum MenuAppearEase { Smooth, Gentle, Springy }
+
+    /// D113: which look the 3D environment is drawn in. ComicInk = D111 (hatched ink shadows). PaintedCartoon = one
+    /// blue-violet shadow colour, warm sunlight and brush patches. Switching never changes the other look's values.
+    public enum EnvironmentStyle { ComicInk, PaintedCartoon }
 
     /// How often a diorama is drawn and which effects it uses (D66). One for PC, a lighter one for Web and Android.
     [Serializable]
@@ -28,10 +33,13 @@ namespace Recreo.Data
         [SerializeField, Range(1, 8)] int antiAliasing = 4;
         [Tooltip("The grass tufts on the lawns (a few thousand thin blades).")]
         [SerializeField] bool grass = true;
+        [Tooltip("The tilt-shift blur at the top and bottom (the main menu's and town's Depth of Field).")]
+        [SerializeField] bool tiltShift = true;
 
         public DioramaPreset() { }
-        public DioramaPreset(float refreshPerSecond, bool bloom, bool shadows, int resolution, int antiAliasing, bool grass)
+        public DioramaPreset(float refreshPerSecond, bool bloom, bool shadows, int resolution, int antiAliasing, bool grass, bool tiltShift = true)
         {
+            this.tiltShift = tiltShift;
             this.refreshPerSecond = refreshPerSecond;
             this.bloom = bloom;
             this.shadows = shadows;
@@ -44,13 +52,19 @@ namespace Recreo.Data
         public bool Bloom => bloom;
         public bool Shadows => shadows;
         public int Resolution => Mathf.Clamp(resolution, 360, 2160);
-        public int Width => Mathf.RoundToInt(Resolution * 16f / 9f);
+        public int Width => WidthOf(Resolution);
+
+        /// The height drawn on a screen this high: no larger than the screen shows, and 1080 on any smaller one, so that
+        /// resizing the window does not remake the picture all the time.
+        public int HeightFor(int screenHeight) => Mathf.Min(Resolution, Mathf.Max(1080, screenHeight));
+        public static int WidthOf(int height) => Mathf.RoundToInt(height * 16f / 9f);
         /// Rounded down to what a render texture accepts: 1, 2, 4 or 8.
         public int AntiAliasing => antiAliasing >= 8 ? 8 : antiAliasing >= 4 ? 4 : antiAliasing >= 2 ? 2 : 1;
         public bool Grass => grass;
+        public bool TiltShift => tiltShift;
     }
 
-    /// One diorama's look, tuned in the Sandbox (Visual Effects): its fog (colours fade towards the fog colour with
+    /// One diorama's look, tuned in the Configuration window (Visual Effects): its fog (colours fade towards the fog colour with
     /// distance, so the far scene melts into the sky: the "render distance"), its sun, its glow and colour, and its
     /// ink and shadows. Applied by its DioramaRig; the saved materials, light and Volume profile keep their values.
     [Serializable]
@@ -97,7 +111,7 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 4f)] float inkWidth = 1.2f;
 
         [Header("Picture in the frame")]
-        [Tooltip("An image for the diorama's picture frame (the kitchen has one). Drag an image here, or drop a file on the box in the Sandbox. Empty = the painted landscape.")]
+        [Tooltip("An image for the diorama's picture frame (the kitchen has one). Drag an image here, or drop a file on the box in the Configuration window. Empty = the painted landscape.")]
         [SerializeField] Texture2D picture;
         [Tooltip("1 = the image fills the frame, cropped to its shape. Higher zooms in.")]
         [SerializeField, Range(1f, 4f)] float pictureZoom = 1f;
@@ -160,7 +174,7 @@ namespace Recreo.Data
     /// The 3D diorama backgrounds (D66, 8 Nov 2026): small miniature scenes from Blender behind the main menu and the
     /// levels, each drawn by its own camera into a saved render texture (DioramaRig) and shown on a RawImage with a
     /// tilt-shift blur and softer colours (Recreo/UI/DioramaView). Everything here is read while the game runs
-    /// (Recreo → Sandbox → Visual Effects). The scenes' own colours, haze and lighting are on their saved materials,
+    /// (Recreo → Configuration → Visual Effects). The scenes' own colours, haze and lighting are on their saved materials,
     /// Volume profiles and sun lights; this asset holds what is shared and what changes by platform.
     [CreateAssetMenu(menuName = "Recreo/Config/Dioramas")]
     public class DioramaConfig : ScriptableObject
@@ -168,14 +182,12 @@ namespace Recreo.Data
         [Header("Dioramas (D66)")]
         [Tooltip("Off: no diorama is drawn; the plain background (or the level's picture) shows instead.")]
         [SerializeField] bool dioramas = true;
-        [Tooltip("On a PC (Windows, the Editor).")]
+        [Tooltip("Graphics quality High (D105): the full look.")]
         [SerializeField] DioramaPreset pc = new(10f, true, true, 1440, 4, true);
-        [Tooltip("The lighter preset: drawn less often, no bloom, no shadows. Used in the browser (Web) and on Android only when Web And Android Use PC Look is off.")]
-        [SerializeField] DioramaPreset light = new(5f, false, false, 720, 2, true);
-        [Tooltip("On: the browser (Web) and Android use the PC preset, the same look as on a PC (the developer's choice, 14 Nov 2026). Switch it off if a phone or browser lags: they then use the lighter preset above.")]
-        [SerializeField] bool webAndAndroidUsePcLook = true;
-        [Tooltip("Editor only: use the lighter preset in Play Mode, to see how it looks.")]
-        [SerializeField] bool previewLightPreset;
+        [Tooltip("Graphics quality Medium: a phone, or a PC without a graphics card.")]
+        [SerializeField] DioramaPreset medium = new(10f, true, true, 1080, 1, true);
+        [Tooltip("Graphics quality Low: drawn less often, a smaller picture, no bloom, no shadows, no tilt-shift.")]
+        [SerializeField] DioramaPreset light = new(5f, false, false, 720, 1, true, false);
 
         [Header("Motion")]
         [Tooltip("How far trees, plants and lanterns (objects named Sway_*) lean, in degrees. 0 = still.")]
@@ -191,6 +203,14 @@ namespace Recreo.Data
         [Tooltip("How fast fans turn (objects named Spin_*: the kitchen's ceiling fan), in turns per second. 0 = still. The background is drawn only a few times a second, so above about 1 the blades look jumpy.")]
         [SerializeField, Range(0f, 3f)] float fanSpeed = 0.5f;
 
+        [Header("Handheld camera (D86: the walkable town and the tutorial's sky island)")]
+        [Tooltip("On: the walking cameras wobble a little, as if held by hand (Cinemachine noise, the Handheld Normal Mild profile). Off, or with Reduce animations on: steady.")]
+        [SerializeField] bool handheldCamera = true;
+        [Tooltip("How much the walking cameras wobble (1 = the profile as made).")]
+        [SerializeField, Range(0f, 3f)] float handheldAmplitude = 0.3f;   // 0.8 until 10 Dec 2026 (D106: it made the developer feel sick)
+        [Tooltip("How fast they wobble (1 = the profile as made).")]
+        [SerializeField, Range(0f, 3f)] float handheldFrequency = 0.5f;   // 0.6 until 10 Dec 2026 (D106)
+
         [Header("Menu camera moves (D69)")]
         [Tooltip("On: going from the main menu to Recycling Guide, Achievements, Leaderboard or Settings (and back) flies the camera through the town instead of fading to black. Off, or with Reduce animations on: the usual fade.")]
         [SerializeField] bool menuCameraMoves = true;
@@ -199,7 +219,7 @@ namespace Recreo.Data
         [Tooltip("How long the screen's buttons and text take to fade out before the camera flies, in seconds.")]
         [FormerlySerializedAs("uiFadeSeconds")]
         [SerializeField, Range(0f, 1f)] float uiFadeOutSeconds = 0.25f;
-        [Tooltip("Not used since D71 B2 (21 Nov 2026): the main menu draws its town directly, and the blur and wash behind Recycling Guide, Achievements, Leaderboard and Settings are the Volume profile DioramaCalm_Menu (shown below in the Sandbox). Before: how much the town behind their text was blurred (mip levels).")]
+        [Tooltip("Not used since D71 B2 (21 Nov 2026): the main menu draws its town directly, and the blur and wash behind Recycling Guide, Achievements, Leaderboard and Settings are the Volume profile DioramaCalm_Menu (shown below in the Configuration window). Before: how much the town behind their text was blurred (mip levels).")]
         [SerializeField, Range(0f, 5f)] float screenBlur = 2f;
         [Tooltip("Not used since D71 B2 (21 Nov 2026): see DioramaCalm_Menu (Color Adjustments). Before: how far the town behind those screens was washed towards Screen Wash Colour.")]
         [SerializeField, Range(0f, 0.8f)] float screenWash = 0.35f;
@@ -237,6 +257,62 @@ namespace Recreo.Data
         [SerializeField] Color softTint = new(0.93f, 0.96f, 1f, 1f);
         [SerializeField, Range(0f, 1f)] float softTintAmount = 0.04f;
 
+        [Header("Stylised environment — Illustrated Comic Ink (D111)")]
+        [Tooltip("Master switch for the Illustrated Comic / Sketchbook Ink 3D environment pass (crisp graphic cast shadows, ink cross-hatching / comic halftone dots inside shadows, bold ink outlines, warm sun vs cool violet shadow split, and subtle sketchbook paper tooth). Toggle off to compare with the original D66 look.")]
+        [SerializeField] bool stylisedEnvironment = true;
+        [Tooltip("Which look to use (D113). Comic Ink = the 18 Dec look, with its own values below. Painted Cartoon = one blue-violet shadow colour, warm sunlight, brush patches and clean ink. Switch back at any time: each keeps its own values.")]
+        [SerializeField] EnvironmentStyle environmentStyle = EnvironmentStyle.ComicInk;
+        [Tooltip("Warm sunlit highlight tint on lit comic surfaces.")]
+        [SerializeField] Color warmSunTint = new(1.0f, 0.96f, 0.86f, 1f);
+        [SerializeField, Range(0f, 0.85f)] float warmSunStrength = 0.38f;
+        [Tooltip("Cool indigo-violet shadow tint applied to both cast shadows and shaded faces (replaces realistic dark grey shadows).")]
+        [SerializeField] Color coolShadowTint = new(0.45f, 0.54f, 0.88f, 1f);
+        [SerializeField, Range(0f, 0.85f)] float coolShadowStrength = 0.62f;
+        [Tooltip("Strength of the sketchbook ink cross-hatching / halftone pattern inside cast shadows and shaded faces (0 = off; sunlit surfaces stay clean).")]
+        [SerializeField, Range(0f, 0.85f)] float hatchStrength = 0.14f;
+        [Tooltip("Pixel spacing between ink hatch lines or halftone dots at 1080p (smaller = denser hatching).")]
+        [SerializeField, Range(5f, 18f)] float hatchSpacing = 11.0f;
+        [Tooltip("0 = Sketchbook Ink Cross-Hatching, 1 = Comic Ben-Day Halftone Dots, values in between blend both (Spider-Verse hybrid).")]
+        [SerializeField, Range(0f, 1f)] float halftoneMix = 0.0f;
+        [Tooltip("How crisp and graphic cast shadow edges become (0 = realistic soft Unity shadow, 1 = sharp cutout comic shadow).")]
+        [SerializeField, Range(0f, 1f)] float shadowCrispness = 0.92f;
+        [Tooltip("Multiplier on diorama ink outline width for bolder comic contours (1 = original thin lines, 1.65 = bold comic ink).")]
+        [SerializeField, Range(1f, 2.5f)] float outlineBoost = 1.65f;
+        [Tooltip("How far ink outlines tint toward each object's own colour (0 = deep espresso-ink black, 1 = full coloured ink).")]
+        [SerializeField, Range(0f, 1f)] float coloredInk = 0.45f;
+        [Tooltip("Soft drifting outdoor cloud brightness wash (automatically 0 indoors in Kitchen and Practice).")]
+        [SerializeField, Range(0f, 0.5f)] float cloudShadowStrength = 0.12f;
+        [Tooltip("World scale of the drifting cloud patches (smaller = wider clouds).")]
+        [SerializeField, Range(0.02f, 0.2f)] float cloudShadowScale = 0.055f;
+        [Tooltip("Drift speed of the cloud patches (0 = still; paused when Reduce animations is on).")]
+        [SerializeField, Range(0f, 1.5f)] float cloudShadowSpeed = 0.14f;
+        [Tooltip("Grounded shading on downward-facing undersides (eaves, benches, tree canopies) and gentle upward lift.")]
+        [SerializeField, Range(0f, 0.5f)] float groundBounceAO = 0.24f;
+        [Tooltip("Whisper-light screen-anchored sketchbook paper tooth tying the 3D world to the cardboard UI (0 = off).")]
+        [SerializeField, Range(0f, 0.1f)] float paperGrain = 0.022f;
+
+        [Header("Painted Cartoon style (D113; used when Environment Style is Painted Cartoon)")]
+        [Tooltip("The sunlight's colour, multiplied into every sunlit surface.")]
+        [SerializeField] Color paintedSunColour = new(1f, 0.95f, 0.84f, 1f);
+        [Tooltip("How bright the sunlight is (1 = the paint's own colour).")]
+        [SerializeField, Range(0.5f, 2f)] float paintedSunBrightness = 1.22f;
+        [Tooltip("The one shadow colour, multiplied into cast shadows and faces turned from the sun.")]
+        [SerializeField] Color paintedShadowColour = new(0.46f, 0.46f, 0.74f, 1f);
+        [Tooltip("How strong the shadow colour is (0 = no shadows).")]
+        [SerializeField, Range(0f, 1f)] float paintedShadowStrength = 0.95f;
+        [Tooltip("The same indoors (Kitchen, Practice), where most walls face away from the sun and would turn purple.")]
+        [SerializeField, Range(0f, 1f)] float paintedShadowStrengthIndoors = 0.5f;
+        [Tooltip("How much the brush patches vary the paint (0 = flat colours; lawns and trees take twice this).")]
+        [SerializeField, Range(0f, 0.4f)] float brushStrength = 0.09f;
+        [Tooltip("The size of the brush patches, in metres.")]
+        [SerializeField, Range(0.1f, 6f)] float brushSize = 1.4f;
+        [Tooltip("How far a cast shadow's edge wobbles, in metres, as if painted by hand (0 = straight).")]
+        [SerializeField, Range(0f, 0.2f)] float shadowWobble = 0.035f;
+        [Tooltip("Large patches of leafy shade drifting over the ground outdoors (0 = none). Their size and speed are Cloud Shadow Scale and Speed above.")]
+        [SerializeField, Range(0f, 1f)] float driftingShade = 0.35f;
+        [Tooltip("Ink outline width multiplier in this style.")]
+        [SerializeField, Range(0.5f, 2.5f)] float paintedOutlineBoost = 1.4f;
+
         [Header("Each diorama's look (fog, sun, glow, colour, ink)")]
         [Tooltip("One entry per diorama: its fog (the render distance), sun, shadows, bloom, exposure, saturation and ink width.")]
         [FormerlySerializedAs("fog")]
@@ -251,13 +327,15 @@ namespace Recreo.Data
         public bool Dioramas => dioramas;
         public DioramaPreset Pc => pc;
         public DioramaPreset Light => light;
-        public bool PreviewLightPreset => previewLightPreset;
-        public bool WebAndAndroidUsePcLook => webAndAndroidUsePcLook;
+        public DioramaPreset Medium => medium;
         public float SwayDegrees => swayDegrees;
         public float SwaySpeed => swaySpeed;
         public float DriftMetres => driftMetres;
         public float DriftSpeed => driftSpeed;
         public float CameraSwayDegrees => cameraSwayDegrees;
+        public bool HandheldCamera => handheldCamera;
+        public float HandheldAmplitude => handheldAmplitude;
+        public float HandheldFrequency => handheldFrequency;
         public float FanSpeed => fanSpeed;
         public bool MenuCameraMoves => menuCameraMoves;
         public float MoveSeconds => Mathf.Clamp(moveSeconds, 0.3f, 3f);
@@ -281,22 +359,65 @@ namespace Recreo.Data
         public float Brightness => brightness;
         public Color SoftTint => softTint;
         public float SoftTintAmount => softTintAmount;
+        public bool StylisedEnvironment => stylisedEnvironment;
+        public EnvironmentStyle EnvironmentStyle => environmentStyle;
+        /// What the shader reads: 0 = the original D66 look, 1 = Comic Ink, 2 = Painted Cartoon.
+        public int StyleIndex => !stylisedEnvironment ? 0 : environmentStyle == EnvironmentStyle.PaintedCartoon ? 2 : 1;
+        public Color PaintedSunColour => paintedSunColour;
+        public float PaintedSunBrightness => Mathf.Clamp(paintedSunBrightness, 0.5f, 2f);
+        public Color PaintedShadowColour => paintedShadowColour;
+        public float PaintedShadowStrengthFor(string diorama) =>
+            Mathf.Clamp01(IsIndoorDiorama(diorama) ? paintedShadowStrengthIndoors : paintedShadowStrength);
+        public float BrushStrength => Mathf.Clamp(brushStrength, 0f, 0.4f);
+        public float BrushSize => Mathf.Clamp(brushSize, 0.1f, 6f);
+        public float ShadowWobble => Mathf.Clamp(shadowWobble, 0f, 0.2f);
+        public float DriftingShadeFor(string diorama) => IsIndoorDiorama(diorama) ? 0f : Mathf.Clamp01(driftingShade);
+        public float PaintedOutlineBoost => Mathf.Clamp(paintedOutlineBoost, 0.5f, 2.5f);
+        public Color WarmSunTint => warmSunTint;
+        public float WarmSunStrength => stylisedEnvironment ? Mathf.Clamp(warmSunStrength, 0f, 0.85f) : 0f;
+        public Color CoolShadowTint => coolShadowTint;
+        public float CoolShadowStrength => stylisedEnvironment ? Mathf.Clamp(coolShadowStrength, 0f, 0.85f) : 0f;
+        public float HatchStrength => stylisedEnvironment ? Mathf.Clamp(hatchStrength, 0f, 0.85f) : 0f;
+        public float HatchSpacing => Mathf.Clamp(hatchSpacing, 5f, 18f);
+        public float HalftoneMix => Mathf.Clamp01(halftoneMix);
+        public float ShadowCrispness => stylisedEnvironment ? Mathf.Clamp01(shadowCrispness) : 0f;
+        public float OutlineBoost => stylisedEnvironment ? Mathf.Clamp(outlineBoost, 1f, 2.5f) : 1f;
+        public float CloudShadowScale => Mathf.Clamp(cloudShadowScale, 0.02f, 0.2f);
+        public float CloudShadowSpeed => stylisedEnvironment ? Mathf.Clamp(cloudShadowSpeed, 0f, 1.5f) : 0f;
+        public float GroundBounceAO => stylisedEnvironment ? Mathf.Clamp(groundBounceAO, 0f, 0.5f) : 0f;
+        public float PaperGrain => stylisedEnvironment ? Mathf.Clamp(paperGrain, 0f, 0.1f) : 0f;
+        public float ColoredInk => stylisedEnvironment ? Mathf.Clamp01(coloredInk) : 0f;
 
-        /// The preset for a platform. Web and Android get the PC one while Web And Android Use PC Look is on (the
-        /// default since 14 Nov 2026), and the light one when it is off; in the Editor, the light one only when
-        /// Preview Light Preset is on.
-        public DioramaPreset PresetFor(RuntimePlatform platform, bool inEditor)
-        {
-            if (inEditor) return previewLightPreset ? light : pc;
-            var webOrAndroid = platform is RuntimePlatform.WebGLPlayer or RuntimePlatform.Android;
-            return webOrAndroid && !webAndAndroidUsePcLook ? light : pc;
-        }
+        /// True for indoor scenes (Kitchen, Practice) where outdoor drifting cloud shadows should not appear.
+        public static bool IsIndoorDiorama(string diorama) =>
+            string.Equals(diorama, "Kitchen", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(diorama, "Practice", StringComparison.OrdinalIgnoreCase);
+
+        /// Cloud shadow strength for a specific diorama (0 when stylised mode is off or the diorama is indoors).
+        public float CloudShadowFor(string diorama) =>
+            !stylisedEnvironment || IsIndoorDiorama(diorama) ? 0f : Mathf.Clamp(cloudShadowStrength, 0f, 0.5f);
+
+        /// Changes whenever any stylised environment slider changes (so Edit Mode and Play Mode update live).
+        public int StylisedKey => HashCode.Combine(
+            HashCode.Combine(stylisedEnvironment, warmSunTint, warmSunStrength, coolShadowTint, coolShadowStrength),
+            HashCode.Combine(hatchStrength, hatchSpacing, halftoneMix, shadowCrispness, outlineBoost),
+            HashCode.Combine(cloudShadowStrength, cloudShadowScale, cloudShadowSpeed, groundBounceAO, paperGrain, coloredInk),
+            HashCode.Combine(environmentStyle, paintedSunColour, paintedShadowColour, paintedShadowStrength, brushStrength),
+            HashCode.Combine(brushSize, shadowWobble, driftingShade, paintedOutlineBoost, paintedSunBrightness, paintedShadowStrengthIndoors));
+
+        /// The preset of a graphics quality level (Settings → Graphics, D105).
+        public DioramaPreset PresetFor(GraphicsLevel level) => PresetFor(level, Application.isMobilePlatform);
+
+        /// A phone at High uses Medium's preset: the PC's 1440 lines are more than its screen shows, and on a Galaxy S25
+        /// each redraw made a frame late (46 of 249 at 60 fps; none with Medium's, 22 Dec 2026).
+        public DioramaPreset PresetFor(GraphicsLevel level, bool phone) =>
+            level == GraphicsLevel.High && !phone ? pc : level == GraphicsLevel.Low ? light : medium;
 
         /// A diorama's look, or null if it has none (its saved materials, light and profile then apply as they are).
         public DioramaLook LookFor(string diorama) => looks?.Find(f => f != null && f.Diorama == diorama);
 
-        /// The preset for this device.
-        public DioramaPreset Current => PresetFor(Application.platform, Application.isEditor);
+        /// The preset of the player's graphics quality.
+        public DioramaPreset Current => PresetFor(GraphicsSetting.Level);
 
         /// The most draws a second any diorama gets, whatever its boost.
         public const float MaxRefreshPerSecond = 30f;

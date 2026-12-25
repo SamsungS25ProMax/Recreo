@@ -73,8 +73,10 @@ namespace Recreo.Gameplay
         [SerializeField] ParticleSystem freezeSparkle;
 
         [Header("Skill check (D56)")]
-        [Tooltip("The multiplier and the sorts it has left, e.g. \"×1.8 · 5 left\". Optional.")]
+        [Tooltip("The multiplier and the sorts it has left, e.g. \"×1.8 (5)\". Optional.")]
         [SerializeField] TMP_Text multiplierLabel;
+        [Tooltip("Cardboard badge behind MultiplierLabel; hidden with it.")]
+        [SerializeField] GameObject multiplierChip;
 
         [Header("Animation (D37)")]
         [SerializeField, Min(0f)] float scoreCountSeconds = 0.3f;
@@ -91,6 +93,7 @@ namespace Recreo.Gameplay
         [SerializeField, Min(1f)] float heartPopScale = 1.35f;
 
         int shownScore = -1;
+        string shownTime;   // the time as given, before EvenDigits wraps it
         int heartsShown = -1;
         int heartJustLost = -1;
         Coroutine scoreCount;
@@ -128,6 +131,7 @@ namespace Recreo.Gameplay
             if (freezeGlow != null) freezeGlow.gameObject.SetActive(false);
             if (freezeShine != null) freezeShine.enabled = false;
             if (multiplierLabel != null) multiplierLabel.gameObject.SetActive(false);
+            if (multiplierChip != null) multiplierChip.SetActive(false);
             levelColor = levelLabel.color;
             levelHome = levelLabel.rectTransform.anchoredPosition;
         }
@@ -209,17 +213,23 @@ namespace Recreo.Gameplay
         {
             if (multiplierLabel == null) return;
 
+            var on = !string.IsNullOrEmpty(text);
             multiplierLabel.text = text ?? string.Empty;
-            multiplierLabel.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            multiplierLabel.gameObject.SetActive(on);
+            if (multiplierChip != null) multiplierChip.SetActive(on);
         }
 
         /// The pause button is switched off while the skill check has paused the game (D56).
         public void SetPauseEnabled(bool enabled) => pauseButton.interactable = enabled;
 
+        /// Hides or shows the top HUD bar (hidden while Results is open so pills and Pause do not peek behind the card).
+        public void SetVisible(bool visible) => gameObject.SetActive(visible);
+
         /// format has one {0} for the number (e.g. "Skor: {0}"). A higher score counts up; a lower one (a new level or
-        /// run) is shown at once.
+        /// run) is shown at once. The digits are even-width (D96), so the label does not shift as it counts.
         public void ShowScore(int score, string format)
         {
+            format = EvenDigits.InFormat(format);
             if (scoreCount != null) StopCoroutine(scoreCount);
             scoreCount = null;
             var from = shownScore;
@@ -304,10 +314,12 @@ namespace Recreo.Gameplay
             if (timerChip != null) timerChip.SetActive(visible);
         }
 
+        /// The clock's digits are even-width (D96), so the centred time does not shift every second.
         public void ShowTime(string text, bool warning)
         {
-            var changed = text != timerLabel.text;
-            timerLabel.text = text;
+            var changed = text != shownTime;
+            shownTime = text;
+            timerLabel.text = EvenDigits.InText(text);
             timerLabel.color = warning ? timerWarningColor : timerColor;
             // In the last seconds the clock pulses once a second.
             if (warning && changed && isActiveAndEnabled)

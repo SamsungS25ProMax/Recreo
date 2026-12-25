@@ -21,15 +21,32 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 339840986f42525428de44c5f4705d76, type: 2}
   - {fileID: 11400000, guid: 4c62e919d1e54454fa650c186da74c5f, type: 2}
   - {fileID: 11400000, guid: cf4bd1b8da48f0f4b917efc6a7522aa1, type: 2}
-  timeLimitSeconds: 45
+  - {fileID: 11400000, guid: 7435d62c399de9e4daa1c7135a8d2c4b, type: 2}
+  - {fileID: 11400000, guid: 30e7a350de173c245936228da4511e80, type: 2}
+  - {fileID: 11400000, guid: ce291d4350366544f91d4f1636e570a5, type: 2}
+  - {fileID: 11400000, guid: 134a82b7cf3b67344b767173fc893ba4, type: 2}
+  - {fileID: 11400000, guid: 66551b8c7b80a9d4182c80ab79e463ba, type: 2}
+  - {fileID: 11400000, guid: f0d4c12a3728e1c4aa2c275f71f3f4f1, type: 2}
+  timeLimitSeconds: 90
   maxOnScreen: 2
-  itemLifetimeSeconds: 10
-  spawnDelaySeconds: 0.8
+  itemLifetimeSeconds: 13
+  spawnDelaySeconds: 1.5
+  startMaxOnScreen: 1
+  startLifetimeSeconds: 16
+  rushItems: 0
+  rushMaxOnScreen: 5
+  rushSpawnDelaySeconds: 0.6
   skillTokens: 1
   skillTokenFrom: 0.3
   skillTokenTo: 0.7
   skillTokenSeconds: 5
+  catVisits: 0
+  catFrom: 0.15
+  catTo: 0.85
+  bagItems: 3
+  bagAt: 0.2
   binCapacity: 0
+  contaminateAfter: 0
   settingKey: setting.campus
   background: {fileID: 21300000, guid: 5d6d3d6a86f8784458bda681b6ebb54f, type: 3}
   factKey: fact.level1

@@ -7,7 +7,10 @@ namespace Recreo.Data
     /// (ContentTests checks it), so a new mechanic gets its lesson: add a value here, then a TutorialLesson asset.
     public enum TutorialMechanic
     {
-        Drag, ItemName, WrongBin, Outline, Rescue, Scoring, SkillCheck, Freeze, Mystery, FullBin, Finish
+        // New values go at the end: the lesson assets store the number (D89 added Contamination after Finish; D86 added
+        // Walk, tapping the ground to walk there, and SpotCard, a place's card and its Enter button, both on the sky island).
+        Drag, ItemName, WrongBin, Outline, Rescue, Scoring, SkillCheck, Freeze, Mystery, FullBin, Finish, Contamination,
+        Walk, SpotCard, Cat, Bag, FinalRush, PasserBy
     }
 
     /// What the player must do to finish a lesson.
@@ -29,8 +32,18 @@ namespace Recreo.Data
         FreezeUsed,
         /// Empty a full bin (hold it, then hit the check).
         BinEmptied,
-        /// Tap the open door (the last lesson).
-        Door
+        /// Tap the open door (the practice room's last lesson), or Enter on the tower door's card (the sky island, D86).
+        Door,
+        /// A wrong sort makes a bin contaminated (D89).
+        BinContaminated,
+        /// Clean a contaminated bin (hold it, then hit the check; D89).
+        BinCleaned,
+        /// Tap the ground and walk there (the sky island, D86).
+        Walked,
+        /// Tap the stray cat before he is off the screen (D116).
+        CatStopped,
+        /// Tap the tied bag until it opens (D117). The lesson's items are inside.
+        BagOpened
     }
 
     /// What the tutorial's hand points at during a lesson.
@@ -49,8 +62,14 @@ namespace Recreo.Data
         FreezeButton,
         /// The skill check token.
         Token,
-        /// The practice room's door.
-        Door
+        /// The practice room's door, or the sky island's tower door (D86).
+        Door,
+        /// A spot on the ground to tap (the sky island's first lesson, D86).
+        Floor,
+        /// The stray cat, while he is out (D116).
+        Cat,
+        /// The tied bag (D117).
+        Bag
     }
 
     /// One step of the tutorial (D81): its bubble text, which bins arrive, which items appear and how, any extra it
@@ -84,6 +103,9 @@ namespace Recreo.Data
         [Tooltip("Fill Bin is made full at the start (D64).")]
         [SerializeField] bool fillsBin;
         [SerializeField] WasteCategory fillBin;
+        [Tooltip("D89: Soil Bin gets this many steps of dirt at the start, out of the config's Contaminate After (one less = one wrong sort from contaminated; the same = contaminated). 0 = none.")]
+        [SerializeField, Min(0)] int soilSteps;
+        [SerializeField] WasteCategory soilBin;
         [Tooltip("The practice room's door opens (the last lesson).")]
         [SerializeField] bool opensDoor;
         [Tooltip("While an item from this lesson flies to its bin after running out, the game runs at the config's slow-motion speed, so there is time to tap it.")]
@@ -115,6 +137,8 @@ namespace Recreo.Data
         public bool ChargeFreeze => chargeFreeze;
         public bool FillsBin => fillsBin;
         public WasteCategory FillBin => fillBin;
+        public int SoilSteps => soilSteps;
+        public WasteCategory SoilBin => soilBin;
         public bool OpensDoor => opensDoor;
         public bool SlowMissedFlight => slowMissedFlight;
         public TutorialGoal Goal => goal;
@@ -130,8 +154,10 @@ namespace Recreo.Data
             List<WasteCategory> addBins, List<WasteItemData> items, float itemSeconds, TutorialGoal goal, int goalCount,
             bool clearField, int maxTries, TutorialPointer pointer, WasteCategory pointBin, bool mystery = false,
             bool offerToken = false, bool chargeFreeze = false, bool fillsBin = false, WasteCategory fillBin = default,
-            bool opensDoor = false, bool slowMissedFlight = false)
+            bool opensDoor = false, bool slowMissedFlight = false, int soilSteps = 0, WasteCategory soilBin = default)
         {
+            this.soilSteps = soilSteps;
+            this.soilBin = soilBin;
             this.mechanic = mechanic;
             this.titleKey = titleKey;
             this.bodyKey = bodyKey;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Recreo.Achievements;
+using Recreo.Common;
 using Recreo.Data;
 using Recreo.Gameplay;
 using Recreo.Town;
@@ -217,6 +218,44 @@ namespace Recreo.Tests
 
             tracker.OnTutorialCompleted(new TutorialCompleted());
             Assert.That(unlocked, Is.EqualTo(new[] { AchievementIds.TutorialDone }));
+        }
+
+        // ---------------------------------------------------------------- D90: hold to skip (the beta's F7)
+
+        [Test]
+        public void HoldToSkip_CompletesOnceAfterHoldingLongEnough()
+        {
+            var hold = new HoldProgress(1f, 0.3f);
+            Assert.That(hold.Tick(0.5f, true), Is.False);
+            Assert.That(hold.Value, Is.EqualTo(0.5f).Within(1e-4));
+            Assert.That(hold.Tick(0.5f, true), Is.True, "1 s of holding completes it");
+            Assert.That(hold.Tick(0.5f, true), Is.False, "it completes only once while still held");
+            hold.Tick(0.1f, false); // let go: it can start again
+            Assert.That(hold.Value, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void HoldToSkip_AQuickTapNeverSkips_AndAnEarlyReleaseDrains()
+        {
+            var hold = new HoldProgress(1f, 0.3f);
+            for (var i = 0; i < 20; i++)
+            {
+                Assert.That(hold.Tick(0.1f, true), Is.False);   // a tap: held for a tenth of a second
+                Assert.That(hold.Tick(0.3f, false), Is.False);  // let go: drains back to 0
+            }
+            Assert.That(hold.Value, Is.EqualTo(0f));
+            hold.Tick(0.6f, true);
+            hold.Tick(0.15f, false);
+            Assert.That(hold.Value, Is.EqualTo(0.1f).Within(1e-4), "0.6 held, then half the drain time: 0.6 - 0.5");
+        }
+
+        [Test]
+        public void SkipRule_HiddenOnTheFirstJourneyUntilTheFirstLessonIsDone()
+        {
+            Assert.That(TutorialSkipRule.Visible(false, 0), Is.False, "first Journey, lesson 1 not done");
+            Assert.That(TutorialSkipRule.Visible(false, 1), Is.True, "lesson 1 done (on the island or in the room)");
+            Assert.That(TutorialSkipRule.Visible(false, 2), Is.True, "the practice room after the island's two lessons");
+            Assert.That(TutorialSkipRule.Visible(true, 0), Is.True, "replayed from How to Play: at once");
         }
     }
 }

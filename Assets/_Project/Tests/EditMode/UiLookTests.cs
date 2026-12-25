@@ -67,6 +67,42 @@ namespace Recreo.Tests
             }
         }
 
+        [Test]
+        public void CrumpledWidthPicker_PicksSmallestFittingOption_AndFallsBackToLargest()
+        {
+            var options = new[]
+            {
+                new CrumpledWidthPicker.Option { width = 150f, height = 50f },
+                new CrumpledWidthPicker.Option { width = 250f, height = 50f },
+                new CrumpledWidthPicker.Option { width = 350f, height = 50f },
+            };
+            Assert.AreEqual(0, CrumpledWidthPicker.PickIndex(100f, options));
+            Assert.AreEqual(0, CrumpledWidthPicker.PickIndex(150f, options));
+            Assert.AreEqual(1, CrumpledWidthPicker.PickIndex(151f, options));
+            Assert.AreEqual(2, CrumpledWidthPicker.PickIndex(300f, options));
+            Assert.AreEqual(2, CrumpledWidthPicker.PickIndex(500f, options));
+            Assert.AreEqual(-1, CrumpledWidthPicker.PickIndex(100f, new CrumpledWidthPicker.Option[0]));
+        }
+
+        [Test]
+        public void CardboardFaceVariant_ProducesVariedBoundedPatternsAndHandlesNegativeIndices()
+        {
+            var prev = CardboardFaceVariant.PatternFor(0, 0.5f);
+            Assert.IsFalse(prev.flipY, "vertical flips would put the cardboard bottom lip upside down");
+            for (var i = 1; i < 6; i++)
+            {
+                var p = CardboardFaceVariant.PatternFor(i, 0.5f);
+                Assert.IsFalse(p.flipY, $"index {i} must keep the cardboard right-side up");
+                Assert.AreNotEqual(prev.flipX, p.flipX, $"adjacent index {i} should alternate horizontal flip");
+                Assert.That(p.shade, Is.InRange(0.95f, 1.05f));
+                Assert.That(p.tiltDegrees, Is.InRange(-0.5f, 0.5f));
+                prev = p;
+            }
+            var flat = CardboardFaceVariant.PatternFor(2, 0f);
+            Assert.AreEqual(0f, flat.tiltDegrees, 1e-4f);
+            Assert.AreEqual(CardboardFaceVariant.PatternFor(5, 0.5f), CardboardFaceVariant.PatternFor(-1, 0.5f));
+        }
+
         static void AssertVector(Vector2 expected, Vector2 actual)
         {
             Assert.AreEqual(expected.x, actual.x, 1e-4f, "x");

@@ -108,8 +108,20 @@ Shader "Recreo/UI/PixelSample"
                 bool pixel = _RecreoPixelSize > 1.5;
                 float2 texel = _RecreoBinTexel.x > 0.0 ? _RecreoBinTexel.xy : _MainTex_TexelSize.xy;
                 float2 block = texel * max(_RecreoPixelSize, 1.0);
+                // A bin label is marked with alpha 250/255 by the Recreo toon shaders (_RecreoCrisp, set by BinView with
+                // Crisp Bin Labels on): there the picture is read smoothly, so the label's text stays readable while the
+                // rest of the bin keeps its blocks (fix of 3 Dec 2026). The mark is read from the exact texel under this
+                // pixel (no filtering): the bin's own edges only give alphas in steps of the anti-aliasing samples
+                // (quarters with 4), never 250/255.
+                float2 size = _MainTex_TexelSize.zw;
+                float mark = tex2Dlod(_MainTex, float4((floor(i.texcoord * size) + 0.5) / size, 0, 0)).a;
+                bool crisp = pixel && abs(mark - 250.0 / 255.0) < 0.006;
+                pixel = pixel && !crisp;
                 float2 uv = pixel ? (floor(i.texcoord / block) + 0.5) * block : i.texcoord;
-                fixed4 c = (tex2Dgrad(_MainTex, uv, pixel ? float2(0, 0) : dx, pixel ? float2(0, 0) : dy) + _TextureSampleAdd) * i.color;
+                fixed4 c = tex2Dgrad(_MainTex, uv, pixel ? float2(0, 0) : dx, pixel ? float2(0, 0) : dy);
+                // The label's mark is not meant to be see-through.
+                if (c.a > 0.97) c.a = 1.0;
+                c = (c + _TextureSampleAdd) * i.color;
 
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(i.worldPosition.xy, _ClipRect);

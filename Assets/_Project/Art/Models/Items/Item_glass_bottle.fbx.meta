@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: DrinkCan_Aluminium
+    second: {fileID: 2100000, guid: ee706b767bfcdc84ab55ce5d03f63e4b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Glass_ClearBottle
     second: {fileID: 2100000, guid: ef8fdb6d4819f7149aa3e07874920291, type: 2}
   materials:

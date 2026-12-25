@@ -9,7 +9,8 @@ using UnityEngine.UI;
 namespace Recreo.Tutorial
 {
     /// The tutorial's screen pieces in the Gameplay scene (D81), saved under GameplayCanvas/Tutorial (switched off in the
-    /// levels): the speech bubble (lesson title, text, step count, Next), the Skip button, the pointer (a cardboard
+    /// levels): the speech bubble (lesson title, text, step count, Next), the hold-to-skip button at the top left of the
+    /// screen (D90, 6 Dec 2026; it was a kraft Skip button in the bubble until the beta, F7), the pointer (a cardboard
     /// cursor, designed in Figma on 1 Dec 2026, replacing the first pointing hand) with its tap ring, and the door hotspot
     /// over the practice room's door. Passive: TutorialController tells it what to show and listens to its buttons. The
     /// cursor follows its target every frame (a bin, an item, the score...) and taps it, the ring pulsing at its tip, or
@@ -22,8 +23,10 @@ namespace Recreo.Tutorial
         [SerializeField] TMP_Text bodyLabel;
         [SerializeField] TMP_Text stepLabel;
         [SerializeField] Button nextButton;
-        [Tooltip("Skip the tutorial (top left, under the score).")]
-        [SerializeField] Button skipButton;
+
+        [Header("Skip (D90)")]
+        [Tooltip("Hold to skip the tutorial: top left of the screen (under the score in the practice room). Saved switched off; the controller shows it.")]
+        [SerializeField] HoldButtonView skipHold;
 
         [Header("Pointer (cursor)")]
         [Tooltip("The cursor picture (Px_Cursor, drawn pointing up-left).")]
@@ -47,7 +50,8 @@ namespace Recreo.Tutorial
         [SerializeField] RectTransform doorLabel;
 
         public event Action NextClicked;
-        public event Action SkipClicked;
+        /// Skip was held until its ring filled (D90).
+        public event Action SkipHeld;
         public event Action DoorClicked;
 
         RectTransform target;
@@ -55,13 +59,16 @@ namespace Recreo.Tutorial
         Vector2 targetOffset;
         float clock;
         Tween bubblePop;
-        Canvas rootCanvas;
 
         void Awake()
         {
-            rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
-            if (nextButton != null) nextButton.onClick.AddListener(() => NextClicked?.Invoke());
-            if (skipButton != null) skipButton.onClick.AddListener(() => SkipClicked?.Invoke());
+            if (nextButton != null)
+                nextButton.onClick.AddListener(() =>
+                {
+                    nextButton.gameObject.SetActive(false);
+                    NextClicked?.Invoke();
+                });
+            if (skipHold != null) skipHold.Held += () => SkipHeld?.Invoke();
             if (doorButton != null) doorButton.onClick.AddListener(() => DoorClicked?.Invoke());
         }
 
@@ -80,6 +87,20 @@ namespace Recreo.Tutorial
             if (!UiTween.Reduced)
                 bubblePop = Tween.PunchScale(bubble, new Vector3(0.06f, 0.06f, 0f), 0.35f, useUnscaledTime: true);
         }
+
+        /// D90: shows or hides the hold-to-skip button (it fades in when it appears).
+        public void SetSkipVisible(bool on)
+        {
+            if (skipHold != null) skipHold.SetVisible(on);
+        }
+
+        /// D90: how long Skip must be held (TutorialConfig → Skip Hold Seconds).
+        public void SetSkipHoldSeconds(float seconds)
+        {
+            if (skipHold != null) skipHold.SetHoldSeconds(seconds);
+        }
+
+        public bool SkipVisible => skipHold != null && skipHold.gameObject.activeSelf;
 
         /// Only the bubble's text changes (e.g. the lesson starts again).
         public void ShowBody(string body) => bodyLabel.text = body;
@@ -152,11 +173,13 @@ namespace Recreo.Tutorial
             Follow();
         }
 
+        // Worked out in this view's own space (canvas units), so it holds on any canvas: the practice room's overlay
+        // canvas and the sky island's camera-drawn canvas (D86), whose world units are not screen pixels.
         void Follow()
         {
             if (target == null) return;
-            var scale = rootCanvas != null ? rootCanvas.scaleFactor : 1f;
-            Vector2 start = CentreOf(target) + targetOffset * scale;
+            var space = (RectTransform)transform;
+            Vector2 start = CentreOf(target, space) + targetOffset;
             Vector2 point = start;
             var ring = 0f; // the tap ring's pulse, 0 (none) to 1 (just pressed)
             if (UiTween.Reduced)
@@ -168,7 +191,7 @@ namespace Recreo.Tutorial
                 var t = Mathf.Repeat(clock, cycle);
                 var k = Mathf.Clamp01((t - 0.45f) / dragSeconds);
                 k = k * k * (3f - 2f * k);
-                point = Vector2.Lerp(start, CentreOf(dragTo), k);
+                point = Vector2.Lerp(start, CentreOf(dragTo, space), k);
                 if (t < 0.45f) ring = 1f - t / 0.45f;
                 else if (t > 0.45f + dragSeconds) ring = 1f - (t - 0.45f - dragSeconds) / 0.45f;
             }
@@ -177,13 +200,13 @@ namespace Recreo.Tutorial
                 // A tap: the cursor backs off down-right, comes in to the point, and the ring pulses there.
                 var phase = Mathf.Repeat(clock, bobSeconds) / bobSeconds;
                 var away = 0.5f - 0.5f * Mathf.Cos(phase * Mathf.PI * 2f);
-                point += new Vector2(0.7f, -0.7f) * (away * bobPixels * scale);
+                point += new Vector2(0.7f, -0.7f) * (away * bobPixels);
                 ring = 1f - phase;
             }
             // The tip, not the picture's pivot, touches the point.
-            pointer.position = point - fingertip * scale;
+            pointer.position = space.TransformPoint(point - fingertip);
             if (tapRing == null) return;
-            tapRing.position = point;
+            tapRing.position = space.TransformPoint(point);
             var size = Mathf.Lerp(1.15f, 0.55f, ring);
             tapRing.localScale = Vector3.one * size;
             var image = tapRing.GetComponent<Graphic>();
@@ -195,7 +218,9 @@ namespace Recreo.Tutorial
             }
         }
 
-        static Vector2 CentreOf(RectTransform rect) => rect.TransformPoint(rect.rect.center);
+        // A rect's centre in `space`'s local units.
+        static Vector2 CentreOf(RectTransform rect, RectTransform space) =>
+            space.InverseTransformPoint(rect.TransformPoint(rect.rect.center));
 
         void OnDisable()
         {

@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -92,12 +92,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 26
+  m_fontSize: 30
   m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 18
-  m_fontSizeMax: 26
+  m_fontSizeMin: 20.5
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
@@ -105,7 +105,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -204,8 +204,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
-  m_sharedMaterial: {fileID: -8296521866872614653, guid: 9ea47fcaeae1ac748abbc3c01d762608, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -229,8 +229,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 37
+  m_fontSizeBase: 37
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -242,7 +242,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -363,6 +363,7 @@ GameObject:
   - component: {fileID: 4024517627323643695}
   - component: {fileID: 2463972175988981613}
   - component: {fileID: 2691139159018584302}
+  - component: {fileID: 8670435395659586030}
   m_Layer: 5
   m_Name: UI_AchievementRow
   m_TagString: Untagged
@@ -390,7 +391,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1400, y: 70}
+  m_SizeDelta: {x: 1400, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &117238045545574071
 CanvasRenderer:
@@ -413,15 +414,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.94893616, g: 0.83404255, b: 0.6425532, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ee7ea3488017b8548b02b69b84f6f60e, type: 3}
-  m_Type: 2
+  m_Sprite: {fileID: 21300000, guid: a4bbeaa14e210624a8a77e2eccb14fa9, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -478,3 +479,20 @@ MonoBehaviour:
   cornerRadius: -1
   strength: 1
   shadowedMaterial: {fileID: 2100000, guid: cfa4ea1b6b07f9549abd7cca7a9ed11a, type: 2}
+--- !u!114 &8670435395659586030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7970309758623443219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 921255c1dc3fc7c4aaf15cb875c0d641, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Recreo::Recreo.Common.CardboardFaceVariant
+  flipX: 0
+  flipY: 0
+  shade: 1
+  tiltDegrees: 0
+  maxTilt: 0

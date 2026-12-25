@@ -1,10 +1,11 @@
 using NUnit.Framework;
+using Recreo.Core;
 using Recreo.Data;
 using UnityEngine;
 
 namespace Recreo.Tests
 {
-    /// D66: which diorama preset a device gets (the light one in the browser and on Android).
+    /// D66: the dioramas' presets, one for each graphics quality (D105).
     public class DioramaConfigTests
     {
         DioramaConfig config;
@@ -13,38 +14,46 @@ namespace Recreo.Tests
         [TearDown] public void TearDown() => Object.DestroyImmediate(config);
 
         [Test]
-        public void WebAndAndroid_GetThePcPreset_ByDefault()
+        public void EachGraphicsLevel_GetsItsPreset()
         {
-            Assert.IsTrue(config.WebAndAndroidUsePcLook, "the developer's choice, 14 Nov 2026");
-            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.WebGLPlayer, false));
-            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.Android, false));
+            Assert.AreSame(config.Light, config.PresetFor(GraphicsLevel.Low));
+            Assert.AreSame(config.Medium, config.PresetFor(GraphicsLevel.Medium));
+            Assert.AreSame(config.Pc, config.PresetFor(GraphicsLevel.High, phone: false));
+            Assert.AreSame(config.Medium, config.PresetFor(GraphicsLevel.High, phone: true));
         }
 
-        [Test]
-        public void WebAndAndroid_GetTheLightPreset_WhenTheSwitchIsOff()
-        {
-            var so = new UnityEditor.SerializedObject(config);
-            so.FindProperty("webAndAndroidUsePcLook").boolValue = false;
-            so.ApplyModifiedPropertiesWithoutUndo();
+        [TestCase(true, 12000, "Adreno (TM) 735", GraphicsLevel.Medium)]
+        [TestCase(true, 4000, "Mali-G52", GraphicsLevel.Low)]
+        [TestCase(true, 11300, "Adreno (TM) 830", GraphicsLevel.High)]
+        [TestCase(true, 7300, "Samsung Xclipse 940", GraphicsLevel.High)]
+        [TestCase(true, 7300, "Adreno (TM) 619", GraphicsLevel.Medium)]
+        [TestCase(true, 7300, "Adreno (TM) 720", GraphicsLevel.Medium)]
+        [TestCase(true, 5600, "Adreno (TM) 730", GraphicsLevel.Medium)]
+        [TestCase(false, 16000, "NVIDIA GeForce RTX 2050", GraphicsLevel.High)]
+        [TestCase(false, 16000, "AMD Radeon RX 6600", GraphicsLevel.High)]
+        [TestCase(false, 32000, "AMD Radeon(TM) Graphics", GraphicsLevel.Medium)]
+        [TestCase(false, 8000, "Intel(R) UHD Graphics 620", GraphicsLevel.Medium)]
+        public void TheFirstStart_PicksALevelForTheDevice(bool phone, int memory, string graphics, GraphicsLevel expected) =>
+            Assert.AreEqual(expected, GraphicsSetting.DefaultLevel(phone, memory, graphics));
 
-            Assert.AreSame(config.Light, config.PresetFor(RuntimePlatform.WebGLPlayer, false));
-            Assert.AreSame(config.Light, config.PresetFor(RuntimePlatform.Android, false));
-            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.WindowsPlayer, false), "a PC is never affected");
-        }
-
         [Test]
-        public void WindowsAndTheEditor_GetThePcPreset()
+        public void EveryGraphicsLevel_IsAQualityLevel_WithItsOwnPipeline()
         {
-            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.WindowsPlayer, false));
-            Assert.AreSame(config.Pc, config.PresetFor(RuntimePlatform.WindowsEditor, true));
+            var pipelines = new System.Collections.Generic.HashSet<Object>();
+            foreach (var level in System.Enum.GetNames(typeof(GraphicsLevel)))
+            {
+                var index = System.Array.IndexOf(QualitySettings.names, level);
+                Assert.GreaterOrEqual(index, 0, level + " is missing (Recreo → Tools → Graphics quality)");
+                Assert.IsTrue(pipelines.Add(QualitySettings.GetRenderPipelineAssetAt(index)), level + " shares a URP asset");
+            }
         }
 
         [Test]
         public void TheLightPreset_IsCheaperThanThePcOne()
         {
             Assert.Less(config.Light.RefreshPerSecond, config.Pc.RefreshPerSecond);
-            Assert.IsFalse(config.Light.Bloom, "no bloom on Web/Android");
-            Assert.IsFalse(config.Light.Shadows, "no shadows on Web/Android");
+            Assert.IsFalse(config.Light.Bloom, "no bloom on Low");
+            Assert.IsFalse(config.Light.Shadows, "no shadows on Low");
             Assert.IsTrue(config.Pc.Bloom);
         }
 
@@ -55,6 +64,17 @@ namespace Recreo.Tests
             Assert.AreEqual(Mathf.RoundToInt(config.Pc.Resolution * 16f / 9f), config.Pc.Width, "the picture is 16:9");
             foreach (var preset in new[] { config.Pc, config.Light })
                 CollectionAssert.Contains(new[] { 1, 2, 4, 8 }, preset.AntiAliasing);
+        }
+
+        [TestCase(768, 1080)]
+        [TestCase(1080, 1080)]
+        [TestCase(1200, 1200)]
+        [TestCase(1440, 1440)]
+        [TestCase(2160, 1440)]
+        public void ThePicture_IsNoLargerThanTheScreen(int screen, int expected)
+        {
+            Assert.AreEqual(expected, config.Pc.HeightFor(screen));
+            Assert.AreEqual(720, config.Light.HeightFor(screen));
         }
 
         [TestCase("Menu")]
@@ -125,7 +145,7 @@ namespace Recreo.Tests
             }
         }
 
-        // The saved asset (Sandbox → Visual Effects) has fog for every diorama, so a scene never loses its haze.
+        // The saved asset (Configuration → Visual Effects) has fog for every diorama, so a scene never loses its haze.
         [Test]
         public void TheSavedConfig_HasFogForEveryDiorama()
         {
@@ -133,6 +153,63 @@ namespace Recreo.Tests
             Assert.IsNotNull(saved);
             foreach (var name in new[] { "Menu", "Campus", "Kitchen", "GotongRoyong" })
                 Assert.IsNotNull(saved.LookFor(name), $"DioramaConfig.asset has no fog for {name}.");
+        }
+
+        // D113: the style is only a switch, so going to Painted Cartoon and back leaves Comic Ink as it was.
+        [Test]
+        public void EnvironmentStyle_SwitchesAndBack_WithoutChangingComicInk()
+        {
+            Assert.AreEqual(1, config.StyleIndex, "Comic Ink");
+            var hatch = config.HatchStrength;
+            var key = config.StylisedKey;
+
+            var so = new UnityEditor.SerializedObject(config);
+            so.FindProperty("environmentStyle").enumValueIndex = (int)EnvironmentStyle.PaintedCartoon;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Assert.AreEqual(2, config.StyleIndex, "Painted Cartoon");
+            Assert.AreNotEqual(key, config.StylisedKey, "the rigs must notice the switch");
+            Assert.Greater(config.DriftingShadeFor("Menu"), 0f);
+            Assert.AreEqual(0f, config.DriftingShadeFor("Kitchen"), "no leafy shade indoors");
+            Assert.Less(config.PaintedShadowStrengthFor("Kitchen"), config.PaintedShadowStrengthFor("Menu"), "softer shadows indoors");
+
+            so.FindProperty("environmentStyle").enumValueIndex = (int)EnvironmentStyle.ComicInk;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Assert.AreEqual(1, config.StyleIndex);
+            Assert.AreEqual(hatch, config.HatchStrength);
+            Assert.AreEqual(key, config.StylisedKey);
+
+            so.FindProperty("stylisedEnvironment").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Assert.AreEqual(0, config.StyleIndex, "the original look");
+        }
+
+        [Test]
+        public void StylisedEnvironment_SuppressesCloudShadowsIndoors_AndZeroesAllEffectsWhenOff()
+        {
+            Assert.IsTrue(config.StylisedEnvironment);
+            Assert.Greater(config.CloudShadowFor("Menu"), 0f, "outdoor town gets cloud shadows");
+            Assert.Greater(config.CloudShadowFor("Campus"), 0f, "outdoor campus gets cloud shadows");
+            Assert.AreEqual(0f, config.CloudShadowFor("Kitchen"), "indoor kitchen must not have cloud shadows");
+            Assert.AreEqual(0f, config.CloudShadowFor("Practice"), "indoor practice room must not have cloud shadows");
+            Assert.Greater(config.ColoredInk, 0f);
+            Assert.Greater(config.PaperGrain, 0f);
+            Assert.Greater(config.HatchStrength, 0f);
+            Assert.Greater(config.ShadowCrispness, 0f);
+            Assert.Greater(config.OutlineBoost, 1f);
+
+            var so = new UnityEditor.SerializedObject(config);
+            so.FindProperty("stylisedEnvironment").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Assert.AreEqual(0f, config.WarmSunStrength);
+            Assert.AreEqual(0f, config.CoolShadowStrength);
+            Assert.AreEqual(0f, config.HatchStrength);
+            Assert.AreEqual(0f, config.ShadowCrispness);
+            Assert.AreEqual(1f, config.OutlineBoost);
+            Assert.AreEqual(0f, config.CloudShadowFor("Menu"));
+            Assert.AreEqual(0f, config.GroundBounceAO);
+            Assert.AreEqual(0f, config.PaperGrain);
+            Assert.AreEqual(0f, config.ColoredInk);
         }
     }
 }

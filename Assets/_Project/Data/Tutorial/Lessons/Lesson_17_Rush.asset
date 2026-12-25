@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcbf790ace30a3a42a591e94cfd4f4b1, type: 3}
+  m_Name: Lesson_17_Rush
+  m_EditorClassIdentifier: Recreo::Recreo.Data.TutorialLesson
+  mechanic: 16
+  titleKey: tutorial.rush.title
+  bodyKey: tutorial.rush.body
+  retryKey: 
+  addBins: 
+  items:
+  - {fileID: 11400000, guid: 3015da877bac8b44da2a6e583bb49824, type: 2}
+  - {fileID: 11400000, guid: 339840986f42525428de44c5f4705d76, type: 2}
+  - {fileID: 11400000, guid: e6bf2afa20403644c97c4ad6b6fc0dff, type: 2}
+  - {fileID: 11400000, guid: 223940dbbe1503844adad3c0f4341587, type: 2}
+  itemSeconds: 0
+  mystery: 0
+  offerToken: 0
+  chargeFreeze: 0
+  fillsBin: 0
+  fillBin: 0
+  soilSteps: 0
+  soilBin: 0
+  opensDoor: 0
+  slowMissedFlight: 0
+  goal: 1
+  goalCount: 4
+  clearField: 1
+  maxTries: 3
+  pointer: 0
+  pointBin: 0

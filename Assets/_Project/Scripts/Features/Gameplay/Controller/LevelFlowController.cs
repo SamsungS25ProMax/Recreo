@@ -12,7 +12,7 @@ namespace Recreo.Gameplay
     /// Level progression: sets up each level (bins, setting, HUD, timer), plays the 3-2-1, runs the level,
     /// shows the results (with the level's personal best and any rank-up, D38), and moves on, plays the level again,
     /// or goes back to the menu. Restart (from the pause menu) starts the current level again at once. Finishing the
-    /// final level marks Journey as finished on this device, and Finish asks for a nickname before the menu (D41).
+    /// final level marks Journey as finished on this device, and its results lead to the ending card (D124).
     /// "End the game" on the pause menu ends the level at once and shows its results, without counting as a finish
     /// (D49).
     public class LevelFlowController : IDisposable
@@ -26,7 +26,9 @@ namespace Recreo.Gameplay
         readonly SceneryView scenery;
         readonly CountdownView countdown;
         readonly IReadOnlyList<BinView> bins;
+        readonly CategoryCatalog catalog;
         readonly ResultsView results;
+        readonly JourneyEndView journeyEnd; // D124: after the last level's results
         readonly ILocalizationService text;
         readonly ISceneLoader scenes;
         readonly PersonalBests bests;
@@ -36,6 +38,7 @@ namespace Recreo.Gameplay
         readonly Random random;
         readonly JourneyRoute route; // 28 Nov 2026: a level entered from a town spot goes back to the town
         int levelIndex;
+        int resultsShownCount;
         bool playing;
         bool levelDone;
         bool lastEndedEarly;
@@ -44,8 +47,9 @@ namespace Recreo.Gameplay
             SortingController sorting, TimerController timers, HudView hud, SceneryView scenery,
             CountdownView countdown, IReadOnlyList<BinView> bins, CategoryCatalog catalog, ResultsView results,
             ILocalizationService text, ISceneLoader scenes, PersonalBests bests, RankConfig ranks,
-            IPlayerProfileStore profile, NicknamePrompt nickname, Random random, JourneyRoute route = null)
+            IPlayerProfileStore profile, NicknamePrompt nickname, Random random, JourneyRoute route = null, JourneyEndView journeyEnd = null)
         {
+            this.journeyEnd = journeyEnd;
             this.route = route;
             this.levels = levels;
             this.scoring = scoring;
@@ -56,6 +60,7 @@ namespace Recreo.Gameplay
             this.scenery = scenery;
             this.countdown = countdown;
             this.bins = bins;
+            this.catalog = catalog;
             this.results = results;
             this.text = text;
             this.scenes = scenes;
@@ -69,6 +74,11 @@ namespace Recreo.Gameplay
 
             sorting.AllItemsDone += timers.Stop;
             sorting.LevelFinished += OnLevelFinished;
+            if (journeyEnd != null)
+            {
+                journeyEnd.ChallengeClicked += OnChallengeClicked;
+                journeyEnd.TownClicked += Leave;
+            }
             countdown.Stepped += OnCountdownStepped;
             results.NextClicked += OnNextClicked;
             results.RetryClicked += OnRetryClicked;
@@ -85,8 +95,11 @@ namespace Recreo.Gameplay
 
         public void Begin()
         {
-            EventBus<PlayStarted>.Publish(new PlayStarted());
-            StartLevel(FromTown ? Math.Clamp(route.StartLevelIndex, 0, levels.Count - 1) : 0);
+            var first = FromTown ? Math.Clamp(route.StartLevelIndex, 0, levels.Count - 1) : 0;
+            // A play starts at Level 1. Each town spot loads this scene again, so Levels 2 and 3 carry the play on
+            // (otherwise "3 stars on all three levels in one play" could never unlock).
+            if (first == 0) EventBus<PlayStarted>.Publish(new PlayStarted());
+            StartLevel(first);
         }
 
         /// Every frame: the clock and the items move only while a level is being played (not during the 3-2-1).
@@ -130,8 +143,10 @@ namespace Recreo.Gameplay
             playing = false;
             levelDone = false;
             var data = levels[index];
+            EventBus<LevelStarted>.Publish(new LevelStarted(data.LevelNumber));
 
             results.Hide();
+            hud.SetVisible(true);
             foreach (var bin in bins) bin.SetVisible(data.Categories.Contains(bin.Category));
             hud.ShowLevel(text.Format(TextKeys.HudLevel, data.LevelNumber));
             hud.ShowSetting(string.IsNullOrEmpty(data.SettingKey) ? null : text.Get(data.SettingKey));
@@ -147,6 +162,33 @@ namespace Recreo.Gameplay
         }
 
         void OnCountdownStepped(int index, bool isGo) => EventBus<CountdownTicked>.Publish(new CountdownTicked(isGo));
+
+        // D89: the collection report beside the results card: the verdict on the bins (only where contamination is on) and
+        // the mistakes, each the item and its right bin as pictures and words (D128), the bin's name in its colour, darkened to read on paper.
+        void AddReport(ref ResultsDisplay display, LevelResult result, LevelModel level)
+        {
+            display.ShowReport = true;
+            if (result.ContaminationOn)
+                display.Verdict = result.ContaminatedBins == 0 ? text.Get(TextKeys.ResultsVerdictClean)
+                    // contaminated while empty: nothing went to landfill ("0 (−0 points)" read as a bug)
+                    : result.ItemsLost == 0 ? text.Format(TextKeys.ResultsVerdictNoLoss, result.ContaminatedBins)
+                    : result.ContaminatedBins == 1 ? text.Format(TextKeys.ResultsVerdictOne, result.ItemsLost, result.PointsLost)
+                    : text.Format(TextKeys.ResultsVerdictMany, result.ContaminatedBins, result.ItemsLost, result.PointsLost);
+
+            display.Mistakes = level.Mistakes.Select(item =>
+            {
+                var bin = catalog.Get(item.Category);
+                return new ResultsMistake
+                {
+                    ItemPicture = item.Icon,
+                    Item = text.Get(TextKeys.ItemName(item)),
+                    BinPicture = bin.BinPicture,
+                    Bin = text.Get(TextKeys.CategoryName(item.Category)),
+                    BinColour = UnityEngine.Color.Lerp(bin.BinColor, UnityEngine.Color.black, 0.3f)
+                };
+            }).ToArray();
+            display.NoMistakes = text.Get(TextKeys.ResultsNoMistakes);
+        }
 
         void OnLevelFinished(LevelModel level)
         {
@@ -177,7 +219,7 @@ namespace Recreo.Gameplay
                 if (IsFinalLevel) profile.MarkJourneyFinished();
             }
 
-            results.Show(new ResultsDisplay
+            var display = new ResultsDisplay
             {
                 Title = text.Get(result.EndedEarly ? TextKeys.ResultsLevelEnded
                     : IsFinalLevel ? TextKeys.ResultsAllComplete : TextKeys.ResultsLevelComplete),
@@ -191,42 +233,65 @@ namespace Recreo.Gameplay
                 RankUp = rankUp,
                 Missed = text.Format(TextKeys.ResultsMissed, result.Missed),
                 Stars = result.Stars,
-                Fact = text.Get(level.Data.FactKey),
+                Fact = PickFact(level.Data),
                 NextLabel = text.Get(FromTown ? TextKeys.ResultsBackToTown
                     : IsFinalLevel ? TextKeys.ResultsFinish : TextKeys.ResultsNext),
+                NextIcon = FromTown ? ResultsNextIcon.Town : IsFinalLevel ? ResultsNextIcon.Finish : ResultsNextIcon.Next,
                 // From the town the way out is "To Town" (the town has its own Back to the main menu), so a tester
                 // can't land on the main menu by mistake (the developer's test, 28 Nov 2026)
                 ShowMenuButton = !IsFinalLevel && !FromTown,
                 ShowRetryButton = true
-            });
+            };
+            AddReport(ref display, result, level);
+            hud.SetVisible(false);
+            results.Show(display);
+        }
+
+        // First finish of a level shows its own fact; replays cycle through all levels' facts so the card stays fresh.
+        string PickFact(LevelData current)
+        {
+            var play = resultsShownCount++;
+            if (play == 0 || levels.Count <= 1) return text.Get(current.FactKey);
+            var start = Math.Max(0, levels.ToList().IndexOf(current));
+            var picked = levels[(start + play) % levels.Count];
+            return text.Get(string.IsNullOrEmpty(picked.FactKey) ? current.FactKey : picked.FactKey);
         }
 
         void OnNextClicked()
         {
-            // From the town: back to the town, where this level's spot may now be clean. The last level still asks for a
-            // nickname first after a real finish (D41).
+            // D124: the game's ending. Finishing the last level says so and points to Challenge before leaving.
+            if (IsFinalLevel && !lastEndedEarly && journeyEnd != null)
+            {
+                results.Hide();
+                journeyEnd.Show();
+            }
+            else Leave();
+        }
+
+        void OnChallengeClicked()
+        {
+            route?.EnterChallenge();
+            scenes.Load(SceneNames.Challenge, LoadingCards.Challenge(text));
+        }
+
+        void Leave()
+        {
+            // From the town: back to the town, where this level's spot may now be clean. Nickname is asked only at the
+            // end of a Challenge run so different players on one device can each enter their own name.
             if (FromTown)
             {
-                var number = levels[levelIndex].LevelNumber;
-                void Back()
-                {
-                    route.ReturnToTown(number);
-                    scenes.Load(SceneNames.MainMenu);
-                }
-                if (IsFinalLevel && !lastEndedEarly) nickname.Open(TextKeys.NicknameTitle, _ => Back());
-                else Back();
+                route.ReturnToTown(levels[levelIndex].LevelNumber);
+                scenes.Load(SceneNames.MainMenu, LoadingCards.Town(text)); // D95
                 return;
             }
 
-            // After every finished Journey: choose or confirm a nickname, then the menu (D41). An ended Level 3 isn't a
-            // finished Journey (D49), so it goes straight to the menu.
             if (!IsFinalLevel) StartLevel(levelIndex + 1);
-            else if (lastEndedEarly) scenes.Load(SceneNames.MainMenu);
-            else nickname.Open(TextKeys.NicknameTitle, _ => scenes.Load(SceneNames.MainMenu));
+            else scenes.Load(SceneNames.MainMenu);
         }
 
         // Play the same level again (D34). Not a new play: "in one play" achievement counts carry on.
-        void OnRetryClicked() => StartLevel(levelIndex);
+        // Through Restart, so End Game during the 3-2-1 can't finish the level that was just played again.
+        void OnRetryClicked() => Restart();
 
         void OnMenuClicked()
         {
@@ -248,6 +313,11 @@ namespace Recreo.Gameplay
             sorting.AllItemsDone -= timers.Stop;
             sorting.LevelFinished -= OnLevelFinished;
             countdown.Stepped -= OnCountdownStepped;
+            if (journeyEnd != null)
+            {
+                journeyEnd.ChallengeClicked -= OnChallengeClicked;
+                journeyEnd.TownClicked -= Leave;
+            }
             results.NextClicked -= OnNextClicked;
             results.RetryClicked -= OnRetryClicked;
             results.MenuClicked -= OnMenuClicked;

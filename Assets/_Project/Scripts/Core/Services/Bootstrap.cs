@@ -9,6 +9,7 @@ namespace Recreo.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Init()
         {
+            GraphicsSetting.Apply();
             var prefab = Resources.Load<GameObject>("Systems");
             if (prefab == null)
             {

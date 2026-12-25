@@ -1,4 +1,5 @@
 using System;
+using Recreo.Core;
 using UnityEngine;
 
 namespace Recreo.Gameplay
@@ -37,6 +38,7 @@ namespace Recreo.Gameplay
             Time.timeScale = 0f;
             view.Show();
             PausedChanged?.Invoke(true);
+            EventBus<GameplayPaused>.Publish(new GameplayPaused(true));
         }
 
         void OnResumeClicked()
@@ -44,6 +46,7 @@ namespace Recreo.Gameplay
             view.Hide();
             Time.timeScale = 1f;
             PausedChanged?.Invoke(false);
+            EventBus<GameplayPaused>.Publish(new GameplayPaused(false));
         }
 
         void OnRestartClicked()
@@ -70,6 +73,7 @@ namespace Recreo.Gameplay
             view.SettingsBackClicked -= OnSettingsBackClicked;
             view.EndClicked -= OnEndClicked;
             Time.timeScale = 1f;
+            EventBus<GameplayPaused>.Publish(new GameplayPaused(false));
         }
     }
 }

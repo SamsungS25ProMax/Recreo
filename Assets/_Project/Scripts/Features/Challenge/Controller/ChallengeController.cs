@@ -15,7 +15,8 @@ namespace Recreo.Challenge
     /// golden, and a combo bonus starts after enough first-try sorts in a row; the score goes on the device's
     /// leaderboard once Journey is finished and a nickname is chosen (D41). Since v1.6: mystery items (D52), the
     /// Freeze power-up (D53), and a missed item can be rescued while it flies to its bin, so its life is only lost
-    /// when it lands (D54).
+    /// when it lands (D54). Since D120 the stray cat, the tied bag and the passer-by come at random, one at a time and
+    /// more often as the run speeds up.
     public class ChallengeController : IDisposable
     {
         readonly IReadOnlyList<WasteItemData> pool;
@@ -35,6 +36,9 @@ namespace Recreo.Challenge
         readonly FreezeController freeze;
         readonly SkillCheckController skill;
         readonly BinFillController binFill;
+        readonly CatController cat;
+        readonly BagController bag;
+        readonly PasserByController passer;
         readonly ILocalizationService text;
         readonly ISceneLoader scenes;
         readonly Random random;
@@ -47,6 +51,8 @@ namespace Recreo.Challenge
         bool playing;
         bool runOver;
         float finishDelay = -1f;
+        float obstacleIn; // seconds without an obstacle left
+        int lastObstacle;
 
         readonly Recreo.Town.JourneyRoute route;
 
@@ -55,6 +61,7 @@ namespace Recreo.Challenge
             TimerController timers, StreakView streakView, CountdownView countdown, ResultsView results,
             IChallengeBestStore best, ILeaderboardStore leaderboard, IPlayerProfileStore profile,
             NicknamePrompt nickname, FreezeController freeze, SkillCheckController skill, BinFillController binFill,
+            CatController cat, BagController bag, PasserByController passer,
             ILocalizationService text, ISceneLoader scenes, Random random, Recreo.Town.JourneyRoute route = null)
         {
             this.route = route;
@@ -75,6 +82,9 @@ namespace Recreo.Challenge
             this.freeze = freeze;
             this.skill = skill;
             this.binFill = binFill;
+            this.cat = cat;
+            this.bag = bag;
+            this.passer = passer;
             this.text = text;
             this.scenes = scenes;
             this.random = random;
@@ -83,6 +93,7 @@ namespace Recreo.Challenge
             presenter.Dropped += OnDropped;
             presenter.Missed += OnMissed;
             skill.Completed += OnSkillCompleted;
+            cat.Escaped += OnCatEscaped;
             countdown.Stepped += OnCountdownStepped;
             results.NextClicked += Begin; // Play again
             results.MenuClicked += OnMenuClicked;
@@ -93,6 +104,8 @@ namespace Recreo.Challenge
             EventBus<PlayStarted>.Publish(new PlayStarted());
 
             results.Hide();
+            hud.SetVisible(true);
+            ResetObstacles();
             presenter.ClearAll();
             streakView.Hide();
             foreach (var bin in bins) bin.SetVisible(true);
@@ -108,6 +121,7 @@ namespace Recreo.Challenge
             skill.Reset();
             binFill.Begin(config.BinCapacity);
             model = new ChallengeModel(pool, config, score, random);
+            obstacleIn = model.ObstacleGapSeconds;
             skill.ShowMultiplier(model.Multiplier);
             tokens = SkillTokenSchedule.ForChallenge(config.SkillAfterSorts, config.SkillOneIn,
                 config.SkillCooldownSeconds, config.SkillMaxPerRun);
@@ -139,6 +153,9 @@ namespace Recreo.Challenge
                 tokens.Tick(deltaSeconds);
                 timers.Tick(deltaSeconds);
                 field?.Tick(deltaSeconds);
+                cat.Tick(deltaSeconds);
+                passer.Tick(deltaSeconds);
+                SendObstacle(deltaSeconds);
             }
             presenter.Tick(deltaSeconds);
 
@@ -149,6 +166,41 @@ namespace Recreo.Challenge
                 finishDelay = -1f;
                 Finish();
             }
+        }
+
+        bool ObstacleOut => cat.Busy || bag.Busy || passer.Busy;
+
+        // One of the three (never the same twice in a row), after a while without any (D120). Never with a skill check.
+        void SendObstacle(float deltaSeconds)
+        {
+            if (field == null || ObstacleOut || skill.TokenShown || skill.IsOpen) return;
+            obstacleIn -= deltaSeconds;
+            if (obstacleIn > 0f) return;
+
+            var next = (lastObstacle + 1 + random.Next(2)) % 3;
+            // The cat waits for an item he can reach, so this can fail; the next frame tries again.
+            var sent = next == 0 ? cat.TryStart(field, true)
+                : next == 1 ? bag.TryStart(field, config.ObstacleBagItems) : passer.TryStart(field, config.ObstaclePasserItems);
+            if (!sent) return;
+            lastObstacle = next;
+            obstacleIn = model.ObstacleGapSeconds;
+        }
+
+        void ResetObstacles()
+        {
+            cat.Reset();
+            bag.Reset();
+            passer.Reset();
+        }
+
+        // The cat got away with an item: a miss, so a life is lost.
+        void OnCatEscaped(FieldItem item)
+        {
+            if (runOver) return;
+
+            field.Remove(item);
+            presenter.Stolen(item, text.Get(TextKeys.FeedbackMissed));
+            CountMiss(item);
         }
 
         void OnDropped(FieldItem item, BinView bin)
@@ -193,15 +245,14 @@ namespace Recreo.Challenge
                 field.MaxOnScreen = model.MaxOnScreen;
                 field.LifetimeSeconds = model.LifetimeSeconds;
                 // A skill check token (D56) now and then, when the run's schedule allows one.
-                if (tokens.IsDue(model.SortedCount, random.NextDouble()) && skill.Offer(config.SkillTokenSeconds))
+                if (!ObstacleOut && tokens.IsDue(model.SortedCount, random.NextDouble()) && skill.Offer(config.SkillTokenSeconds))
                     tokens.MarkOffered();
                 return;
             }
 
             streak.Reset();
             freeze.Record(false);
-            presenter.Reject(item, bin, text.Format(TextKeys.ChallengeLivesLeft, result.LivesLeft),
-                GuideMessage.Build(item.Data, text));
+            presenter.Reject(item, bin, text.Format(TextKeys.ChallengeLivesLeft, result.LivesLeft), true);
             ShowLives();
             hud.ShowLifeLost();
             if (result.OutOfLives) EndRun();
@@ -312,6 +363,7 @@ namespace Recreo.Challenge
             runOver = true;
             playing = false;
             field?.Stop();
+            ResetObstacles();
             timer.Stop();
             freeze.Reset(null);
             skill.Reset();
@@ -326,9 +378,11 @@ namespace Recreo.Challenge
 
             var isNewBest = best.Submit(model.Score);
             EventBus<ChallengeFinished>.Publish(new ChallengeFinished(model.Score, isNewBest));
-            var entry = LeaderboardSubmission.Enter(profile, leaderboard, model.Score, DateTime.Now);
+            var canPrompt = profile.JourneyFinished && new LeaderboardModel(leaderboard.Load()).CanEnter(model.Score);
+            var initialLine = !profile.JourneyFinished ? text.Get(TextKeys.LeaderboardNeedJourney) : string.Empty;
 
             var facts = config.FactKeys;
+            hud.SetVisible(false);
             results.Show(new ResultsDisplay
             {
                 Title = text.Get(isNewBest ? TextKeys.ChallengeNewBest : TextKeys.ChallengeOver),
@@ -341,14 +395,15 @@ namespace Recreo.Challenge
                 HideStars = true,
                 Fact = facts.Count > 0 ? text.Get(facts[random.Next(facts.Count)]) : string.Empty,
                 NextLabel = text.Get(TextKeys.ChallengePlayAgain),
+                NextIcon = ResultsNextIcon.Again,
                 ShowMenuButton = true,
                 Golden = text.Format(TextKeys.ChallengeGolden, model.GoldenSortedFirstTry, model.GoldenAppeared),
-                Leaderboard = LeaderboardLine(entry)
+                Leaderboard = initialLine
             });
 
-            // Journey finished but no nickname yet (D50): ask now, and enter this run's score if one is saved. A score of
-            // 0 never goes on the board, so it doesn't ask then.
-            if (entry.Outcome != LeaderboardOutcome.NeedNickname || model.Score <= 0) return;
+            // Ask for a nickname at the end of every qualifying Challenge run (pre-filled with the last saved name),
+            // so returning players confirm in one tap and another player on the same device can enter their own name.
+            if (!canPrompt) return;
             var score = model.Score;
             nickname.Open(TextKeys.NicknameJoinTitle, saved =>
             {
@@ -377,8 +432,13 @@ namespace Recreo.Challenge
         // From the town's recycling corner (28 Nov 2026), Menu goes back to the town.
         void OnMenuClicked()
         {
-            if (route != null && route.ChallengeFromTown) route.ReturnToTown(0);
-            else route?.Clear();
+            if (route != null && route.ChallengeFromTown)
+            {
+                route.ReturnToTown(0);
+                scenes.Load(SceneNames.MainMenu, Recreo.Town.LoadingCards.Town(text)); // D95
+                return;
+            }
+            route?.Clear();
             scenes.Load(SceneNames.MainMenu);
         }
 
@@ -386,6 +446,7 @@ namespace Recreo.Challenge
         {
             presenter.Dropped -= OnDropped;
             presenter.Missed -= OnMissed;
+            cat.Escaped -= OnCatEscaped;
             countdown.Stepped -= OnCountdownStepped;
             results.NextClicked -= Begin;
             results.MenuClicked -= OnMenuClicked;

@@ -4,7 +4,6 @@ namespace Recreo
     public static class SceneNames
     {
         public const string MainMenu = "MainMenu";
-        public const string HowToPlay = "HowToPlay";
         public const string Gameplay = "Gameplay";
         public const string Challenge = "Challenge";
         // Recycling Guide, Achievements, Leaderboard and Settings are panels of MainMenu since D70 (14 Nov 2026):

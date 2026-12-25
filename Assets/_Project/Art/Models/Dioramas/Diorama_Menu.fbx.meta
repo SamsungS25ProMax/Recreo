@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: DIO_CatFur
+    second: {fileID: 2100000, guid: d65d315c7171f304b9c9056a8d1b3c2f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: DIO_Foliage
     second: {fileID: 2100000, guid: 82bd8c11daacc3944a83df88794c9b28, type: 2}
   - first:
@@ -24,6 +29,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: DIO_Leaves
     second: {fileID: 2100000, guid: 4e12d10226fe9b64b8d1d5647b749b1b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DIO_MenuBoard
+    second: {fileID: 2100000, guid: 8646c0135bd558c47b161483725b010a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6128735629168966496}
   - component: {fileID: 741246275056278891}
   - component: {fileID: 8258299848322137894}
+  - component: {fileID: 5776674448924249826}
   m_Layer: 0
   m_Name: Background
   m_TagString: Untagged
@@ -59,15 +60,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.94893616, g: 0.83404255, b: 0.6425532, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ee7ea3488017b8548b02b69b84f6f60e, type: 3}
-  m_Type: 2
+  m_Sprite: {fileID: 21300000, guid: 8faeaf0488742534db9d8569ba768fcb, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -92,6 +93,23 @@ MonoBehaviour:
   cornerRadius: -1
   strength: 1
   shadowedMaterial: {fileID: 2100000, guid: cfa4ea1b6b07f9549abd7cca7a9ed11a, type: 2}
+--- !u!114 &5776674448924249826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160708159738501886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 921255c1dc3fc7c4aaf15cb875c0d641, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Recreo::Recreo.Common.CardboardFaceVariant
+  flipX: 0
+  flipY: 0
+  shade: 1
+  tiltDegrees: 0
+  maxTilt: 0.5
 --- !u!1 &4410267106270371408
 GameObject:
   m_ObjectHideFlags: 0
@@ -126,8 +144,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -26}
-  m_SizeDelta: {x: 150, y: 150}
+  m_AnchoredPosition: {x: 0, y: -18}
+  m_SizeDelta: {x: 142, y: 142}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8675129242769696279
 CanvasRenderer:
@@ -201,8 +219,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 24}
-  m_SizeDelta: {x: -32, y: 66}
+  m_AnchoredPosition: {x: 0, y: 12}
+  m_SizeDelta: {x: -24, y: 82}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &7045872565297169589
 CanvasRenderer:
@@ -234,8 +252,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Name
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f61500f855861af468485713ade2303d, type: 2}
-  m_sharedMaterial: {fileID: 2498035485381589642, guid: f61500f855861af468485713ade2303d, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
+  m_sharedMaterial: {fileID: 504087066519422893, guid: c5a3132781f39474ba1ad20510707b9f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -259,12 +277,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 27.5
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 14
-  m_fontSizeMax: 24
+  m_fontSizeMax: 25
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -272,7 +290,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -30
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -423,11 +441,13 @@ MonoBehaviour:
   nameLabel: {fileID: 7602993838264600403}
   selectedFrame: {fileID: 8372776298312703598}
   lockedIcon: {fileID: 21300000, guid: e84fa561a076b0244b2b1841a722851c, type: 3}
-  unlockedBackground: {r: 1, g: 1, b: 1, a: 1}
-  lockedBackground: {r: 0.8666667, g: 0.8352941, b: 0.8352941, a: 0.8039216}
+  unlockedBackground: {r: 0.94893616, g: 0.83404255, b: 0.6425532, a: 1}
+  lockedBackground: {r: 0.8212766, g: 0.69787234, b: 0.5361702, a: 1}
   lockedStrip: {r: 0.68235296, g: 0.56078434, b: 0.38431373, a: 1}
   unlockedIconColor: {r: 0.7019608, g: 0.59607846, b: 0.45490196, a: 1}
   lockedIconColor: {r: 0.7019608, g: 0.59607846, b: 0.45490196, a: 0.5882353}
+  lockedSilhouetteColor: {r: 0.23, g: 0.17, b: 0.11, a: 0.82}
+  pictureBaseline: 4
 --- !u!114 &8128251867409901618
 MonoBehaviour:
   m_ObjectHideFlags: 0

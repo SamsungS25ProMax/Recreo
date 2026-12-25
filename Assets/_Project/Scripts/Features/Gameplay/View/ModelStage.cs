@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Recreo.Common;
+using Recreo.Core;
 using Recreo.Data;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -27,6 +28,11 @@ namespace Recreo.Gameplay
         /// The model's renderers and their own (URP Lit) materials, so toon shading can be switched on and off (D58).
         internal Renderer[] Renderers { get; set; }
         internal Material[][] OwnMaterials { get; set; }
+        /// Bins only (D105): where the parts were when last drawn (empty = draw again), and when to draw anyway.
+        internal Matrix4x4[] DrawnPose { get; set; }
+        internal float NextDraw { get; set; }
+        /// Draws it again this frame: for a model whose bones moved (the cat, D116), which the pose check can't see.
+        public void Redraw() => DrawnPose = null;
 
         /// What the UI shows (a RawImage's texture).
         public RenderTexture Texture { get; }
@@ -61,9 +67,9 @@ namespace Recreo.Gameplay
         const float SlotSpacing = 10f;
         const int MaxTextureSize = 2048;
 
-        [Tooltip("The play field's look and feel: the 3D sizes, angles, spin and rendering settings (Recreo → Sandbox).")]
+        [Tooltip("The play field's look and feel: the 3D sizes, angles, spin and rendering settings (Recreo → Configuration).")]
         [SerializeField] PlayFieldConfig config;
-        [Tooltip("How the 3D models look: toon shading, studio lighting, sharper pictures, soft shadows (Recreo → Sandbox → Visual Effects).")]
+        [Tooltip("How the 3D models look: toon shading, studio lighting, sharper pictures, soft shadows (Recreo → Configuration → Visual Effects).")]
         [SerializeField] VisualEffectsConfig effects;
         [SerializeField] Light keyLight;
         [SerializeField] Light fillLight;
@@ -82,12 +88,12 @@ namespace Recreo.Gameplay
         static readonly int BinTexelId = Shader.PropertyToID("_RecreoBinTexel");
         static readonly int PictureScaleId = Shader.PropertyToID(PictureScaleProperty);
 
-        // Raised by RefreshStyles (the Sandbox, after a style's template material changed): every stage then makes its
+        // Raised by RefreshStyles (the Configuration window, after a style's template material changed): every stage then makes its
         // toon copies again, so a template's new values show at once.
         static int styleVersion;
         int styleVersionApplied;
 
-        /// A toon style's template material was changed (Recreo → Sandbox → Visual Effects → Selected style settings):
+        /// A toon style's template material was changed (Recreo → Configuration → Visual Effects → Selected style settings):
         /// every model gets fresh copies of its template, so the change shows at once in Play Mode.
         public static void RefreshStyles() => styleVersion++;
 
@@ -158,7 +164,41 @@ namespace Recreo.Gameplay
             ApplyLook(false);
         }
 
-        // The visual effects (D58), read every frame so the Sandbox changes them live.
+        // D105: a bin is one still picture until its lid moves, its model is swapped or its look changes, so its camera
+        // draws only then, and once a second for anything missed (a value changed in the Configuration window, a phone
+        // that lost its textures in the background). Before, every bin was drawn again every frame: about half the draws
+        // of a level. Items the same since 23 Dec 2026: they turn, but not in the pause menu or a skill check, while
+        // dragged, or with Reduce animations. One timed picture a frame, so the bins no longer all draw at once.
+        void LateUpdate()
+        {
+            var timedDone = false;
+            foreach (var slot in live)
+            {
+                if (slot.Renderers == null) continue;
+                var moved = Moved(slot);
+                var due = !moved && !timedDone && Time.unscaledTime >= slot.NextDraw;
+                timedDone |= due;
+                slot.Camera.enabled = moved || due;
+                if (slot.Camera.enabled) slot.NextDraw = Time.unscaledTime + 1f;
+            }
+        }
+
+        static bool Moved(ModelSlot slot)
+        {
+            var moved = slot.DrawnPose == null || slot.DrawnPose.Length != slot.Renderers.Length;
+            if (moved) slot.DrawnPose = new Matrix4x4[slot.Renderers.Length];
+            for (var i = 0; i < slot.Renderers.Length; i++)
+            {
+                if (slot.Renderers[i] == null) continue;
+                var pose = slot.Renderers[i].localToWorldMatrix;
+                if (pose == slot.DrawnPose[i]) continue;
+                slot.DrawnPose[i] = pose;
+                moved = true;
+            }
+            return moved;
+        }
+
+        // The visual effects (D58), read every frame so the Configuration window changes them live.
         void ApplyLook(bool force)
         {
             // Toon shading: the shader's values are global, so one call reaches every model.
@@ -178,7 +218,7 @@ namespace Recreo.Gameplay
             var binSize = config.BinTextureSize;
             Shader.SetGlobalVector(BinTexelId, new Vector4(1f / Mathf.Max(1, binSize.x), 1f / Mathf.Max(1, binSize.y), 0f, 0f));
 
-            // A style's template changed in the Sandbox: the old copies go, and new ones are made below.
+            // A style's template changed in the Configuration window: the old copies go, and new ones are made below.
             var restyle = styleVersionApplied != styleVersion;
             if (restyle)
             {
@@ -254,6 +294,7 @@ namespace Recreo.Gameplay
         void ApplyMaterials(ModelSlot slot)
         {
             if (slot.Renderers == null) return;
+            slot.DrawnPose = null; // drawn again
             for (var r = 0; r < slot.Renderers.Length; r++)
             {
                 var renderer = slot.Renderers[r];
@@ -343,7 +384,7 @@ namespace Recreo.Gameplay
 
         // CopyPropertiesFromMaterial also resets every value the model's own material doesn't have (the style's tones,
         // palette, rim, ink) to the shader's defaults, so those are put back from the template: the template's values
-        // are the style's look (Sandbox → Visual Effects → Selected style settings). Fixed 4 Nov 2026.
+        // are the style's look (Configuration → Visual Effects → Selected style settings). Fixed 4 Nov 2026.
         static void KeepStyleValues(Material template, Material copy, Material own)
         {
             var shader = template.shader;
@@ -385,6 +426,13 @@ namespace Recreo.Gameplay
                 ? (float)rig.Texture.width / config.BinTextureSize.x
                 : 1f;
             cameraScales[rig.Camera] = pixelScale;
+#if !UNITY_EDITOR // the saved texture is an asset: never changed in the Editor
+            if (GraphicsSetting.Level == GraphicsLevel.Low && rig.Texture.antiAliasing > 2)
+            {
+                rig.Texture.Release();
+                rig.Texture.antiAliasing = 2;
+            }
+#endif
             var slot = new ModelSlot(rig.transform, rig.Pivot, rig.Camera, rig.Texture, true, pixelScale)
             {
                 Model = rig.Model
@@ -403,7 +451,7 @@ namespace Recreo.Gameplay
         public ModelSlot RentItem(GameObject prefab)
         {
             var size = Scaled(config.ItemTextureSize);
-            // A pooled slot keeps its texture; one made before the size was changed in the sandbox is replaced.
+            // A pooled slot keeps its texture; one made before the size was changed in the Configuration window is replaced.
             var slot = freeItemSlots.Count > 0 ? freeItemSlots.Pop() : null;
             if (slot != null && slot.Texture.width != size)
             {
@@ -477,7 +525,7 @@ namespace Recreo.Gameplay
             var texture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32)
             {
                 // Render textures accept 1, 2, 4 or 8 samples.
-                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(config.AntiAliasing), 1, 8),
+                antiAliasing = Mathf.Clamp(Mathf.ClosestPowerOfTwo(config.AntiAliasing), 1, GraphicsSetting.Level == GraphicsLevel.Low ? 2 : 8),
                 useMipMap = supersampled,
                 autoGenerateMips = supersampled,
                 filterMode = supersampled ? FilterMode.Trilinear : FilterMode.Bilinear,

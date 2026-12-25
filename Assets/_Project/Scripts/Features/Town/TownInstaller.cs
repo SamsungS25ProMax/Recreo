@@ -1,7 +1,9 @@
 using Recreo.Challenge;
 using Recreo.Common;
 using Recreo.Core;
+using Recreo.Cursors;
 using Recreo.Data;
+using Recreo.Leaderboard;
 using Recreo.Progress;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -33,6 +35,22 @@ namespace Recreo.Town
         [SerializeField] TownPathView path;
         [Tooltip("The fog that closes the town's border (on the Town rig); shown while this screen is open. Optional.")]
         [SerializeField] TownBorderFog borderFog;
+        [Tooltip("D84: the click ripples on the ground where a tap sends the player (Town/TapRipples). Optional: empty = no ripple.")]
+        [SerializeField] TapRipplePool ripples;
+        [Tooltip("D86: the shared diorama settings, for the camera's handheld wobble (Configuration → Visual Effects → Handheld camera). Optional: empty = steady.")]
+        [SerializeField] DioramaConfig dioramas;
+
+        [Tooltip("D126: the bench the player can sit on (Town/BenchSeat). Optional.")]
+        [SerializeField] TownSeatView seat;
+
+        [Tooltip("The front of Level 2's house (Town_Walk/Landmark_Home). Only this screen shows it: on the main menu its grille stood behind the Play button. Optional.")]
+        [SerializeField] GameObject homeFront;
+
+        [Header("The talk with Amy (D129)")]
+        [Tooltip("Amy and everything of hers (Town/Amy). Optional.")]
+        [SerializeField] TownAmyView amy;
+        [SerializeField] TownTalkView talkView;
+        [SerializeField] TownTalkConfig talkConfig;
 
         TownController controller;
 
@@ -44,11 +62,16 @@ namespace Recreo.Town
             Services.TryGet<JourneyRoute>(out var route);
             Services.TryGet<IPersonalBestStore>(out var bests);
             Services.TryGet<IChallengeBestStore>(out var challenge);
+            Services.TryGet<IPlayerProfileStore>(out var profile);
+            Services.TryGet<ICursorService>(out var cursor); // D85: the arrow over spots (Windows, Editor)
 
             ApplyCamera();
             if (borderFog != null) borderFog.SetVisible(true);
+            if (homeFront != null) homeFront.SetActive(true);
+            var talk = amy != null && talkView != null && talkConfig != null ? new TalkController(talkConfig, talkView, amy, text) : null;
             controller = new TownController(hud, player, spots, townCamera, tapMask, screens, scenes, route, bests, challenge,
-                text, config, path);
+                text, config, path, ripples, cursor, seat, amy, talk,
+                profile != null && profile.JourneyFinished);
             controller.Open(startPoint != null ? startPoint.position : player.transform.position);
         }
 
@@ -71,6 +94,7 @@ namespace Recreo.Town
                 tracker.PositionDamping = new Vector3(d, d, d);
                 follow.TrackerSettings = tracker;
             }
+            HandheldCamera.Apply(shot, dioramas); // D86: a little handheld wobble (none with Reduce animations)
         }
 
         void Update()
@@ -85,7 +109,10 @@ namespace Recreo.Town
             controller = null;
             // the town rig stays visible behind the other menu screens: its finding aids and fog belong to this screen
             if (path != null) path.Hide();
+            if (ripples != null) ripples.HideAll();
             if (borderFog != null) borderFog.SetVisible(false);
+            if (homeFront != null) homeFront.SetActive(false);
+            if (amy != null) amy.SetShown(false);
             if (spots == null) return;
             foreach (var spot in spots)
                 if (spot != null) spot.HideAids();

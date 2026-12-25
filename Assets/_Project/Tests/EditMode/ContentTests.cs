@@ -143,16 +143,19 @@ namespace Recreo.Tests
             CollectionAssert.AreEquivalent(expected, tricky);
         }
 
-        // Harder levels for adults (D18): a short Level 1, tighter times.
-        [TestCase(1, 2, 6, 45f)]
-        [TestCase(2, 3, 12, 60f)]
-        [TestCase(3, 4, 18, 80f)]
+        // Harder levels for adults (D18): a short Level 1, tighter times. D94 (12 Dec 2026, the beta's F2: "the game is
+        // too fast-paced"): every clock 15 s longer (was 45 / 60 / 80 s). D118 (22 Dec 2026, "right now it's too short"): more items (was
+        // 6 / 12 / 18) and longer clocks (was 60 / 75 / 95 s).
+        [TestCase(1, 2, 12, 90f)]
+        [TestCase(2, 3, 20, 120f)]
+        [TestCase(3, 4, 28, 160f)]
         public void Levels_MatchTheDesign(int number, int bins, int items, float seconds)
         {
             var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
 
             Assert.AreEqual(bins, level.Categories.Count, "bins");
             Assert.AreEqual(items, level.Items.Count, "items");
+            CollectionAssert.AllItemsAreUnique(level.Items, "An item comes twice in one level.");
             Assert.AreEqual(seconds, level.TimeLimitSeconds, "time limit");
             foreach (var item in level.Items)
                 CollectionAssert.Contains(level.Categories, item.Category, $"'{item.Id}' has no bin in Level {number}.");
@@ -177,16 +180,22 @@ namespace Recreo.Tests
             Assert.GreaterOrEqual(level.SkillTokenSeconds, 1f);
         }
 
-        // Items on screen (D27): harder levels have more items at once and shorter lifetimes.
-        [TestCase(1, 2, 10f)]
-        [TestCase(2, 3, 8f)]
-        [TestCase(3, 4, 6f)]
-        public void Levels_SpawnSettingsGetHarder(int number, int maxOnScreen, float lifetime)
+        // Items on screen (D27): harder levels have more items at once and shorter lifetimes. D94 (12 Dec 2026, the
+        // beta's F2): the gentle pace, items 3 s longer (was 10 / 8 / 6 s) and 1.5 s apart (was 0.8 / 0.7 / 0.6 s).
+        // D118: these are the values a level ends with; it starts with fewer items, each staying 3 s longer.
+        [TestCase(1, 2, 13f, 1)]
+        [TestCase(2, 3, 11f, 2)]
+        [TestCase(3, 4, 9f, 2)]
+        public void Levels_SpawnSettingsGetHarder(int number, int maxOnScreen, float lifetime, int startMaxOnScreen)
         {
             var level = LoadAll<LevelData>(LevelsFolder).Single(l => l.LevelNumber == number);
 
             Assert.AreEqual(maxOnScreen, level.MaxOnScreen, "items on screen");
             Assert.AreEqual(lifetime, level.ItemLifetimeSeconds, "item lifetime");
+            Assert.AreEqual(startMaxOnScreen, level.StartMaxOnScreen, "items on screen at the start");
+            Assert.AreEqual(lifetime + 3f, level.StartLifetimeSeconds, "item lifetime at the start");
+            Assert.AreEqual(number == 3 ? 8 : 0, level.RushItems, "final rush (D119)");
+            Assert.AreEqual(1.5f, level.SpawnDelaySeconds, 1e-4f, "gap between two items appearing (D94)");
             Assert.Greater(level.ItemLifetimeSeconds, PlayField().WarningSeconds,
                 "An item must live longer than its warning time (PlayFieldConfig).");
         }
@@ -233,7 +242,7 @@ namespace Recreo.Tests
                     Assert.IsTrue(parts.Any(t => t.name.EndsWith("_LidHinge")), $"{model.name} has no LidHinge (the lid couldn't open).");
                     var logo = model.GetComponentsInChildren<UnityEngine.Renderer>(true).FirstOrDefault(r => r.name.EndsWith("_Logo"));
                     Assert.IsNotNull(logo, $"{model.name} has no logo on its label.");
-                    Assert.IsNotNull(logo.sharedMaterial.mainTexture, $"{model.name}'s logo has no image (BinLogo_*.png next to the model).");
+                    Assert.IsNotNull(logo.sharedMaterial.mainTexture, $"{model.name}'s logo has no image (BinLabel_*.png next to the model).");
                 }
             }
         }
@@ -254,51 +263,140 @@ namespace Recreo.Tests
             }
         }
 
-        // D67 (13 Nov 2026): in play each bin shows its picture logo as a big sticker on its front, and the name tag is
-        // off; both are settings in PlayFieldConfig, and the bins saved in the scenes already carry their own logo.
+        // D88 (2 Dec 2026): the bin's name and picture are on the label printed on the 3D bin itself, in two looks the
+        // Configuration swaps (PlayFieldConfig → Bin Label Style). The UI sticker and name tag of D67 are gone.
         [Test]
-        public void TheBinLogoSticker_IsSetUp_InTheCatalogThePrefabAndTheScenes()
+        public void TheBinLabels_AreOnThe3DBins_InTwoLooks()
         {
             var catalog = LoadAll<CategoryCatalog>(ConfigFolder).Single();
             foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
-                Assert.IsNotNull(catalog.Get(category).BinLogo, $"{category} has no Bin Logo (CategoryCatalog).");
+            {
+                var entry = catalog.Get(category);
+                var marker = entry.BinLabel(BinLabelStyle.MarkerSticker);
+                var stencil = entry.BinLabel(BinLabelStyle.StencilSpray);
+                Assert.IsNotNull(marker, $"{category} has no Bin Label Marker (CategoryCatalog).");
+                Assert.IsNotNull(stencil, $"{category} has no Bin Label Stencil (CategoryCatalog).");
+                StringAssert.StartsWith("Assets/_Project/Art/Models/Bins/BinLabel_", AssetDatabase.GetAssetPath(marker));
+                Assert.AreEqual(marker.name + "_Stencil", stencil.name, $"{category}'s two label pictures don't belong together.");
+                foreach (var picture in new[] { marker, stencil })
+                {
+                    Assert.AreEqual(640, picture.width, $"{picture.name} is not 640 wide (the label's shape).");
+                    Assert.AreEqual(880, picture.height, $"{picture.name} is not 880 high (the label's shape).");
+                }
+                // The model's own label is the Marker picture, so Edit Mode and the menu town show the default look.
+                foreach (var model in new[] { entry.BinModel, entry.BinModelDirty, entry.BinModelFull })
+                {
+                    if (model == null) continue;
+                    var logo = model.GetComponentsInChildren<UnityEngine.Renderer>(true).FirstOrDefault(r => r.name.EndsWith("_Logo"));
+                    Assert.IsNotNull(logo, $"{model.name} has no label face (_Logo).");
+                    Assert.AreSame(marker, logo.sharedMaterial.mainTexture, $"{model.name}'s label is not {marker.name}.");
+                }
+            }
 
             var look = LoadAll<PlayFieldConfig>(ConfigFolder).Single();
-            Assert.IsTrue(look.BinLogoSticker, "the logo sticker is on");
-            Assert.IsTrue(look.BinNameTags, "the bin's name is written on the sticker's band");
-            Assert.That(look.BinLogoSize, Is.InRange(100f, 160f), "big enough to recognise, not wider than the bin");
+            Assert.AreEqual(BinLabelStyle.MarkerSticker, look.BinLabelStyle, "the Marker Sticker is the default look");
 
             var bin = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_Bin.prefab");
+            var names = bin.GetComponentsInChildren<UnityEngine.Transform>(true).Select(t => t.name).ToList();
+            CollectionAssert.DoesNotContain(names, "Logo", "UI_Bin still has the D67 sticker (Body/Logo).");
+            CollectionAssert.DoesNotContain(names, "NameTag", "UI_Bin still has the name tag.");
+        }
+
+        // D92 (10 Dec 2026, beta feedback F5): the bin's name in the game's language on a torn paper strip under the lid,
+        // a child of the 3D bin's picture (Body/Model/NameChip), filled in by BinView.Setup; it catches no taps, so drops
+        // and holds still reach the bin. Made by Recreo → Tools → Build bin name chips. Settings → Bin names hides it, so
+        // the switch must be wired in the MainMenu scene's Settings screen (SettingsView's Awake needs it).
+        [Test]
+        public void TheBinNameChips_AreUnderTheLid_AndWired()
+        {
+            const string hint = " Run Recreo → Tools → Build bin name chips (UI_Bin prefab, Gameplay and Challenge).";
+            var bin = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_Bin.prefab");
             var view = new SerializedObject(bin.GetComponentInChildren<Gameplay.BinView>(true));
-            foreach (var field in new[] { "logo", "nameTag" })
-                Assert.IsNotNull(view.FindProperty(field).objectReferenceValue, $"UI_Bin → BinView → {field} is empty.");
-            var sticker = view.FindProperty("logo").objectReferenceValue as UnityEngine.UI.Image;
-            Assert.IsNotNull(sticker.sprite, "UI_Bin's Logo has no picture (it would draw a white box in Edit Mode).");
-            Assert.IsFalse(sticker.raycastTarget, "the sticker must not catch the drop meant for the bin");
-            var nameTag = view.FindProperty("nameTag").objectReferenceValue as UnityEngine.RectTransform;
-            Assert.AreSame(sticker.transform, nameTag.parent, "the name tag sits on the sticker's band (a child of Body/Logo)");
+            // (this test assembly doesn't reference uGUI or TextMeshPro, so their fields are read as serialized properties)
+            var model = view.FindProperty("model").objectReferenceValue as UnityEngine.Component;
+            Assert.IsNotNull(model, "UI_Bin → BinView → Model is empty.");
+            var chip = model.transform.Find("NameChip");
+            Assert.IsNotNull(chip, "UI_Bin has no Body/Model/NameChip." + hint);
+            var text = view.FindProperty("nameChip").objectReferenceValue as UnityEngine.Component;
+            Assert.IsNotNull(text, "UI_Bin → BinView → Name Chip is empty." + hint);
+            Assert.AreSame(chip, text.transform.parent, "BinView → Name Chip is not the NameChip's text.");
+            Assert.IsFalse(new SerializedObject(text).FindProperty("m_RaycastTarget").boolValue, "The chip's text must not catch drops.");
+            var card = chip.GetComponents<UnityEngine.Component>().FirstOrDefault(c => c.GetType().Name == "Image");
+            Assert.IsNotNull(card, "The NameChip has no Image (its paper).");
+            var cardSo = new SerializedObject(card);
+            Assert.IsFalse(cardSo.FindProperty("m_RaycastTarget").boolValue, "The chip's paper must not catch drops.");
+            Assert.AreEqual("Assets/_Project/Art/UI/Paper_Strip_Thin.png", AssetDatabase.GetAssetPath(cardSo.FindProperty("m_Sprite").objectReferenceValue),
+                "The NameChip's picture is not the paper strip." + hint);
+            foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
+                AssertKeyInBothTables(TextKeys.CategoryName(category));
+
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            StringAssert.IsMatch(@"\n  binNamesToggle: \{fileID: [1-9]\d*\}", yaml, "Settings → Bin names isn't wired (SettingsView → Bin Names Toggle).");
+            AssertKeyInBothTables("settings.binNames");
+        }
+
+        // D105 (22 Dec 2026): Settings' graphics quality and 60 fps.
+        [Test]
+        public void Settings_HasGraphicsQualityAndSixtyFps()
+        {
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            StringAssert.IsMatch(@"\n  graphicsButtons:(\n  - \{fileID: [1-9]\d*\}){3}\n  graphicsLabels:(\n  - \{fileID: [1-9]\d*\}){3}\n  sixtyFpsToggle: \{fileID: [1-9]\d*\}", yaml,
+                "Settings → Graphics isn't wired (Recreo → Tools → Graphics quality → Build the Settings controls).");
+            foreach (var key in new[] { "settings.graphics", "settings.graphics.low", "settings.graphics.medium", "settings.graphics.high", "settings.sixtyFps" })
+                AssertKeyInBothTables(key);
+        }
+
+        // Fix of 3 Dec 2026 (the developer: the label text was too pixelated): the label pictures have mipmaps so
+        // their thin strokes shrink cleanly, and with Crisp Bin Labels on the Recreo toon shaders mark the label so
+        // PixelSample draws it smoothly while the rest of the bin keeps its blocks.
+        [Test]
+        public void TheBinLabels_StayReadable_InThePixelLook()
+        {
+            Assert.IsTrue(PlayField().CrispBinLabels, "Crisp Bin Labels is on by default (PlayFieldConfig).");
+
+            var catalog = LoadAll<CategoryCatalog>(ConfigFolder).Single();
+            foreach (WasteCategory category in System.Enum.GetValues(typeof(WasteCategory)))
+            {
+                var entry = catalog.Get(category);
+                foreach (var picture in new[] { entry.BinLabel(BinLabelStyle.MarkerSticker), entry.BinLabel(BinLabelStyle.StencilSpray) })
+                {
+                    if (picture == null) continue; // TheBinLabels_AreOnThe3DBins_InTwoLooks reports a missing one.
+                    var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(picture)) as TextureImporter;
+                    Assert.IsNotNull(importer, $"{picture.name} has no texture importer.");
+                    Assert.IsTrue(importer.mipmapEnabled, $"{picture.name} has no mipmaps (its text breaks up when the bin is drawn small).");
+                    Assert.AreEqual(UnityEngine.FilterMode.Trilinear, importer.filterMode, $"{picture.name} is not Trilinear.");
+                }
+            }
+
+            foreach (var file in new[] { "Toon", "ToonCelInk", "ToonPixelCel" })
+            {
+                var shader = AssetDatabase.LoadAssetAtPath<UnityEngine.Shader>($"Assets/_Project/Art/Shaders/{file}.shader");
+                Assert.IsNotNull(shader, $"{file}.shader is missing.");
+                Assert.GreaterOrEqual(shader.FindPropertyIndex("_RecreoCrisp"), 0, $"{file}.shader can't mark a crisp label (_RecreoCrisp).");
+            }
+            StringAssert.Contains("250.0 / 255.0", File.ReadAllText("Assets/_Project/Art/Shaders/PixelSample.shader"),
+                "PixelSample doesn't look for the crisp label's mark.");
         }
 
         [Test]
-        public void EveryItem_IsInExactlyOneLevel()
+        public void EveryItem_IsInALevel()
         {
-            var inLevels = LoadAll<LevelData>(LevelsFolder).SelectMany(l => l.Items).ToList();
+            var inLevels = LoadAll<LevelData>(LevelsFolder).SelectMany(l => l.Items).Distinct().ToList();
             var items = LoadAll<WasteItemData>(ItemsFolder);
 
             CollectionAssert.AreEquivalent(items, inLevels);
         }
 
         [Test]
-        public void ItemCatalog_HasEveryItemOnce_InLevelOrder()
+        public void ItemCatalog_HasEveryItemOnce()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<WasteItemCatalog>($"{ConfigFolder}/WasteItemCatalog.asset");
             Assert.IsNotNull(catalog, "WasteItemCatalog.asset is missing.");
 
-            var inLevelOrder = LoadAll<LevelData>(LevelsFolder).OrderBy(l => l.LevelNumber).SelectMany(l => l.Items);
-            CollectionAssert.AreEqual(inLevelOrder, catalog.Items);
+            CollectionAssert.AreEquivalent(LoadAll<WasteItemData>(ItemsFolder), catalog.Items);
         }
 
-        // The sandbox values (PlayFieldConfig) can be changed by hand; these catch a value that would break the game.
+        // The Configuration values (PlayFieldConfig) can be changed by hand; these catch a value that would break the game.
         [Test]
         public void PlayFieldConfig_Exists_AndItsValuesWork()
         {
@@ -317,7 +415,7 @@ namespace Recreo.Tests
             Assert.GreaterOrEqual(UnityEngine.LayerMask.NameToLayer(look.LayerName), 0, $"there is no '{look.LayerName}' layer");
         }
 
-        // The visual effects (D58) can also be changed by hand in the Sandbox.
+        // The visual effects (D58) can also be changed by hand in the Configuration window.
         [Test]
         public void VisualEffectsConfig_Exists_HasTheToonShader_AndTheShadowsAreWired()
         {
@@ -364,7 +462,7 @@ namespace Recreo.Tests
                     .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith($"/{script}.cs")));
             var post = Guid("MenuPostView");
             var backdrop = Guid("BackdropView");
-            foreach (var scene in new[] { "MainMenu", "HowToPlay" }) // the four icon screens are in MainMenu since D70
+            foreach (var scene in new[] { "MainMenu" }) // every menu screen is in MainMenu since D70 and D115
             {
                 var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
                 StringAssert.Contains(post, yaml, $"{scene} has no MenuPostView on its camera.");
@@ -422,7 +520,7 @@ namespace Recreo.Tests
 
         // D64: full bins in Levels 2–3 and Challenge only, and every bin prefab wired for them and for the glows (D63).
         [TestCase(1, 0)]
-        [TestCase(2, 4)]
+        [TestCase(2, 6)] // D118: 20 items instead of 12 (was 4)
         [TestCase(3, 6)]
         public void Levels_BinCapacity(int number, int capacity)
         {
@@ -453,6 +551,91 @@ namespace Recreo.Tests
             foreach (var key in new[] { TextKeys.BinFullTag, TextKeys.BinEmptyTitle, TextKeys.BinEmptied, TextKeys.BinStillFull,
                          TextKeys.FeedbackBinFull })
                 AssertKeyInBothTables(key);
+        }
+
+        // D94 (12 Dec 2026, the beta's F2): a heads-up before every skill check round (0.3 s, the warning sound from
+        // ElevenLabs, the ring's flash) after a 0.2 s gap (shortened the same day: "it took too long" at 0.6 s + 0.4 s),
+        // a slower needle (2.0 s to 1.1 s a turn), and Challenge's slower start (items stay 11 s, 1.2 s apart).
+        [Test]
+        public void SkillCheck_HasAHeadsUp_ASlowerNeedle_AndChallengeStartsSlower()
+        {
+            var look = PlayField();
+            Assert.AreEqual(0.3f, look.SkillWarnSeconds, 1e-4f, "PlayFieldConfig → Skill Warn Seconds");
+            Assert.AreEqual(0.2f, look.SkillGapSeconds, 1e-4f, "PlayFieldConfig → Skill Gap Seconds");
+            Assert.AreEqual(2f, look.SkillFirstSweepSeconds, 1e-4f, "PlayFieldConfig → Skill First Sweep Seconds");
+            Assert.AreEqual(1.1f, look.SkillLastSweepSeconds, 1e-4f, "PlayFieldConfig → Skill Last Sweep Seconds");
+
+            var audio = AssetDatabase.LoadAssetAtPath<AudioConfig>($"{ConfigFolder}/AudioConfig.asset");
+            Assert.IsNotNull(audio.SkillWarning, "AudioConfig → Skill Warning is empty (Audio/SFX/SFX_SkillWarning).");
+
+            var challenge = AssetDatabase.LoadAssetAtPath<ChallengeConfig>($"{ConfigFolder}/ChallengeConfig.asset");
+            Assert.AreEqual(13f, challenge.StartLifetimeSeconds, 1e-4f, "ChallengeConfig → Start Lifetime Seconds (D118; 11 s in D94)");
+            Assert.AreEqual(1.2f, challenge.SpawnDelaySeconds, 1e-4f, "ChallengeConfig → Spawn Delay Seconds");
+            Assert.Greater(challenge.StartLifetimeSeconds, challenge.MinLifetimeSeconds, "Challenge still speeds up");
+        }
+
+        // D128: the hint card and the mistake rows are saved and wired; Challenge has no hint card, so its run never stops.
+        [Test]
+        public void HintCardAndMistakeRow_AreWired()
+        {
+            void AssertSlots(string prefab, System.Type type, params string[] fields)
+            {
+                var view = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>($"Assets/_Project/Prefabs/UI/{prefab}.prefab").GetComponent(type);
+                foreach (var field in fields)
+                    Assert.IsNotNull(new SerializedObject(view).FindProperty(field).objectReferenceValue, $"{prefab} → {field} is empty.");
+            }
+            AssertSlots("UI_HintPanel", typeof(Gameplay.HintView), "itemPicture", "itemLabel", "binPicture", "binLabel", "reasonLabel", "okButton");
+            AssertSlots("UI_MistakeRow", typeof(Gameplay.MistakeRowView), "itemPicture", "itemLabel", "binLabel", "binPicture");
+            AssertKeyInBothTables("hint.ok");
+            var panel = AssetDatabase.AssetPathToGUID("Assets/_Project/Prefabs/UI/UI_HintPanel.prefab");
+            StringAssert.Contains(panel, File.ReadAllText("Assets/_Project/Scenes/Gameplay.unity"));
+            StringAssert.DoesNotContain(panel, File.ReadAllText("Assets/_Project/Scenes/Challenge.unity"));
+        }
+
+        // D89 (3 Dec 2026): batch contamination is off in Level 1 and comes after 3 wrong sorts in Levels 2–3; its look,
+        // sounds and text are set, the results card's collection report is saved and wired (editor-first), and How to Play
+        // mentions it.
+        [Test]
+        public void Contamination_LevelsLookSoundsTextAndReportAreSet()
+        {
+            const string fix = " (Recreo → Tools → Contamination → Build).";
+            for (var n = 1; n <= 3; n++)
+            {
+                var level = AssetDatabase.LoadAssetAtPath<LevelData>($"{LevelsFolder}/Level_{n}.asset");
+                Assert.IsNotNull(level, $"Level_{n} is missing.");
+                Assert.AreEqual(n == 1 ? 0 : 3, level.ContaminateAfter, $"Level {n}'s Contaminate After" + fix);
+            }
+
+            var look = PlayField();
+            Assert.That(look.MaxGrime, Is.InRange(0.05f, 1f), "PlayFieldConfig → Max Grime");
+            Assert.Greater(look.ContaminatedGlowStrength, 0f, "PlayFieldConfig → Contaminated Glow Strength");
+
+            var audio = AssetDatabase.LoadAssetAtPath<AudioConfig>($"{ConfigFolder}/AudioConfig.asset");
+            Assert.IsNotNull(audio.BinContaminated, "AudioConfig → Bin Contaminated is empty" + fix);
+            Assert.IsNotNull(audio.BinCleaned, "AudioConfig → Bin Cleaned is empty" + fix);
+
+            var results = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab");
+            var view = new SerializedObject(results.GetComponent<Gameplay.ResultsView>());
+            foreach (var field in new[] { "card", "reportColumn", "verdictLabel", "mistakesList", "mistakeRowPrefab", "noMistakesLabel" })
+                Assert.IsNotNull(view.FindProperty(field).objectReferenceValue, $"UI_ResultsPanel → ResultsView → {field} is empty" + fix);
+            var column = (UnityEngine.GameObject)view.FindProperty("reportColumn").objectReferenceValue;
+            Assert.IsFalse(column.activeSelf, "Card/Report is saved switched off (the results card turns it on).");
+
+            foreach (var key in new[] { TextKeys.BinContaminatedTag, TextKeys.BinCleanTitle, TextKeys.BinCleaned,
+                         TextKeys.BinStillContaminated, TextKeys.FeedbackBinContaminated, TextKeys.FeedbackBatchLost,
+                         TextKeys.ResultsReportTitle, TextKeys.ResultsVerdictClean, TextKeys.ResultsVerdictOne,
+                         TextKeys.ResultsVerdictMany, TextKeys.ResultsVerdictNoLoss, TextKeys.ResultsMistakesTitle, TextKeys.ResultsNoMistakes })
+                AssertKeyInBothTables(key);
+            AssertKeyInBothTables(TextKeys.HowToClean); // How to Play's note about a contaminated bin
+
+            // The tutorial: "A dirty bin" starts one wrong sort short of the limit, "Clean it" starts contaminated.
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            var dirty = config.Lessons.Single(l => l.Goal == TutorialGoal.BinContaminated);
+            Assert.AreEqual(config.ContaminateAfter - 1, dirty.SoilSteps, $"{dirty.name} starts one wrong sort short of contaminated.");
+            Assert.That(dirty.Items.Any(i => i.Category != dirty.SoilBin), $"{dirty.name} needs an item that is wrong for {dirty.SoilBin}.");
+            var clean = config.Lessons.Single(l => l.Goal == TutorialGoal.BinCleaned);
+            Assert.GreaterOrEqual(clean.SoilSteps, config.ContaminateAfter, $"{clean.name} starts with its bin contaminated.");
+            Assert.Less(config.Lessons.ToList().IndexOf(dirty), config.Lessons.ToList().IndexOf(clean), "The dirty bin comes before cleaning it.");
         }
 
         // D66: the main menu's diorama is saved and wired, and its pieces exist and work.
@@ -537,6 +720,15 @@ namespace Recreo.Tests
             StringAssert.Contains("m_Sun: {fileID: 0}", yaml, "Gameplay should leave RenderSettings.sun empty.");
         }
 
+        // 22 Dec 2026, the developer: "Don't make it have the dot in between text".
+        [Test]
+        public void Texts_HaveNoMiddleDots()
+        {
+            foreach (var language in Languages)
+                foreach (var entry in Table(language).ToDictionary())
+                    Assert.IsFalse(entry.Value.Contains("\u00B7"), $"{entry.Key} ({language}) joins its words with a middle dot: {entry.Value}");
+        }
+
         // D69/D70 (v1.8): the menu scene holds the five screens over one town, each with its shot; switching screens loads
         // nothing (Recreo → Tools → Menu screens → Merge, then Rebuild diorama rigs with MainMenu open).
         [Test]
@@ -551,22 +743,23 @@ namespace Recreo.Tests
             StringAssert.Contains("drawsToScreen: 1", yaml, "The menu's town must be drawn straight to the screen (D71 B2)" + hint);
             StringAssert.Contains(Guid("MenuScreens"), yaml, "The menu scene has no MenuScreens" + hint);
             StringAssert.Contains(Guid("CinemachineBrain"), yaml, "The town camera has no CinemachineBrain" + hint);
-            // five menu screens plus the walkable town's follow shot (Town/TownShot, 28 Nov 2026)
-            Assert.AreEqual(6, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the six screens" + hint);
+            // five menu screens, the walkable town's follow shot (Town/TownShot, 28 Nov 2026) and the tutorial's sky island
+            // (SkyIsland/Shot_SkyIsland, D86, 3 Dec 2026)
+            Assert.AreEqual(9, Regex.Matches(yaml, Guid("CinemachineCamera")).Count, "One shot for each of the eight screens, and one for the talk with Amy" + hint);
             Assert.IsTrue(Regex.IsMatch(yaml, @"\bUpdateMethod: 3\b"),
                 "The brain must be on Manual Update, so the rig places the camera just before drawing" + hint);
             // The flat Background (shown only with dioramas off since D71 B2) must not be on a canvas that fades: at alpha 0
             // Unity stops drawing that whole canvas.
             StringAssert.Contains("m_Name: BackgroundCanvas", yaml, "The flat background needs its own canvas behind the screens" + hint);
-            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "Town" })
+            foreach (var id in new[] { "MainMenu", "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "Town", "HowToPlay" })
             {
                 StringAssert.Contains($"m_Name: Screen_{id}", yaml, $"Screen_{id} is missing" + hint);
                 StringAssert.Contains($"m_Name: {id}Canvas", yaml, $"{id}Canvas is missing from the menu scene.");
                 StringAssert.Contains($"m_Name: {id}Installer", yaml, $"{id}Installer is missing from the menu scene.");
             }
-            Assert.AreEqual(6, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count,
+            Assert.AreEqual(8, Regex.Matches(yaml, @"\n\s*screens: \{fileID: [1-9]").Count, // the seven above and SkyIslandInstaller
                 "Every screen's installer needs MenuScreens in its Screens slot" + hint);
-            foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings" })
+            foreach (var gone in new[] { "RecyclingGuide", "Achievements", "Leaderboard", "Settings", "HowToPlay" })
             {
                 Assert.IsFalse(File.Exists($"Assets/_Project/Scenes/{gone}.unity"),
                     $"{gone}.unity is a panel of MainMenu since D70: archive the old scene (Archive/2026-11-14_menu_scenes/).");
@@ -583,8 +776,9 @@ namespace Recreo.Tests
             var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
             var rigScript = AssetDatabase.AssetPathToGUID(AssetDatabase.FindAssets("t:MonoScript ModelRig")
                 .Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/ModelRig.cs")));
-            Assert.AreEqual(4, Regex.Matches(yaml, rigScript).Count,
-                $"{scene} needs its four bin rigs (Recreo → Tools → Rebuild play field bin rigs).");
+            Assert.AreEqual(6, // four bins, the stray cat (D116) and the passer-by (D120)
+                Regex.Matches(yaml, rigScript).Count,
+                $"{scene} needs its four bin rigs (Recreo → Tools → Rebuild play field bin rigs) and two obstacle rigs (Recreo → Tools → Obstacles).");
             Assert.AreEqual(4, Regex.Matches(yaml, @"propertyPath: rig\r?\n\s*value: \r?\n\s*objectReference: \{fileID: [1-9]").Count,
                 $"{scene}: every bin's BinView → Rig must point at its rig.");
             for (var i = 0; i < 4; i++)
@@ -638,7 +832,7 @@ namespace Recreo.Tests
 
             var backdrop = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Materials/M_Backdrop.mat");
             const string rawImageScript = "1344c3c82d62a2a41a3576d8abb8e3ea"; // UnityEngine.UI.RawImage
-            foreach (var scene in new[] { "MainMenu", "HowToPlay" }) // the four icon screens are in MainMenu since D70
+            foreach (var scene in new[] { "MainMenu" }) // every menu screen is in MainMenu since D70 and D115
             {
                 var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
                 StringAssert.Contains(backdrop, yaml, $"{scene}: the Backdrop has no saved M_Backdrop material (it would draw white).");
@@ -772,6 +966,487 @@ namespace Recreo.Tests
             Assert.IsTrue(titleLabel == null || !titleLabel.gameObject.activeSelf, "The \"Skill check!\" title must be saved off (shown only for a bin check).");
         }
 
+        // D82 (2 Dec 2026): the main menu's "i" button opens the credits, a pop-up saved switched off. The two CC BY 4.0
+        // models must be credited in the game (title, creator, source, licence and that they were modified), so their
+        // lines can't quietly disappear from the string tables.
+        [Test]
+        public void MainMenu_HasTheCredits_WithTheRequiredCcByCredits()
+        {
+            const string hint = " (Recreo → Tools → Credits → Build credits with MainMenu open).";
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains("m_Name: InfoButton", yaml, "The main menu has no \"i\" button" + hint);
+            Assert.IsTrue(Regex.IsMatch(yaml, @"m_Name: CreditsPanel\r?\n(?:\s+m_\w+:.*\r?\n){0,8}?\s+m_IsActive: 0"),
+                "CreditsPanel must be in the scene and saved switched off" + hint);
+            foreach (var slot in new[] { "creditsButton", "creditsPanel", "creditsCloseButton", "creditsScroll" })
+                Assert.IsTrue(Regex.IsMatch(yaml, $@"\n\s*{slot}: \{{fileID: [1-9]"), $"MainMenuView.{slot} is not wired" + hint);
+
+            foreach (var language in Languages)
+            {
+                var map = Table(language).ToDictionary();
+                Assert.IsTrue(map.TryGetValue("credits.models.body", out var models), $"credits.models.body is missing in {language}" + hint);
+                foreach (var must in new[] { "Free Low Poly Forest", "purepoly", "skfb.ly/oq6IA", "Old red bicycle", "patrakeevasveta",
+                             "old-red-bicycle-577376dfd2f142359dbac143a49a2489", "CC BY 4.0", "creativecommons.org/licenses/by/4.0" })
+                    StringAssert.Contains(must, models, $"The {language} credits lost \"{must}\", a required CC BY 4.0 credit.");
+                Assert.AreEqual(2, Regex.Matches(models, language == "ms" ? "diubah suai" : "modified").Count,
+                    $"Both CC BY models were changed, so the {language} credits must say \"modified\" for each.");
+                Assert.IsTrue(map.TryGetValue("credits.motion.body", out var motion) && motion.Contains("Mixamo") && motion.Contains("Adobe"),
+                    $"The {language} credits don't name Mixamo (the talking movements)" + hint);
+            }
+        }
+
+        // D93 (10 Dec 2026): Play goes straight to the town. The mode card is gone; an icon-only Play, and in its place once
+        // Level 3 is finished, the Journey and Challenge tiles (prefab copies of UI_Button, so their names are overrides).
+        [Test]
+        public void MainMenu_PlayGoesToTheTown_WithJourneyAndChallengeTiles_AndNoModeCard()
+        {
+            const string hint = " (Recreo → Tools → UI kit → Main menu: Play, Journey and Challenge with MainMenu open).";
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.DoesNotContain("m_Name: ModePanel", yaml, "The mode card was removed by D93" + hint);
+            foreach (var name in new[] { "JourneyButton", "ChallengeButton" })
+                Assert.IsTrue(Regex.IsMatch(yaml, $@"propertyPath: m_Name\r?\n\s+value: {name}\r?\n"), $"MenuButtons/{name} is missing" + hint);
+            foreach (var slot in new[] { "playButton", "journeyButton", "challengeButton" })
+                Assert.IsTrue(Regex.IsMatch(yaml, $@"\n\s*{slot}: \{{fileID: [1-9]"), $"MainMenuView.{slot} is not wired" + hint);
+            var level3 = Regex.Match(File.ReadAllText("Assets/_Project/Data/Levels/Level_3.asset.meta"), @"guid: (\w+)").Groups[1].Value;
+            StringAssert.Contains($"lastJourneyLevel: {{fileID: 11400000, guid: {level3}", yaml,
+                "MainMenuInstaller.lastJourneyLevel must be Level_3 (Journey and Challenge show once it is finished)" + hint);
+            foreach (var language in Languages)
+            {
+                var map = Table(language).ToDictionary();
+                foreach (var key in new[] { "menu.play", "menu.journey", "menu.challenge" })
+                    Assert.IsTrue(map.TryGetValue(key, out var value) && value.Length > 0, $"{key} is missing in {language}" + hint);
+            }
+        }
+
+        // D84 (2 Dec 2026): a tap that sends the player walking in the town shows a click ripple there (a ring that grows
+        // while four chevrons close in), from a saved pool of prefab copies, and plays the town tap sound.
+        [Test]
+        public void Town_HasTheClickRipple_SavedPoolPrefabAndSound()
+        {
+            const string hint = " (Recreo → Tools → Town → Build tap ripples with MainMenu open).";
+            const string prefabPath = "Assets/_Project/Prefabs/Town/Town_TapRipple.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(prefabPath);
+            Assert.IsNotNull(prefab, "The ripple prefab is missing" + hint);
+            var view = prefab.GetComponent<Recreo.Town.TapRippleView>();
+            Assert.IsNotNull(view, "The ripple prefab has no TapRippleView" + hint);
+            var so = new SerializedObject(view);
+            Assert.IsNotNull(so.FindProperty("ring").objectReferenceValue, "The ripple's ring slot is empty" + hint);
+            var chevrons = so.FindProperty("chevrons");
+            Assert.AreEqual(4, chevrons.arraySize, "The ripple needs four chevrons" + hint);
+            for (var i = 0; i < 4; i++)
+            {
+                Assert.IsNotNull(chevrons.GetArrayElementAtIndex(i).objectReferenceValue, $"Chevron {i} is empty" + hint);
+                // the texture's V points down (the quad's -y): once laid flat it must point at the middle
+                var dir = new[] { UnityEngine.Vector3.forward, UnityEngine.Vector3.right, UnityEngine.Vector3.back, UnityEngine.Vector3.left }[i];
+                Assert.Greater(UnityEngine.Vector3.Dot(Recreo.Town.TapRippleView.ChevronRotation(i) * UnityEngine.Vector3.down, -dir), 0.99f,
+                    $"Chevron {i} doesn't point at the middle");
+            }
+            Assert.IsEmpty(prefab.GetComponentsInChildren<UnityEngine.Collider>(true), "The ripple must not catch taps (no colliders)" + hint);
+            Assert.AreEqual(UnityEngine.LayerMask.NameToLayer("Diorama3D"), prefab.layer, "The ripple must be on the town's Diorama3D layer" + hint);
+            // NavMeshModifier read by name: this test assembly doesn't reference the AI Navigation package
+            var modifier = prefab.GetComponents<UnityEngine.Component>().FirstOrDefault(c => c != null && c.GetType().Name == "NavMeshModifier");
+            Assert.IsNotNull(modifier, "The ripple needs a NavMeshModifier" + hint);
+            Assert.IsTrue(new SerializedObject(modifier).FindProperty("m_IgnoreFromBuild").boolValue,
+                "The ripple must stay out of the NavMesh bake (Ignore From Build)" + hint);
+            foreach (var texture in new[] { "TOWN_ClickRing", "TOWN_ClickChevron" })
+            {
+                var importer = AssetImporter.GetAtPath($"Assets/_Project/Art/Models/Town/{texture}.png") as TextureImporter;
+                Assert.IsNotNull(importer, $"{texture}.png is missing" + hint);
+                Assert.AreEqual(TextureImporterType.Default, importer.textureType, $"{texture} must be a plain texture, not a UI sprite" + hint);
+                Assert.IsTrue(importer.mipmapEnabled, $"{texture} needs mipmaps (seen at a slant on the ground)" + hint);
+            }
+
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains("m_Name: TapRipples", yaml, "The town has no ripple pool (Town/TapRipples)" + hint);
+            var copies = Regex.Matches(yaml, @"m_SourcePrefab: \{fileID: 100100000, guid: " + AssetDatabase.AssetPathToGUID(prefabPath)).Count;
+            Assert.GreaterOrEqual(copies, 3, "The pool needs at least three saved ripples (quick taps leave two or three)" + hint);
+
+            var audio = AssetDatabase.LoadAssetAtPath<AudioConfig>("Assets/_Project/Data/Config/AudioConfig.asset");
+            Assert.IsNotNull(audio.TownTap, "AudioConfig → Town Tap is empty" + hint);
+            Assert.That(audio.TownTapVolume, Is.InRange(0.05f, 1f), "The town tap's volume should be heard, and no louder than full");
+        }
+
+        // 23 Dec 2026: the litter piles were baked into the town's walking area, so a clean spot kept an invisible step
+        // where its pile had been.
+        [Test]
+        public void TownWalk_HasNoStepsToClimb()
+        {
+            const string hint = " (Recreo → Tools → Town → Place walk models)";
+            var data = AssetDatabase.LoadAssetAtPath<UnityEngine.AI.NavMeshData>("Assets/_Project/Scenes/MainMenu/NavMesh_Town.asset");
+            Assert.IsNotNull(data, "The town has no baked walking area" + hint);
+            // far below the open scene, where a pile's obstacle would cut its hole into this copy too
+            var away = new UnityEngine.Vector3(0f, -5000f, 0f);
+            var walk = UnityEngine.AI.NavMesh.AddNavMeshData(data, away, UnityEngine.Quaternion.identity);
+            try
+            {
+                // the middle of each spot (TownTool.Spots)
+                foreach (var spot in new[] { new UnityEngine.Vector3(-11f, 0.185f, 8f), new UnityEngine.Vector3(4.5f, 0.22f, -5.6f),
+                             new UnityEngine.Vector3(11f, 0.185f, 9f), new UnityEngine.Vector3(-3.9f, 0.18f, 9.9f) })
+                    for (var x = -1f; x <= 1f; x += 0.5f)
+                        for (var z = -1f; z <= 1f; z += 0.5f)
+                        {
+                            var ground = away + spot + new UnityEngine.Vector3(x, 0f, z);
+                            Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(ground, out var hit, 0.3f, UnityEngine.AI.NavMesh.AllAreas),
+                                $"No flat ground to walk on at {spot} + ({x}, {z})" + hint);
+                            Assert.AreEqual(ground.y, hit.position.y, 0.1f, $"A step in the walking area at {spot} + ({x}, {z})" + hint);
+                        }
+                // nor up on the kopitiam's tables and stools (NavMeshAreas → Humanoid → Step Height 0.3; it was 0.75)
+                for (var x = 6.5f; x <= 11.5f; x += 0.25f)
+                    for (var z = -6.5f; z <= -4.5f; z += 0.25f)
+                        Assert.IsFalse(UnityEngine.AI.NavMesh.SamplePosition(away + new UnityEngine.Vector3(x, 0.9f, z), out _, 0.4f, UnityEngine.AI.NavMesh.AllAreas),
+                            $"The player can climb the kopitiam's furniture at ({x}, {z})" + hint);
+            }
+            finally { UnityEngine.AI.NavMesh.RemoveNavMeshData(walk); }
+        }
+
+        // D126: the bench can be reached (his feet stop beside the walking area) and the player model has every pose
+        [Test]
+        public void TownBench_CanBeSatOn()
+        {
+            var clips = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Models/Characters/Player.fbx")
+                .OfType<UnityEngine.AnimationClip>().Select(c => c.name).ToList();
+            CollectionAssert.IsSubsetOf(Town.CharacterWalkMotion.SitClips, clips);
+
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/MainMenu.unity");
+            var walk = default(UnityEngine.AI.NavMeshDataInstance);
+            try
+            {
+                var seat = scene.GetRootGameObjects()
+                    .SelectMany(r => r.GetComponentsInChildren<Town.TownSeatView>(true)).Single();
+                var away = new UnityEngine.Vector3(0f, -5000f, 0f);
+                walk = UnityEngine.AI.NavMesh.AddNavMeshData(AssetDatabase.LoadAssetAtPath<UnityEngine.AI.NavMeshData>(
+                    "Assets/_Project/Scenes/MainMenu/NavMesh_Town.asset"), away, UnityEngine.Quaternion.identity);
+                Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(away + seat.transform.localPosition, out _, 1f,
+                    UnityEngine.AI.NavMesh.AllAreas), "The bench's seat is too far from the walking area");
+            }
+            finally
+            {
+                walk.Remove();
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        // Iteration 65 (2 Dec 2026): each town spot's tap areas hug what can be seen (the developer's bug: a click on the
+        // paving behind a pile walked the player to the front of it, through one tall box round the pile and sign).
+        // D91 (9 Dec 2026): the signposts are gone, and their board and pole areas with them.
+        [Test]
+        public void Town_SpotTapAreas_HugThePile_AndNoMarker()
+        {
+            const string hint = " (Recreo → Tools → Town → Fit spot tap areas with MainMenu open).";
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            Assert.AreEqual(4, Regex.Matches(yaml, "m_Name: TapArea_Pile\n").Count, "Each of the four spots needs one TapArea_Pile" + hint);
+            foreach (var name in new[] { "TapArea_SignBoard", "TapArea_SignPole" })
+                Assert.AreEqual(0, Regex.Matches(yaml, "m_Name: " + name + "\n").Count, $"{name} belongs to the removed signposts (D91)" + hint);
+            Assert.AreEqual(7, Regex.Matches(yaml, @"\n  tapArea: \{fileID: [1-9]\d*\}").Count, "A spot's, the bench's, Amy's or her talk's Tap Area slot is empty" + hint);
+            // 22 Dec 2026: no green "!" over a spot
+            var spots = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None).Where(b => b.StartsWith("1 &") && b.Contains("m_Name: Marker\n")).ToArray();
+            Assert.IsEmpty(spots, "A spot still has its \"!\" (Recreo → Tools → Town → Add finding aids)");
+            // the pile areas are convex mesh triggers made from the pile's mesh (class 64 is MeshCollider)
+            var hulls = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None)
+                .Count(block => block.StartsWith("64 &") && block.Contains("m_IsTrigger: 1") && block.Contains("m_Convex: 1"));
+            Assert.GreaterOrEqual(hulls, 4, "The pile tap areas must be convex trigger mesh colliders" + hint);
+
+            // Owns: a spot answers for its own areas only
+            var spot = new UnityEngine.GameObject("Spot").AddComponent<Recreo.Town.TownSpotView>();
+            var pile = new UnityEngine.GameObject("Pile").AddComponent<UnityEngine.BoxCollider>();
+            var street = new UnityEngine.GameObject("Street").AddComponent<UnityEngine.BoxCollider>();
+            try
+            {
+                var so = new SerializedObject(spot);
+                so.FindProperty("tapArea").objectReferenceValue = pile;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Assert.IsTrue(spot.Owns(pile), "A spot must answer for its pile's tap area");
+                Assert.IsFalse(spot.Owns(street), "A spot must not answer for the street");
+                Assert.IsFalse(spot.Owns(null), "A spot must not answer for nothing");
+            }
+            finally
+            {
+                foreach (var part in new UnityEngine.Component[] { spot, pile, street })
+                    UnityEngine.Object.DestroyImmediate(part.gameObject);
+            }
+        }
+
+        // D91 (9 Dec 2026): each town spot has a name chip on the town screen instead of a 3D signpost, wired to the spot
+        // and kept over the spot's ChipAnchor by a WorldPointFollower that draws through the town camera.
+        [Test]
+        public void Town_SpotNameChips_AreSavedAndWired()
+        {
+            const string hint = " (Recreo → Tools → Town → Build spot name chips with MainMenu open).";
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            string Guid(string script) => AssetDatabase.AssetPathToGUID("Assets/_Project/Scripts/Features/" + script);
+            var blocks = yaml.Split(new[] { "--- !u!" }, StringSplitOptions.None);
+            var chipGuid = Guid("Town/View/TownSpotChipView.cs");
+            var followGuid = Guid("Common/WorldPointFollower.cs");
+            Assert.IsNotEmpty(chipGuid, "TownSpotChipView.cs is missing");
+            Assert.IsNotEmpty(followGuid, "WorldPointFollower.cs is missing");
+            var chips = blocks.Where(b => b.Contains("guid: " + chipGuid)).ToArray();
+            // Amy's chip (D129) shows a speech bubble in place of the stars and the best score.
+            var spotChips = chips.Where(b => !Regex.IsMatch(b, @"\n  starRow: \{fileID: 0\}")).ToArray();
+            Assert.AreEqual(4, spotChips.Length, "The town needs one name chip per spot" + hint);
+            Assert.AreEqual(5, chips.Length, "Amy needs a name chip (Recreo → Tools → Town → Build the talk with Amy).");
+            foreach (var chip in spotChips)
+                foreach (var slot in new[] { "button", "nameLabel", "starRow", "bestRow", "bestScore" })
+                    StringAssert.IsMatch(@"\n  " + slot + @": \{fileID: [1-9]\d*\}", chip, $"A chip's {slot} slot is empty" + hint);
+            var followers = blocks.Where(b => b.Contains("guid: " + followGuid)).ToArray();
+            Assert.AreEqual(5, followers.Length, "Each chip needs a WorldPointFollower" + hint);
+            foreach (var follower in followers)
+                foreach (var slot in new[] { "target", "worldCamera", "group" })
+                    StringAssert.IsMatch(@"\n  " + slot + @": \{fileID: [1-9]\d*\}", follower, $"A chip's follower has no {slot}" + hint);
+            Assert.AreEqual(5, Regex.Matches(yaml, @"\n  chip: \{fileID: [1-9]\d*\}").Count, "A spot's Chip slot is empty" + hint);
+            Assert.AreEqual(5, Regex.Matches(yaml, "m_Name: ChipAnchor\n").Count, "Each spot, and Amy, needs a ChipAnchor" + hint);
+            Assert.AreEqual(0, Regex.Matches(yaml, @"\n  signLabel: ").Count, "A spot still has its old sign label slot (D91 removed the signs)" + hint);
+        }
+
+        // D85 (2 Dec 2026): the kraft cursor set, imported as cursors, in CursorConfig, shown by CursorService in Systems.
+        [Test]
+        public void Cursors_AreImportedConfiguredAndInTheSystemsPrefab()
+        {
+            const string hint = " (Recreo → Tools → UI kit → Cursor set).";
+            const string configPath = "Assets/_Project/Data/Config/CursorConfig.asset";
+            var config = AssetDatabase.LoadAssetAtPath<CursorConfig>(configPath);
+            Assert.IsNotNull(config, "CursorConfig is missing" + hint);
+            foreach (CursorKind kind in Enum.GetValues(typeof(CursorKind)))
+            {
+                var look = config.Get(kind);
+                Assert.IsNotNull(look.Texture, $"CursorConfig → {kind} has no picture" + hint);
+                var path = AssetDatabase.GetAssetPath(look.Texture);
+                StringAssert.StartsWith("Assets/_Project/Art/UI/Cursors/Cursor_", path,
+                    $"The {kind} cursor must live in Art/UI/Cursors (not Art/UI/Px_*, which become sprites)");
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.AreEqual(TextureImporterType.Cursor, importer.textureType, $"{path} must be imported as Texture Type Cursor" + hint);
+                Assert.IsTrue(importer.isReadable, $"{path} must be readable (Cursor.SetCursor reads its pixels)" + hint);
+                Assert.IsFalse(importer.mipmapEnabled, $"{path} must have no mipmaps" + hint);
+                Assert.That(look.Hotspot.x, Is.InRange(0f, look.Texture.width - 1f), $"The {kind} hotspot is outside its picture");
+                Assert.That(look.Hotspot.y, Is.InRange(0f, look.Texture.height - 1f), $"The {kind} hotspot is outside its picture");
+            }
+            var systems = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Resources/Systems.prefab");
+            var service = systems.GetComponent<Recreo.Cursors.CursorService>();
+            Assert.IsNotNull(service, "The Systems prefab has no CursorService" + hint);
+            Assert.AreEqual(config, new SerializedObject(service).FindProperty("config").objectReferenceValue,
+                "CursorService → Config is not CursorConfig" + hint);
+        }
+
+        // D95 (12 Dec 2026): the loading card lives on the Systems prefab's dark fade layer, saved switched off in place,
+        // the paper only, with every slot filled and SceneLoader pointing at it; its strings are in both tables.
+        [Test]
+        public void LoadingCard_IsOnTheFadeLayer_SavedOff_AndWired()
+        {
+            const string hint = " (Recreo → Tools → UI kit → Loading card).";
+            var systems = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Resources/Systems.prefab");
+            Assert.IsNotNull(systems, "Resources/Systems.prefab is missing");
+            var loader = systems.GetComponent<SceneLoader>();
+            Assert.IsNotNull(loader, "The Systems prefab has no SceneLoader");
+            var card = systems.transform.Find("Overlay/SceneFade/LoadingCard");
+            Assert.IsNotNull(card, "Systems/Overlay/SceneFade/LoadingCard is missing" + hint);
+            Assert.IsFalse(card.gameObject.activeSelf, "The loading card must be saved switched off (SceneLoader shows it)" + hint);
+            var view = card.GetComponent<Recreo.Common.LoadingCardView>();
+            Assert.IsNotNull(view, "LoadingCard has no LoadingCardView" + hint);
+            Assert.AreEqual(view, new SerializedObject(loader).FindProperty("loadingCard").objectReferenceValue,
+                "SceneLoader → Loading Card is not the card's view" + hint);
+            var slots = new SerializedObject(view);
+            foreach (var slot in new[] { "paper", "nameText", "bar", "line", "tapHint", "tapArea" })
+                Assert.IsNotNull(slots.FindProperty(slot).objectReferenceValue, $"LoadingCardView → {slot} is empty" + hint);
+            // the developer, 12 Dec 2026: "Can we remove the cardbox UI in loading screen? Just the paper UI."
+            Assert.IsNull(card.Find("TitlePlate"), "The loading card still has its cardboard plate" + hint);
+            var tap = (UnityEngine.Component)slots.FindProperty("tapHint").objectReferenceValue;
+            var localized = tap.GetComponent<Recreo.Common.LocalizedText>();
+            Assert.IsNotNull(localized, "Tap to start has no LocalizedText" + hint);
+            Assert.AreEqual(TextKeys.LoadingTap, localized.Key, "Tap to start shows the wrong text key" + hint);
+            // the developer, 12 Dec 2026: no Archivo on the card ("Strictly don't use this AI-looking font")
+            var font = new SerializedObject(tap).FindProperty("m_fontAsset").objectReferenceValue;
+            Assert.IsNotNull(font, "Tap to start has no font" + hint);
+            StringAssert.StartsWith("PermanentMarker", font.name, "Tap to start must be in Permanent Marker" + hint);
+            // a CanvasGroup that isn't interactable switches off every button under it: the tap would never register
+            Assert.IsTrue(card.parent.GetComponent<UnityEngine.CanvasGroup>().interactable,
+                "SceneFade's CanvasGroup must be interactable, or the card's tap does nothing" + hint);
+            AssertKeyInBothTables(TextKeys.LoadingTap);
+            AssertKeyInBothTables(TextKeys.LoadingTown);
+            AssertKeyInBothTables(TextKeys.LoadingTutorial);
+            // the developer, 12 Dec 2026: the tape bar was "too generic"; a pencil line draws itself instead
+            var line = card.Find("PencilLine")?.GetComponent<UnityEngine.UI.Image>();
+            Assert.IsNotNull(line, "The loading card has no PencilLine" + hint);
+            Assert.AreEqual(UnityEngine.UI.Image.Type.Filled, line.type, "The pencil line must be a Filled image" + hint);
+            Assert.IsNotNull(line.sprite, "The pencil line has no scribble picture" + hint);
+            Assert.IsNull(card.Find("Bar"), "The loading card still has its tape bar" + hint);
+        }
+
+        // 12 Dec 2026 (with D95): the main menu's hover labels in Patrick Hand (a pencil-like hand, SIL OFL, with its
+        // licence in ThirdParty), and Play without its "Play" tooltip.
+        [Test]
+        public void MenuHoverLabels_AreInPatrickHand_AndPlayHasNoTooltip()
+        {
+            const string hint = " (Recreo → Tools → UI kit → Main menu: hover labels, with MainMenu open, then save).";
+            FileAssert.Exists("Assets/ThirdParty/PatrickHand/PatrickHand-Regular.ttf");
+            FileAssert.Exists("Assets/ThirdParty/PatrickHand/OFL.txt", "Patrick Hand needs its SIL OFL licence beside it");
+            FileAssert.Exists("Assets/ThirdParty/PatrickHand/SOURCE.md");
+            var handGuid = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Fonts/PatrickHand SDF.asset");
+            Assert.IsNotEmpty(handGuid, "The Patrick Hand font asset is missing" + hint);
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            // seven since D97 (13 Dec 2026): How to Play became the "?" alone, with its name in a hover label
+            Assert.AreEqual(7, Regex.Matches(yaml, "m_Name: Tooltip\n").Count,
+                "The main menu should have seven hover labels (Credits, Recycling Guide, Achievements, Leaderboard, Settings, Quit, How to Play) and none on Play" + hint);
+            Assert.GreaterOrEqual(Regex.Matches(yaml, "m_fontAsset: \\{fileID: \\d+, guid: " + handGuid).Count, 7,
+                "The hover labels aren't in Patrick Hand" + hint);
+        }
+
+        // D96 (13 Dec 2026): Patrick Hand replaces Archivo Medium and Bold in every text; only the ExtraBold button labels
+        // stay in Archivo. Patrick Hand has no fallback font (one made every bold text draw in the fallback's bold face),
+        // the credits' headings are in marker pen, the mistake row has a colon (Patrick Hand has no "→"), and changing
+        // numbers use even-width digits.
+        [Test]
+        public void BodyText_IsPatrickHand()
+        {
+            const string hint = " (Recreo → Tools → UI kit → Body text in Patrick Hand (D96)).";
+            string Guid(string file) => AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Fonts/" + file);
+            var medium = Guid("Archivo Medium SDF.asset");
+            var bold = Guid("Archivo Bold SDF.asset");
+            var hand = Guid("PatrickHand SDF.asset");
+            var marker = Guid("PermanentMarker SDF.asset");
+            Assert.IsNotEmpty(medium); Assert.IsNotEmpty(bold); Assert.IsNotEmpty(hand); Assert.IsNotEmpty(marker);
+
+            var files = Directory.GetFiles("Assets/_Project/Scenes", "*.unity", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles("Assets/_Project", "*.prefab", SearchOption.AllDirectories));
+            foreach (var file in files)
+            {
+                var yaml = File.ReadAllText(file);
+                foreach (var (guid, name) in new[] { (medium, "Archivo Medium"), (bold, "Archivo Bold") })
+                {
+                    Assert.IsFalse(yaml.Contains("m_fontAsset: {fileID: 11400000, guid: " + guid),
+                        $"{file} still has a text in {name}" + hint);
+                    Assert.IsFalse(yaml.Contains("m_GlobalFontAsset: {fileID: 11400000, guid: " + guid),
+                        $"{file} still has an input field in {name}" + hint);
+                }
+            }
+
+            var fallbacks = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Art/Fonts/PatrickHand SDF.asset"))
+                .FindProperty("m_FallbackFontAssetTable");
+            Assert.AreEqual(0, fallbacks.arraySize,
+                "Patrick Hand must have no fallback font: TextMeshPro would draw bold text in the fallback's bold face" + hint);
+
+            // the seven credits headings in Permanent Marker (each heading's text follows its GameObject in the scene file)
+            var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            var headings = Regex.Matches(menu, "m_Name: (credits\\.\\w+\\.heading)\n").Count;
+            Assert.AreEqual(7, headings, "The credits should have seven headings.");
+            Assert.GreaterOrEqual(Regex.Matches(menu, "m_fontAsset: \\{fileID: 11400000, guid: " + marker).Count, headings,
+                "The credits' headings aren't in Permanent Marker" + hint);
+
+            Assert.AreEqual("Skor: <mspace=0.5em>{0}</mspace>", Recreo.Common.EvenDigits.InFormat("Skor: {0}"));
+            Assert.AreEqual("<mspace=0.5em>1</mspace>:<mspace=0.5em>05</mspace>", Recreo.Common.EvenDigits.InText("1:05"));
+        }
+
+        // D97 (13 Dec 2026): icon buttons. The 20 icons are cut from the developer's hand-drawn sheet (Nano Banana 3); the
+        // pause card's and the Results' buttons show an icon left of one short word, laid out side by side, one width per
+        // group and shorter than before; the Results' Next button has its four icons wired; the shortened words are one
+        // word each in both languages.
+        [Test]
+        public void IconButtons_ShowAHandDrawnIconBesideOneShortWord()
+        {
+            const string hint = " (ArtSource/UI/cut_icon_sheet.ps1, then Recreo → Tools → UI kit → Icon buttons (D97)).";
+            FileAssert.Exists("ArtSource/UI/Icon_Sheet_NanoBanana.jpg", "The hand-drawn sheet the icons are cut from is missing");
+            foreach (var n in new[] { "Play", "Pause", "Skip", "Back", "Next", "Restart", "Check", "Cross", "Help", "Info", "Gear",
+                         "House", "Door", "Bin", "Menu", "Star", "Trophy", "Podium", "Book", "SnowflakeLine" })
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<UnityEngine.Sprite>($"Assets/_Project/Art/UI/Px_Icon{n}.png"), $"Px_Icon{n} is missing" + hint);
+
+            float Row(string prefab, string parent, params string[] names)
+            {
+                var root = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(prefab);
+                Assert.IsNotNull(root, prefab + " is missing");
+                var width = -1f;
+                foreach (var name in names)
+                {
+                    var button = root.transform.Find(parent + "/" + name) as UnityEngine.RectTransform;
+                    Assert.IsNotNull(button, $"{prefab}: {parent}/{name} is missing");
+                    var icon = button.Find("Icon");
+                    var label = button.Find("Label");
+                    Assert.IsTrue(icon != null && icon.gameObject.activeSelf, $"{name} has no icon" + hint);
+                    Assert.IsTrue(label != null && label.gameObject.activeSelf, $"{name} has no word" + hint);
+                    var layout = button.GetComponent("HorizontalLayoutGroup");
+                    Assert.IsNotNull(layout, $"{name}: the icon and the word aren't laid out side by side" + hint);
+                    // the icon stays the last child (Unity moves an object added to a prefab instance there) and the row
+                    // runs right to left, so it is drawn first: on the left
+                    var reversed = (bool)layout.GetType().GetProperty("reverseArrangement").GetValue(layout);
+                    Assert.IsTrue(reversed == icon.GetSiblingIndex() > label.GetSiblingIndex(), $"{name}: the icon should come before the word" + hint);
+                    if (width < 0f) width = button.sizeDelta.x;
+                    else Assert.AreEqual(width, button.sizeDelta.x, 0.5f, $"{prefab}: the buttons of a group share one width" + hint);
+                }
+                return width;
+            }
+
+            Assert.Less(Row("Assets/_Project/Prefabs/UI/UI_PausePanel.prefab", "Card", "ResumeButton", "RestartButton", "SettingsButton", "EndButton"),
+                440f, "The pause card's buttons should be shorter than before (440)" + hint);
+            Assert.LessOrEqual(Row("Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab", "Card/Buttons", "MenuButton", "RetryButton", "NextButton"),
+                326f, "Three Results buttons and their gaps must fit the 1040-wide row" + hint);
+            Row("Assets/_Project/Prefabs/UI/UI_PausePanel.prefab", "SettingsCard", "BackButton");
+
+            // At the look check the developer asked for a hand-drawn font ("replace it with a hand-drawn font"): the words
+            // are Permanent Marker as written (no capitals, no drawn bold), and no scene or prefab text is left in Archivo
+            // ExtraBold. (The tests can't see TextMeshPro's types, so the label is read through reflection.)
+            const string kitHint = " (Recreo → Tools → UI kit → Apply the cardboard look, then Icon buttons (D97)).";
+            var marker = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/_Project/Art/Fonts/PermanentMarker SDF.asset");
+            var pause = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_PausePanel.prefab");
+            foreach (var name in new[] { "Card/ResumeButton", "Card/RestartButton", "Card/SettingsButton", "Card/EndButton", "SettingsCard/BackButton" })
+            {
+                var label = pause.transform.Find(name + "/Label").GetComponent("TextMeshProUGUI");
+                Assert.IsNotNull(label, $"{name} has no word" + kitHint);
+                var type = label.GetType();
+                Assert.AreSame(marker, type.GetProperty("font").GetValue(label), $"{name}'s word isn't in Permanent Marker" + kitHint);
+                var style = Convert.ToInt32(type.GetProperty("fontStyle").GetValue(label));
+                Assert.AreEqual(0, style & (1 | 16), $"{name}'s word should be as written, not capitals or drawn bold" + kitHint);
+            }
+            var archivo = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/Fonts/Archivo ExtraBold SDF.asset");
+            Assert.IsNotEmpty(archivo, "Archivo ExtraBold SDF should stay as an asset (archived fonts are not deleted)");
+            foreach (var file in Directory.GetFiles("Assets/_Project/Scenes", "*.unity", SearchOption.AllDirectories)
+                         .Concat(Directory.GetFiles("Assets/_Project", "*.prefab", SearchOption.AllDirectories)))
+                Assert.IsFalse(File.ReadAllText(file).Contains("guid: " + archivo), $"{file} still has a text in Archivo ExtraBold" + kitHint);
+
+            // The town's name chips: the stars, and the trophy with the best score, sit on the paper (the ink pill went:
+            // "remove the black ui, it doesn't look nice"), so each row holds only its RectTransform and its layout.
+            var town = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity").Replace("\r\n", "\n");
+            var rows = town.Split(new[] { "--- !u!" }, StringSplitOptions.None)
+                .Where(b => b.StartsWith("1 ") && (b.Contains("\n  m_Name: Stars\n") || b.Contains("\n  m_Name: Best\n"))).ToArray();
+            Assert.AreEqual(8, rows.Length, "Each of the four chips should have a Stars and a Best row (Recreo → Tools → Town → Build spot name chips)");
+            foreach (var row in rows)
+                Assert.AreEqual(2, Regex.Matches(row, @"\n  - component: ").Count,
+                    "A chip's star or best row still has its ink pill (Recreo → Tools → Town → Build spot name chips)");
+
+            var results =AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/UI/UI_ResultsPanel.prefab")
+                .GetComponentInChildren<Recreo.Gameplay.ResultsView>(true);
+            var so = new SerializedObject(results);
+            foreach (var field in new[] { "nextButtonIcon", "nextIcon", "finishIcon", "townIcon", "againIcon" })
+                Assert.IsNotNull(so.FindProperty(field).objectReferenceValue, $"ResultsView → {field} is empty" + hint);
+
+            foreach (var language in Languages)
+            {
+                var map = Table(language).ToDictionary();
+                foreach (var key in new[] { "pause.restart", "pause.end", "results.retry", "results.next", "results.backToTown",
+                             "challenge.playAgain", "settings.reset", "settings.clearLeaderboard", "howto.tutorial" })
+                    Assert.IsFalse(map[key].Trim().Contains(" "), $"{key} ({language}) should be one short word, not \"{map[key]}\"" + hint);
+            }
+        }
+
+        // D83 (2 Dec 2026): the main menu logo is "Recreo" in Permanent Marker on the kraft plate, tilted, with two tapes
+        // and the "this side up" arrows; the font is Apache 2.0, so the credits must name it.
+        [Test]
+        public void MainMenu_Logo_IsTheMarkerPlate_AndItsFontIsCredited()
+        {
+            const string hint = " (Recreo → Tools → UI kit → Main menu logo with MainMenu open).";
+            const string fontPath = "Assets/_Project/Art/Fonts/PermanentMarker SDF.asset";
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(fontPath), "PermanentMarker SDF is missing" + hint);
+            Assert.IsTrue(File.Exists("Assets/ThirdParty/PermanentMarker/LICENSE.txt"), "Permanent Marker's Apache licence must stay with the font.");
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID(fontPath), yaml, "The main menu title doesn't use Permanent Marker" + hint);
+            foreach (var piece in new[] { "TapeLeft", "TapeRight", "Arrows" })
+                StringAssert.Contains("m_Name: " + piece, yaml, $"The logo's {piece} is missing" + hint);
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Art/UI/Px_TitleArrows.png"), yaml,
+                "The logo's arrows don't use Px_TitleArrows" + hint);
+            foreach (var language in Languages)
+            {
+                var map = Table(language).ToDictionary();
+                Assert.IsTrue(map.TryGetValue("credits.fonts.body", out var fonts), $"credits.fonts.body is missing in {language}");
+                foreach (var must in new[] { "Permanent Marker", "Font Diner", "Apache License 2.0" })
+                    StringAssert.Contains(must, fonts, $"The {language} credits must name the logo's font: \"{must}\" (Recreo → Tools → Credits → Build credits).");
+            }
+        }
+
         // D71 phase B2 (21 Nov 2026): the main menu draws its town live, straight to the screen, with the UI's camera
         // stacked on top; the tilt-shift is Depth of Field and the four screens' blur and wash are a second Volume.
         [Test]
@@ -850,9 +1525,11 @@ namespace Recreo.Tests
             var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
             Assert.IsNotNull(config, "TutorialConfig is missing (Recreo → Tools → Tutorial → Build tutorial).");
             Assert.That(config.Lessons, Has.None.Null, "TutorialConfig lists an empty lesson slot.");
+            Assert.That(config.SkyIslandLessons, Has.None.Null, "TutorialConfig lists an empty sky island lesson slot.");
+            var all = config.SkyIslandLessons.Concat(config.Lessons).ToList();
             foreach (TutorialMechanic mechanic in Enum.GetValues(typeof(TutorialMechanic)))
-                Assert.That(config.Lessons.Any(l => l.Mechanic == mechanic), $"No tutorial lesson teaches {mechanic}.");
-            foreach (var lesson in config.Lessons)
+                Assert.That(all.Any(l => l.Mechanic == mechanic), $"No tutorial lesson teaches {mechanic}.");
+            foreach (var lesson in all)
             {
                 AssertKeyInBothTables(lesson.TitleKey);
                 AssertKeyInBothTables(lesson.BodyKey);
@@ -862,6 +1539,42 @@ namespace Recreo.Tests
                          TextKeys.TutorialSkip, TextKeys.TutorialDoor, TextKeys.HowToTutorial })
                 AssertKeyInBothTables(key);
             Assert.That(config.Lessons.Last().Goal, Is.EqualTo(TutorialGoal.Door), "The tutorial ends at the door to the town.");
+        }
+
+        /// D86 (3 Dec 2026): the tutorial starts on the sky island: walk first, then the tower door's card, which leads
+        /// into the practice room; the island's pieces are saved in MainMenu (editor-first) and its text is in both
+        /// languages; How to Play's sixth step tells about walking on a Journey.
+        [Test]
+        public void Tutorial_SkyIsland_WalkThenDoor_SavedInTheMainMenu()
+        {
+            const string hint = " (Recreo → Tools → Tutorial → Rebuild lessons and text only, then Build sky island with MainMenu open).";
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            Assert.IsNotNull(config);
+            Assert.That(config.SkyIslandLessons.Select(l => l.Goal), Is.EqualTo(new[] { TutorialGoal.Walked, TutorialGoal.Door }),
+                "The island's lessons: walk, then the door" + hint);
+            Assert.That(config.SkyIslandLessons[0].GoalCount, Is.GreaterThanOrEqualTo(2), "The walking lesson asks for two walks" + hint);
+            foreach (var key in new[] { TextKeys.IslandCardTitle, TextKeys.IslandCardBody, TextKeys.IslandSign, TextKeys.IslandCardEnter })
+                AssertKeyInBothTables(key);
+
+            var yaml = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            foreach (var script in new[] { "SkyIslandView", "SkyIslandInstaller" })
+                StringAssert.Contains(TutorialScriptGuid(script), yaml, $"MainMenu has no {script}" + hint);
+            foreach (var name in new[] { "m_Name: SkyIsland", "m_Name: Screen_SkyIsland", "m_Name: Shot_SkyIsland", "m_Name: IslandCanvas" })
+                StringAssert.Contains(name, yaml, $"MainMenu has no {name.Substring(8)}" + hint);
+            // the handheld wobble on the island's and the town's shots: Cinemachine's mild handheld noise
+            var noise = AssetDatabase.AssetPathToGUID("Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset");
+            Assert.IsNotEmpty(noise, "Cinemachine's Handheld_normal_mild noise profile is missing.");
+            Assert.That(Regex.Matches(yaml, noise).Count, Is.GreaterThanOrEqualTo(2), "The island's and the town's shots need the handheld wobble" + hint);
+            foreach (var asset in new[] { "Assets/_Project/Art/Models/Dioramas/Diorama_SkyIsland.fbx",
+                         "Assets/_Project/Scenes/MainMenu/NavMesh_SkyIsland.asset", "Assets/_Project/Audio/Ambience/amb_wind_sky_island.wav" })
+            {
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(asset), asset + " is missing" + hint);
+                StringAssert.Contains(AssetDatabase.AssetPathToGUID(asset), yaml, $"MainMenu doesn't use {Path.GetFileName(asset)}" + hint);
+            }
+            Assert.IsTrue(File.Exists("Assets/ThirdParty/PolyHaven/SOURCE.md"), "The Poly Haven pictures need their SOURCE.md (CC0).");
+            foreach (var language in Languages)
+                StringAssert.Contains("Amal Kumar", Table(language).ToDictionary()["credits.models.body"],
+                    $"The {language} credits should thank the sky island's texture authors (Recreo → Tools → Credits → Build credits).");
         }
 
         /// A lesson's items can only be sorted into bins that have already arrived.
@@ -892,8 +1605,29 @@ namespace Recreo.Tests
             foreach (var script in new[] { "TutorialOverlayView", "PracticeRoomView", "BinRowMotion" })
                 StringAssert.Contains(TutorialScriptGuid(script), gameplay, $"Gameplay has no {script} (Recreo → Tools → Tutorial → Build tutorial).");
             StringAssert.Contains("Diorama_Practice", gameplay, "Gameplay has no practice room rig.");
-            var howTo = File.ReadAllText("Assets/_Project/Scenes/HowToPlay.unity");
-            StringAssert.Contains("TutorialButton", howTo, "How to Play has no tutorial button (Recreo → Tools → Tutorial → Add tutorial button).");
+            var menu = File.ReadAllText("Assets/_Project/Scenes/MainMenu.unity");
+            StringAssert.Contains("m_Name: TutorialButton", menu, "How to Play has no tutorial button (Recreo → Tools → Menu screens → Build How to Play).");
+        }
+
+        /// D90 (the beta's F7): the tutorial's Skip is a hold-to-skip button at the top left, saved in both tutorial
+        /// overlays (the practice room's in Gameplay, the sky island's in MainMenu), with its text in both languages.
+        [Test]
+        public void Tutorial_SkipIsHoldToSkip_SavedInBothOverlays()
+        {
+            const string hint = " (Recreo → Tools → Tutorial → Rebuild Skip, with Gameplay and then MainMenu open).";
+            var guid = TutorialScriptGuid("HoldButtonView");
+            foreach (var scene in new[] { "Gameplay", "MainMenu" })
+            {
+                var yaml = File.ReadAllText($"Assets/_Project/Scenes/{scene}.unity");
+                StringAssert.Contains(guid, yaml, $"{scene}'s tutorial overlay has no HoldButtonView" + hint);
+                StringAssert.Contains("m_Name: SkipHold", yaml, $"{scene} has no SkipHold" + hint);
+            }
+            AssertKeyInBothTables(TextKeys.TutorialSkip);
+            foreach (var language in Languages)
+                StringAssert.Contains(language == "ms" ? "Tahan" : "Hold", Table(language).ToDictionary()[TextKeys.TutorialSkip],
+                    $"The {language} Skip text should say to hold it" + hint);
+            var config = AssetDatabase.LoadAssetAtPath<TutorialConfig>(TutorialConfigPath);
+            Assert.That(config.SkipHoldSeconds, Is.InRange(0.5f, 2f), "Skip should need a deliberate hold, not a tap.");
         }
     }
 }

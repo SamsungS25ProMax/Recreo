@@ -23,6 +23,8 @@ namespace Recreo.RecyclingGuide
         [SerializeField] Color lockedStrip = new(0.7f, 0.72f, 0.75f);
         [SerializeField] Color unlockedIconColor = new(0.7f, 0.74f, 0.78f);
         [SerializeField] Color lockedIconColor = new(0.45f, 0.48f, 0.52f);
+        [Tooltip("D109: dark ink-brown tint for locked item silhouettes (replaces the blank circle when the item has a sprite).")]
+        [SerializeField] Color lockedSilhouetteColor = new(0.23f, 0.17f, 0.11f, 0.82f);
         [Tooltip("Where the visible bottom of an item's picture rests, in units above the bottom of the picture's box. " +
                  "The item pictures are centred in square images, so without this a flat item floats higher than a tall one.")]
         [SerializeField, Min(0f)] float pictureBaseline = 4f;
@@ -50,14 +52,19 @@ namespace Recreo.RecyclingGuide
                 icon.sprite = sprite != null ? sprite : placeholderIcon;
                 icon.color = sprite != null ? Color.white : unlockedIconColor;
             }
+            else if (sprite != null)
+            {
+                icon.sprite = sprite;
+                icon.color = lockedSilhouetteColor;
+            }
             else
             {
                 icon.sprite = lockedIcon;
                 icon.color = lockedIconColor;
             }
             icon.preserveAspect = true;
-            // Item pictures stand on the baseline; the locked circle and the placeholder stay centred.
-            icon.rectTransform.anchoredPosition = iconHome - new Vector2(0f, unlocked && sprite != null ? Drop(sprite) : 0f);
+            // Item pictures (unlocked or locked silhouette) stand on the baseline; fallback circles stay centred.
+            icon.rectTransform.anchoredPosition = iconHome - new Vector2(0f, sprite != null ? Drop(sprite) : 0f);
         }
 
         public void SetSelected(bool selected) => selectedFrame.SetActive(selected);

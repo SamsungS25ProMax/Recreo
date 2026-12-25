@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using Recreo.Common;
 using Recreo.Core;
+using Recreo.Cursors;
+using Recreo.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,9 +19,11 @@ namespace Recreo.Gameplay
     /// shows the item's picture instead. Pointing at it (or tapping it) makes it grow a little and fades in its name
     /// (D31). In Challenge mode an item can be golden (D40): a soft glow that pulses and a short sparkle. Its size and
     /// outline style come from PlayFieldConfig through the presenter (SetSize, SetOutlineStyle, SetTimeLeft).
+    /// With a mouse (D85, CursorService) it shows the open hand while it can be picked up, the closed hand while it is
+    /// held or carried, and the green arrow while it is a missed item that a click can still rescue (D54).
     [RequireComponent(typeof(CanvasGroup))]
     public class DraggableItemView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
-        IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+        IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, ICursorHint
     {
         [Header("Parts")]
         [Tooltip("The item's picture area. Grows on hover.")]
@@ -46,7 +50,13 @@ namespace Recreo.Gameplay
         [SerializeField] float vanishSeconds = 0.5f;
         [SerializeField] float bubbleFadeSeconds = 0.15f;
         [Tooltip("How long the name stays after a tap (touch screens have no hover).")]
-        [SerializeField] float tapBubbleSeconds = 1.5f;
+        [SerializeField] float tapBubbleSeconds = 2.2f;
+        [Tooltip("D110: horizontal drag tilt sensitivity (degrees per UI-unit/s) and maximum lean angle.")]
+        [SerializeField, Min(0f)] float dragTiltSensitivity = 0.012f;
+        [SerializeField, Range(0f, 30f)] float dragTiltMaxDegrees = 16f;
+        [Tooltip("D110: urgent shiver angle (degrees) and speed (Hz) during an item's final warning seconds.")]
+        [SerializeField, Range(0f, 15f)] float urgentWiggleDegrees = 5.5f;
+        [SerializeField, Range(0f, 12f)] float urgentWiggleHz = 5.5f;
 
         [Header("Golden item (D40)")]
         [Tooltip("Optional glow behind the item, shown and pulsing while the item is golden.")]
@@ -75,6 +85,10 @@ namespace Recreo.Gameplay
         bool forceBubble;
         float tapUntil;
         float bodyScale = 1f;
+        float bodyTilt;
+        float dragVelocityX;
+        bool urgent;
+        float urgentPhase;
         float shownFill = -1f;
         Color shownColour;
         float baseSize;
@@ -97,6 +111,8 @@ namespace Recreo.Gameplay
         public event Action<DraggableItemView> DragEnded;
 
         public Vector2 Home => homePosition;
+        /// Really being dragged: false for a press on a card that can't be moved (missed, stolen or thrown).
+        public bool Dragging => dragging;
 
         void Awake()
         {
@@ -123,11 +139,30 @@ namespace Recreo.Gameplay
         {
             var dt = Time.unscaledDeltaTime;
 
+            var reduced = UiTween.Reduced;
+            var wiggling = urgent && !dragging && interactable && !reduced;
+            if (wiggling) urgentPhase += Time.deltaTime;
+            else urgentPhase = 0f;
+
             var targetScale = hovered && !dragging && interactable ? hoverScale : 1f;
-            bodyScale = Mathf.MoveTowards(bodyScale, targetScale, (hoverScale - 1f) / 0.1f * dt);
+            if (wiggling) targetScale *= TactileMotion.UrgentPulseScale(urgentPhase, 0.035f, urgentWiggleHz);
+            bodyScale = Mathf.MoveTowards(bodyScale, targetScale, (hoverScale - 1f) / 0.1f * dt + (wiggling ? 1.5f * dt : 0f));
             body.localScale = Vector3.one * bodyScale;
 
-            var showName = forceBubble || hovered || dragging || Time.unscaledTime < tapUntil;
+            var targetTilt = 0f;
+            if (!reduced)
+            {
+                if (dragging) targetTilt = TactileMotion.DragTiltAngle(dragVelocityX, dragTiltSensitivity, dragTiltMaxDegrees);
+                else if (wiggling) targetTilt = TactileMotion.UrgentWiggleAngle(urgentPhase, urgentWiggleDegrees, urgentWiggleHz);
+            }
+            var damp = 1f - Mathf.Exp(-16f * dt);
+            bodyTilt = reduced ? 0f : Mathf.Lerp(bodyTilt, targetTilt, damp);
+            if (Mathf.Abs(bodyTilt) < 0.02f && targetTilt == 0f) bodyTilt = 0f;
+            body.localEulerAngles = new Vector3(0f, 0f, bodyTilt);
+            // Decay horizontal drag velocity smoothly so holding still settles the item upright.
+            dragVelocityX = Mathf.Lerp(dragVelocityX, 0f, 1f - Mathf.Exp(-14f * dt));
+
+            var showName = forceBubble || (!dragging && (hovered || Time.unscaledTime < tapUntil));
             bubble.alpha = Mathf.MoveTowards(bubble.alpha, showName ? 1f : 0f, dt / bubbleFadeSeconds);
 
             // The model stops turning while it's held, so the player can see what they're carrying.
@@ -159,6 +194,11 @@ namespace Recreo.Gameplay
             forceBubble = false;
             mystery = false;
             rescueAction = null;
+            urgent = false;
+            urgentPhase = 0f;
+            dragVelocityX = 0f;
+            bodyTilt = 0f;
+            if (body != null) body.localEulerAngles = Vector3.zero;
 
             ReleaseSlot();
             var in3D = stage != null && modelPrefab != null && model != null;
@@ -231,6 +271,20 @@ namespace Recreo.Gameplay
             outline.SetColor(OutlineColorId, colour);
         }
 
+        /// D110: marks whether the item is in its final warning seconds (about to vanish) so it shivers subtly.
+        public void SetUrgent(bool on)
+        {
+            if (urgent == on) return;
+            urgent = on;
+            if (!on) urgentPhase = 0f;
+        }
+
+        // D85: the cursor over this item and while the mouse button pressed on it is held (CursorService).
+        public CursorKind? HoverCursor =>
+            interactable ? CursorKind.Grab : rescueAction != null ? CursorKind.Hover : (CursorKind?)null;
+        public CursorKind? HeldCursor =>
+            isActiveAndEnabled && (dragging || interactable) ? CursorKind.Drag : (CursorKind?)null;
+
         public void SetInteractable(bool value)
         {
             interactable = value;
@@ -296,10 +350,58 @@ namespace Recreo.Gameplay
             motion = StartCoroutine(UiTween.Move(rect, rect.anchoredPosition, homePosition, returnSeconds));
         }
 
+        /// The stray cat has it in his mouth (D116): a little smaller, out of the player's reach, where he is. ReturnHome
+        /// and SetInteractable give it back.
+        public void CarryTo(Vector2 position)
+        {
+            if (interactable)
+            {
+                SetInteractable(false);
+                StopMotion();
+                transform.SetAsLastSibling();
+            }
+            rect.localScale = Vector3.one * 0.7f;
+            rect.anchoredPosition = position;
+        }
+
+        /// Thrown at the screen by the passer-by (D120): from their hand it grows towards the player, hits the screen flat
+        /// (hit), slides down a little and drops back to its own place, where it can be picked up (landed).
+        public void ThrowAtScreen(float size, Action hit, Action landed)
+        {
+            StopMotion();
+            motion = StartCoroutine(FlyAtScreen(size, hit, landed));
+        }
+
+        IEnumerator FlyAtScreen(float size, Action hit, Action landed)
+        {
+            var (from, start) = (rect.anchoredPosition, rect.localScale.x);
+            var glass = homePosition * 0.65f + Vector2.up * 50f; // towards the middle, so the big picture stays on screen
+            yield return UiTween.Run(0.34f, false, t => t * t, k =>
+            {
+                rect.anchoredPosition = Vector2.Lerp(from, glass, k) + Vector2.up * (70f * Mathf.Sin(k * Mathf.PI));
+                rect.localScale = Vector3.one * Mathf.Lerp(start, size, k);
+                rect.localEulerAngles = Vector3.forward * (300f * (1f - k));
+            });
+            hit?.Invoke();
+            var down = glass + Vector2.down * 60f;
+            yield return UiTween.Run(0.34f, false, null, k =>
+            {
+                var press = 0.28f * Mathf.Cos(k * Mathf.PI * 2.5f) * (1f - k);
+                rect.localScale = new Vector3(size * (1f + press), size * (1f - press), 1f);
+                rect.anchoredPosition = Vector2.Lerp(glass, down, k * k);
+            });
+            yield return UiTween.MoveAndScale(rect, homePosition, 1f, 0.26f);
+            rect.localEulerAngles = Vector3.zero;
+            SetInteractable(true);
+            landed?.Invoke();
+        }
+
         /// Correct bin: shrink into the bin, then hide and call done.
         public void AcceptInto(RectTransform bin, Action done = null)
         {
             dropHandled = true;
+            urgent = false;
+            dragVelocityX = 0f;
             SetInteractable(false);
             StopMotion();
             Reveal(true);
@@ -312,6 +414,8 @@ namespace Recreo.Gameplay
         public void VanishInto(RectTransform bin, string note, Action done = null, Action rescued = null,
             float rescueWindowSeconds = 0f)
         {
+            urgent = false;
+            dragVelocityX = 0f;
             SetInteractable(false);
             StopMotion();
             Reveal(true);
@@ -332,6 +436,8 @@ namespace Recreo.Gameplay
         public void Rescue()
         {
             StopMotion();
+            urgent = false;
+            urgentPhase = 0f;
             rescueAction = null;
             forceBubble = false;
             nameLabel.text = displayName;
@@ -344,6 +450,8 @@ namespace Recreo.Gameplay
         /// End of a run: shrink away where it is.
         public void FadeOut(Action done = null)
         {
+            urgent = false;
+            dragVelocityX = 0f;
             SetInteractable(false);
             StopMotion();
             motion = StartCoroutine(ShrinkAway(done));
@@ -379,6 +487,7 @@ namespace Recreo.Gameplay
             Reveal();
             StopMotion();
             dragging = true;
+            tapUntil = 0f;
             dropHandled = false;
             group.blocksRaycasts = false; // let the bins underneath receive the drop
             rect.localScale = Vector3.one * dragScale;
@@ -390,7 +499,11 @@ namespace Recreo.Gameplay
         {
             if (!dragging) return;
 
-            rect.anchoredPosition += eventData.delta / canvas.scaleFactor;
+            var delta = eventData.delta / canvas.scaleFactor;
+            rect.anchoredPosition += delta;
+            var dt = Mathf.Max(0.004f, Time.unscaledDeltaTime);
+            var instantVelX = delta.x / dt;
+            dragVelocityX = Mathf.Lerp(dragVelocityX, instantVelX, 0.55f);
         }
 
         // Unity calls the bin's OnDrop before this, so a handled drop has already set dropHandled.
@@ -399,6 +512,7 @@ namespace Recreo.Gameplay
             if (!dragging) return;
 
             dragging = false;
+            dragVelocityX = 0f;
             group.blocksRaycasts = interactable;
             if (!dropHandled) ReturnHome();
             DragEnded?.Invoke(this);

@@ -27,6 +27,7 @@ namespace Recreo.Gameplay
         float flashLeft;
         bool hint;
         float hintTime;
+        bool contaminated;
 
         void Awake()
         {
@@ -51,6 +52,9 @@ namespace Recreo.Gameplay
             hintTime = 0f;
         }
 
+        /// D89: a contaminated bin glows a steady murky colour until it is cleaned (under the red flash and the hint).
+        public void SetContaminated(bool on) => contaminated = on;
+
         void LateUpdate()
         {
             var config = stage != null ? stage.Config : null;
@@ -70,6 +74,11 @@ namespace Recreo.Gameplay
                 var pulse = UiTween.Reduced ? 1f : 0.65f + 0.35f * Mathf.Sin(hintTime * Mathf.PI * 2f / Mathf.Max(0.1f, config.HintPulseSeconds));
                 strength = config.GlowStrength * pulse;
                 colour = config.HintGlowColor;
+            }
+            else if (live && contaminated)
+            {
+                strength = config.GlowStrength * config.ContaminatedGlowStrength;
+                colour = config.ContaminatedGlowColor;
             }
 
             var show = strength > 0.001f;

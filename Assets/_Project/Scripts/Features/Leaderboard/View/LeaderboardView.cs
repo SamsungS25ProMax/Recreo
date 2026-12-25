@@ -1,4 +1,5 @@
 using System;
+using Recreo.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,6 +42,8 @@ namespace Recreo.Leaderboard
         public LeaderboardRowView AddRow(int rank, string nickname, string score, string date, bool highlight)
         {
             var row = Instantiate(rowPrefab, rowContainer);
+            var variant = row.GetComponent<CardboardFaceVariant>();
+            if (variant != null) variant.ApplyIndex(rank - 1);
             var color = rank == 1 ? goldColor : rank == 2 ? silverColor : rank == 3 ? bronzeColor : otherColor;
             row.Show(rank.ToString(), color, nickname, score, date, highlight);
             return row;

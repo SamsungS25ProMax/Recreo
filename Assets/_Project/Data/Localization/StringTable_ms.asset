@@ -30,19 +30,6 @@ MonoBehaviour:
     value: Menu
   - key: howto.title
     value: Cara Bermain
-  - key: howto.steps
-    value: '1. Item sisa muncul di merata tempat dan hilang jika dibiarkan.
-
-      2.
-      Seret setiap item ke tong yang betul.
-
-      3. Halakan tetikus atau ketik
-      item untuk melihat namanya.
-
-      4. Betul pada cubaan pertama = mata paling
-      tinggi. Selesai cepat untuk bonus masa!'
-  - key: howto.tryDragging
-    value: Cuba seret saya!
   - key: hud.score
     value: 'Skor: {0}'
   - key: hud.level
@@ -59,8 +46,6 @@ MonoBehaviour:
     value: Lihat petunjuk!
   - key: hint.title
     value: Petunjuk
-  - key: guide.goesIn
-    value: Item ini dimasukkan ke tong <b>{0}</b>.
   - key: pause.title
     value: Dijeda
   - key: pause.resume
@@ -78,11 +63,11 @@ MonoBehaviour:
   - key: results.didYouKnow
     value: Tahukah anda?
   - key: results.next
-    value: Tahap Seterusnya
+    value: Lanjut
   - key: results.finish
     value: Selesai
   - key: results.retry
-    value: Ulang Tahap
+    value: Ulang
   - key: achievements.title
     value: Pencapaian
   - key: achievements.count
@@ -94,7 +79,7 @@ MonoBehaviour:
   - key: settings.language
     value: Bahasa
   - key: settings.reset
-    value: Set semula kemajuan
+    value: Kemajuan
   - key: settings.resetConfirm
     value: Padam semua pencapaian, kad Panduan Kitar Semula, rekod peribadi, skor
       terbaik Cabaran dan nama samaran anda? Papan pendahulu dikekalkan. Tindakan
@@ -181,11 +166,11 @@ MonoBehaviour:
   - key: item.shampoo_bottle
     value: Botol syampu
   - key: item.shampoo_bottle.hint
-    value: Bilas dahulu.
+    value: Botol plastik yang dibilas boleh dikitar semula.
   - key: item.sardine_tin
     value: Tin sardin
   - key: item.sardine_tin.hint
-    value: Bilas dahulu.
+    value: Tin yang dibilas boleh dikitar semula.
   - key: item.glass_bottle
     value: Botol kaca
   - key: item.jam_jar
@@ -193,13 +178,13 @@ MonoBehaviour:
   - key: item.soy_sauce_bottle
     value: Botol kicap
   - key: item.coffee_jar
-    value: Balang kopi (kaca)
+    value: Balang kopi
   - key: item.egg_tray
     value: Bekas telur kertas
   - key: item.egg_tray.hint
     value: Diperbuat daripada pulpa kertas.
   - key: item.toilet_roll_tube
-    value: Tiub tisu tandas
+    value: Gulungan tisu kosong
   - key: item.envelope
     value: Sampul surat
   - key: item.biscuit_tin
@@ -207,11 +192,11 @@ MonoBehaviour:
   - key: item.yoghurt_cup
     value: Cawan yogurt
   - key: item.yoghurt_cup.hint
-    value: Bilas dahulu.
+    value: Cawan plastik yang dibilas boleh dikitar semula.
   - key: item.detergent_bottle
     value: Botol pencuci
   - key: item.aluminium_tray
-    value: Bekas aluminium (bersih)
+    value: Bekas foil bersih
   - key: item.aluminium_tray.hint
     value: Logam, asalkan ia bersih.
   - key: item.banana_peel
@@ -241,13 +226,13 @@ MonoBehaviour:
   - key: item.paper_bag
     value: Beg kertas
   - key: item.plastic_food_container
-    value: Bekas makanan plastik (dibilas)
+    value: Bekas makanan bersih
   - key: item.plastic_food_container.hint
     value: Bekas yang dibilas boleh dikitar semula.
   - key: item.vinegar_bottle
     value: Botol cuka
   - key: item.glass_juice_bottle
-    value: Botol jus kaca
+    value: Botol jus
   - key: menu.challenge
     value: Cabaran
   - key: menu.recyclingGuide
@@ -278,7 +263,7 @@ MonoBehaviour:
   - key: challenge.score
     value: 'Skor: {0}'
   - key: challenge.playAgain
-    value: Main Lagi
+    value: Lagi
   - key: recyclingGuide.title
     value: Panduan Kitar Semula
   - key: recyclingGuide.count
@@ -297,14 +282,8 @@ MonoBehaviour:
     value: Juara Cabaran
   - key: achievement.challenge_champion.desc
     value: Dapatkan 200 mata dalam satu cabaran.
-  - key: menu.chooseMode
-    value: Pilih Mod
   - key: menu.journey
     value: Kembara
-  - key: menu.journeyDesc
-    value: 'Tiga tahap: kampus, dapur rumah dan gotong-royong.'
-  - key: menu.challengeDesc
-    value: Isih seberapa banyak yang boleh sebelum masa atau nyawa habis.
   - key: feedback.missed
     value: Terlepas!
   - key: guide.missedNote
@@ -324,7 +303,7 @@ MonoBehaviour:
 
       {0}'
   - key: achievements.rank
-    value: "{0} \xB7 {1} daripada {2} bintang"
+    value: '{0}, {1} daripada {2} bintang'
   - key: rank.rookie
     value: Perantis Kitar Semula
   - key: rank.smartSorter
@@ -334,7 +313,7 @@ MonoBehaviour:
   - key: rank.warrior
     value: Wira Sisa
   - key: pause.restart
-    value: Mula Semula
+    value: Ulang
   - key: settings.audio
     value: Bunyi
   - key: settings.music
@@ -352,7 +331,7 @@ MonoBehaviour:
   - key: leaderboard.title
     value: Papan Pendahulu
   - key: leaderboard.subtitle
-    value: "Cabaran \xB7 skor pada peranti ini"
+    value: Skor Cabaran pada peranti ini
   - key: leaderboard.empty
     value: Belum ada skor. Tamatkan ketiga-tiga tahap Kembara, kemudian main Cabaran.
       Anda akan memilih nama samaran apabila Cabaran tamat.
@@ -370,13 +349,13 @@ MonoBehaviour:
     value: "3\u201312 huruf, nombor atau ruang. Gunakan nama samaran, bukan nama
       sebenar."
   - key: nickname.placeholder
-    value: Nama samaran anda
+    value: Masukkan nama samaran
   - key: nickname.save
     value: Simpan
   - key: nickname.skip
     value: Langkau
   - key: settings.clearLeaderboard
-    value: Kosongkan papan pendahulu
+    value: Skor
   - key: settings.clearLeaderboardConfirm
     value: Padam semua skor dalam papan pendahulu Cabaran pada peranti ini? Tindakan
       ini tidak boleh dibatalkan.
@@ -389,7 +368,7 @@ MonoBehaviour:
   - key: item.plastic_milk_bottle.hint
     value: Ini botol plastik, bukan kotak kertas. Bilas dahulu.
   - key: item.fruit_tray
-    value: Dulang buah plastik
+    value: Dulang buah
   - key: item.fruit_tray.hint
     value: Dulang makanan plastik jernih boleh dikitar semula.
   - key: item.used_paper_towel
@@ -401,7 +380,7 @@ MonoBehaviour:
   - key: item.dirty_food_container.hint
     value: Sisa makanan di dalamnya menghalang ia dikitar semula.
   - key: item.disposable_diaper
-    value: Lampin pakai buang
+    value: Lampin terpakai
   - key: item.disposable_diaper.hint
     value: Lampin terpakai ialah sisa am.
   - key: item.plastic_cutlery
@@ -409,7 +388,7 @@ MonoBehaviour:
   - key: item.plastic_cutlery.hint
     value: Sudu dan garpu pakai buang biasanya tidak dikitar semula.
   - key: pause.end
-    value: Tamatkan Permainan
+    value: Tamat
   - key: results.levelEnded
     value: Tahap Ditamatkan
   - key: nickname.joinTitle
@@ -429,11 +408,11 @@ MonoBehaviour:
   - key: skill.result
     value: untuk {3} isihan seterusnya
   - key: skill.resultTime
-    value: "untuk {3} isihan seterusnya \xB7 +{4} s"
+    value: untuk {3} isihan seterusnya, +{4} s
   - key: skill.none
-    value: "{0}/{1} \xB7 Tiada bonus kali ini"
+    value: '{0}/{1}, tiada bonus kali ini'
   - key: hud.multiplier
-    value: "\xD7{0} \xB7 {1} lagi"
+    value: "\xD7{0} ({1})"
   - key: bin.fullTag
     value: Penuh! Tahan untuk kosongkan
   - key: bin.emptyTitle
@@ -484,20 +463,20 @@ MonoBehaviour:
     value: Beberapa helai kertas A4 bercetak dari pencetak pejabat. Keluarkan sarung
       plastik, jika ada, sebelum dikitar semula.
   - key: item.office_paper.note
-    value: Garis kelabu menggantikan tulisan, jadi tiada siapa perlu membaca memo.
+    value: Laporan kitar semula yang akhirnya dikitar semula.
   - key: item.paper_bag.desc
     value: Beg kertas coklat bertangkai, seperti yang diberi oleh kedai. Lipat rata
       untuk tong kertas.
   - key: item.paper_bag.note
-    value: Tanda kecil pada beg ini satu-satunya logonya.
+    value: Sekurang-kurangnya beg ini tahu berterima kasih.
   - key: item.toilet_roll_tube.desc
     value: Tiub kadbod yang tinggal apabila gulungan tisu tandas habis. Ia kad biasa,
       jadi masuk tong kertas.
   - key: item.toilet_roll_tube.note
     value: Helaian terakhir sudah pun digunakan.
   - key: item.aluminium_tray.desc
-    value: Bekas foil daripada makanan bungkus atau kek. Lap sisa makanan supaya
-      logamnya boleh dikitar semula.
+    value: Bekas foil makanan bungkus atau kek. Lap sisa makanan dahulu, kerana foil
+      mesti bersih untuk dikitar semula (Zero Waste Malaysia).
   - key: item.aluminium_tray.note
     value: Cukup berkilat untuk melihat bayang sendiri, kalau dikecilkan mata.
   - key: item.biscuit_tin.desc
@@ -518,7 +497,7 @@ MonoBehaviour:
     value: Dulang plastik lutsinar dari pasar raya, untuk buah atau kek. Bilas dahulu
       sebelum dikitar semula.
   - key: item.fruit_tray.note
-    value: Pelekat harga tanpa harga. Buah percuma!
+    value: Buahnya RM 5.90. Dulangnya percuma.
   - key: item.plastic_food_container.desc
     value: Bekas makanan bungkus dengan penutup. Bilas sisa makanan dahulu; bekas
       dan penutupnya boleh dikitar semula.
@@ -552,7 +531,7 @@ MonoBehaviour:
     value: Balang kaca kopi segera. Balangnya masuk tong kaca; tanggalkan penutupnya
       dahulu.
   - key: item.coffee_jar.note
-    value: Cawan pada label masih berasap.
+    value: Hanya biji kopi pada labelnya yang tinggal.
   - key: item.glass_bottle.desc
     value: Botol kaca lutsinar biasa. Kosongkan, bilas sedikit dan masukkan tanpa
       dipecahkan.
@@ -601,21 +580,20 @@ MonoBehaviour:
     value: Nasi yang tinggal di atas daun pisang selepas makan. Sisa makanan masuk
       sisa am.
   - key: item.leftover_rice.note
-    value: Nasi lemak tanpa sambal. Sedih.
+    value: Siapa yang tinggalkan sambalnya?
   - key: item.paper_coffee_cup.desc
-    value: Cawan kopi bungkus dengan penutup plastik. Cawan ini nampak seperti kertas,
-      tetapi salutan plastik di dalamnya menyebabkan ia masuk sisa am.
+    value: Cawan kopi bungkus dengan lapisan plastik di dalamnya. Kebanyakan cawan
+      kertas tidak dikitar semula, jadi masuk sisa am (Zero Waste Malaysia).
   - key: item.paper_coffee_cup.note
     value: Sarungnya melindungi jari daripada panas.
   - key: item.plastic_cutlery.desc
-    value: Sudu dan garpu plastik daripada pesanan makanan bungkus. Ia terlalu kecil
-      dan ringan untuk kebanyakan kitar semula, jadi masuk sisa am.
+    value: Sudu dan garpu polistirena bungkus. Polistirena biasanya tidak dikitar
+      semula, jadi masuk sisa am (Biji-biji Initiative).
   - key: item.plastic_cutlery.note
     value: Lain kali, tolak sahaja apabila membuat pesanan.
   - key: item.styrofoam_box.desc
-    value: Bekas makanan polistirena putih, biasa di gerai makanan. Tidak banyak
-      tempat di Malaysia yang menerimanya untuk dikitar semula, jadi ia masuk sisa
-      am.
+    value: Bekas makanan polistirena putih dari gerai. Polistirena biasanya tidak
+      dikitar semula, jadi masuk sisa am (Biji-biji Initiative).
   - key: item.styrofoam_box.note
     value: Berbunyi kriuk apabila ditutup.
   - key: item.used_paper_towel.desc
@@ -629,7 +607,7 @@ MonoBehaviour:
   - key: item.used_tissue.note
     value: Semoga lekas sembuh.
   - key: town.hint
-    value: Ketik jalan untuk berjalan. Ketik timbunan sampah untuk membersihkannya.
+    value: Ketik jalan untuk berjalan. Ketik nama tempat untuk ke sana.
   - key: town.stars
     value: Bintang {0}/{1}
   - key: town.enter
@@ -637,7 +615,7 @@ MonoBehaviour:
   - key: town.locked
     value: Bersihkan {0} dahulu untuk membuka tempat ini.
   - key: town.levelBody
-    value: "Tahap {0} \xB7 Bintang terbaik: {1}/3"
+    value: 'Tahap {0}, bintang terbaik: {1}/3'
   - key: town.clean
     value: Tempat ini sudah bersih. Main lagi untuk lebih banyak bintang.
   - key: town.dirty
@@ -655,7 +633,7 @@ MonoBehaviour:
   - key: town.back
     value: Kembali
   - key: results.backToTown
-    value: Ke Bandar
+    value: Bandar
   - key: tutorial.step
     value: '{0} / {1}'
   - key: tutorial.hud
@@ -665,11 +643,11 @@ MonoBehaviour:
   - key: tutorial.next
     value: Seterusnya
   - key: tutorial.skip
-    value: Langkau
+    value: Tahan untuk langkau
   - key: tutorial.door
     value: Ke Bandar
   - key: howto.tutorial
-    value: Main Tutorial
+    value: Tutorial
   - key: achievement.tutorial_done.name
     value: Sedia Mengasing
   - key: achievement.tutorial_done.desc
@@ -693,8 +671,8 @@ MonoBehaviour:
   - key: tutorial.guide.title
     value: Panduan membantu
   - key: tutorial.guide.body
-    value: Panduan menerangkan tong yang betul, dan tong itu bercahaya hijau. Sekarang
-      masukkan botol ke tong Kaca.
+    value: Kad petunjuk menunjukkan tong yang betul, dan tong itu bercahaya hijau.
+      Sekarang masukkan botol ke tong Kaca.
   - key: tutorial.outline.title
     value: Garis masa
   - key: tutorial.outline.body
@@ -745,3 +723,302 @@ MonoBehaviour:
   - key: tutorial.finish.body
     value: 'Itu sahaja! Anda sudah tahu semua yang perlu. Keluar melalui pintu ke
       bandar: setiap tempat di sana ialah satu tahap.'
+  - key: menu.credits
+    value: Kredit
+  - key: credits.title
+    value: Kredit
+  - key: credits.intro
+    value: 'Recreo: permainan mengasing sisa untuk orang dewasa di Malaysia.'
+  - key: credits.team.heading
+    value: Dibangunkan oleh
+  - key: credits.team.body
+    value: 'Pembangun: Amirul Hamizan bin Asmat
+
+      Penyelia: Encik Syamsul Ariffin
+      bin Yahaya
+
+      Projek Tahun Akhir, Ijazah Sarjana Muda Sains Komputer (Kepujian)
+      Pengkomputeran Multimedia, Fakulti Sains Komputer dan Matematik, Universiti
+      Teknologi MARA (UiTM)'
+  - key: credits.models.heading
+    value: Model 3D
+  - key: credits.models.body
+    value: "\u201CFree Low Poly Forest\u201D (skfb.ly/oq6IA) oleh purepoly, berlesen
+      CC BY 4.0, diubah suai: pokok dan rumput di pekan.\n\u201COld red bicycle\u201D
+      (sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489)
+      oleh patrakeevasveta, berlesen CC BY 4.0, diubah suai: basikal di pekan.\n\u201CPainted
+      Wooden Cabinet\u201D dan \u201CPainted Wooden Shelves\u201D oleh Kirill Sannikov
+      (polyhaven.com), CC0: Bilik Latihan.\n\u201CIsland Tree 02\u201D, \u201CCelandine
+      01\u201D, \u201CDandelion 01\u201D dan \u201CFern 02\u201D oleh Rob Tuytel
+      dan Rico Cilliers, \u201CFlower Gazania\u201D oleh James Ray Cock dan Jenelle
+      van Heerden, \u201CPeriwinkle Plant\u201D oleh Amal Kumar, \u201CWooden Lantern
+      01\u201D oleh James Ray Cock dan \u201CRock Moss Set 01\u201D oleh Kless Gyzen
+      (polyhaven.com), CC0, diringankan untuk permainan: pokok, bunga, paku-pakis,
+      tanglung dan batu di pulau langit.\nTekstur batu, rumput, bumbung, kayu dan
+      denai oleh Rob Tuytel, Charlotte Baglioni dan Amal Kumar (polyhaven.com), CC0:
+      pulau langit.\nCC BY 4.0: creativecommons.org/licenses/by/4.0\nModel 3D lain,
+      pekan, pulau langit dan bilik-bilik dibuat untuk Recreo dalam Blender."
+  - key: credits.fonts.heading
+    value: Fon
+  - key: credits.fonts.body
+    value: 'Saira Stencil One oleh Omnibus-Type, SIL Open Font License 1.1.
+
+      Permanent
+      Marker oleh Font Diner, Apache License 2.0 (logo permainan dan butang).
+
+      Patrick
+      Hand oleh Patrick Wagesreiter, SIL Open Font License 1.1.'
+  - key: credits.sound.heading
+    value: Bunyi dan muzik
+  - key: credits.sound.body
+    value: 'Kesan bunyi, bunyi latar pekan dan muzik latar: dijana oleh AI dengan
+      ElevenLabs (elevenlabs.io).'
+  - key: credits.code.heading
+    value: Perisian dan kod
+  - key: credits.code.body
+    value: 'Unity 6.3, Universal Render Pipeline, Cinemachine, AI Navigation, Input
+      System, TextMeshPro dan Unity Toon Shader (Unity Companion License) oleh Unity
+      Technologies.
+
+      PrimeTween oleh Kyrylo Kuzyk.
+
+      UIEffect, ParticleEffectForUGUI
+      dan SoftMaskForUGUI oleh mob-sakai, Lesen MIT.
+
+      URP Toon Shader oleh
+      Vladislav Kantaev (Delt06), Lesen MIT.
+
+      URP Toon Lit Shader Example oleh
+      ColinLeung-NiloCat, Lesen MIT.'
+  - key: credits.tools.heading
+    value: Alat
+  - key: credits.tools.body
+    value: Blender (Blender Foundation), Figma, Nano Banana 3 oleh Google (seni UI
+      kadbod dan ikon lukisan tangan) dan ElevenLabs (kesan bunyi, bunyi latar dan
+      muzik).
+  - key: credits.thanks
+    value: Terima kasih kerana bermain!
+  - key: bin.contaminatedTag
+    value: 'Tercemar!
+
+      Tahan untuk bersihkan'
+  - key: bin.cleanTitle
+    value: Bersihkan tong!
+  - key: bin.cleaned
+    value: Tong dibersihkan. Isinya ke tapak pelupusan.
+  - key: bin.stillContaminated
+    value: Masih tercemar. Tahan sekali lagi
+  - key: feedback.binContaminated
+    value: Tercemar!
+  - key: feedback.batchLost
+    value: "\u2212{0}"
+  - key: results.reportTitle
+    value: Laporan Kutipan
+  - key: results.verdictClean
+    value: 'Semua tong bersih: kitar semula anda sampai ke pusat kitar semula.'
+  - key: results.verdictOne
+    value: "1 tong tercemar. Barang ke tapak pelupusan: {0} (\u2212{1} mata)."
+  - key: results.verdictMany
+    value: "{0} tong tercemar. Barang ke tapak pelupusan: {1} (\u2212{2} mata)."
+  - key: results.mistakesTitle
+    value: Kesilapan anda
+  - key: results.noMistakes
+    value: Tiada kesilapan. Syabas!
+  - key: tutorial.dirtyBin.title
+    value: Tong kotor
+  - key: tutorial.dirtyBin.body
+    value: 'Setiap barang yang salah menjadikan tong lebih kotor. Tong Kertas ini
+      sudah kotor: satu lagi barang salah dan ia tercemar. Cuba letak tin minuman
+      ke dalam tong Kertas.'
+  - key: tutorial.dirtyBin.retry
+    value: Kali ini, letak tin itu ke tong Kertas dahulu, dengan sengaja.
+  - key: tutorial.cleanBin.title
+    value: Tong tercemar
+  - key: tutorial.cleanBin.body
+    value: Tong yang tercemar tidak menerima apa-apa. Tekan dan tahan tong Kertas,
+      lulus satu pusingan ujian untuk membersihkannya. Isinya dihantar ke tapak pelupusan,
+      jadi matanya hilang. Kemudian masukkan tin ke tong Plastik & Logam.
+  - key: results.verdictNoLoss
+    value: 'Tong tercemar: {0}. Tong itu kosong, jadi tiada mata hilang.'
+  - key: tutorial.islandWalk.title
+    value: Berjalan
+  - key: tutorial.islandWalk.body
+    value: Ketik tanah untuk berjalan ke situ. Cuba dua kali.
+  - key: tutorial.islandDoor.title
+    value: Masuk ke menara
+  - key: tutorial.islandDoor.body
+    value: Pintu menara itu membawa ke bilik latihan. Ketik pintunya (atau ikut laluan
+      hijau), kemudian tekan Masuk pada kadnya.
+  - key: tutorial.island.cardTitle
+    value: Menara Latihan
+  - key: tutorial.island.cardBody
+    value: 'Di dalam ada bilik latihan: belajar mengasingkan sampah ke empat tong,
+      satu langkah demi satu.'
+  - key: tutorial.island.sign
+    value: Menara Latihan
+  - key: tutorial.island.cardEnter
+    value: Masuk
+  - key: settings.binNames
+    value: Nama tong
+  - key: loading.tap
+    value: Ketik untuk mula
+  - key: loading.town
+    value: Bandar
+  - key: loading.tutorial
+    value: Tutorial
+  - key: challenge.ok
+    value: OK
+  - key: challenge.rule1
+    value: Isih seberapa banyak item yang boleh sebelum masa tamat.
+  - key: challenge.rule2
+    value: 'Betul pada cubaan pertama: +10 mata dan +2 saat.'
+  - key: challenge.rule3
+    value: 'Salah atau terlepas: hilang satu nyawa.'
+  - key: town.maxStars
+    value: Semua 3 bintang diperoleh! Main lagi untuk pecahkan skor terbaik anda.
+  - key: town.replay
+    value: Main lagi
+  - key: howto.step.drag
+    value: Seret ke tong yang betul
+  - key: howto.step.clean
+    value: Tahan tong tercemar untuk bersihkan
+  - key: howto.bin.paper
+    value: Kertas dan kotak bersih, kering
+  - key: howto.bin.plasticmetal
+    value: Botol plastik dan tin yang dibilas
+  - key: howto.bin.glass
+    value: Botol dan balang kaca yang kosong
+  - key: howto.bin.general
+    value: Sisa makanan dan barang kotor
+  - key: settings.graphics
+    value: Grafik
+  - key: settings.graphics.low
+    value: Rendah
+  - key: settings.graphics.medium
+    value: Sederhana
+  - key: settings.graphics.high
+    value: Tinggi
+  - key: settings.sixtyFps
+    value: Gerakan lebih lancar (60 fps)
+  - key: tutorial.cat.title
+    value: Kucing jalanan
+  - key: tutorial.cat.body
+    value: Kucing ini suka mencuri! Ketik dia sebelum dia lari keluar dari skrin,
+      dan dia akan melepaskan barang itu. Kemudian asingkan barang itu.
+  - key: tutorial.cat.retry
+    value: 'Dia terlepas! Dia akan datang lagi: ketik dia semasa dia berlari.'
+  - key: howto.step.cat
+    value: Ketik beg dan kucing
+  - key: tutorial.bag.title
+    value: Beg sampah berikat
+  - key: tutorial.bag.body
+    value: Ada yang tinggalkan beg sampah tanpa mengasingkannya! Ketik beg itu tiga
+      kali untuk membukanya, kemudian asingkan semua barang di dalamnya.
+  - key: tutorial.rush.title
+    value: Pecutan akhir
+  - key: tutorial.rush.body
+    value: Di hujung Tahap 3, barang datang bertalu-talu dan setiap isihan mendapat
+      mata berganda. Asingkan keempat-empat barang ini!
+  - key: rush.banner
+    value: Pecutan akhir! Mata berganda
+  - key: howto.step.rush
+    value: 'Pecutan akhir: mata berganda'
+  - key: tutorial.passer.title
+    value: Orang lalu-lalang
+  - key: tutorial.passer.body
+    value: Ada orang yang lalu dan membaling sampah tanpa berfikir! Tunggu barang
+      itu jatuh, kemudian asingkannya.
+  - key: howto.step.passer
+    value: Asingkan sampah yang dilempar
+  - key: ending.title
+    value: Semua tahap selesai!
+  - key: ending.body
+    value: Anda sudah menamatkan ketiga-tiga tahap. Sekarang main Cabaran dan kejar
+      skor tertinggi!
+  - key: ending.challenge
+    value: Cabaran
+  - key: ending.town
+    value: Bandar
+  - key: achievement.lazy_boy.name
+    value: Si Pemalas
+  - key: achievement.lazy_boy.desc
+    value: Pergi sambung kerja >:(
+  - key: credits.claude
+    value: Permainan ini dibangunkan dengan bantuan Claude oleh Anthropic. Tanpanya,
+      permainan ini tidak akan sekemas ini dan pembangunannya tidak akan selancar
+      ini.
+  - key: hint.ok
+    value: Faham
+  - key: credits.motion.heading
+    value: Animasi
+  - key: credits.motion.body
+    value: Gerakan semasa berbual dari Mixamo oleh Adobe (mixamo.com), diubah suai
+      untuk watak-watak Recreo.
+  - key: town.hintAmy
+    value: Ketik Amy untuk bercakap dengannya.
+  - key: talk.amy
+    value: Amy
+  - key: talk.you
+    value: Kamu
+  - key: talk.open
+    value: Eh! Kau baru buang tu atas tanah ke?
+  - key: talk.1
+    value: Rilekslah! Satu je pun.
+  - key: talk.1.right
+    value: Semua cakap macam tu. Kita buang 38,427 tan sampah sehari.
+  - key: talk.1.right.answer
+    value: 38,427 tan? Setiap hari?!
+  - key: talk.1.wrong1
+    value: Kalau macam tu, letak saja di tepi tong. Senang nak kutip.
+  - key: talk.1.wrong1.answer
+    value: Tepi tong? Tong tu ada kat situ je!
+  - key: talk.1.wrong2
+    value: Kalau kertas tak apa, sebab kertas akan reput.
+  - key: talk.1.wrong2.answer
+    value: Jadi kertas boleh buang merata? Aku pun tahu tu salah.
+  - key: talk.2
+    value: Tapi tin ni ada air lagi. Siapa nak kitar semula?
+  - key: talk.2.right
+    value: Bilas dulu, lepas tu masukkan dalam Plastik & Logam.
+  - key: talk.2.right.answer
+    value: Tu je? Bilas je?
+  - key: talk.2.wrong1
+    value: Masukkan saja dalam Plastik & Logam. Nanti diorang basuh.
+  - key: talk.2.wrong1.answer
+    value: '"Diorang" tu siapa? Mak aku?'
+  - key: talk.2.wrong2
+    value: Kalau dah kena makanan atau air, tak boleh dikitar semula.
+  - key: talk.2.wrong2.answer
+    value: Memang tak boleh? Kat tong tu ada gambar tin.
+  - key: talk.3
+    value: Yalah. Aku buang semua dalam satu tong je.
+  - key: talk.3.right
+    value: Barang salah buat tong jadi kotor, barang elok pun rosak.
+  - key: talk.3.right.answer
+    value: Jadi seorang pemalas boleh rosakkan satu tong? Oh. Akulah tu.
+  - key: talk.3.wrong1
+    value: Tak apa, asalkan kebanyakannya boleh dikitar semula.
+  - key: talk.3.wrong1.answer
+    value: Kebanyakannya? Bekal aku pun ada dalam tu.
+  - key: talk.3.wrong2
+    value: Tak apa kalau semua diikat dalam satu beg dulu.
+  - key: talk.3.wrong2.answer
+    value: Lepas tu jadi satu beg besar penuh sampah.
+  - key: talk.4
+    value: Kat sini mana ada orang kitar semula.
+  - key: talk.4.right
+    value: Ada je. Kita kitar semula 31.5% sampah pada tahun 2021.
+  - key: talk.4.right.answer
+    value: 31.5%? Okey, ada juga orangnya.
+  - key: talk.4.wrong1
+    value: Jangan risau, kita dah capai sasaran 40%.
+  - key: talk.4.wrong1.answer
+    value: Dah capai? Setahu aku, belum lagi.
+  - key: talk.4.wrong2
+    value: Betul, seorang saja tak boleh ubah apa-apa.
+  - key: talk.4.wrong2.answer
+    value: Kejap. Bukan kau patut ubah fikiran aku ke?
+  - key: talk.end
+    value: Yalah, yalah. Aku masukkan dalam tong. Puas hati?
+  - key: talk.last
+    value: Dah, dah. Boleh berhenti tepuk tangan.

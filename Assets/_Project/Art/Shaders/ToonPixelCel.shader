@@ -14,6 +14,7 @@ Shader "Recreo/3D/Pixel Cel"
     {
         [MainTexture] _BaseMap ("Base Map", 2D) = "white" {}
         [MainColor] _BaseColor ("Base Colour", Color) = (1,1,1,1)
+        _Metallic ("Metallic", Range(0, 1)) = 0
         _Smoothness ("Smoothness", Range(0, 1)) = 0.5
         _MidColor ("Mid Colour (× base)", Color) = (0.86, 0.86, 0.94, 1)
         _ShadeColor ("Shade Colour (× base)", Color) = (0.58, 0.6, 0.78, 1)
@@ -38,6 +39,9 @@ Shader "Recreo/3D/Pixel Cel"
         _DstBlendAlpha ("Dst Blend Alpha", Float) = 0
         _ZWrite ("ZWrite", Float) = 1
         _Cull ("Cull", Float) = 2
+        // Set per renderer by BinView on a bin's label (Crisp Bin Labels): its pixels are marked so the bins' pixel look
+        // (PixelSample) draws them smoothly and the label's text stays readable.
+        [HideInInspector] _RecreoCrisp ("Crisp in the pixel look", Float) = 0
     }
 
     SubShader
@@ -54,6 +58,7 @@ Shader "Recreo/3D/Pixel Cel"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor;
+            half _Metallic;
             half _Smoothness;
             half4 _MidColor;
             half4 _ShadeColor;
@@ -77,6 +82,7 @@ Shader "Recreo/3D/Pixel Cel"
             half _DstBlendAlpha;
             half _ZWrite;
             half _Cull;
+            half _RecreoCrisp;
         CBUFFER_END
 
         // Global, set by ModelStage (0 with Studio lighting off).
@@ -166,24 +172,84 @@ Shader "Recreo/3D/Pixel Cel"
 
                 bool transparent = _Surface > 0.5;
                 half alpha = transparent ? albedo.a : 1.0;
-                if (transparent && _SrcBlend > 0.5 && _SrcBlend < 1.5) colour *= alpha;
-
-                // A crisp highlight.
-                half3 halfDir = normalize(mainLight.direction + viewWS);
-                half spot = pow(saturate(dot(normalWS, halfDir)), exp2(10.0 * _Smoothness + 1.0));
-                colour += smoothstep(0.45, 0.55, spot) * _Highlight * _Smoothness;
-
-                // A crisp rim band along the edges.
                 half edge = 1.0 - saturate(dot(normalWS, viewWS));
-                colour += _RimColor.rgb * step(1.0 - _RimWidth, edge) * _RimStrength * (transparent ? alpha : 1.0);
+                half3 halfDir = normalize(mainLight.direction + viewWS);
+                half nDotH = saturate(dot(normalWS, halfDir));
+                half3 normalVS = normalize(mul((float3x3)UNITY_MATRIX_V, normalWS));
 
-                // The studio reflection on shiny materials (Studio lighting).
-                if (_RecreoReflection > 0.0)
+                if (!transparent)
                 {
-                    half3 reflected = GlossyEnvironmentReflection(reflect(-viewWS, normalWS), 1.0 - _Smoothness, 1.0);
-                    colour += reflected * _RecreoReflection * _Smoothness * _Smoothness * 0.5;
+                    if (_Metallic > 0.01)
+                    {
+                        half nDotL = dot(normalWS, mainLight.direction);
+                        half3 darkSteel = albedo.rgb * half3(0.32, 0.38, 0.52);
+                        half3 midMetal = albedo.rgb * half3(0.88, 0.92, 0.98);
+                        half3 litMetal = albedo.rgb * half3(1.16, 1.20, 1.25);
+                        half3 mTone = lerp(darkSteel, midMetal, Step(0.05, nDotL));
+                        mTone = lerp(mTone, litMetal, Step(0.52, nDotL));
+
+                        half3 gleamTint = lerp(half3(0.96, 0.99, 1.0), albedo.rgb * 1.45, 0.38);
+                        half slash = normalVS.x * 0.78 + normalVS.y * 0.62;
+                        half chromeBar1 = smoothstep(0.18, 0.23, slash) * (1.0 - smoothstep(0.42, 0.48, slash));
+                        half chromeBar2 = smoothstep(-0.42, -0.37, slash) * (1.0 - smoothstep(-0.26, -0.21, slash)) * 0.55;
+                        half specBand = smoothstep(0.46, 0.56, pow(max(nDotH, 1e-4), lerp(6.0, 16.0, _Smoothness)));
+                        half chrome = saturate(max(specBand, chromeBar1 * 0.85) + chromeBar2);
+                        half3 metalCol = mTone + gleamTint * (chrome * 0.76);
+                        metalCol += lerp(_RimColor.rgb, half3(0.94, 0.98, 1.0), 0.5) * step(0.66, edge) * 0.48;
+                        colour = lerp(colour, metalCol, _Metallic);
+                    }
+                    else
+                    {
+                        half spot = pow(max(nDotH, 1e-4), exp2(10.0 * _Smoothness + 1.0));
+                        colour += smoothstep(0.45, 0.55, spot) * _Highlight * _Smoothness;
+                        colour += _RimColor.rgb * step(1.0 - _RimWidth, edge) * _RimStrength;
+                    }
+
+                    // The studio reflection on shiny materials (Studio lighting).
+                    if (_RecreoReflection > 0.0)
+                    {
+                        half3 reflected = GlossyEnvironmentReflection(reflect(-viewWS, normalWS), 1.0 - _Smoothness, 1.0);
+                        colour += reflected * _RecreoReflection * _Smoothness * _Smoothness * lerp(0.5, 0.85, _Metallic);
+                    }
+                }
+                else if (_Smoothness > 0.88)
+                {
+                    half wall = smoothstep(0.32, 0.70, edge);
+                    alpha = saturate(albedo.a + wall * 0.50);
+                    half innerRim = smoothstep(0.46, 0.65, edge) * (1.0 - smoothstep(0.70, 0.79, edge));
+                    colour = lerp(colour, lerp(albedo.rgb * 1.45, half3(0.88, 1.0, 0.96), 0.50), innerRim * 0.86);
+
+                    half inkRim = smoothstep(0.72, 0.82, edge);
+                    half3 glassInk = lerp(_OutlineColor.rgb, albedo.rgb * 0.16, 0.28);
+                    colour = lerp(colour, glassInk, inkRim);
+                    alpha = lerp(alpha, 0.98, inkRim);
+
+                    half gSlash1 = smoothstep(-0.56, -0.50, normalVS.x) * (1.0 - smoothstep(-0.28, -0.22, normalVS.x))
+                                 * smoothstep(-0.15, 0.05, normalVS.y) * (1.0 - smoothstep(0.68, 0.82, normalVS.y));
+                    half gSlash2 = smoothstep(-0.16, -0.12, normalVS.x) * (1.0 - smoothstep(-0.04, 0.00, normalVS.x))
+                                 * smoothstep(0.00, 0.14, normalVS.y) * (1.0 - smoothstep(0.58, 0.72, normalVS.y)) * 0.85;
+                    half gSpec1 = smoothstep(0.48, 0.58, pow(max(nDotH, 1e-4), 18.0)) * 0.85;
+                    half gleam = saturate(max(gSlash1, gSpec1) + gSlash2) * (1.0 - inkRim * 0.85);
+
+                    if (_SrcBlend > 0.5 && _SrcBlend < 1.5) colour *= alpha;
+                    colour += half3(0.98, 1.0, 0.99) * gleam * 0.95;
+                    alpha = max(alpha, gleam * 0.95);
+                }
+                else
+                {
+                    half pEdge = smoothstep(0.78, 0.90, edge);
+                    half3 plasticEdge = lerp(albedo.rgb * 0.52, half3(0.26, 0.34, 0.44), 0.55);
+                    colour = lerp(colour, plasticEdge, pEdge * 0.65);
+                    alpha = lerp(alpha, 0.82, pEdge * 0.75);
+
+                    half pSpec = smoothstep(0.42, 0.60, pow(max(nDotH, 1e-4), 10.0)) * 0.16;
+                    if (_SrcBlend > 0.5 && _SrcBlend < 1.5) colour *= alpha;
+                    colour += half3(0.92, 0.96, 1.0) * pSpec * alpha;
                 }
 
+                // A bin label marks its pixels with alpha 250/255 (an opaque surface only), so the bins' pixel look
+                // (PixelSample) draws them smoothly: its text stays readable (fix of 3 Dec 2026, D88).
+                if (_RecreoCrisp > 0.5 && !transparent) alpha = 250.0 / 255.0;
                 return half4(Posterize(colour), alpha);
             }
             ENDHLSL

@@ -105,16 +105,37 @@ Shader "Recreo/UI/Liquid Fill"
 
             fixed4 frag(v2f i) : SV_Target
             {
-                float mask = tex2D(_MainTex, i.texcoord).a;
-                // The surface: the fill level plus a gentle wave (flat when empty or full).
+                fixed4 tex = tex2D(_MainTex, i.texcoord);
+                float mask = tex.a;
+
+                // D110: keep the crumpled cardboard sprite's dark ink outline, creases and bottom lip intact while
+                // dyeing the filled region icy blue. Cb_Button_Square's neutral body sits near 235/255 (~0.9216).
+                fixed3 paper = saturate(tex.rgb / 0.9216);
+                float insideBorder = smoothstep(0.32, 0.72, paper.r);
+
+                // The surface: the fill level plus a gentle anti-aliased wave (flat when empty or full).
                 float edgeFade = saturate(_Fill * 10.0) * saturate((1.0 - _Fill) * 10.0);
                 float wave = _WaveHeight * edgeFade * sin(i.texcoord.x * 12.0 + _Time.y * 3.0);
                 float level = _Fill + wave;
-                float below = step(i.texcoord.y, level) * step(0.001, _Fill);
-                float surface = below * step(level - _SurfaceWidth, i.texcoord.y) * edgeFade;
+                float below = smoothstep(level + 0.012, level - 0.012, i.texcoord.y) * step(0.001, _Fill);
+                float surface = below * smoothstep(level - _SurfaceWidth - 0.012, level - _SurfaceWidth + 0.012, i.texcoord.y) * edgeFade;
 
-                fixed4 c = lerp(_LiquidColor, _SurfaceColor, surface);
-                c.a *= mask * below;
+                // Vertical icy depth gradient: richer frost blue at the bottom, lighter ice toward the surface.
+                float heightInLiquid = saturate(i.texcoord.y / max(0.05, level));
+                fixed3 deepIce = _LiquidColor.rgb * fixed3(0.68, 0.84, 1.00);
+                fixed3 topIce  = saturate(_LiquidColor.rgb * fixed3(1.12, 1.14, 1.16));
+                fixed3 bodyRgb = lerp(deepIce, topIce, heightInLiquid);
+
+                // Subtle diagonal frost shimmer when full (skipped when Reduce animations sets _WaveHeight to 0).
+                float isFull = smoothstep(0.97, 0.999, _Fill) * step(0.0005, _WaveHeight);
+                float sweep = sin((i.texcoord.x * 1.15 - i.texcoord.y * 0.85) * 3.14159 - _Time.y * 2.2);
+                float sheen = pow(saturate(sweep), 6.0) * 0.28 * isFull * insideBorder;
+
+                fixed3 liquidRgb = bodyRgb * paper;
+                fixed3 crestRgb = _SurfaceColor.rgb * lerp(paper, fixed3(1.0, 1.0, 1.0), 0.45 * insideBorder);
+                fixed3 finalRgb = lerp(liquidRgb, crestRgb, surface * insideBorder) + _SurfaceColor.rgb * sheen;
+
+                fixed4 c = fixed4(finalRgb, _LiquidColor.a * mask * below);
                 c *= i.color;
 
                 #ifdef UNITY_UI_CLIP_RECT

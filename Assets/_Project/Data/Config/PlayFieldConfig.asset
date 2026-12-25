@@ -46,13 +46,14 @@ MonoBehaviour:
   antiAliasing: 4
   ambient: {r: 0.55, g: 0.56, b: 0.6, a: 1}
   skillRounds: 5
-  skillFirstSweepSeconds: 1.6
-  skillLastSweepSeconds: 0.8
+  skillFirstSweepSeconds: 2
+  skillLastSweepSeconds: 1.1
   skillFirstZoneDegrees: 70
   skillLastZoneDegrees: 30
   skillZoneEarliest: 90
   skillZoneLatest: 270
-  skillGapSeconds: 0.4
+  skillGapSeconds: 0.2
+  skillWarnSeconds: 0.3
   skillResultSeconds: 1.4
   skillTokenSize: 110
   skillTokenPulse: 1.12
@@ -63,10 +64,10 @@ MonoBehaviour:
   freezeMaxCharges: 1
   freezeSeconds: 3
   freezeColor: {r: 0.55, g: 0.85, b: 1, a: 1}
-  freezeLiquidColor: {r: 0.47058824, g: 0.7058824, b: 0.9019608, a: 0.9607843}
-  freezeSurfaceColor: {r: 0.8666667, g: 0.94509804, b: 1, a: 1}
+  freezeLiquidColor: {r: 0.42352942, g: 0.69803923, b: 0.91764706, a: 0.9607843}
+  freezeSurfaceColor: {r: 0.92156863, g: 0.96862745, b: 1, a: 1}
   freezeWaveHeight: 0.025
-  freezeReadyGlowColor: {r: 0.4862745, g: 0.78431374, b: 1, a: 0.9019608}
+  freezeReadyGlowColor: {r: 0.72156864, g: 0.9019608, b: 1, a: 0.84705883}
   wrongGlowColor: {r: 0.95, g: 0.22, b: 0.18, a: 1}
   hintGlowColor: {r: 0.28, g: 0.86, b: 0.46, a: 1}
   glowSpread: 16
@@ -81,10 +82,22 @@ MonoBehaviour:
   dirtColor: {r: 0.46, g: 0.36, b: 0.22, a: 1}
   maxDirt: 0.45
   dirtyModelFrom: 0.5
-  binLogoSticker: 1
-  binLogoSize: 128
-  binLogoOffset: {x: 0, y: 13}
-  binNameTags: 1
+  grimeColor: {r: 0.42, g: 0.38, b: 0.2, a: 1}
+  maxGrime: 0.6
+  contaminatedGlowColor: {r: 0.55, g: 0.6, b: 0.12, a: 1}
+  contaminatedGlowStrength: 0.8
+  catSize: 390
+  catRunSpeed: 900
+  catCarrySpeed: 650
+  catFleeSpeed: 1200
+  catFallSpeed: 1700
+  bagSize: 290
+  bagTaps: 3
+  passerBySize: 700
+  passerBySpeed: 430
+  thrownItemScale: 2.4
+  binLabelStyle: 0
+  crispBinLabels: 1
   rescueWindowSeconds: 1.1
   rescueLifetimeSeconds: 3
   clockWarningSeconds: 10

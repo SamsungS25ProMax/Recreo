@@ -16,7 +16,9 @@ namespace Recreo.EditorTools
     ///   pale blue / grey = everything else → kraft card), with a few buttons named in RoleByName where the mockup differs;
     /// - boxes and cards draw Tiled (the dashed cut line repeats instead of stretching), small ones Sliced;
     /// - Pixelify Sans → Archivo (Medium, Bold), Press Start 2P → Saira Stencil One; button labels Archivo ExtraBold in
-    ///   capitals, cream on green / blue / red, ink on kraft; the text colours move to V's ink, muted brown, green and gold.
+    ///   capitals, cream on green / blue / red, ink on kraft; the text colours move to V's ink, muted brown, green and gold;
+    /// - since D97 (13 Dec 2026) a button's label and the icon on its face are a light tint of its colour on green, blue
+    ///   and red, dark kraft on kraft (LabelColour).
     /// The chalkboard skill check keeps its colours (the developer, 23 Nov 2026: "Keep the chalkboard"), only its fonts
     /// change. Every change is made only where a value differs, so prefab instances keep inheriting, and running it again
     /// changes nothing. Recreo → Tools → UI kit → Apply the cardboard look (D72).
@@ -26,7 +28,15 @@ namespace Recreo.EditorTools
         static readonly Color32 Ink = new(0x2A, 0x1D, 0x11, 255), Muted = new(0x6A, 0x56, 0x42, 255),
             Cream = new(0xF6, 0xEB, 0xD6, 255), Green = new(0x2F, 0x6B, 0x3F, 255), Blue = new(0x2F, 0x5F, 0x8A, 255),
             BlueDark = new(0x1D, 0x3E, 0x5C, 255), Red = new(0xB2, 0x3B, 0x2A, 255), Gold = new(0xE8, 0xB2, 0x3E, 255),
-            GoldDark = new(0xA9, 0x7C, 0x12, 255), Track = new(0xC1, 0xA4, 0x7E, 255);
+            GoldDark = new(0xA9, 0x7C, 0x12, 255), Track = new(0xC1, 0xA4, 0x7E, 255),
+            Kraft = new(0xDF, 0xC4, 0x97, 255); // Px_Card's body (make_cardboard_ui.py KRAFT)
+
+        // D97 (13 Dec 2026): button labels and icons. A light tint of the box's own colour (cream mixed with 25 % of it) on
+        // green, blue and red, dark kraft on kraft; the developer had asked for "the button colour but darker slightly",
+        // which can't be read on green, blue or red (under 3:1), so they agreed the tint (NextUpdate.md 0.0000000, item 7).
+        // Contrast: 3.8, 4.0 and 3.5 : 1 on green, blue and red; 6.6 : 1 on kraft.
+        internal static readonly Color32 GreenTint = new(0xC4, 0xCB, 0xB0, 255), BlueTint = new(0xC4, 0xC8, 0xC3, 255),
+            RedTint = new(0xE5, 0xBF, 0xAB, 255), DarkKraft = new(0x43, 0x3B, 0x2D, 255);
 
         enum Role { Keep, Primary, Secondary, Danger, Neutral, Gold, Ink, Paper, Track, SliderFill, Handle }
 
@@ -48,8 +58,8 @@ namespace Recreo.EditorTools
         {
             { "EndButton", Role.Danger },          // Tamatkan permainan: red, as in the Pause mockup
             { "ResetButton", Role.Neutral },       // Set semula kemajuan: kraft, as in the Settings mockup (it asks first)
-            { "JourneyButton", Role.Neutral },     // the two mode cards are kraft cards in the Mode choice mockup
-            { "ChallengeButton", Role.Neutral },
+            { "JourneyButton", Role.Primary },     // D93 (10 Dec 2026): the main menu's Journey tile is green, like Play
+            { "ChallengeButton", Role.Neutral },   // and its Challenge tile kraft (the developer's choice; once a mode card)
             { "NewBestBadge", Role.Gold },
             { "HowToPlayButton", Role.Secondary }, // Cara bermain: blue beside the green Main, as in the Main menu mockup
         };
@@ -70,6 +80,8 @@ namespace Recreo.EditorTools
             ("LeaderboardView", "bronzeColor", "D9A36B", Lift(new Color32(0xBC, 0x84, 0x52, 255), 1f)), ("LeaderboardView", "otherColor", "E3E8ED", Lift(Track, 1f)),
             ("ResultsView", "starOnColor", "FFC226", (Color)Gold), ("ResultsView", "starOffColor", "CCCCCC", new Color32(0xB3, 0x98, 0x74, 255)),
             ("SettingsView", "selectedColor", "FFB803", Lift(Green, 1f)), ("SettingsView", "unselectedColor", "D9DEE3", Lift(Track, 1f)),
+            // D97: the language buttons' labels, from cream and ink to the green tint and dark kraft
+            ("SettingsView", "selectedLabelColor", "F6EBD6", (Color)GreenTint), ("SettingsView", "unselectedLabelColor", "2A1D11", (Color)DarkKraft),
         };
 
         static readonly Dictionary<string, Role> CircleRoles = new() { { "263D4C", Role.Handle }, { "FFCC33", Role.Gold } };
@@ -92,6 +104,7 @@ namespace Recreo.EditorTools
 
         // The v1.8 pixel fonts (D68), matched by name; their assets are archived once nothing uses them.
         const string PixelBody = "PixelifySans SDF", PixelBold = "PixelifySans Bold SDF", PixelTitle = "PressStart2P SDF";
+        const string OldButtonFont = "Archivo ExtraBold SDF";   // the button words' font until D97
 
         class Kit
         {
@@ -149,7 +162,7 @@ namespace Recreo.EditorTools
             Reload(k);
             var gaps = new List<string>();
             if (k.box == null) gaps.Add("Px_Box"); if (k.card == null) gaps.Add("Px_Card"); if (k.paper == null) gaps.Add("Px_Paper"); if (k.circle == null) gaps.Add("Px_Circle");
-            if (k.body == null || k.bold == null || k.button == null || k.title == null) gaps.Add("the Archivo / Saira font assets (run Create font assets first)");
+            if (k.body == null || k.bold == null || k.button == null || k.title == null) gaps.Add("the Patrick Hand / Archivo / Saira font assets (run Create font assets first)");
             missing = string.Join(", ", gaps);
             return gaps.Count == 0 ? k : null;
         }
@@ -208,15 +221,22 @@ namespace Recreo.EditorTools
             {
                 var button = text.GetComponentInParent<Button>(true);
                 var buttonImage = button != null ? button.GetComponent<Image>() : null;
-                var onBoard = buttonImage != null && (buttonImage.sprite == kit.box || buttonImage.sprite == kit.card || buttonImage.sprite == kit.paper);
-                var isLabel = onBoard && text.name == "Label";
+                var onBoard = buttonImage != null && IsBoard(buttonImage.sprite, kit);
+                // The main menu's hover labels are hand-written in Patrick Hand, not capitals (MenuTooltipTool, 12 Dec 2026).
+                var inTooltip = text.transform.parent != null && text.transform.parent.name == "Tooltip";
+                // Since D96 kit.body is Patrick Hand: a hover label in it stays (it is not a button label).
+                var isLabel = onBoard && text.name == "Label" && !inTooltip;
                 var changed = false;
 
                 // Fonts are matched by name: opening a scene unloads the fonts no open scene uses, so a reference
                 // loaded before (kit.pixelTitle) may no longer be the object the next scene's texts point to.
                 var current = text.font != null ? text.font.name : "";
                 TMP_FontAsset font = null;
-                if (current == PixelTitle) font = kit.title;
+                // D97: every text in Archivo ExtraBold (the button words, the guide's tabs, the town's "!", the island's
+                // sign) moves to the hand-written button font, 1.15 × bigger on the canvas (a 3D text fits its own box)
+                var fromArchivo = current == OldButtonFont;
+                if (fromArchivo) font = kit.button;
+                else if (current == PixelTitle) font = kit.title;
                 else if (current == PixelBold) font = kit.bold;
                 else if (current == PixelBody) font = isLabel ? kit.button : text.name == "Name" && onBoard ? kit.bold : kit.body;
                 else if (isLabel && current == kit.body.name) font = kit.button;
@@ -226,6 +246,13 @@ namespace Recreo.EditorTools
                     if (!hadDefault) kit.log.Add($"{where}:{text.name} had material preset {text.fontSharedMaterial.name}: now the font's own");
                     text.font = font;
                     text.fontSharedMaterial = font.material;
+                    if (fromArchivo && text is TextMeshProUGUI)
+                    {
+                        float Scaled(float size) => Mathf.Round(size * UiKitTool.ButtonMarkerScale * 2f) / 2f;
+                        text.fontSize = Scaled(text.fontSize);
+                        text.fontSizeMax = Scaled(text.fontSizeMax);
+                        text.fontSizeMin = Scaled(text.fontSizeMin);
+                    }
                     changed = true;
                 }
                 // A prefab instance can keep an override of the old font's material while its font now comes from the
@@ -236,15 +263,19 @@ namespace Recreo.EditorTools
                     text.fontSharedMaterial = text.font.material;
                     changed = true;
                 }
-                if (isLabel && (text.fontStyle & FontStyles.UpperCase) == 0)
+                // D97: a word in the marker font is written as it is in the string tables (until then the labels were
+                // capitals, spaced 2) and not drawn bold: Permanent Marker is thick already
+                const FontStyles Shouting = FontStyles.UpperCase | FontStyles.Bold;
+                if ((isLabel || fromArchivo) && text.font != null && text.font.name == kit.button.name && ((text.fontStyle & Shouting) != 0 || text.characterSpacing != 0f))
                 {
-                    text.fontStyle |= FontStyles.UpperCase; // capitals on screen; the string tables stay as written
-                    text.characterSpacing = 2f;
+                    text.fontStyle &= ~Shouting;
+                    text.characterSpacing = 0f;
                     changed = true;
                 }
 
                 Color32? colour = null;
-                if (onBoard) colour = LabelColour(buttonImage, kit);
+                // a hover label sits on its own kraft card, not on the button's face: it keeps its ink
+                if (onBoard && !inTooltip) colour = LabelColour(buttonImage, kit);
                 else if (TextColours.TryGetValue(Hex(text.color), out var tc)) colour = tc;
                 if (colour.HasValue)
                 {
@@ -252,6 +283,24 @@ namespace Recreo.EditorTools
                     if (text.color != c) { text.color = c; changed = true; }
                 }
                 if (changed) { UiKitTool.Mark(text); changes++; }
+            }
+            // 2b. D97: an icon on a button's face takes its label's colour (the tint on green, blue and red, dark kraft on
+            // kraft). Only an icon that is a direct child of the button: a hover card's or a chip's pictures keep theirs.
+            foreach (var image in root.GetComponentsInChildren<Image>(true))
+            {
+                var s = image.sprite;
+                if (s == null || !s.name.StartsWith("Px_Icon")) continue;
+                var parent = image.transform.parent;
+                var button = parent != null ? parent.GetComponent<Button>() : null;
+                var board = button != null ? button.GetComponent<Image>() : null;
+                if (board == null || !IsBoard(board.sprite, kit)) continue;
+                if (image.GetComponentInParent<Gameplay.SkillCheckPanelView>(true) != null) continue;
+                // the Freeze meter (D62) is not a labelled button: HudView tints its snowflake at run time (ready / charging)
+                if (button.name == "FreezeButton") continue;
+                var c = (Color)LabelColour(board, kit); c.a = image.color.a;
+                if (image.color == c) continue;
+                image.color = c; UiKitTool.Mark(image); changes++;
+                kit.log.Add($"{where}:{parent.name}/{image.name} icon → #{Hex(c)}");
             }
             // 3. The colours the views apply at run time.
             foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
@@ -318,8 +367,9 @@ namespace Recreo.EditorTools
             // field on HudView → the widest texts it shows (both languages)
             var samples = new (string field, string[] texts)[]
             {
-                ("scoreLabel", new[] { "Skor: 8888", "Score: 8888" }),
-                ("timerLabel", new[] { "8:88" }),
+                // even-width digits, as HudView shows them since D96
+                ("scoreLabel", new[] { Common.EvenDigits.InText("Skor: 8888"), Common.EvenDigits.InText("Score: 8888") }),
+                ("timerLabel", new[] { Common.EvenDigits.InText("8:88") }),
                 ("levelLabel", new[] { "Tahap 3", "Level 3" }),
             };
             foreach (var path in new[] { "Assets/_Project/Scenes/Gameplay.unity", "Assets/_Project/Scenes/Challenge.unity" })
@@ -378,6 +428,52 @@ namespace Recreo.EditorTools
             }
             if (!string.IsNullOrEmpty(openScene)) EditorSceneManager.OpenScene(openScene, OpenSceneMode.Single);
             return string.Join("; ", report);
+        }
+
+        [MenuItem("Recreo/Tools/UI kit/Version label (MainMenu, open scene)")]
+        static void VersionLabelMenu() => Debug.Log("Version label: " + VersionLabel());
+
+        /// D87 (updated 18 Dec 2026): subtle bottom-left version watermark in Patrick Hand (26 pt, translucent ink, no heavy
+        /// outline) so it reads quietly over the sunlit pavement without competing with the main menu. Safe to run again.
+        public static string VersionLabel()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.path != "Assets/_Project/Scenes/MainMenu.unity") return "open the MainMenu scene first";
+            var view = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MainMenu.MainMenuView>(true)).FirstOrDefault();
+            var label = view != null ? new SerializedObject(view).FindProperty("versionLabel").objectReferenceValue as TextMeshProUGUI : null;
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(UiKitTool.HandFont);
+            if (label == null || font == null) return "missing MainMenuView.versionLabel or " + UiKitTool.HandFont;
+
+            var rt = label.rectTransform;
+            var removed = "";
+            if (rt.parent != null && rt.parent.name == "VersionChip")
+            {
+                var chip = rt.parent;
+                var index = chip.GetSiblingIndex();
+                Undo.SetTransformParent(rt, chip.parent, "Version label");
+                rt.SetSiblingIndex(index);
+                Undo.DestroyObjectImmediate(chip.gameObject);
+                removed = ", VersionChip removed";
+            }
+            Undo.RecordObject(rt, "Version label");
+            // bottom left, tucked subtly over the sunlit pavement (mirrors Quit at bottom right)
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+            rt.anchoredPosition = new Vector2(24f, 16f);
+            rt.sizeDelta = new Vector2(220f, 36f);
+
+            Undo.RecordObject(label, "Version label");
+            label.text = "v" + PlayerSettings.bundleVersion;
+            label.font = font; label.fontSharedMaterial = font.material;
+            label.fontSize = 26f; label.enableAutoSizing = false; label.fontStyle = FontStyles.Normal;
+            label.characterSpacing = 1f; label.color = new Color(Ink.r, Ink.g, Ink.b, 0.58f); label.alignment = TextAlignmentOptions.BottomLeft;
+            label.textWrappingMode = TextWrappingModes.NoWrap; label.margin = Vector4.zero; label.raycastTarget = false;
+
+            EditorUtility.SetDirty(rt); EditorUtility.SetDirty(label);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            var missing = label.text.Where(c => !font.HasCharacter(c, false, true)).ToArray();
+            return $"'{label.text}' in {font.name} {label.fontSize}{removed}"
+                + (missing.Length > 0 ? $"; WARNING: the font lacks '{new string(missing)}'" : "");
         }
 
         [MenuItem("Recreo/Tools/UI kit/Cardboard Freeze buttons (Gameplay, Challenge)")]
@@ -503,14 +599,51 @@ namespace Recreo.EditorTools
             return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
         }
 
-        /// Cream on the dark boards (green, blue, red, ink), ink on the light ones (kraft, paper, gold).
-        static Color32 LabelColour(Image board, Kit kit)
+        /// A button's label (and, since D97, its icon) colour. D97 (13 Dec 2026): a light tint of the box's colour on green,
+        /// blue and red, dark kraft on kraft, paper and the light kraft track (the unchosen language button). Other boxes
+        /// as before D97: cream on dark ones (the guide's category tabs, ink), ink on light ones (gold).
+        static Color32 LabelColour(Image board, Kit kit) => LabelColour(board, kit.box, kit.card, kit.paper);
+
+        /// For other builders (IconButtonTool): the kit's sprites are loaded here.
+        internal static Color32 LabelColourFor(Image board) => LabelColour(board,
+            UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Box.png"), UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Card.png"),
+            UiKitTool.LoadSprite(UiKitTool.UiFolder + "Px_Paper.png"));
+
+        static Color32 LabelColour(Image board, Sprite box, Sprite card, Sprite paper)
         {
-            if (board.sprite != kit.box) return Ink;
+            if (board.sprite == card || board.sprite == paper) return DarkKraft;
+            var crumpled = IsCrumpled(board.sprite);
+            if (board.sprite != box && !crumpled) return Ink;
+            var rgb = Hex(board.color);
+            if (rgb == Hex(Lift(Green, 1f))) return GreenTint;
+            if (rgb == Hex(Lift(Blue, 1f))) return BlueTint;
+            if (rgb == Hex(Lift(Red, 1f))) return RedTint;
+            if (rgb == Hex(Lift(Track, 1f))) return DarkKraft;
+            if (crumpled && rgb == Hex(Lift(Kraft, 1f))) return DarkKraft; // a kraft button on D108's grey cardboard
             var c = board.color * BoxBody;
             var luminance = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
             return luminance < 0.45f ? Cream : Ink;
         }
+
+        /// A button face whose words and icon follow LabelColour: the kit's boxes, cards and paper, and since D108
+        /// (16 Dec 2026) the crumpled cardboard pictures.
+        static bool IsBoard(Sprite s, Kit kit) => s != null && (s == kit.box || s == kit.card || s == kit.paper || IsCrumpled(s));
+
+        /// D108 (16 Dec 2026): the crumpled cardboard pictures (Art/UI/Cardboard/Cb_*.png, CrumpledCardboardTool) are
+        /// grey like Px_Box and tinted the same way; a kraft button takes the kraft colour (KraftTint).
+        internal static bool IsCrumpled(Sprite s) => s != null && s.name.StartsWith("Cb_");
+
+        /// The kraft card's colour (Px_Card's body, #DFC497) as a tint for the grey crumpled cardboard.
+        internal static Color KraftTint(float alpha) => Lift(Kraft, alpha);
+
+        /// Locked card colour (Px_Card's muted board, #C1A47E) as a tint for the grey crumpled cardboard.
+        internal static Color TrackTint(float alpha) => Lift(Track, alpha);
+
+        /// Warm cream paper (#F6EBD6) as a tint for the light-grey crumpled paper (median grey 240/255).
+        internal static Color PaperTint(float alpha) => new(1f, 235f / 240f, 214f / 240f, alpha);
+
+        /// Any kit colour as a tint for a grey box (divided by the box body).
+        internal static Color TintFor(Color32 c, float alpha) => Lift(c, alpha);
 
         static bool Board(Image image, Role role, Kit kit)
         {

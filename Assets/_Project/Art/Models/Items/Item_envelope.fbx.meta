@@ -19,6 +19,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Envelope_Kraft
     second: {fileID: 2100000, guid: 67ffb073edeaeac409f384d56e2c7b1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OfficePaper_White
+    second: {fileID: 2100000, guid: ac5ba58b50315c54c83099f3311b93f9, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

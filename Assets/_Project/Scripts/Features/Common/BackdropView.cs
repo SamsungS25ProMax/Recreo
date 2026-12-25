@@ -8,7 +8,7 @@ namespace Recreo.Common
     /// The menus' backdrop (D59, Backdrop in UiLookConfig): a gentle gradient and a vignette over the screen's
     /// background, under the buttons and cards. It sits on a full-screen RawImage placed just after the scene's
     /// Background (Recreo → Tools → Apply menu look to open scene puts it there), draws through the Recreo/UI/Backdrop
-    /// shader, and reads its values from the UiLookConfig service every frame, so the Sandbox changes it live. It needs
+    /// shader, and reads its values from the UiLookConfig service every frame, so the Configuration window changes it live. It needs
     /// no picture of its own, so replacing the background keeps it working. A small cosmetic helper
     /// (UNITY_ARCHITECTURE.md §14).
     [RequireComponent(typeof(RawImage))]

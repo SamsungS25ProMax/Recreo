@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 132e47a999c0d6c4788303e7246528c4, type: 3}
   m_Name: ChallengeConfig
   m_EditorClassIdentifier: Recreo::Recreo.Data.ChallengeConfig
-  startSeconds: 60
+  startSeconds: 90
   secondsPerFirstTry: 2
   pointsPerFirstTry: 10
   lives: 3
   startMaxOnScreen: 2
   maxOnScreenCap: 5
-  startLifetimeSeconds: 9
+  startLifetimeSeconds: 13
   minLifetimeSeconds: 4
-  lifetimeStepSeconds: 0.5
-  itemsPerStep: 5
-  spawnDelaySeconds: 0.7
+  lifetimeStepSeconds: 0.75
+  itemsPerStep: 8
+  spawnDelaySeconds: 1.2
   comboAfterFirstTries: 5
   comboPoints: 15
   goldenAfterSorts: 5
@@ -48,6 +48,10 @@ MonoBehaviour:
   mysteryAfterSorts: 5
   mysteryOneIn: 8
   mysteryBonusSeconds: 1
+  obstacleGapSeconds: 15
+  obstacleGapStepSeconds: 1.5
+  obstacleMinGapSeconds: 6
+  obstacleBagItems: 2
   rescuePointsFactor: 0.5
   factKeys:
   - fact.level1

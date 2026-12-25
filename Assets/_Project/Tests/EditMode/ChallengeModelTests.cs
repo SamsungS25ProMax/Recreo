@@ -45,6 +45,18 @@ namespace Recreo.Tests
             return item;
         }
 
+        // D120: obstacles come more often as the run speeds up.
+        [Test]
+        public void TheGapBetweenObstacles_GetsShorter_DownToTheMinimum()
+        {
+            var run = NewRun();
+            Assert.AreEqual(15f, run.ObstacleGapSeconds);
+            for (var i = 0; i < 5; i++) { var item = Next(run); run.Sort(item, item.Data.Category); }
+            Assert.AreEqual(13.5f, run.ObstacleGapSeconds, 0.0001f);
+            for (var i = 0; i < 45; i++) { var item = Next(run); run.Sort(item, item.Data.Category); }
+            Assert.AreEqual(6f, run.ObstacleGapSeconds, 0.0001f);
+        }
+
         [Test]
         public void NewRun_StartsWithFullLivesAndNoScore()
         {
@@ -55,7 +67,7 @@ namespace Recreo.Tests
             Assert.AreEqual(3, run.LivesLeft);
             Assert.AreEqual(0, run.Score);
             Assert.AreEqual(2, run.MaxOnScreen);
-            Assert.AreEqual(9f, run.LifetimeSeconds);
+            Assert.AreEqual(11f, run.LifetimeSeconds, "The first items last 11 s since D94 (was 9 s).");
             Assert.IsFalse(run.IsOutOfLives);
         }
 
@@ -139,11 +151,11 @@ namespace Recreo.Tests
 
             for (var i = 0; i < 5; i++) { var item = Next(run); run.Sort(item, item.Data.Category); }
             Assert.AreEqual(3, run.MaxOnScreen);
-            Assert.AreEqual(8.5f, run.LifetimeSeconds, 0.0001f);
+            Assert.AreEqual(10.5f, run.LifetimeSeconds, 0.0001f); // 11 s since D94, minus one 0.5 s step
 
             for (var i = 0; i < 30; i++) { var item = Next(run); run.Sort(item, item.Data.Category); }
             Assert.AreEqual(5, run.MaxOnScreen, "Capped at 5 items.");
-            Assert.AreEqual(5.5f, run.LifetimeSeconds, 0.0001f);
+            Assert.AreEqual(7.5f, run.LifetimeSeconds, 0.0001f); // seven steps of 0.5 s from 11 s
         }
 
         [Test]

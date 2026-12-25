@@ -5,7 +5,7 @@ namespace Recreo.Gameplay
 {
     /// The level's real-life setting behind the play area (M4). Since D66 (8 Nov 2026) each level has a 3D diorama
     /// (a DioramaRig with its own picture under Scenery); only the current level's is switched on. A level without one,
-    /// or dioramas switched off (Sandbox → Visual Effects), shows the level's photo instead: the picture fills the
+    /// or dioramas switched off (Configuration → Visual Effects), shows the level's photo instead: the picture fills the
     /// screen without stretching (an AspectRatioFitter in Envelope Parent mode), with a tint above it that keeps bins
     /// and text readable (the diorama is softened by its own view material, so it needs no tint).
     public class SceneryView : MonoBehaviour

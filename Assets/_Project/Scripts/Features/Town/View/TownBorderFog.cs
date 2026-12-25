@@ -15,7 +15,7 @@ namespace Recreo.Town
         static readonly int BoxId = Shader.PropertyToID("_TownFogBox");
         static readonly int ParamsId = Shader.PropertyToID("_TownFogParams");
 
-        [Tooltip("Where the fog's numbers come from (Data/Config/TownConfig → Border fog, also in Recreo → Sandbox → Town). When set, the numbers below are not used.")]
+        [Tooltip("Where the fog's numbers come from (Data/Config/TownConfig → Border fog, also in Recreo → Configuration → Town). When set, the numbers below are not used.")]
         [SerializeField] TownConfig config;
         [Tooltip("Half the clear length along the street, in metres from this object: past it each end of the street fades into the fog. The shophouse row ends at 39 m. Used only without a config.")]
         [SerializeField, Min(1f)] float halfLength = 26f;
@@ -41,7 +41,7 @@ namespace Recreo.Town
         }
 
         // The config's numbers when it is set (28 Nov 2026), this component's own otherwise; read every frame, so a
-        // change in the Sandbox shows at once.
+        // change in the Configuration window shows at once.
         float HalfLength => config != null ? config.FogHalfLength : halfLength;
         float NearEdge => config != null ? config.FogNearEdge : nearEdge;
         float Fade => config != null ? config.FogFade : fade;

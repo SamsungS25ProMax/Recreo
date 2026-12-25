@@ -41,7 +41,7 @@ namespace Recreo.Data
     }
 
     /// How the 3D items and bins look (D58, 3 Nov 2026): four effects that make the low-poly models look finished, each
-    /// with its own switch so the developer can compare them in Recreo → Sandbox → Visual Effects:
+    /// with its own switch so the developer can compare them in Recreo → Configuration → Visual Effects:
     /// - Toon shading: the models are lit in a few flat bands with a rim of light, instead of URP Lit's smooth shading.
     /// - Studio lighting: a back light behind the models and a soft "photo studio" reflection for shiny materials.
     /// - Sharper pictures: each model is drawn into a bigger render texture and scaled down (supersampling).

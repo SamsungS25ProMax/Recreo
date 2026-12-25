@@ -8,7 +8,7 @@ namespace Recreo.Town
     /// (Poster_BusStop) on its own material (Art/Materials/Town/TOWN_BusPoster, the Diorama shader). This puts
     /// TownConfig → Bus Stop Poster into the material's picture, cropped to fill the poster without stretching (the
     /// kitchen frame's rule, DioramaLook.PictureTiling), or the placeholder when the config has none. It runs in Edit
-    /// Mode too, so a picture dropped in Recreo → Sandbox → Town shows at once in the Scene view and is saved with the
+    /// Mode too, so a picture dropped in Recreo → Configuration → Town shows at once in the Scene view and is saved with the
     /// material.
     [ExecuteAlways]
     [RequireComponent(typeof(Renderer))]

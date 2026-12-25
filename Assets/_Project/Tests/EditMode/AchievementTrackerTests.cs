@@ -23,6 +23,14 @@ namespace Recreo.Tests
             tracker.OnPlayStarted(new PlayStarted());
         }
 
+        // D126: more than five seconds on the town's bench
+        [Test]
+        public void BenchRested_UnlocksLazyBoy()
+        {
+            tracker.OnBenchRested(new Town.BenchRested());
+            CollectionAssert.AreEqual(new[] { AchievementIds.LazyBoy }, unlocked);
+        }
+
         static ItemSorted FirstTry(bool tricky = false) => new(true, 1, false, tricky);
         static ItemSorted SecondTry(bool tricky = false) => new(true, 2, false, tricky);
         static ItemSorted Wrong(bool guide = false) => new(false, 1, guide, false);

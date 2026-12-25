@@ -22,8 +22,9 @@ namespace Recreo.Tutorial
         /// The skill check's reward (D56) for the next few sorts.
         public SkillMultiplier Multiplier { get; } = new();
 
+        /// rush: the final rush lesson's double points (D119).
         /// A drop of item into the chosen bin. A wrong drop counts a mistake on the item and always asks for the guide.
-        public SortResult Sort(FieldItem item, WasteCategory chosen)
+        public SortResult Sort(FieldItem item, WasteCategory chosen, bool rush = false)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
 
@@ -40,6 +41,7 @@ namespace Recreo.Tutorial
                 points = (int)Math.Round(points * scoring.RescuePointsFactor, MidpointRounding.AwayFromZero);
             var mystery = firstTry && item.IsMystery;
             if (mystery) points += scoring.MysteryBonusPoints;
+            if (rush) points *= LevelModel.RushPoints;
             points = Multiplier.Apply(points, out var used);
             score.Add(points);
             return SortResult.ForCorrect(item.Data, item.Rescued ? Math.Max(2, attempt) : attempt, points, mystery, used);
@@ -50,6 +52,13 @@ namespace Recreo.Tutorial
         {
             Multiplier.Set(SkillMultiplier.For(scoring.SkillMultipliers, hits), scoring.SkillMultiplierSorts);
             return Multiplier.Value;
+        }
+
+        /// D89: a cleaned contaminated bin's batch is lost: its points come off (never below 0), as in a level.
+        public void Forfeit(int points)
+        {
+            var taken = Math.Min(Math.Max(0, points), Math.Max(0, score.Value));
+            if (taken > 0) score.Add(-taken);
         }
 
         /// Back to 0 points and no multiplier (a restart).

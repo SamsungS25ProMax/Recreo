@@ -183,6 +183,11 @@ def i_book(d):
     d.line([P(6.5, 3), P(20, 3)], fill=WHITE, width=W8); d.line([P(6.5, 18), P(20, 18)], fill=WHITE, width=W8)
     arc(d, 6.5, 5.5, 2.5, 180, 270); arc(d, 6.5, 20.5, 2.5, 90, 270)
     line(d, [(6.5, 23), (20, 23)])
+    # A bookmark line down the pages at the bottom right (the developer, 2 Dec 2026, from a red line drawn on a
+    # screenshot: "edit the recycling guide icon to have a "book line" ... make it black"; the icon is tinted ink in Unity;
+    # then "can push it more to the right?" and "Make it almost in line with the book cover": x 17 → 19.5, half a unit
+    # inside the cover's right side (x 20), so it reads as the pages' edge with a small step).
+    line(d, [(19.5, 18), (19.5, 23)])
 
 
 def i_trophy(d):

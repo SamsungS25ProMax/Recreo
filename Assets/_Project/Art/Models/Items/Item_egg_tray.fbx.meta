@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: EggTray_Pulp
     second: {fileID: 2100000, guid: 2874a02433dec744bb84d9d84a522a68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EggTray_Slip
+    second: {fileID: 2100000, guid: 6f03a5c64a29ce74086faadbb3cef94f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

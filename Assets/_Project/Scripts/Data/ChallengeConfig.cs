@@ -18,13 +18,15 @@ namespace Recreo.Data
         [Header("Items on screen (D29)")]
         [SerializeField, Min(1)] int startMaxOnScreen = 2;
         [SerializeField, Min(1)] int maxOnScreenCap = 5;
-        [SerializeField, Min(1f)] float startLifetimeSeconds = 9f;
+        [Tooltip("The first items' lifetime. 11 s since D94 (12 Dec 2026, a slower start after the beta; was 9 s).")]
+        [SerializeField, Min(1f)] float startLifetimeSeconds = 11f;
         [SerializeField, Min(1f)] float minLifetimeSeconds = 4f;
         [Tooltip("Lifetime lost at each step.")]
         [SerializeField, Min(0f)] float lifetimeStepSeconds = 0.5f;
         [Tooltip("Sorted items per step: every step adds one item on screen and shortens the lifetime.")]
         [SerializeField, Min(1)] int itemsPerStep = 5;
-        [SerializeField, Min(0f)] float spawnDelaySeconds = 0.7f;
+        [Tooltip("Seconds between new items. 1.2 s since D94 (12 Dec 2026; was 0.7 s).")]
+        [SerializeField, Min(0f)] float spawnDelaySeconds = 1.2f;
 
         [Header("Combo (D40)")]
         [Tooltip("First-try sorts in a row before the combo starts. The next first-try sorts score Combo Points.")]
@@ -74,6 +76,18 @@ namespace Recreo.Data
         [Tooltip("Extra seconds for a mystery item sorted right on the first try.")]
         [SerializeField, Min(0f)] float mysteryBonusSeconds = 1f;
 
+        [Header("Obstacles (D120): the cat, the tied bag or the passer-by, one at a time")]
+        [Tooltip("Seconds without an obstacle before the first one, and between two at the start of the run.")]
+        [SerializeField, Min(1f)] float obstacleGapSeconds = 15f;
+        [Tooltip("The gap gets this much shorter at each step (Items Per Step).")]
+        [SerializeField, Min(0f)] float obstacleGapStepSeconds = 1.5f;
+        [Tooltip("The gap never gets shorter than this.")]
+        [SerializeField, Min(1f)] float obstacleMinGapSeconds = 6f;
+        [Tooltip("Items in a tied bag.")]
+        [SerializeField, Range(1, 6)] int obstacleBagItems = 2;
+        [Tooltip("Items the passer-by throws each time (D124).")]
+        [SerializeField, Range(1, 3)] int obstaclePasserItems = 2;
+
         [Header("Rescue (D54)")]
         [Tooltip("A rescued item sorted right without a mistake earns this share of the first-try points (no extra time, no combo), and its life is kept.")]
         [SerializeField, Range(0f, 1f)] float rescuePointsFactor = 0.5f;
@@ -113,6 +127,11 @@ namespace Recreo.Data
         public int MysteryAfterSorts => mysteryAfterSorts;
         public int MysteryOneIn => mysteryOneIn;
         public float MysteryBonusSeconds => mysteryBonusSeconds;
+        public float ObstacleGapSeconds => obstacleGapSeconds;
+        public float ObstacleGapStepSeconds => obstacleGapStepSeconds;
+        public float ObstacleMinGapSeconds => obstacleMinGapSeconds;
+        public int ObstacleBagItems => obstacleBagItems;
+        public int ObstaclePasserItems => obstaclePasserItems;
         public float RescuePointsFactor => rescuePointsFactor;
     }
 }

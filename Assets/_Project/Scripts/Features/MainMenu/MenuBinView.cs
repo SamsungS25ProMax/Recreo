@@ -35,7 +35,20 @@ namespace Recreo.MainMenu
 
         void Awake() => picture = GetComponent<Image>();
 
-        void OnEnable() => Services.TryGet(out look);
+        void OnEnable()
+        {
+            Services.TryGet(out look);
+            DrawRig(true);
+        }
+
+        void OnDisable() => DrawRig(false);
+
+        // The rig is on only while its bin is on screen: over the 3D town these bins are switched off, and drawing them
+        // anyway cost about 350 draws. The whole rig, not only its camera, which ModelStage switches on again (23 Dec 2026).
+        void DrawRig(bool on)
+        {
+            if (Application.isPlaying && rig != null) rig.gameObject.SetActive(on);
+        }
 
         public WasteCategory Category => category;
         public ModelRig Rig => rig;
@@ -43,6 +56,7 @@ namespace Recreo.MainMenu
         /// Hands this bin's rig to the stage (the toon style, the lid). Without a stage or a rig the still picture shows.
         public void Show(ModelStage modelStage)
         {
+            DrawRig(isActiveAndEnabled); // also reached while this object is off (it never got an OnEnable)
             if (modelStage == null || rig == null || model == null || slot != null) return;
 
             stage = modelStage;

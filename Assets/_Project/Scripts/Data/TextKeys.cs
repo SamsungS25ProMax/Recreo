@@ -23,9 +23,9 @@ namespace Recreo.Data
         public const string GuideMissedNoteRescue = "guide.missedNoteRescue";
         /// The points over a bin for a mystery item sorted right first time (D52): "{0} Mystery!".
         public const string FeedbackMystery = "feedback.mystery";
+        public const string FinalRush = "rush.banner";              // D119
         public const string StreakLabel = "streak.label";            // {0} = first-try sorts in a row
         public const string CountdownGo = "countdown.go";            // last step of the 3-2-1
-        public const string GuideGoesIn = "guide.goesIn";         // {0} = bin name
 
         // Results
         public const string ResultsLevelComplete = "results.levelComplete";
@@ -40,6 +40,21 @@ namespace Recreo.Data
         public const string BinEmptied = "bin.emptied";             // the result when the check is hit
         public const string BinStillFull = "bin.stillFull";         // the result when it is missed
         public const string FeedbackBinFull = "feedback.binFull";   // at the bin when an item is dropped on a full bin
+        // D89: batch contamination.
+        public const string BinContaminatedTag = "bin.contaminatedTag";       // "Contaminated! Hold to clean" above the bin
+        public const string BinCleanTitle = "bin.cleanTitle";                 // the skill check panel's title when cleaning
+        public const string BinCleaned = "bin.cleaned";                       // the result when the check is hit
+        public const string BinStillContaminated = "bin.stillContaminated";   // the result when it is missed
+        public const string FeedbackBinContaminated = "feedback.binContaminated"; // at the bin when an item is dropped on it
+        public const string FeedbackBatchLost = "feedback.batchLost";         // {0} points: "−30" at the bin after cleaning
+        // D89: the results' collection report (a column on the right of the level card).
+        public const string ResultsReportTitle = "results.reportTitle";
+        public const string ResultsVerdictClean = "results.verdictClean";
+        public const string ResultsVerdictOne = "results.verdictOne";         // {0} items, {1} points
+        public const string ResultsVerdictMany = "results.verdictMany";       // {0} bins, {1} items, {2} points
+        public const string ResultsVerdictNoLoss = "results.verdictNoLoss"; // D89: {0} contaminated bins, all empty: nothing lost
+        public const string ResultsMistakesTitle = "results.mistakesTitle";
+        public const string ResultsNoMistakes = "results.noMistakes";
         public const string SkillHint = "skill.hint";
         /// {0} hits, {1} rounds, {2} multiplier, {3} sorts: "4/5 · ×1.8 for the next 5 sorts".
         public const string SkillResult = "skill.result";
@@ -66,9 +81,11 @@ namespace Recreo.Data
         public const string TownHint = "town.hint";
         public const string TownStars = "town.stars";                 // {0} stars earned, {1} stars possible
         public const string TownEnter = "town.enter";
+        public const string TownReplay = "town.replay";
         public const string TownLocked = "town.locked";               // {0} the spot to finish first
         public const string TownLevelBody = "town.levelBody";         // {0} level number, {1} best stars
         public const string TownClean = "town.clean";
+        public const string TownMaxStars = "town.maxStars";
         public const string TownDirty = "town.dirty";                 // {0} stars needed
         public const string TownChallengeBody = "town.challengeBody";
         public const string TownSpotCampus = "town.spot.campus";
@@ -76,6 +93,15 @@ namespace Recreo.Data
         public const string TownSpotGotongRoyong = "town.spot.gotongRoyong";
         public const string TownSpotChallenge = "town.spot.challenge";
         public const string TownBack = "town.back";
+        // D129 (24 Dec 2026): the talk with Amy. Its lines are keys in TownTalkConfig (talk.*).
+        public const string TownHintAmy = "town.hintAmy";
+        public const string TalkAmy = "talk.amy";
+        public const string TalkYou = "talk.you";
+        // D95 (12 Dec 2026): the loading card. Its name reuses town.spot.* and tutorial.setting, or these two;
+        // "Tap to start" is a LocalizedText on the card.
+        public const string LoadingTap = "loading.tap";
+        public const string LoadingTown = "loading.town";             // the card into the walkable town
+        public const string LoadingTutorial = "loading.tutorial";     // the card into the tutorial's sky island
 
         // The tutorial (D81). Each lesson's title, text and retry text are keys in its TutorialLesson asset
         // ("tutorial.<lesson>.title" / ".body" / ".retry"); ContentTests checks they exist in both tables.
@@ -83,9 +109,20 @@ namespace Recreo.Data
         public const string TutorialHud = "tutorial.hud";             // the HUD's level label
         public const string TutorialSetting = "tutorial.setting";     // the HUD's setting label (the room)
         public const string TutorialNext = "tutorial.next";           // the bubble's Next button
-        public const string TutorialSkip = "tutorial.skip";           // the Skip button
+        public const string TutorialSkip = "tutorial.skip";           // hold to skip (D90; the Skip button until then)
         public const string TutorialDoor = "tutorial.door";           // the sign over the open door
         public const string HowToTutorial = "howto.tutorial";         // How to Play's "Play the tutorial" button
+        // How to Play's two notes (D115); its four bins' lines are HowToBin below
+        public const string HowToDrag = "howto.step.drag";
+        public const string HowToClean = "howto.step.clean";
+        public const string HowToCat = "howto.step.cat";            // D116
+        public const string HowToPasser = "howto.step.passer";     // D120
+        public const string HowToRush = "howto.step.rush";          // D119
+        // The tutorial's sky island (D86): the tower door's card and the sign by the bridge
+        public const string IslandCardTitle = "tutorial.island.cardTitle";  // the tower's name on its card
+        public const string IslandCardBody = "tutorial.island.cardBody";    // what is inside
+        public const string IslandSign = "tutorial.island.sign";            // the wooden sign by the path
+        public const string IslandCardEnter = "tutorial.island.cardEnter";  // the card's button: go into the tower
 
         // Rank titles (D38); the keys themselves are listed in RankConfig.asset
         public const string AchievementsRank = "achievements.rank";   // {0} title, {1} best stars, {2} most stars
@@ -138,6 +175,8 @@ namespace Recreo.Data
         public static string ItemNote(WasteItemData item) => $"item.{item.Id}.note";
         public static string CategoryName(WasteCategory category) => $"category.{Stem(category)}";
         public static string CategoryReason(WasteCategory category) => $"category.{Stem(category)}.reason";
+        /// What goes in the bin, in a few words, on How to Play (D115).
+        public static string HowToBin(WasteCategory category) => $"howto.bin.{Stem(category)}";
         public static string AchievementName(string id) => $"achievement.{id}.name";
         public static string AchievementDescription(string id) => $"achievement.{id}.desc";
 

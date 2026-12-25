@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a91c3863b94fc604b84a112394f89d5e, type: 3}
+  m_Name: CursorConfig
+  m_EditorClassIdentifier: Recreo::Recreo.Data.CursorConfig
+  useInEditor: 1
+  defaultCursor:
+    texture: {fileID: 2800000, guid: 47962ef9ae8d54d46bf61d3f073ab63a, type: 3}
+    hotspot: {x: 4, y: 3}
+  hover:
+    texture: {fileID: 2800000, guid: 5dca759a224988b4db840269a16758a4, type: 3}
+    hotspot: {x: 4, y: 3}
+  press:
+    texture: {fileID: 2800000, guid: 88f9861549f2bd94889b1519ad92f940, type: 3}
+    hotspot: {x: 4, y: 3}
+  grab:
+    texture: {fileID: 2800000, guid: e88651e797c6e3e4cb1e214603f38483, type: 3}
+    hotspot: {x: 24, y: 22}
+  drag:
+    texture: {fileID: 2800000, guid: a192376e6c40cea44998d5f1dc3fefc8, type: 3}
+    hotspot: {x: 24, y: 24}

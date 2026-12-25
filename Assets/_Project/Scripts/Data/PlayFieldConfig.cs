@@ -2,11 +2,20 @@ using UnityEngine;
 
 namespace Recreo.Data
 {
+    /// D88 (2 Dec 2026): the two looks of the label printed on each 3D bin's front (PlayFieldConfig → Bin Label Style).
+    public enum BinLabelStyle
+    {
+        /// A paper sticker tinted toward the bin's colour, taped on, drawn by hand (BinLabel_<NAME>.png, the model's own).
+        MarkerSticker,
+        /// Sprayed through a stencil straight onto the bin, in the bin's deep colour (BinLabel_<NAME>_Stencil.png).
+        StencilSpray,
+    }
+
     /// The play field's look and feel in one asset (the developer's "sandbox", 30 Oct 2026): how big the items are and
     /// how far apart they appear, the timer outline and its colours, the 3D items and bins, the lids, and a few
     /// timings. Everything here is read while the game runs, so a change made in the Inspector during Play Mode shows at
     /// once or on the next item, and it is kept when Play stops (this is an asset, not a scene object). How long items
-    /// last is a game rule and stays in each LevelData and in ChallengeConfig. Recreo → Sandbox shows them all together.
+    /// last is a game rule and stays in each LevelData and in ChallengeConfig. Recreo → Configuration shows them all together.
     [CreateAssetMenu(menuName = "Recreo/Config/Play Field")]
     public class PlayFieldConfig : ScriptableObject
     {
@@ -83,9 +92,9 @@ namespace Recreo.Data
         [Tooltip("How many rounds in one skill check. Every round is played; the hits are counted.")]
         [SerializeField, Range(1, 10)] int skillRounds = 5;
         [Tooltip("How long the needle takes for one turn in the first round, in seconds (real time: the game is paused).")]
-        [SerializeField, Range(0.3f, 4f)] float skillFirstSweepSeconds = 1.6f;
+        [SerializeField, Range(0.3f, 4f)] float skillFirstSweepSeconds = 2f;
         [Tooltip("The same for the last round. The rounds in between ease from the first to the last.")]
-        [SerializeField, Range(0.3f, 4f)] float skillLastSweepSeconds = 0.8f;
+        [SerializeField, Range(0.3f, 4f)] float skillLastSweepSeconds = 1.1f;
         [Tooltip("How wide the green zone is in the first round, in degrees. Wider = easier.")]
         [SerializeField, Range(5f, 180f)] float skillFirstZoneDegrees = 70f;
         [Tooltip("The same for the last round.")]
@@ -94,7 +103,9 @@ namespace Recreo.Data
         [SerializeField, Range(0f, 359f)] float skillZoneEarliest = 90f;
         [SerializeField, Range(0f, 359f)] float skillZoneLatest = 270f;
         [Tooltip("The pause between two rounds, in seconds.")]
-        [SerializeField, Range(0f, 2f)] float skillGapSeconds = 0.4f;
+        [SerializeField, Range(0f, 2f)] float skillGapSeconds = 0.2f;
+        [Tooltip("D94 (the beta's F2): the heads-up before each round's needle moves, in seconds: the zone shows, the warning sound plays and the ring flashes. Also before a full or contaminated bin's check. 0 = no heads-up.")]
+        [SerializeField, Range(0f, 2f)] float skillWarnSeconds = 0.3f;
         [Tooltip("How long the result stays up before the game carries on, in seconds.")]
         [SerializeField, Range(0.3f, 5f)] float skillResultSeconds = 1.4f;
 
@@ -164,15 +175,47 @@ namespace Recreo.Data
         [Tooltip("A bin swaps to its dirty model (if it has one) from this share full.")]
         [SerializeField, Range(0f, 1f)] float dirtyModelFrom = 0.5f;
 
-        [Header("Bin logo and name (D67)")]
-        [Tooltip("On: each bin shows its logo sticker on its front (a white card with the bin's picture and, on a coloured band, its name; the image is CategoryCatalog → Bin Logo, designed in Figma), and the label on the 3D model is hidden. Off: only the small logo on the model's label.")]
-        [SerializeField] bool binLogoSticker = true;
-        [Tooltip("The sticker's width and height on screen, in the canvas's units (the bin's front is about 150 wide and 160 high above the screen's bottom edge). Bigger = easier to recognise; above about 150 it covers the whole front of the bin.")]
-        [SerializeField, Range(60f, 300f)] float binLogoSize = 128f;
-        [Tooltip("Where the sticker's middle sits, from the bin's middle (x to the right, y up). The bin's lower part is below the screen's edge, so a lower value hides the sticker's bottom.")]
-        [SerializeField] Vector2 binLogoOffset = new(0f, 13f);
-        [Tooltip("On: the bin's name is written on the sticker's coloured band, in the player's language. Off: the band stays empty.")]
-        [SerializeField] bool binNameTags = true;
+        [Header("Bin contamination (D89)")]
+        [Tooltip("The grime colour a bin is tinted towards with each wrong sort dropped on it (the dirt from contamination, on top of the full-bin models). How many wrong sorts contaminate a bin: each level's Contaminate After.")]
+        [SerializeField] Color grimeColor = new(0.42f, 0.38f, 0.2f, 1f);
+        [Tooltip("How far a contaminated bin is tinted towards the grime colour (0 = not at all, 1 = completely). Each wrong sort before that adds an equal step.")]
+        [SerializeField, Range(0f, 1f)] float maxGrime = 0.6f;
+        [Tooltip("The steady glow around a contaminated bin until it is cleaned.")]
+        [SerializeField] Color contaminatedGlowColor = new(0.55f, 0.6f, 0.12f, 1f);
+        [Tooltip("The contaminated glow's strength, as a share of Glow Strength.")]
+        [SerializeField, Range(0f, 1f)] float contaminatedGlowStrength = 0.8f;
+
+        [Header("Stray cat (D116)")]
+        [Tooltip("How big the cat is on screen, in pixels at 1920 × 1080. His whole square can be tapped.")]
+        [SerializeField, Range(150f, 500f)] float catSize = 390f;
+        [Tooltip("Pixels a second on his way to the item.")]
+        [SerializeField, Range(100f, 1500f)] float catRunSpeed = 520f;
+        [Tooltip("Pixels a second with the item in his mouth: lower = more time to tap him.")]
+        [SerializeField, Range(100f, 1500f)] float catCarrySpeed = 430f;
+        [Tooltip("Pixels a second when he runs away with nothing.")]
+        [SerializeField, Range(100f, 3000f)] float catFleeSpeed = 1200f;
+        [Tooltip("Pixels a second when he drops from above onto an item (D124).")]
+        [SerializeField, Range(500f, 4000f)] float catFallSpeed = 1700f;
+
+        [Header("Tied bag (D117)")]
+        [Tooltip("How big the bag is on screen, in pixels at 1920 × 1080.")]
+        [SerializeField, Range(150f, 500f)] float bagSize = 290f;
+        [Tooltip("How many taps open it.")]
+        [SerializeField, Range(1, 10)] int bagTaps = 3;
+
+        [Header("Careless passer-by (D120)")]
+        [Tooltip("How tall their picture is on screen, in pixels at 1920 × 1080 (it shows them from the knees up).")]
+        [SerializeField, Range(500f, 1500f)] float passerBySize = 700f;
+        [Tooltip("How fast they walk past, in pixels a second.")]
+        [SerializeField, Range(200f, 1500f)] float passerBySpeed = 430f;
+        [Tooltip("How big a thrown item is when it hits the screen (1 = its normal size).")]
+        [SerializeField, Range(1f, 4f)] float thrownItemScale = 2.4f;
+
+        [Header("Bin label (D88)")]
+        [Tooltip("The picture on the label of each 3D bin's front, printed on the model itself (designed in Figma, 2 Dec 2026; CategoryCatalog → Bin Label Marker and Bin Label Stencil). Marker Sticker: a paper sticker tinted toward the bin's colour, drawn by hand, the name in Permanent Marker. Stencil Spray: sprayed through a stencil straight onto the bin, the name in Saira Stencil One. Changes at once, also during play.")]
+        [SerializeField] BinLabelStyle binLabelStyle = BinLabelStyle.MarkerSticker;
+        [Tooltip("Draw the bin labels smoothly while the rest of the bin keeps the toon style's pixel look (a style with Pixel Size 2 or more), so their text stays readable (the developer, 3 Dec 2026: the text was too pixelated). Works with the three Recreo toon styles (not the third-party ones); off = the label in blocks like the bin.")]
+        [SerializeField] bool crispBinLabels = true;
 
         [Header("Rescue a missed item (D54)")]
         [Tooltip("How long a missed item can be tapped to rescue it, from when it runs out (game time). It holds still long enough for this even with Reduce animations.")]
@@ -234,6 +277,7 @@ namespace Recreo.Data
         public float SkillZoneEarliest => skillZoneEarliest;
         public float SkillZoneLatest => skillZoneLatest;
         public float SkillGapSeconds => skillGapSeconds;
+        public float SkillWarnSeconds => skillWarnSeconds;
         public float SkillResultSeconds => skillResultSeconds;
         public float SkillTokenSize => skillTokenSize;
         public float SkillTokenPulse => skillTokenPulse;
@@ -263,10 +307,22 @@ namespace Recreo.Data
         public Color DirtColor => dirtColor;
         public float MaxDirt => maxDirt;
         public float DirtyModelFrom => dirtyModelFrom;
-        public bool BinLogoSticker => binLogoSticker;
-        public float BinLogoSize => Mathf.Clamp(binLogoSize, 60f, 300f);
-        public Vector2 BinLogoOffset => binLogoOffset;
-        public bool BinNameTags => binNameTags;
+        public Color GrimeColor => grimeColor;
+        public float MaxGrime => maxGrime;
+        public Color ContaminatedGlowColor => contaminatedGlowColor;
+        public float ContaminatedGlowStrength => contaminatedGlowStrength;
+        public BinLabelStyle BinLabelStyle => binLabelStyle;
+        public float CatSize => catSize;
+        public float CatRunSpeed => catRunSpeed;
+        public float CatCarrySpeed => catCarrySpeed;
+        public float CatFleeSpeed => catFleeSpeed;
+        public float CatFallSpeed => catFallSpeed;
+        public float BagSize => bagSize;
+        public int BagTaps => bagTaps;
+        public float PasserBySize => passerBySize;
+        public float PasserBySpeed => passerBySpeed;
+        public float ThrownItemScale => thrownItemScale;
+        public bool CrispBinLabels => crispBinLabels;
         public float RescueWindowSeconds => rescueWindowSeconds;
         public float RescueLifetimeSeconds => rescueLifetimeSeconds;
 

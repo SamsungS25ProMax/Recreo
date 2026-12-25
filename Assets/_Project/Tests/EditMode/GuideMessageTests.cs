@@ -16,8 +16,6 @@ namespace Recreo.Tests
             data = new TestData();
             text = new FakeText(new Dictionary<string, string>
             {
-                { TextKeys.GuideGoesIn, "Item ini dimasukkan ke tong <b>{0}</b>." },
-                { "category.glass", "Kaca" },
                 { "category.glass.reason", "Botol dan balang kaca boleh dikitar semula." },
                 { "item.coffee_jar.hint", "Kosongkan dan bilas dahulu." }
             });
@@ -27,34 +25,12 @@ namespace Recreo.Tests
         public void TearDown() => data.DestroyAll();
 
         [Test]
-        public void Build_NamesTheCorrectBinAndGivesTheReason()
+        public void Reason_IsTheItemsOwn_OrItsBins()
         {
-            var item = data.Item("jam_jar", WasteCategory.Glass);
-
-            var message = GuideMessage.Build(item, text);
-
-            StringAssert.Contains("<b>Kaca</b>", message);
-            StringAssert.Contains("Botol dan balang kaca boleh dikitar semula.", message);
-        }
-
-        [Test]
-        public void Build_AppendsTheItemHintWhenPresent()
-        {
-            var item = data.Item("coffee_jar", WasteCategory.Glass);
-
-            var message = GuideMessage.Build(item, text);
-
-            StringAssert.EndsWith("Kosongkan dan bilas dahulu.", message);
-        }
-
-        [Test]
-        public void Build_OmitsTheHintLineWhenThereIsNone()
-        {
-            var item = data.Item("jam_jar", WasteCategory.Glass);
-
-            var message = GuideMessage.Build(item, text);
-
-            StringAssert.EndsWith("Botol dan balang kaca boleh dikitar semula.", message);
+            Assert.AreEqual("Kosongkan dan bilas dahulu.",
+                GuideMessage.Reason(data.Item("coffee_jar", WasteCategory.Glass), text));
+            Assert.AreEqual("Botol dan balang kaca boleh dikitar semula.",
+                GuideMessage.Reason(data.Item("jam_jar", WasteCategory.Glass), text));
         }
     }
 }

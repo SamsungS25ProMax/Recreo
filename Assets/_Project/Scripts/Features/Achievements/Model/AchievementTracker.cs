@@ -4,6 +4,7 @@ using Recreo.Challenge;
 using Recreo.Core;
 using Recreo.Gameplay;
 using Recreo.RecyclingGuide;
+using Recreo.Town;
 using Recreo.Tutorial;
 
 namespace Recreo.Achievements
@@ -37,6 +38,7 @@ namespace Recreo.Achievements
             EventBus<GuideCardUnlocked>.Subscribe(OnGuideCardUnlocked);
             EventBus<ChallengeFinished>.Subscribe(OnChallengeFinished);
             EventBus<TutorialCompleted>.Subscribe(OnTutorialCompleted);
+            EventBus<BenchRested>.Subscribe(OnBenchRested);
         }
 
         public void Dispose()
@@ -48,6 +50,7 @@ namespace Recreo.Achievements
             EventBus<GuideCardUnlocked>.Unsubscribe(OnGuideCardUnlocked);
             EventBus<ChallengeFinished>.Unsubscribe(OnChallengeFinished);
             EventBus<TutorialCompleted>.Unsubscribe(OnTutorialCompleted);
+            EventBus<BenchRested>.Unsubscribe(OnBenchRested);
         }
 
         /// A play starts at Level 1 or a Challenge run starts; "in one play" counts start again.
@@ -117,6 +120,9 @@ namespace Recreo.Achievements
 
         /// The player walked through the practice room's door (D81).
         public void OnTutorialCompleted(TutorialCompleted evt) => Unlock(AchievementIds.TutorialDone);
+
+        /// More than 5 seconds on the town's bench (D126).
+        public void OnBenchRested(BenchRested evt) => Unlock(AchievementIds.LazyBoy);
 
         void Unlock(string id)
         {

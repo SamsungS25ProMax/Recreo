@@ -6,13 +6,18 @@ namespace Recreo.Tests
 {
     /// The skill check quick-time event (D56): 5 rounds, each faster with a smaller zone; a press in the zone is a hit,
     /// a press outside it or no press before the needle passes it is a miss; every round is played and the hits are
-    /// counted.
+    /// counted. Since D94 a round can open with a heads-up (the needle waits, presses are ignored).
     public class SkillCheckSeriesTests
     {
-        // The shipped values: 5 rounds from 1.6 s / 70° to 0.8 s / 30°, zones starting between 90° and 270°, 0.4 s gap.
+        // The values shipped until D94: 5 rounds from 1.6 s / 70° to 0.8 s / 30°, zones starting between 90° and 270°,
+        // 0.4 s gap, no heads-up; the rules don't depend on the shipped numbers (ContentTests checks those).
         // A roll of 0.5 puts each zone's start halfway, at 180°.
         static SkillCheckSeries NewSeries(float roll = 0.5f) =>
             new(new SkillCheckSettings(5, 1.6f, 0.8f, 70f, 30f, 90f, 270f, 0.4f), () => roll);
+
+        // D94: the same, with a 0.6 s heads-up before every round's needle moves.
+        static SkillCheckSeries NewWarnedSeries(float roll = 0.5f) =>
+            new(new SkillCheckSettings(5, 1.6f, 0.8f, 70f, 30f, 90f, 270f, 0.4f, 0.6f), () => roll);
 
         // Seconds for the needle to reach the middle of the current round's zone.
         static float ToZoneMiddle(SkillCheckSeries series)
@@ -133,6 +138,74 @@ namespace Recreo.Tests
             Assert.IsTrue(series.Finished);
             Assert.IsFalse(series.Running);
             Assert.IsFalse(series.Press(), "after the last round");
+        }
+
+        // D94 (the beta's F2): every round opens with a heads-up; the needle waits at 12 o'clock and presses are ignored.
+        [Test]
+        public void WithAHeadsUp_EveryRoundIsWarned_AndTheNeedleWaits()
+        {
+            var series = NewWarnedSeries();
+            var warned = new List<int>();
+            series.RoundWarned += round => warned.Add(round);
+            series.Begin();
+
+            CollectionAssert.AreEqual(new[] { 0 }, warned);
+            Assert.IsTrue(series.InWarning);
+            series.Tick(0.5f);
+            Assert.AreEqual(0f, series.Check.NeedleDegrees, "the needle waits during the heads-up");
+            Assert.IsFalse(series.Press(), "a press during the heads-up is ignored");
+            Assert.AreEqual(0, series.Hits);
+
+            series.Tick(0.11f); // the heads-up ends (a hair over the 0.1 s left, for float rounding)
+            Assert.IsFalse(series.InWarning);
+            series.Tick(ToZoneMiddle(series));
+            Assert.IsTrue(series.Press());
+            Assert.AreEqual(1, series.Hits);
+
+            series.Tick(0.4f); // the gap, then round 2's heads-up
+            Assert.AreEqual(1, series.Round);
+            CollectionAssert.AreEqual(new[] { 0, 1 }, warned);
+            Assert.IsTrue(series.InWarning);
+        }
+
+        // D94: a whole series with heads-ups plays every round and counts the hits as before.
+        [Test]
+        public void WithAHeadsUp_EveryRoundIsStillPlayed()
+        {
+            var series = NewWarnedSeries();
+            var completed = -1;
+            var warned = 0;
+            series.RoundWarned += _ => warned++;
+            series.Completed += hits => completed = hits;
+            series.Begin();
+
+            for (var round = 0; round < 5; round++)
+            {
+                series.Tick(0.6f);
+                series.Tick(ToZoneMiddle(series));
+                series.Press();
+                series.Tick(0.4f);
+            }
+
+            Assert.AreEqual(5, warned);
+            Assert.AreEqual(5, completed);
+            Assert.IsFalse(series.InWarning);
+        }
+
+        // Without a heads-up (0 s) no round is warned and the needle starts at once, as before D94.
+        [Test]
+        public void WithoutAHeadsUp_NoRoundIsWarned()
+        {
+            var series = NewSeries();
+            var warned = 0;
+            series.RoundWarned += _ => warned++;
+            series.Begin();
+
+            series.Tick(0.2f);
+
+            Assert.AreEqual(0, warned);
+            Assert.IsFalse(series.InWarning);
+            Assert.Greater(series.Check.NeedleDegrees, 0f);
         }
 
         [Test]
