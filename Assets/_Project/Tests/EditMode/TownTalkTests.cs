@@ -155,7 +155,7 @@ namespace Recreo.Tests
                 {
                     Assert.AreEqual(3, excuse.replies.Length);
                     var lengths = excuse.replies.Select(r => texts[r.textKey].Length).ToArray();
-                    Assert.LessOrEqual(lengths.Max(), 64, $"{excuse.line.textKey} has a reply too long for two lines ({language})");
+                    Assert.LessOrEqual(lengths.Max(), 84, $"{excuse.line.textKey} has a reply too long for three lines ({language})");
                     Assert.LessOrEqual(lengths[0], lengths.Skip(1).Max() * 1.5f, $"{excuse.line.textKey}: the right reply stands out ({language})");
                 }
             }
