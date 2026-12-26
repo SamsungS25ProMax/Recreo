@@ -964,7 +964,7 @@ MonoBehaviour:
   - key: talk.1.wrong1.answer
     value: Beside it? The bin is right there!
   - key: talk.1.wrong2
-    value: It's fine if it's paper, because paper breaks down.
+    value: One piece of paper is fine, it breaks down. But that's a can!
   - key: talk.1.wrong2.answer
     value: So I can litter if it's paper? Even I know that's wrong.
   - key: talk.2
@@ -978,9 +978,9 @@ MonoBehaviour:
   - key: talk.2.wrong1.answer
     value: Who's "they"? My mum?
   - key: talk.2.wrong2
-    value: Once it has had food or drink in it, it can never be recycled.
+    value: It's had drink in it, so it goes in General Waste.
   - key: talk.2.wrong2.answer
-    value: Never? There's a picture of a can on that bin.
+    value: Every drink can has had drink in it. So none get recycled?
   - key: talk.3
     value: Fine. I'll just throw everything in one bin.
   - key: talk.3.right
@@ -988,13 +988,13 @@ MonoBehaviour:
   - key: talk.3.right.answer
     value: So one lazy person ruins the whole bin? Oh. That's me.
   - key: talk.3.wrong1
-    value: That's fine if most of it can be recycled.
+    value: Use a recycling bin, then. At least some of it gets recycled.
   - key: talk.3.wrong1.answer
-    value: Most of it? My lunch is in there too.
+    value: Even with my leftover curry all over the clean paper?
   - key: talk.3.wrong2
-    value: That's fine if you tie it all in one bag first.
+    value: Tie it all in one bag first, so the bin stays clean.
   - key: talk.3.wrong2.answer
-    value: Then it's just one big bag of mess.
+    value: Clean bin, sure. But it's all still mixed up in the bag!
   - key: talk.4
     value: Nobody recycles here anyway.
   - key: talk.4.right
@@ -1002,13 +1002,13 @@ MonoBehaviour:
   - key: talk.4.right.answer
     value: 31.5%? Okay, that's not nobody.
   - key: talk.4.wrong1
-    value: Don't worry, we already reached the 40% target.
+    value: They do, but at home. Outside, any bin is fine.
   - key: talk.4.wrong1.answer
-    value: Already? Last I heard, we were still short.
+    value: So my can stops being a can when I leave the house?
   - key: talk.4.wrong2
-    value: True, one person can't change that.
+    value: Give it time. Once more people start, you can join in.
   - key: talk.4.wrong2.answer
-    value: Wait. Aren't you supposed to change my mind?
+    value: What if they're all waiting for me?
   - key: talk.end
     value: Okay, okay. I'll put it in the bin. Happy now?
   - key: talk.last
