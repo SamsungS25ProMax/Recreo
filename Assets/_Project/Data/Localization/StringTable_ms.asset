@@ -959,9 +959,9 @@ MonoBehaviour:
   - key: talk.amy
     value: Amy
   - key: talk.you
-    value: Kamu
+    value: Awak
   - key: talk.open
-    value: Eh! Kau baru buang tu atas tanah ke?
+    value: Eh! Kenapa buang sampah tu merata-rata?
   - key: talk.1
     value: Rilekslah! Satu je pun.
   - key: talk.1.right
@@ -975,7 +975,7 @@ MonoBehaviour:
   - key: talk.1.wrong2
     value: Kalau kertas tak apa, sebab kertas akan reput.
   - key: talk.1.wrong2.answer
-    value: Jadi kertas boleh buang merata? Aku pun tahu tu salah.
+    value: Jadi kertas boleh la buang merata-rata? Saya pun tahu tu salah.
   - key: talk.2
     value: Tapi tin ni ada air lagi. Siapa nak kitar semula?
   - key: talk.2.right
@@ -985,21 +985,21 @@ MonoBehaviour:
   - key: talk.2.wrong1
     value: Masukkan saja dalam Plastik & Logam. Nanti diorang basuh.
   - key: talk.2.wrong1.answer
-    value: '"Diorang" tu siapa? Mak aku?'
+    value: '"Diorang" tu siapa? Mak saya?'
   - key: talk.2.wrong2
     value: Kalau dah kena makanan atau air, tak boleh dikitar semula.
   - key: talk.2.wrong2.answer
     value: Memang tak boleh? Kat tong tu ada gambar tin.
   - key: talk.3
-    value: Yalah. Aku buang semua dalam satu tong je.
+    value: Yalah. Saya buang semua dalam satu tong je.
   - key: talk.3.right
     value: Barang salah buat tong jadi kotor, barang elok pun rosak.
   - key: talk.3.right.answer
-    value: Jadi seorang pemalas boleh rosakkan satu tong? Oh. Akulah tu.
+    value: Jadi seorang pemalas boleh rosakkan satu tong? Oh. Sayalah tu.
   - key: talk.3.wrong1
     value: Tak apa, asalkan kebanyakannya boleh dikitar semula.
   - key: talk.3.wrong1.answer
-    value: Kebanyakannya? Bekal aku pun ada dalam tu.
+    value: Kebanyakannya? Bekal saya pun ada dalam tu.
   - key: talk.3.wrong2
     value: Tak apa kalau semua diikat dalam satu beg dulu.
   - key: talk.3.wrong2.answer
@@ -1013,12 +1013,12 @@ MonoBehaviour:
   - key: talk.4.wrong1
     value: Jangan risau, kita dah capai sasaran 40%.
   - key: talk.4.wrong1.answer
-    value: Dah capai? Setahu aku, belum lagi.
+    value: Dah capai? Setahu saya, belum lagi.
   - key: talk.4.wrong2
     value: Betul, seorang saja tak boleh ubah apa-apa.
   - key: talk.4.wrong2.answer
-    value: Kejap. Bukan kau patut ubah fikiran aku ke?
+    value: Kejap. Bukan awak patut ubah fikiran saya ke?
   - key: talk.end
-    value: Yalah, yalah. Aku masukkan dalam tong. Puas hati?
+    value: Yalah, yalah. Saya masukkan dalam tong. Puas hati?
   - key: talk.last
     value: Dah, dah. Boleh berhenti tepuk tangan.

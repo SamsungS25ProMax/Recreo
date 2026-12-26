@@ -17,12 +17,12 @@ TAU = math.tau; SIZE = 2048
 
 # ---------------------------------------------------------------- shapes both halves need: rows of (z, x, half depth, half width)
 def P3(z, x, rx, ry): return (z, x, rx, ry)
-JACKET = [(0.800, 0.0, 0.112, 0.146), (0.842, 0.0, 0.116, 0.150), (0.856, 0.0, 0.142, 0.186), (0.965, 0.0, 0.136, 0.180), (1.060, -0.004, 0.112, 0.160), (1.122, -0.008, 0.080, 0.112), (1.152, -0.008, 0.058, 0.066)]
+JACKET = [(0.800, 0.0, 0.112, 0.146), (0.842, 0.0, 0.116, 0.150), (0.856, 0.0, 0.142, 0.186), (0.965, 0.0, 0.134, 0.178), (1.040, -0.003, 0.118, 0.172), (1.088, -0.006, 0.097, 0.168), (1.122, -0.008, 0.077, 0.132), (1.152, -0.008, 0.058, 0.066)]
 TEE = [(0.755, 0.0, 0.112, 0.150), (0.83, 0.0, 0.106, 0.142)]
 COLLAR = [(1.135, -0.008, 0.062, 0.070), (1.192, -0.004, 0.074, 0.080)]
 HIPS = [(0.690, 0.0, 0.106, 0.150), (0.760, 0.0, 0.110, 0.146), (0.795, 0.0, 0.092, 0.122)]
 CUFFS = [(0.0, 0, 0.074, 0.072), (0.34, 0, 0.084, 0.082), (0.80, 0, 0.098, 0.094), (0.82, 0, 0.102, 0.098), (1.0, 0, 0.103, 0.099)]          # one leg of the shorts, from the top down
-SLEEVE = [(0.0, 0.050), (0.10, 0.072), (0.30, 0.079), (0.50, 0.080), (0.60, 0.084), (0.84, 0.090), (0.875, 0.056), (1.0, 0.052)]                 # share of the arm, radius
+SLEEVE = [(0.0, 0.018), (0.03, 0.061), (0.12, 0.073), (0.28, 0.079), (0.50, 0.080), (0.60, 0.084), (0.84, 0.090), (0.875, 0.056), (1.0, 0.052)]                 # share of the arm, radius
 LEG = [(0.76, 0.060), (0.60, 0.058), (0.45, 0.045), (0.40, 0.046), (0.345, 0.047), (0.343, 0.051), (0.27, 0.052), (0.15, 0.038), (0.08, 0.036)]   # height, radius
 SEG = {'jacket': 10, 'tee': 10, 'collar': 10, 'hips': 10, 'cuff': 8, 'sleeve': 8, 'leg': 8}
 def ringpts(rx, ry, n): return [(rx * math.cos(math.pi + TAU * k / n), ry * math.sin(math.pi + TAU * k / n)) for k in range(n + 1)]             # from the back's middle, round the front
@@ -72,7 +72,6 @@ if bpy is None:                                                            # ---
         f = Pen('face', SKIN)                                              # a sleepy face that hears nothing but her music
         f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.40), (.135, 1.345), (.105, 1.372), (.07, 1.338), (.03, 1.365), (-.01, 1.332), (-.05, 1.362), (-.09, 1.335), (-.12, 1.36), (-.16, 1.34)], SKIN2)     # the fringe's shadow
         f.poly([(-.16, 1.55), (.16, 1.55), (.16, 1.41), (-.16, 1.41)], HAIR2)
-        f.poly([(-.05, 1.165), (.05, 1.165), (.03, 1.186), (-.03, 1.186)], SKIN2)
         def eye(k, lid=0.0, look=(0, 0), small=1.0, tilt=0.0):             # lid: how far it hangs; look: where the iris goes; tilt: the lid's inner end up (+) or down (-)
             X = lambda *p: [(k * a, b) for a, b in p]
             white = X((.032, 1.318), (.045, 1.331), (.078, 1.331), (.093, 1.312), (.086, 1.277), (.066, 1.266), (.043, 1.270), (.034, 1.288)); f.poly(white, WHITE)
@@ -262,9 +261,9 @@ def limbs(s, n):
         d = t * far; blend = min(1, max(0, (d - LU + 0.05) / 0.10)); return (sh + up * (d / LU) if d < LU else el + lo * ((d - LU) / LL)), (up.normalized() * (1 - blend) + lo.normalized() * blend).normalized()
     rings, W = [], []
     for i, (t, r) in enumerate(SLEEVE):
-        c, d = along(t); c = c - up.normalized() * (0.05 if i == 0 else 0); side = Vector((1, 0, 0)); side = (side - d * side.dot(d)).normalized(); out = d.cross(side) * s     # out: away from the body
+        c, d = along(t); c = c - up.normalized() * (0.015 if i == 0 else 0); side = Vector((1, 0, 0)); side = (side - d * side.dot(d)).normalized(); out = d.cross(side) * s     # out: away from the body
         rings.append([c + side * (r * math.cos(math.pi + TAU * k / 8)) + out * (r * math.sin(math.pi + TAU * k / 8)) for k in range(8)])
-        W.append({'Chest': 1} if i == 0 else ({'Up' + n: 1} if t < 0.45 else {'Up' + n: 0.55, 'Low' + n: 0.45} if t < 0.55 else {'Low' + n: 1}))
+        W.append({'Chest': 1} if i == 0 else {'Chest': .5, 'Up' + n: .5} if t < 0.05 else ({'Up' + n: 1} if t < 0.45 else {'Up' + n: 0.55, 'Low' + n: 0.45} if t < 0.55 else {'Low' + n: 1}))
     tube('Sleeve' + n, rings, ACROSS['sleeve'], [0.46 * t for t, _ in SLEEVE], 'sleeve', W, (None, 'tealdark'))
     # the hand: a palm and five straight-edged fingers, the thumb forward
     d = lo.normalized(); f = Vector((1, 0, 0)); f = (f - d * f.dot(d)).normalized(); palm = f.cross(d) * s                    # palm: towards the body
@@ -319,11 +318,12 @@ mirror(limbs)
 
 # the head: flat planes, the face on the front ones
 CX = 0.016
-HEAD = [(1.176, 0.080, 0.020, 0.020), (1.200, 0.104, 0.058, 0.030), (1.240, 0.118, 0.102, 0.085), (1.300, 0.124, 0.128, 0.120), (1.375, 0.126, 0.136, 0.130), (1.455, 0.112, 0.130, 0.128), (1.525, 0.070, 0.092, 0.095)]          # z, front, half width, back
+HEAD = [(1.181, 0.080, 0.020, 0.020), (1.202, 0.106, 0.077, 0.030), (1.240, 0.118, 0.110, 0.085), (1.300, 0.124, 0.128, 0.120), (1.375, 0.126, 0.136, 0.130), (1.455, 0.112, 0.130, 0.128), (1.525, 0.070, 0.092, 0.095)]          # z, front, half width, back
 CUT = [(-1, 0), (-0.88, -0.58), (-0.40, -0.96), (0.18, -1.0), (0.72, -0.80), (0.95, -0.42), (1, 0), (0.95, 0.42), (0.72, 0.80), (0.18, 1.0), (-0.40, 0.96), (-0.88, 0.58)]
 rings = [[Vector((CX + (fr if a > 0 else bk) * a, w * b, z)) for a, b in CUT] for z, fr, w, bk in HEAD]
+rings[0] = [Vector((CX + 0.074 + 0.018 * a, .034 * b, HEAD[0][0])) for a, b in CUT]      # the chin's tip is small and in front, the underside rises to the neck: a flat plate there showed as a dark patch when she looks up
 V = [p for r in rings for p in r]; n = 12; F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(6) for k in range(n)] + [tuple(range(n)), tuple(range(72, 84))]
-U = [[px('face', V[i].y, V[i].z) for i in q] if sum(V[i].x for i in q) / len(q) > CX + 0.01 and len(q) == 4 else sw('skinshade' if sum(V[i].z for i in q) / len(q) < 1.3 else 'hairdark', len(q)) for q in F]
+U = [[px('face', V[i].y, V[i].z) for i in q] if sum(V[i].x for i in q) / len(q) > CX + 0.01 and len(q) == 4 else sw('skin' if sum(V[i].z for i in q) / len(q) < 1.36 else 'hairdark', len(q)) for q in F]      # under the chin too: a darker patch there read as a beard when she looks up
 head = part('Head', V, F, U, 'Head'); head.data.materials.append(FACE)
 for q in head.data.polygons: q.material_index = int(len(q.vertices) == 4 and sum(V[i].x for i in q.vertices) / 4 > CX + 0.01)
 nx = CX + 0.1185; V = [Vector((nx, -0.009, 1.243)), Vector((nx, 0.009, 1.243)), Vector((nx + 0.004, 0, 1.285)), Vector((nx + 0.0135, 0, 1.250))]
