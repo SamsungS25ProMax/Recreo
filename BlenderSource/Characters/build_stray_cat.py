@@ -2,7 +2,8 @@
     blender.exe -b --python-exit-code 1 -P build_stray_cat.py [-- preview.png]
 Writes StrayCat.blend here and the fur picture in Art/Models/Characters. Then run animate_stray_cat.py: it gives him his
 trot and gallop and writes StrayCat.fbx.
-An orange tabby: one smooth skin made from many overlapping shapes (voxel remesh), a painted fur texture, separate eyes,
+An orange tabby: one smooth skin made from many overlapping shapes, laid out again in
+even four-sided faces for the game, a painted fur texture, separate eyes,
 nose and whiskers, and a skeleton. He runs and looks towards +X and is seen from -Y."""
 import bpy, bmesh, math, os, sys
 import numpy as np
@@ -10,6 +11,8 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.normpath(os.path.join(HERE, '..', '..', 'Assets', '_Project', 'Art', 'Models', 'Characters'))
 TEX = 2048
+EYE_TURN, EYE_GAP, TILT, LID = 56, 0.084, 7, 0.031                 # his eyes: turned sideways (degrees), from the middle, outer corners up (degrees), how open
+QUADS, PAW, FACE = 2700, 0.8, 0.8                              # how many faces, and how much finer the paws and the head are
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
@@ -109,6 +112,39 @@ bmesh.ops.delete(bm, geom=[v for isl in islands[:-1] for v in isl], context='VER
 bm.to_mesh(skin.data); bm.free()
 bpy.context.view_layer.objects.active = skin
 bpy.ops.object.select_all(action='DESELECT'); skin.select_set(True)
+# A clean skin for the game: even four-sided faces, the same on both sides, laid back on the detailed shape. The head, the
+# ears and the paws are blown up first, so they get smaller faces than the plain belly, then put back.
+high = skin.copy(); high.data = skin.data.copy(); sc.collection.objects.link(high)
+FEET = [Vector((x_ + 0.02, s * LEG * k, 0.0)) for x_, k in ((0.2, 1), (-0.235, 1.05)) for s in (-1, 1)]
+TIP = Vector((-0.3 - 0.54 * TAIL, 0, 0.6))
+def blow(v, back=False):
+    q = v.copy()
+    for c, r, k in [(f, 0.13, PAW) for f in FEET] + [(H, 0.45, FACE), (TIP, 0.16, 0.6)]:
+        d = v - c; m = d.length
+        if m >= r or m < 1e-9: continue
+        if back:                                                      # the way back is found by halving
+            lo, hi = 0.0, r
+            for _ in range(30):
+                g = (lo + hi) / 2
+                if g + k * g * (1 - g / r) ** 2 < m: lo = g
+                else: hi = g
+            q = c + d * (lo / m)
+        else: q = c + d * (1 + k * (1 - m / r) ** 2)
+        break
+    return q
+for v in skin.data.vertices: v.co = blow(v.co)
+skin.data.use_mirror_y = True
+print('QUADS', bpy.ops.object.quadriflow_remesh(mode='FACES', target_faces=QUADS, use_mesh_symmetry=True, use_preserve_sharp=False, use_preserve_boundary=False, smooth_normals=False, seed=1))
+bm = bmesh.new(); bm.from_mesh(skin.data)                                                     # the two halves meet in the middle
+rim = [v for v in bm.verts if v.is_boundary]; print('RIM', len(rim), max((abs(v.co.y) for v in rim), default=0))
+for v in rim: v.co.y = 0
+bmesh.ops.remove_doubles(bm, verts=rim, dist=0.004); bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=8); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+print('OPEN', sum(e.is_boundary for e in bm.edges), 'ODD', sum(not e.is_manifold for e in bm.edges)); bm.to_mesh(skin.data); bm.free()
+for v in skin.data.vertices: v.co = blow(v.co, True)
+apply(skin, 'SHRINKWRAP', target=high, wrap_method='NEAREST_SURFACEPOINT')
+apply(skin, 'SMOOTH', factor=0.3, iterations=1); apply(skin, 'SHRINKWRAP', target=high, wrap_method='NEAREST_SURFACEPOINT')
+bpy.data.objects.remove(high, do_unlink=True)
+bpy.ops.object.select_all(action='DESELECT'); skin.select_set(True); bpy.context.view_layer.objects.active = skin
 bpy.ops.object.shade_smooth()
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.006); bpy.ops.object.mode_set(mode='OBJECT')
@@ -187,20 +223,20 @@ spots = np.hypot((np.abs(hx) - 0.045), 1) * 0 + sum(step(0.0042, 0.002, np.hypot
 mix(rgb('#a8663a'), spots * head * (hy < -0.1))                                                # whisker spots
 C[np.abs(P).sum(1) < 1e-9] = base                                                             # texels the bake missed
 C = np.clip(C * (0.86 + 0.28 * strand)[:, None], 0, 1)
-# the eyes are painted flat on the face, turned half sideways like a real cat's: a calm upper lid, a wide pupil, two lights
+# the eyes are painted flat on the face, on its front and turned a little sideways: a calm upper lid, a wide pupil, two lights
 for s_ in (-1, 1):
-    turn = math.radians(47); ex = np.array([s_ * 0.102, -0.095, 0.026])
+    turn = math.radians(EYE_TURN); ex = np.array([s_ * EYE_GAP, -0.125, 0.022])
     u = (Q - ex) @ np.array([math.cos(turn), s_ * math.sin(turn), 0]) * s_; v = hz - ex[2]            # u: away from the nose, v: up
     side = head * ((Q - ex) @ np.array([s_ * math.sin(turn), -math.cos(turn), 0]) > -0.06) * (hx * s_ > 0.005)
     def disc(cu, cv, a, b, soft=0.06): return step(1 + soft, 1 - soft, np.hypot((u - cu) / a, (v - cv) / b))
-    lid = 0.028 - 0.22 * u - 5 * u * u                                                                    # the upper lid's edge
-    shut = step(0.0025, -0.0025, v - lid)
-    mix(rgb('#3a211a'), side * disc(0, 0, 0.044, 0.043) * step(0.0085, 0.004, v - lid))
-    mix(rgb('#a9c452'), side * disc(0, -0.001, 0.0385, 0.0385) * shut)
-    mix(rgb('#d3dd7c'), side * disc(0, -0.016, 0.026, 0.015, 0.4) * shut * 0.8)
-    mix(rgb('#1d1512'), side * disc(-0.004, 0, 0.0245, 0.032) * shut)
-    mix(rgb('#ffffff'), side * disc(0.005, 0.01, 0.009, 0.009, 0.12))
-    mix(rgb('#ffffff'), side * disc(-0.011, -0.014, 0.004, 0.004, 0.2) * 0.9)
+    u0, v0 = u, v; tilt = math.radians(TILT); u, v = u * math.cos(tilt) + v * math.sin(tilt), v * math.cos(tilt) - u * math.sin(tilt)       # the outer corners sit higher, like a real cat's
+    lid = LID - 5.5 * u * u                                                                                # the upper lid's edge
+    shut = step(0.0022, -0.0022, v - lid)
+    mix(rgb('#3a211a'), side * disc(0, 0, 0.0475, 0.0415) * step(0.0085, 0.0045, v - lid))
+    mix(rgb('#a9c452'), side * disc(0, -0.001, 0.042, 0.037) * shut)
+    mix(rgb('#d3dd7c'), side * disc(0, -0.017, 0.027, 0.014, 0.4) * shut * 0.8)
+    mix(rgb('#1d1512'), side * step(1.06, 0.94, np.hypot((u0 + 0.004) / 0.0205, (v0 + 0.001) / 0.031)) * shut)      # the pupils stay upright
+    mix(rgb('#ffffff'), side * disc(-0.004 + 0.009 * s_, 0.0095, 0.0078, 0.0078, 0.12))                       # the light falls from the same side in both eyes
 img = bpy.data.images.new('StrayCat_Fur', TEX, TEX, alpha=False)
 px = np.ones((TEX * TEX, 4), np.float32); px[:, :3] = C
 img.pixels.foreach_set(px.ravel()); img.filepath_raw = os.path.join(ART, 'StrayCat_Fur.png'); img.file_format = 'PNG'; img.save()
@@ -219,14 +255,14 @@ extra = []
 def add(o, m): o.data.materials.clear(); o.data.materials.append(m); bpy.ops.object.shade_smooth(); extra.append(o)
 for s in (-1, 1):
     for k, (z0, a) in enumerate(((-0.04, 0.12), (-0.055, -0.14), (-0.07, -0.4))):            # whiskers: a material of their own, which the game draws without an outline
-        cu = bpy.data.curves.new('w', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1; cu.bevel_resolution = 1
+        cu = bpy.data.curves.new('w', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1; cu.bevel_resolution = 0
         sp = cu.splines.new('POLY'); sp.points.add(6)
         for i, q in enumerate(sp.points):
             t = i / 6; q.co = (*h(s * (0.05 + fat(0.15, 0.2) * t), fat(-0.178, -0.15) + fat(0.11, 0.07) * t * t, z0 + a * 0.15 * t - fat(0.035, 0.012) * t * t), 1); q.radius = 0.003 * (1 - t) + 0.001
         o = bpy.data.objects.new('w', cu); sc.collection.objects.link(o)
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.object.convert(target='MESH'); add(bpy.context.object, WHISKER)
-add(hb(0.0165, h(0, fat(-0.193, -0.156), -0.024), (1.2, 0.7, 0.75), HR, 16), PINK)
+add(hb(0.0165, h(0, fat(-0.193, -0.156), -0.024), (1.2, 0.7, 0.75), HR, 12), PINK)
 face = join(extra, 'Cat_Face')
 
 # ---------------------------------------------------------------- bones

@@ -143,8 +143,8 @@ MonoBehaviour:
   - key: achievement.finish_all.desc
     value: Tamatkan ketiga-tiga tahap.
   - key: fact.level1
-    value: Malaysia mengitar semula 31.5% sisanya pada tahun 2021, kurang daripada
-      sasaran 40% untuk tahun 2025.
+    value: Malaysia mengitar semula 31.5% sisanya pada tahun 2021. Pada tahun 2025,
+      kadarnya naik kepada 40.99%, melepasi sasaran 40%.
   - key: fact.level2
     value: Malaysia menghasilkan anggaran 38,427 tan sisa pepejal sehari, iaitu kira-kira
       1.17 kg bagi setiap orang.
@@ -1011,9 +1011,10 @@ MonoBehaviour:
   - key: talk.4.right.answer
     value: 31.5%? Okey, ada juga orangnya.
   - key: talk.4.wrong1
-    value: Jangan risau, kita dah capai sasaran 40%.
+    value: Ya, tapi tu kalau dekat rumah. Kalau dekat luar, mana-mana tong sampah
+      pun boleh.
   - key: talk.4.wrong1.answer
-    value: Dah capai? Setahu saya, belum lagi.
+    value: Jadi tin ni bukan lagi tin kalau saya keluar rumah?
   - key: talk.4.wrong2
     value: Betul, seorang saja tak boleh ubah apa-apa.
   - key: talk.4.wrong2.answer

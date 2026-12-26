@@ -100,6 +100,7 @@ if bpy is None:                                                            # ---
             for k in (-1, 1):
                 if full: f.poly([(k * a, b) for a, b in ((.062, 1.238), (.074, 1.248), (.100, 1.248), (.108, 1.238), (.098, 1.227), (.072, 1.227))], '#F0A98C')
                 for i in range(3): f.line([(k * (.073 + i * .011), 1.243), (k * (.068 + i * .011), 1.231)], .0028, BLUSH if not full else '#D9604F')
+        # every mouth stays above 1.204: the chin turns under at 1.202, where it would show from below
         def opened(w, top, bottom, teeth=0.0, tongue=True, flat=False, cx=0.0):      # an open mouth: flat on top like a grin, or round
             n = 14; low = [(cx + w * math.cos(math.pi * t / n), top - (top - bottom) * math.sin(math.pi * t / n) ** .8) for t in range(n + 1)]; up = [(cx - w, top)] + ([] if flat else [(cx - w * .5, top + (top - bottom) * .28), (cx + w * .5, top + (top - bottom) * .28)])
             f.poly(low + up, MOUTH); h_ = top - bottom
@@ -108,17 +109,17 @@ if bpy is None:                                                            # ---
             f.line(low + up + [low[0]], .0034)
         both = f.both; smile = lambda: (f.line([(-.017, 1.217), (-.006, 1.214), (.006, 1.215), (.019, 1.221)], .0036), f.line([(-.005, 1.2055), (.007, 1.206)], .0024, SKIN2)); calm = lambda: brows(1.366, 1.362, .003)
         if mood == 'Smile': both(eye); f.both(lambda k: f.line([(k * .034, 1.366), (k * .060, 1.371), (k * .092, 1.362)], .0052, HAIR2)); blush(False); smile()
-        if mood == 'Talk': both(eye); calm(); blush(False); opened(.0165, 1.222, 1.203, flat=True)
-        if mood == 'TalkWide': both(eye); calm(); blush(False); opened(.024, 1.2255, 1.197, teeth=.006, flat=True)
+        if mood == 'Talk': both(eye); calm(); blush(False); opened(.0165, 1.2245, 1.2065, flat=True)
+        if mood == 'TalkWide': both(eye); calm(); blush(False); opened(.024, 1.2300, 1.2060, teeth=.006, flat=True)
         if mood == 'Blink': both(lambda k: shut(k, False)); calm(); blush(False); smile()
         if mood == 'Whatever': both(lambda k: eye(k, .46, (.010, .002), tilt=-.05)); blush(False); f.line([(-.019, 1.214), (-.004, 1.2135), (.012, 1.216), (.023, 1.225)], .004); f.line([(.024, 1.230), (.0275, 1.222)], .003)
-        if mood == 'WhateverTalk': both(lambda k: eye(k, .46, (.010, .002), tilt=-.05)); blush(False); opened(.016, 1.222, 1.206, flat=True, cx=.006); f.line([(.025, 1.230), (.0285, 1.221)], .003)
-        if mood == 'Laugh': both(lambda k: shut(k, True)); brows(1.350, 1.342, .004); blush(True); opened(.034, 1.2325, 1.190, teeth=.0085, flat=True)
+        if mood == 'WhateverTalk': both(lambda k: eye(k, .46, (.010, .002), tilt=-.05)); blush(False); opened(.016, 1.2230, 1.2065, flat=True, cx=.006); f.line([(.025, 1.230), (.0285, 1.221)], .003)
+        if mood == 'Laugh': both(lambda k: shut(k, True)); brows(1.350, 1.342, .004); blush(True); opened(.034, 1.2385, 1.2060, teeth=.0075, flat=True)
         if mood == 'Think': both(lambda k: eye(k, .16, (-.011, .009), tilt=.10 * k)); blush(False); f.line([(-.026, 1.2175), (-.017, 1.2145), (-.007, 1.2175), (.002, 1.2145)], .004)
-        if mood == 'Shock': both(lambda k: eye(k, 0, (0, .002), .46)); brows(1.358, 1.350, .006); blush(False); opened(.0145, 1.217, 1.192, tongue=False); f.poly([(.118, 1.356), (.1075, 1.327), (.110, 1.318), (.118, 1.314), (.126, 1.318), (.1285, 1.327)], '#BFE6F2'); f.line([(.118, 1.356), (.1075, 1.327), (.110, 1.318), (.118, 1.314), (.126, 1.318), (.1285, 1.327), (.118, 1.356)], .0026)
+        if mood == 'Shock': both(lambda k: eye(k, 0, (0, .002), .46)); brows(1.358, 1.350, .006); blush(False); opened(.0140, 1.2250, 1.2065, tongue=False); f.poly([(.118, 1.356), (.1075, 1.327), (.110, 1.318), (.118, 1.314), (.126, 1.318), (.1285, 1.327)], '#BFE6F2'); f.line([(.118, 1.356), (.1075, 1.327), (.110, 1.318), (.118, 1.314), (.126, 1.318), (.1285, 1.327), (.118, 1.356)], .0026)
         if mood == 'Embarrassed': both(lambda k: eye(k, .20, (-.013, -.007), tilt=.16)); blush(True); f.line([(-.020, 1.213), (-.013, 1.2185), (-.006, 1.2125), (.001, 1.2185), (.008, 1.2125), (.015, 1.2185), (.021, 1.214)], .0036)
         if mood == 'Sad': both(lambda k: eye(k, .28, (0, -.008), tilt=.30)); blush(False); f.line([(-.017, 1.2075), (-.007, 1.2155), (.006, 1.2158), (.017, 1.2075)], .004)
-        if mood == 'Happy': both(lambda k: shut(k, True)); brows(1.352, 1.344, .004); blush(True); opened(.021, 1.2245, 1.2035, flat=True)
+        if mood == 'Happy': both(lambda k: shut(k, True)); brows(1.352, 1.344, .004); blush(True); opened(.021, 1.2265, 1.2065, flat=True)
         sulk = lambda: brows(1.3445, 1.3600, .001)                           # the brows pressed down towards the nose, soft at the outside
         if mood == 'Annoyed': both(lambda k: eye(k, .17, (0, .0), tilt=-.17)); sulk(); blush(True); f.line([(-.0125, 1.2090), (-.0065, 1.2150), (.0005, 1.2165), (.0075, 1.2150), (.0135, 1.2090)], .0042)      # a small pout
         f.line([(-.004, 1.252), (.005, 1.246), (-.002, 1.244)], .003, '#B8694F')
@@ -251,7 +252,12 @@ tube('Jacket', level(JACKET, 10), ACROSS['jacket'], [r[0] for r in JACKET], 'jac
 tube('Tee', level(TEE, 10), ACROSS['tee'], [r[0] for r in TEE], 'tee', [trunk(r[0]) for r in TEE], ('creamdark', None))
 col = level(COLLAR, 10); inn = [[p + Vector((-0.008 - p.x, -p.y, 0)) * 0.16 for p in col[1]], [p + Vector((-0.008 - p.x, -p.y, 0)) * 0.12 for p in col[0]]]
 tube('Collar', col, ACROSS['collar'], [r[0] for r in COLLAR], 'collar', 'Chest'); tube('CollarIn', [col[1]] + inn, [0.2] * 11, [1.175, 1.175, 1.14], 'collar', 'Chest', inner=True)
-tube('Neck', level([(1.12, -0.006, 0.040, 0.042), (1.235, 0.008, 0.038, 0.040)], 6), [0.0] * 7, [0.62, 0.70], 'leg', [{'Chest': 1}, {'Head': 1}])
+def even(o, shade=()):                                                    # her skin beside the face takes the face's even light too, or it stays grey in the shade next to a bright face; shade: the faces painted darker
+    o.data.materials.append(FACE); lay = o.data.uv_layers['UVMap']
+    for q in o.data.polygons:
+        q.material_index = 1; x, y = px('face', 0, 1.390) if q.index in shade else px('face', 0.11, 1.185)
+        for li in q.loop_indices: lay.data[li].uv = (x / SIZE, 1 - y / SIZE)
+even(tube('Neck', level([(1.12, -0.006, 0.040, 0.042), (1.235, 0.008, 0.038, 0.040)], 6), [0.0] * 7, [0.62, 0.70], 'leg', [{'Chest': 1}, {'Head': 1}]), range(99))
 tube('Hip', level(HIPS, 10), ACROSS['hips'], [r[0] for r in HIPS], 'hips', 'Hips', ('indigo', 'indigo'))
 
 HAND = {}                                                                  # where her right hand's joints are
@@ -323,11 +329,13 @@ CUT = [(-1, 0), (-0.88, -0.58), (-0.40, -0.96), (0.18, -1.0), (0.72, -0.80), (0.
 rings = [[Vector((CX + (fr if a > 0 else bk) * a, w * b, z)) for a, b in CUT] for z, fr, w, bk in HEAD]
 rings[0] = [Vector((CX + 0.074 + 0.018 * a, .034 * b, HEAD[0][0])) for a, b in CUT]      # the chin's tip is small and in front, the underside rises to the neck: a flat plate there showed as a dark patch when she looks up
 V = [p for r in rings for p in r]; n = 12; F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(6) for k in range(n)] + [tuple(range(n)), tuple(range(72, 84))]
-U = [[px('face', V[i].y, V[i].z) for i in q] if sum(V[i].x for i in q) / len(q) > CX + 0.01 and len(q) == 4 else sw('skin' if sum(V[i].z for i in q) / len(q) < 1.36 else 'hairdark', len(q)) for q in F]      # under the chin too: a darker patch there read as a beard when she looks up
+def front(q): return len(q) == 4 and sum(V[i].x for i in q) / 4 > CX + 0.01 and sum(V[i].z for i in q) / 4 > HEAD[1][0]      # not the chin's underside: a big mouth would go on there
+def bare(q): return not front(q) and sum(V[i].z for i in q) / len(q) < 1.36                     # under the chin and the jaw's corners
+U = [[px('face', V[i].y, V[i].z) for i in q] if front(q) else [px('face', 0.11, 1.185)] * len(q) if bare(q) else sw('hairdark', len(q)) for q in F]      # plain skin of the face panel, the same in every mood
 head = part('Head', V, F, U, 'Head'); head.data.materials.append(FACE)
-for q in head.data.polygons: q.material_index = int(len(q.vertices) == 4 and sum(V[i].x for i in q.vertices) / 4 > CX + 0.01)
+for q in head.data.polygons: q.material_index = int(front(q.vertices) or bare(q.vertices))      # all her skin takes the face's even light: with the other material these went grey when she looked up, like a beard
 nx = CX + 0.1185; V = [Vector((nx, -0.009, 1.243)), Vector((nx, 0.009, 1.243)), Vector((nx + 0.004, 0, 1.285)), Vector((nx + 0.0135, 0, 1.250))]
-part('Nose', V, [(0, 3, 2), (3, 1, 2), (0, 1, 3), (0, 2, 1)], [sw('skin', 3), sw('skin', 3), sw('skinshade', 3), sw('skin', 3)], 'Head')
+even(part('Nose', V, [(0, 3, 2), (3, 1, 2), (0, 1, 3), (0, 2, 1)], [sw('skin', 3), sw('skin', 3), sw('skinshade', 3), sw('skin', 3)], 'Head'), (2,))
 
 # hair: a shell of wide locks with a jagged edge, short over the face, long at the cheeks and the nape
 def hem(a):                                                                # a: degrees from the front; the edge's height there
@@ -414,6 +422,7 @@ for o, _ in pieces: o.select_set(True)
 bpy.context.view_layer.objects.active = pieces[0][0]; bpy.ops.object.join(); body = bpy.context.object; body.name = body.data.name = 'PasserBy_Mesh'
 body.parent = arm; m = body.modifiers.new('Armature', 'ARMATURE'); m.object = arm
 loose = sum(1 for v in body.data.vertices if not v.groups); print('PB tris', sum(len(q.vertices) - 2 for q in body.data.polygons), 'unweighted', loose); assert loose == 0
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from trim_hidden import trim; trim([body])
 
 # ---------------------------------------------------------------- the two clips
 def R(axis, deg): return Matrix.Rotation(math.radians(deg), 3, axis)

@@ -140,8 +140,8 @@ MonoBehaviour:
   - key: achievement.finish_all.desc
     value: Finish all three levels.
   - key: fact.level1
-    value: Malaysia recycled 31.5% of its waste in 2021, short of its 40% target
-      for 2025.
+    value: Malaysia recycled 31.5% of its waste in 2021. In 2025, the rate rose to
+      40.99%, past the 40% target.
   - key: fact.level2
     value: Malaysia produces an estimated 38,427 tonnes of solid waste a day, about
       1.17 kg per person.
